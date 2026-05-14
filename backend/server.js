@@ -14,6 +14,7 @@ const partidoRoutes = require('./routes/partidoRoutes');
 
 // Usamos las rutas de partidos. Todas las rutas definidas en partidoRoutes.js estarán bajo el prefijo /api/partidos
 app.use('/api/partidos', partidoRoutes);
+app.use('/api/equipos', equipoRoutes);
 
 //Ruta base de prueba 
 app.get('/', (req, res) =>{
