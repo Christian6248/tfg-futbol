@@ -1,0 +1,27 @@
+require('dotenv').config();
+const express = require('express');// Importamos los servicios
+const cors = require('cors');// Importamos los servicios
+
+//Inicializamos la aplicación de Express
+const app = express();
+
+//Middlewares (Configuraciones de seguridad y formato JSON)
+app.use(cors()); // Permite solicitudes desde cualquier origen (ajusta esto en producción)
+app.use(express.json()); // Permite que Express entienda JSON en el cuerpo de las solicitudes
+
+//importamos las rutas de partidos
+const partidoRoutes = require('./routes/partidoRoutes');
+
+// Usamos las rutas de partidos. Todas las rutas definidas en partidoRoutes.js estarán bajo el prefijo /api/partidos
+app.use('/api/partidos', partidoRoutes);
+
+//Ruta base de prueba 
+app.get('/', (req, res) =>{
+    res.send('¡Hola, mundo! El servidor está funcionando correctamente.');
+})
+
+//Encendemos el servidor en el puerto 4000
+const PORT = process.env.PORT || 4000;
+app.listen(PORT, () => {
+    console.log(`Servidor escuchando en el puerto ${PORT}...`);
+});

@@ -1,0 +1,14 @@
+const express = require('express');
+const router = express.Router();
+
+//importamos el controlador de partidos
+const partidoController = require('../controllers/partidoController');
+
+//definimos la ruta principal
+//Como en el server.js le diremos que esta rta es '/api/partidos, aqui solo ponemos '/'
+router.get('/', partidoController.obtenerPartidos);
+
+//ruta para un partido concreto
+router.get('/:id', partidoController.obtenerDetallePartido);
+
+module.exports = router;
