@@ -11,10 +11,13 @@ app.use(express.json()); // Permite que Express entienda JSON en el cuerpo de la
 
 //importamos las rutas de partidos
 const partidoRoutes = require('./routes/partidoRoutes');
+const equipoRoutes = require('./routes/equipoRoutes');
+const jugadorRoutes = require('./routes/jugadorRoutes');
 
 // Usamos las rutas de partidos. Todas las rutas definidas en partidoRoutes.js estarán bajo el prefijo /api/partidos
 app.use('/api/partidos', partidoRoutes);
 app.use('/api/equipos', equipoRoutes);
+app.use('/api/jugadores', jugadorRoutes);
 
 //Ruta base de prueba 
 app.get('/', (req, res) =>{

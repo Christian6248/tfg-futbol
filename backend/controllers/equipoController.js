@@ -3,7 +3,7 @@ const supabase = require('../config/supabaseClient');
 const obtenerEquipos = async (req, res) => {
     try {
         const { data, error } = await supabase
-            .from('equipos')
+            .from('equipo')
             .select('*')
             .order('nombre', { ascending: true });
 
