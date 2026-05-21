@@ -1,6 +1,6 @@
 require('dotenv').config();
 const express = require('express');// Importamos los servicios
-const cors = require('cors');// Importamos los servicios
+const cors = require('cors');
 
 //Inicializamos la aplicación de Express
 const app = express();
@@ -22,6 +22,12 @@ app.use('/api/equipos', equipoRoutes);
 app.use('/api/jugadores', jugadorRoutes);
 app.use('/api/votaciones', votacionRoutes);
 app.use('/api/auth', authRoutes);
+app.use(cors({
+    origin: 'http://localhost:4200', // Cambia esto al dominio de tu frontend en producción
+    credentials: true
+}));
+
+app.use(express.json());
 
 //Ruta base de prueba 
 app.get('/', (req, res) =>{
