@@ -1,0 +1,47 @@
+import { Component } from '@angular/core';
+import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
+import { AuthService } from '../../services/auth';
+import { CommonModule } from '@angular/common';
+import { Router } from '@angular/router';
+
+@Component({
+  selector: 'app-login',
+  standalone: true,
+  imports: [ReactiveFormsModule, CommonModule],
+  templateUrl: './login.html',
+  styleUrl: './login.css',
+})
+export class Login {
+  formLogin: FormGroup;
+  mensajeServidor: string = '';
+  errorServidor: boolean = false;
+
+  constructor(
+    private fb: FormBuilder,
+    private authService: AuthService,
+    private router: Router
+  ) {
+    //Inicializamos el formulario de login
+    this.formLogin = this.fb.group({
+      email: ['', [Validators.required, Validators.email]],
+      password: ['', [Validators.required]]
+    });
+  }
+
+  onSubmit(): void {
+    if (this.formLogin.valid) {
+      this.authService.login(this.formLogin.value).subscribe({
+        next: (res) => {
+          this.errorServidor = false;
+          this.mensajeServidor = 'Inicio de sesion correcto';
+
+          console.log('ID del usuario guardado: ', this.authService.obtenerIdUsuario());
+        },
+        error: (err) => {
+          this.errorServidor = true;
+          this.mensajeServidor = err.error?.mensaje || 'Error al iniciar sesión';
+        }
+      });
+    }
+  }
+}

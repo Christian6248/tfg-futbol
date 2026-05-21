@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { Observable, tap } from 'rxjs';
 
 
 @Injectable({
@@ -19,6 +19,23 @@ export class AuthService {
 
   //login del usuario y nos devuelve su ID unico
   login(credenciales: any): Observable<any> {
-    return this.http.post(`${this.apiUrl}/login`, credenciales);
+    return this.http.post<any>(`${this.apiUrl}/login`, credenciales).pipe(
+      tap(res => {
+        //si el login es exitoso, guardamos el ID del usuario en localStorage para futuras referencias
+        if (res && res.id){
+          localStorage.setItem('id_usuario', res.id);
+        }
+      })
+    );
+  }
+
+  //metodo para recuperar el ID del usuario desde localStorage
+  obtenerIdUsuario(): string | null {
+    return localStorage.getItem('id_usuario');
+  }
+
+  //metodo para cerrar sesion y limpiar el rastro
+  logout(): void {
+    localStorage.removeItem('id_usuario');
   }
 }
