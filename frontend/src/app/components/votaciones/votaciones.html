@@ -1,0 +1,23 @@
+<div class="votaciones-container">
+    <h2>Puntuar Jugador</h2>
+    <p class="info-partido">Partido de Prueba (Participacion #{{ idParticipacion }})</p>
+
+    <div *ngIf="idUsuario">
+        <div class="form-group">
+            <label for="selector-nota">Elige la nota del futbolista:</label>
+            <select id="slector-nota" [(ngModel)]="notaSeleccionada">
+                <option *ngFor="let nota of notasPosibles" [value]="nota">
+                    {{ nota }}
+                </option>
+            </select>
+        </div>
+
+        <button (click)="enviarVotacion()" class="btn-votar">
+            Guardar Voto
+        </button>
+    </div>
+
+    <div *ngIf="mensajeServidor" [ngClass]="{'msg-ecito': !errorServidor, 'msg-error': errorServidor}" class="resultado">
+        {{ mensajeServidor }}
+    </div>
+</div>

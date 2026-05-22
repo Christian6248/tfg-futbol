@@ -1,13 +1,13 @@
 import { Routes } from '@angular/router';
 import { Registro } from './components/registro/registro';
 import { Login } from './components/login/login';
+import { Votaciones } from './components/votaciones/votaciones';
 
 export const routes: Routes = [
-    //ruta por defecto que redirige a login
+    // Redirige a login por defecto
     { path: '', redirectTo: 'login', pathMatch: 'full' },
-
-    //nueva ruta de registro
+    //Rutas
     { path: 'registro', component: Registro },
-    //nueva ruta de login
-    { path: 'login', component: Login }
+    { path: 'login', component: Login },
+    { path: 'votaciones', component: Votaciones }
 ];

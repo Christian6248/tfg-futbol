@@ -21,9 +21,9 @@ export class AuthService {
   login(credenciales: any): Observable<any> {
     return this.http.post<any>(`${this.apiUrl}/login`, credenciales).pipe(
       tap(res => {
-        //si el login es exitoso, guardamos el ID del usuario en localStorage para futuras referencias
-        if (res && res.id){
-          localStorage.setItem('id_usuario', res.id);
+        // Apuntamos a res.datos e ingresamos a su .id
+        if (res && res.datos && res.datos.id) {
+          localStorage.setItem('id_usuario', res.datos.id);
         }
       })
     );
