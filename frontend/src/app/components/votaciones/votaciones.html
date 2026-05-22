@@ -1,23 +1,45 @@
 <div class="votaciones-container">
-    <h2>Puntuar Jugador</h2>
-    <p class="info-partido">Partido de Prueba (Participacion #{{ idParticipacion }})</p>
+    <h2>Puntuar Jugadores</h2>
+    <p class="info-partido">Evaluando los jugadores del partido #{{ idPartidoActivo }}</p>
 
-    <div *ngIf="idUsuario">
-        <div class="form-group">
-            <label for="selector-nota">Elige la nota del futbolista:</label>
-            <select id="slector-nota" [(ngModel)]="notaSeleccionada">
-                <option *ngFor="let nota of notasPosibles" [value]="nota">
-                    {{ nota }}
-                </option>
-            </select>
-        </div>
-
-        <button (click)="enviarVotacion()" class="btn-votar">
-            Guardar Voto
-        </button>
+    <div *ngIf="!idUsuario" class="msg-error">
+        Debes iniciar sesión para poder votar.
     </div>
 
-    <div *ngIf="mensajeServidor" [ngClass]="{'msg-ecito': !errorServidor, 'msg-error': errorServidor}" class="resultado">
+    <div *ngIf="idUsuario">
+
+        <div *ngIf="listaParticipaciones.length === 0" class="info-vacio">
+            Cargando alineaciones del partido...
+        </div>
+
+        <div class="lista-jugadores" *ngIf="listaParticipaciones.length > 0">
+
+            <div *ngFor="let part of listaParticipaciones" class="tarjeta-jugador">
+                <div class="datos-futbolista">
+                    <span class="nombre">{{ part.jugador?.nombre }}</span>
+                    <span class="posicion">({{ part.jugador?.posicion }})</span>
+                    <span class="titularidad" [ngClass]="part.titular ? 'titular' : 'suplente'">
+                        {{ part.titular ? 'Titular' : 'Suplente' }}
+                    </span>
+                </div>
+
+                <div class="accion-votar">
+                    <select [(ngModel)]="part.notaSeleccionada">
+                        <option *ngFor="let nota of notasPosibles" [value]="nota">
+                            {{ nota }}
+                        </option>
+                    </select>
+
+                    <button (click)="votarJugador(part)" class="btn-votar-individual">
+                        Votar
+                    </button>
+                </div>
+            </div>
+
+        </div>
+    </div>
+
+    <div *ngIf="mensajeServidor" [ngClass]="{'msg-exito': !errorServidor, 'msg-error': errorServidor}" class="resultado">
         {{ mensajeServidor }}
     </div>
 </div>

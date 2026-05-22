@@ -39,4 +39,37 @@ const enviarVotacion = async (req, res) => {
   }
 };
 
-module.exports = { enviarVotacion };
+const obtenerJugadoresPartido = async (req, res) => {
+  try {
+    const { id_partido } = req.params;
+    console.log(`-> Peticion recibida: GET /api/votaciones/partido/${id_partido}`);
+
+    const { data, error } = await supabase
+      .from('participacion')
+      .select(`
+        id_participacion,
+        id_partido,
+        id_jugador,
+        titular,
+        posicion_campo,
+        jugador (
+          id_jugador,
+          nombre,
+          posicion
+        )
+      `)
+      .eq('id_partido', id_partido);
+
+    if (error) throw error;
+
+    res.status(200).json({
+      exito: true,
+      datos: data
+    });
+  } catch (error) {
+    console.error(" Error al obtener jugadores del partido:", error.message);
+    res.status(500).json({ exito: false, mensaje: error.message});
+  }
+};
+
+module.exports = { enviarVotacion, obtenerJugadoresPartido };

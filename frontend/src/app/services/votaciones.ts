@@ -10,6 +10,11 @@ export class VotacionesService {
   private apiUrl = 'http://localhost:4000/api/votaciones';
   constructor(private http: HttpClient) {}
 
+  //obtener jugadores de un partido para mostrar en votaciones
+  obtenerJugadoresPartido(id_partido: number): Observable<any> {
+    return this.http.get<any>(`${this.apiUrl}/partido/${id_partido}`);
+  }
+
   //envia o actualiza la nota de un jugaodor
   guardarVoto(voto: {id_usuario: string; id_participacion: number; nota: number }): Observable<any> {
     return this.http.post<any>(this.apiUrl, voto);

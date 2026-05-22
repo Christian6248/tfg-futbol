@@ -9,5 +9,5 @@ export const routes: Routes = [
     //Rutas
     { path: 'registro', component: Registro },
     { path: 'login', component: Login },
-    { path: 'votaciones', component: Votaciones }
+    { path: 'votaciones/:idPartido', component: Votaciones }
 ];

@@ -1,0 +1,156 @@
+/* Contenedor principal de la pantalla */
+.votaciones-container {
+  max-width: 600px;
+  margin: 30px auto;
+  padding: 20px;
+  background-color: #ffffff;
+  border-radius: 12px;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+  font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+}
+
+/* Encabezados e información */
+h2 {
+  color: #1a1a1a;
+  margin-bottom: 5px;
+  font-weight: 700;
+  text-align: center;
+}
+
+.info-partido {
+  color: #666666;
+  font-size: 0.95rem;
+  text-align: center;
+  margin-bottom: 25px;
+}
+
+/* Contenedor de la lista de jugadores */
+.lista-jugadores {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+/* Tarjeta individual de cada futbolista */
+.tarjeta-jugador {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 18px;
+  background-color: #f8f9fa;
+  border-left: 5px solid #007bff; /* Detalle azul para el jugador */
+  border-radius: 8px;
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+}
+
+.tarjeta-jugador:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.04);
+}
+
+/* Datos del futbolista (Izquierda) */
+.datos-futbolista {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.nombre {
+  font-weight: 600;
+  color: #2c3e50;
+  font-size: 1.05rem;
+}
+
+.posicion {
+  font-size: 0.85rem;
+  color: #7f8c8d;
+  text-transform: uppercase;
+}
+
+/* Etiquetas de titularidad */
+.titularidad {
+  align-self: flex-start;
+  font-size: 0.75rem;
+  padding: 2px 8px;
+  border-radius: 20px;
+  font-weight: 600;
+}
+
+.titular {
+  background-color: #d4edda;
+  color: #155724;
+}
+
+.suplente {
+  background-color: #fff3cd;
+  color: #856404;
+}
+
+/* Zona de acción (Derecha: Selector + Botón) */
+.accion-votar {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* Estilo del selector de notas */
+.accion-votar select {
+  padding: 8px 12px;
+  border-radius: 6px;
+  border: 1px solid #cccccc;
+  background-color: #ffffff;
+  font-weight: 600;
+  color: #333333;
+  cursor: pointer;
+  outline: none;
+}
+
+.accion-votar select:focus {
+  border-color: #007bff;
+}
+
+/* Botón individual de votar */
+.btn-votar-individual {
+  padding: 8px 16px;
+  background-color: #007bff;
+  color: #ffffff;
+  border: none;
+  border-radius: 6px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+}
+
+.btn-votar-individual:hover {
+  background-color: #0056b3;
+}
+
+/* Mensajes de feedback (Éxito / Error) */
+.resultado {
+  margin-top: 15px;
+  padding: 12px;
+  border-radius: 6px;
+  text-align: center;
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+.msg-exito {
+  background-color: #d4edda;
+  color: #155724;
+  border: 1px solid #c3e6cb;
+}
+
+.msg-error {
+  background-color: #f8d7da;
+  color: #721c24;
+  border: 1px solid #f5c6cb;
+}
+
+.info-vacio {
+  text-align: center;
+  color: #999999;
+  font-style: italic;
+  padding: 20px;
+}
