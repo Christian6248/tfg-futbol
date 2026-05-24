@@ -34,8 +34,10 @@ export class Login {
         next: (res) => {
           this.errorServidor = false;
           this.mensajeServidor = 'Inicio de sesion correcto';
-
           console.log('ID del usuario guardado: ', this.authService.obtenerIdUsuario());
+          
+          // 🚀 ¡LA PIEZA QUE FALTA!: Redirigir al historial de partidos tras el éxito
+          this.router.navigate(['/partidos']); 
         },
         error: (err) => {
           this.errorServidor = true;

@@ -19,4 +19,8 @@ export class VotacionesService {
   guardarVoto(voto: {id_usuario: string; id_participacion: number; nota: number }): Observable<any> {
     return this.http.post<any>(this.apiUrl, voto);
   }
+
+  votarPartidoGlobal(datosVoto: {id_partido: number; id_usuario: string; nota_partido: number; nota_arbitro: number }): Observable<any> {
+    return this.http.post<any>(`${this.apiUrl}/partido`, datosVoto);  
+  }
 }

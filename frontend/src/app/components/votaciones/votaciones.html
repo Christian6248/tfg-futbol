@@ -1,4 +1,34 @@
 <div class="votaciones-container">
+   
+    <h1>Votaciones del Partido</h1>
+
+    <div class="votacion-global-card">
+        <h3>Valoración General del Encuentro</h3>
+        <p class="info-meta">Puntúa el rendimiento colectivo del equipo y la actuación arbitral</p>
+
+        <div class="selectores-inline">
+            <div class="control-voto">
+            <label for="nota-partido">Nota del Partido:</label>
+            <select id="nota-partido" [(ngModel)]="notaPartido">
+                <option *ngFor="let nota of notasPosibles" [value]="nota">{{ nota }}</option>
+            </select>
+            </div>
+
+            <div class="control-voto">
+            <label for="nota-arbitro">Nota del Árbitro:</label>
+            <select id="nota-arbitro" [(ngModel)]="notaArbitro">
+                <option *ngFor="let nota of notasPosibles" [value]="nota">{{ nota }}</option>
+            </select>
+            </div>
+        </div>
+
+        <button class="btn-guardar-global" (click)="guardarVotacionGlobal()">
+            Guardar Valoración Global
+        </button>
+    </div>
+   
+   
+   
     <h2>Puntuar Jugadores</h2>
     <p class="info-partido">Evaluando los jugadores del partido #{{ idPartidoActivo }}</p>
 

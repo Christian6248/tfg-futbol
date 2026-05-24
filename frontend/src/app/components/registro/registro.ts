@@ -2,6 +2,7 @@ import { Component } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { AuthService } from '../../services/auth';
 import { CommonModule } from '@angular/common';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-registro',
@@ -17,7 +18,8 @@ export class Registro {
 
   constructor(
     private fb: FormBuilder,
-    private authService: AuthService
+    private authService: AuthService,
+    private router: Router
   ) {
     //inicializamos el formulario con validaciones
     this.formRegistro = this.fb.group({
@@ -36,6 +38,7 @@ export class Registro {
           this.errorServidor = false;
           this.mensajeServidor = res.mensaje;
           this.formRegistro.reset(); //limpiamos el formulario
+          this.router.navigate(['/partidos']);
         },
         error: (err) => {
           this.errorServidor = true;

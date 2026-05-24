@@ -72,4 +72,48 @@ const obtenerJugadoresPartido = async (req, res) => {
   }
 };
 
-module.exports = { enviarVotacion, obtenerJugadoresPartido };
+const votarPartido = async (req, res) => {
+    try {
+        const { id_partido, id_usuario, nota_partido, nota_arbitro } = req.body;
+        console.log(`-> Petición recibida: POST /api/votaciones/partido para el partido ${id_partido}`);
+
+        // Validaciones básicas de los datos de entrada
+        if (!id_partido || !id_usuario) {
+            return res.status(400).json({
+                exito: false,
+                mensaje: "El ID del partido y el ID del usuario son obligatorios."
+            });
+        }
+
+        // Insertamos o actualizamos en la tabla 'votacion_partido'
+        const { data, error } = await supabase
+            .from('votacion_partido')
+            .upsert({
+                id_partido: id_partido,
+                id_usuario: id_usuario,
+                nota_partido: nota_partido, // Nota global del encuentro
+                nota_arbitro: nota_arbitro  // Nota de la actuación arbitral
+            }, { 
+                onConflict: 'id_partido, id_usuario' // Evita duplicados si el mismo usuario vota el mismo partido
+            })
+            .select();
+
+        if (error) throw error;
+
+        res.status(200).json({
+            exito: true,
+            mensaje: "¡Votación del partido registrada con éxito!",
+            datos: data
+        });
+
+    } catch (error) {
+        console.error("❌ Error al guardar la votación del partido:", error.message);
+        res.status(500).json({
+            exito: false,
+            mensaje: "Error interno al procesar la votación del partido",
+            detalle: error.message
+        });
+    }
+};
+
+module.exports = { enviarVotacion, obtenerJugadoresPartido, votarPartido };

@@ -6,5 +6,7 @@ const votacionController = require('../controllers/votacionController');
 router.post('/', votacionController.enviarVotacion);
 // Ruta GET para obtener jugadores de un partido
 router.get('/partido/:id_partido', votacionController.obtenerJugadoresPartido);
+// Ruta POST para votar por un partido
+router.post('/partido', votacionController.votarPartido);
 
 module.exports = router;

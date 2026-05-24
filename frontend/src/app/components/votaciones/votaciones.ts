@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute } from '@angular/router';
 import { AuthService } from '../../services/auth';
 import { VotacionesService } from '../../services/votaciones';
+import { Observable } from 'rxjs/internal/Observable';
 
 
 @Component({
@@ -22,6 +23,8 @@ export class Votaciones implements OnInit{
   mensajeServidor: string = '';
   errorServidor: boolean = false;
 
+  notaArbitro: number = 5; //nota de prueba para el arbitro
+  notaPartido: number = 5; //nota de prueba para el partido en general
   //array del 1 al 10 para mostrar en el select
   notasPosibles: number[] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 
@@ -95,5 +98,38 @@ export class Votaciones implements OnInit{
         this.mensajeServidor = err.error?.mensaje || 'Error al guardar el voto.';
       }
     });
+  }
+
+  guardarVotacionGlobal(): void {
+    const idUsuarioReal = this.auth.obtenerIdUsuario();
+      
+      if (!idUsuarioReal) {
+        this.errorServidor = true;
+        this.mensajeServidor = 'Debes iniciar sesion para poder votar.';
+        return;
+      }
+
+      const datosGlobales = {
+        id_partido: this.idPartidoActivo,
+        id_usuario: idUsuarioReal,
+        nota_partido: Number(this.notaPartido),
+        nota_arbitro: Number(this.notaArbitro)
+      };
+
+      //llamamos al servicio
+      this.votacionesService.votarPartidoGlobal(datosGlobales).subscribe({
+        next: (res: any) => {
+          if (res.exito) {
+            this.errorServidor = false;
+            this.mensajeServidor = 'Notas del partido y arbitro guardadas correctamente.';
+            console.log('Votacion del partido guardada con éxito');
+          }
+        },
+        error: (err: any) => {
+          this.errorServidor = true;
+          this.mensajeServidor = err.error?.mensaje || 'Error al guardar la votacion';
+        }
+      })
+    
   }
 }
