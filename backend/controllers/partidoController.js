@@ -9,6 +9,7 @@ const obtenerPartidos = async (req, res) => {
         const {data: partidos, error } = await supabase
             .from('partido')
             .select('*')
+            .order('jornada', { ascending: true })
             .order('fecha', { ascending: true });
 
         if (error) throw error;

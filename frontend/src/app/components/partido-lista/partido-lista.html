@@ -1,0 +1,57 @@
+<div class="partidos-container">
+  <h2>Historial de Partidos</h2>
+  <p class="subtitulo">Selecciona un partido para puntuar a los jugadores</p>
+
+  <div class="filtro-jornada-container">
+    <label for="selector-jornada">Filtrar por Jornada:</label>
+    <select id="selector-jornada" 
+            [(ngModel)]="jornadaSeleccionada" 
+            (change)="filtrarPartidosPorJornada()">
+      <option *ngFor="let jor of jornadasPosibles" [value]="jor">
+        Jornada {{ jor }}
+      </option>
+    </select>
+  </div>
+
+  <div *ngIf="errorServidor" class="msg-error">
+    {{ mensajeServidor }}
+  </div>
+
+  <div *ngIf="listaPartidosFiltrada.length === 0 && !errorServidor" class="info-vacio">
+    No hay partidos registrados para la Jornada {{ jornadaSeleccionada }}...
+  </div>
+
+  <div class="lista-partidos" *ngIf="listaPartidosFiltrada.length > 0">
+    
+    <div *ngFor="let partido of listaPartidosFiltrada" 
+         class="tarjeta-partido" 
+         (click)="irAVotaciones(partido.id_partido)">
+      
+      <div class="info-meta">
+        <span class="fecha">{{ partido.fecha | date:'dd/MM/yyyy' }}</span>
+        <span class="jornada-tag">Jornada {{ partido.jornada }}</span>
+      </div>
+
+      <div class="marcador-bloque">
+        <div class="equipo-bloque">
+          <span class="equipo-nombre">Rival (Local)</span>
+        </div>
+
+        <div class="resultado-bloque">
+          <span class="goles">{{ partido.goles_local }}</span>
+          <span class="separador">-</span>
+          <span class="goles">{{ partido.goles_visitante }}</span>
+        </div>
+
+        <div class="equipo-bloque">
+          <span class="equipo-nombre">Rival (Visitante)</span>
+        </div>
+      </div>
+
+      <div class="accion-info">
+        <span class="btn-enlace">Haga clic para votar →</span>
+      </div>
+    </div>
+
+  </div>
+</div>

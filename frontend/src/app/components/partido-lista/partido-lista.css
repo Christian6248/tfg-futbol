@@ -1,0 +1,162 @@
+.partidos-container {
+  max-width: 650px;
+  margin: 30px auto;
+  padding: 20px;
+  font-family: 'Segoe UI', Roboto, sans-serif;
+}
+
+h2 {
+  text-align: center;
+  color: #1a1a1a;
+  margin-bottom: 5px;
+  font-weight: 700;
+}
+
+.subtitulo {
+  text-align: center;
+  color: #7f8c8d;
+  margin-bottom: 30px;
+  font-size: 0.95rem;
+}
+
+.lista-partidos {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+/* Tarjeta interactiva del partido */
+.tarjeta-partido {
+  background-color: #ffffff;
+  border-radius: 10px;
+  padding: 16px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+  cursor: pointer;
+  border: 1px solid #eef2f3;
+  transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.tarjeta-partido:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.08);
+  border-color: #007bff;
+}
+
+/* Fila superior con fecha e ID */
+.info-meta {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.8rem;
+  color: #95a5a6;
+  margin-bottom: 12px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+/* Bloque central del marcador */
+.marcador-bloque {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 10px 0;
+}
+
+.equipo-bloque {
+  flex: 1;
+  font-weight: 600;
+  color: #2c3e50;
+  font-size: 1.05rem;
+}
+
+.equipo-bloque:last-child {
+  text-align: right;
+}
+
+/* Bloque de los goles del marcador */
+.resultado-bloque {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background-color: #f1f2f6;
+  padding: 6px 16px;
+  border-radius: 6px;
+  font-weight: 700;
+  font-size: 1.2rem;
+  color: #2f3542;
+}
+
+.separador {
+  color: #a4b0be;
+}
+
+/* Indicador inferior de acción */
+.accion-info {
+  text-align: center;
+  margin-top: 12px;
+  border-top: 1px dashed #f1f2f6;
+  padding-top: 8px;
+}
+
+.btn-enlace {
+  font-size: 0.85rem;
+  color: #007bff;
+  font-weight: 600;
+}
+
+/* Mensajes de estado */
+.msg-error {
+  background-color: #ffe0e6;
+  color: #c0392b;
+  padding: 12px;
+  border-radius: 6px;
+  text-align: center;
+  margin-bottom: 20px;
+}
+
+.info-vacio {
+  text-align: center;
+  color: #bdc3c7;
+  font-style: italic;
+  padding: 40px;
+}
+
+/* Estilos para el filtro de jornadas */
+.filtro-jornada-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 25px;
+  background-color: #f8f9fa;
+  padding: 12px;
+  border-radius: 8px;
+  border: 1px solid #eef2f3;
+}
+
+.filtro-jornada-container label {
+  font-weight: 600;
+  color: #2c3e50;
+}
+
+.filtro-jornada-container select {
+  padding: 8px 16px;
+  border-radius: 6px;
+  border: 1px solid #cccccc;
+  background-color: #ffffff;
+  font-weight: 600;
+  color: #333333;
+  cursor: pointer;
+  outline: none;
+}
+
+.filtro-jornada-container select:focus {
+  border-color: #007bff;
+}
+
+.jornada-tag {
+  background-color: #e3f2fd;
+  color: #0d47a1;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-weight: 600;
+}

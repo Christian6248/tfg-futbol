@@ -45,6 +45,10 @@ async function sincronizarPartidos() {
             const estadoNumerico = diccionarioEstados[codigoEstadoApi] !== undefined 
                                     ? diccionarioEstados[codigoEstadoApi] 
                                     : 99;
+            
+            const rondaTexto = item.league.round; // Ej: "Regular Season - 14"
+            const coincidencia = rondaTexto.match(/\d+/); // Busca el primer grupo de números
+            const numeroJornada = coincidencia ? parseInt(coincidencia[0], 10) : 0;
                                     
             return {
                 id_partido: item.fixture.id,
@@ -54,7 +58,8 @@ async function sincronizarPartidos() {
                 goles_visitante: item.goals.away,
                 id_equipo_local: item.teams.home.id,
                 id_equipo_visitante: item.teams.away.id,
-                id_arbitro: idDelArbitro
+                id_arbitro: idDelArbitro,
+                jornada: numeroJornada
             };
         });
 
