@@ -1,4 +1,5 @@
 const supabase = require('../config/supabaseClient');
+const { sincronizarEventosPartido } = require('../services/eventoService');
 
 //Obtener el ranking de maximos goleadores
 const getRankingGoleadores = async (req, res) => {
@@ -22,7 +23,7 @@ const getRankingGoleadores = async (req, res) => {
             const conteoGoleadores = {};
 
             data.forEach(evento => {
-                const id = evento.idjugador;
+                const id = evento.id_jugador;
                 const nombreJugador = evento.jugador?.nombre || 'Jugador Desconocido';
                 const posicionJugador = evento.jugador?.posicion || '-';
 
@@ -124,7 +125,29 @@ const getRankingTarjetas = async (req, res) => {
     }
 };
 
+// Disparar la sincronización externa desde la API
+const sincronizarGolesYTarjetasExt = async (req, res) => {
+    try {
+        const { idPartido } = req.params; // Pasamos el ID del partido por la URL
+        
+        if (!idPartido) {
+            return res.status(400).json({ exito: false, mensaje: "El ID del partido es obligatorio." });
+        }
+
+        const resultado = await sincronizarEventosPartido(parseInt(idPartido));
+        
+        res.status(200).json(resultado);
+    } catch (error) {
+        res.status(500).json({
+            exito: false,
+            mensaje: "Error al sincronizar datos con el proveedor externo",
+            detalle: error.message
+        });
+    }
+};
+
 module.exports = {
     getRankingGoleadores,
-    getRankingTarjetas
+    getRankingTarjetas,
+    sincronizarGolesYTarjetasExt
 };

@@ -4,6 +4,7 @@ const {sincronizarJugadores} = require('./services/jugadorService');
 const {sincronizarArbitros} = require('./services/arbitroService');
 const {sincronizarPartidos} = require('./services/partidoService');
 const {sincronizarParticipaciones} = require('./services/participacionService');
+const { sincronizarEventos } = require('./services/eventoService');
 
 async function iniciarApp() {
     console.log("Iniciando aplicación...");
@@ -14,7 +15,8 @@ async function iniciarApp() {
     //await sincronizarJugadores();
     //await sincronizarArbitros();
     //await sincronizarPartidos();
-    await sincronizarParticipaciones();
+    //await sincronizarParticipaciones();
+    await sincronizarEventos();
 
     console.log("Aplicación iniciada correctamente.");
 }
