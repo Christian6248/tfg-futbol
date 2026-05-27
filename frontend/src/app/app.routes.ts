@@ -3,6 +3,7 @@ import { Registro } from './components/registro/registro';
 import { Login } from './components/login/login';
 import { Votaciones } from './components/votaciones/votaciones';
 import { PartidoLista } from './components/partido-lista/partido-lista';
+import { Ranking } from './components/ranking/ranking';
 
 export const routes: Routes = [
     // Redirige a login por defecto
@@ -12,4 +13,5 @@ export const routes: Routes = [
     { path: 'login', component: Login },
     { path: 'votaciones/:idPartido', component: Votaciones },
     { path: 'partidos', component: PartidoLista },
+    { path: 'ranking', component: Ranking }
 ];

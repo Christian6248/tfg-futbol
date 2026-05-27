@@ -15,6 +15,7 @@ const equipoRoutes = require('./routes/equipoRoutes');
 const jugadorRoutes = require('./routes/jugadorRoutes');
 const authRoutes = require('./routes/authRoutes');
 const votacionRoutes = require('./routes/votacionRoutes');
+const estadisticasRoutes = require('./routes/estadisticasRoutes');
 
 // Usamos las rutas de partidos. Todas las rutas definidas en partidoRoutes.js estarán bajo el prefijo /api/partidos
 app.use('/api/partidos', partidoRoutes);
@@ -26,8 +27,8 @@ app.use(cors({
     origin: 'http://localhost:4200', // Cambia esto al dominio de tu frontend en producción
     credentials: true
 }));
-
 app.use(express.json());
+app.use('/api/estadisticas', estadisticasRoutes);
 
 //Ruta base de prueba 
 app.get('/', (req, res) =>{
