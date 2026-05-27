@@ -54,6 +54,77 @@ const getRankingGoleadores = async (req, res) => {
     }
 };
 
+// Obtener el ranking de jugadores con más tarjetas
+const getRankingTarjetas = async (req, res) => {
+    try {
+        console.log("-> Petición recibida: GET /api/estadisticas/tarjetas");
+
+        // Traemos todos los eventos que sean de tipo TARJETA_AMARILLA o TARJETA_ROJA
+        const { data, error } = await supabase
+            .from('evento_partido')
+            .select(`
+                id_jugador,
+                tipo_evento,
+                jugador:id_jugador (
+                    nombre,
+                    posicion
+                )
+            `)
+            .in('tipo_evento', ['TARJETA_AMARILLA', 'TARJETA_ROJA']);
+
+        if (error) throw error;
+
+        const conteoTarjetas = {};
+
+        // Agrupamos y contamos por jugador
+        data.forEach(evento => {
+            const id = evento.id_jugador;
+            const nombreJugador = evento.jugador?.nombre || 'Jugador Desconocido';
+            const posicionJugador = evento.jugador?.posicion || '-';
+            const tipo = evento.tipo_evento;
+
+            // Si el jugador no está en el mapa, lo inicializamos
+            if (!conteoTarjetas[id]) {
+                conteoTarjetas[id] = {
+                    id_jugador: id,
+                    nombre: nombreJugador,
+                    posicion: posicionJugador,
+                    amarillas: 0,
+                    rojas: 0,
+                    puntos_penalizacion: 0 // Para poder ordenar el ranking con criterio
+                };
+            }
+
+            // Sumamos según el tipo de tarjeta
+            if (tipo === 'TARJETA_AMARILLA') {
+                conteoTarjetas[id].amarillas += 1;
+                conteoTarjetas[id].puntos_penalizacion += 1; // 1 punto por amarilla
+            } else if (tipo === 'TARJETA_ROJA') {
+                conteoTarjetas[id].rojas += 1;
+                conteoTarjetas[id].puntos_penalizacion += 3; // 3 puntos por roja (directa o doble)
+            }
+        });
+
+        // Convertimos a array y ordenamos de MÁS puntos de penalización a MENOS
+        const rankingTarjetas = Object.values(conteoTarjetas)
+            .sort((a, b) => b.puntos_penalizacion - a.puntos_penalizacion);
+
+        res.status(200).json({
+            exito: true,
+            datos: rankingTarjetas
+        });
+
+    } catch (error) {
+        console.error("❌ Error al obtener el ranking de tarjetas:", error.message);
+        res.status(500).json({
+            exito: false,
+            mensaje: "Error interno al calcular el ranking de tarjetas.",
+            detalle: error.message
+        });
+    }
+};
+
 module.exports = {
-    getRankingGoleadores
+    getRankingGoleadores,
+    getRankingTarjetas
 };

@@ -13,4 +13,8 @@ export class Estadisticas {
   obtenerRankingGoleadores(): Observable<any> {
     return this.http.get<any>(`${this.apiUrl}/goleadores`);
   }
+
+  obtenerRankingTarjetas(): Observable<any> {
+    return this.http.get<any>(`${this.apiUrl}/tarjetas`);
+  }
 }
