@@ -1,7 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { ActivatedRoute } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import { AuthService } from '../../services/auth';
 import { VotacionesService } from '../../services/votaciones';
 import { Observable } from 'rxjs/internal/Observable';
@@ -16,7 +16,7 @@ import { Observable } from 'rxjs/internal/Observable';
 })
 export class Votaciones implements OnInit{
   idUsuario: string | null = null;
-  idPartidoActivo: number = 0; //ID de partido de prueba, en una app real esto se seleccionaria dinamicamente
+  idPartidoActivo: number = 0; 
   listaParticipaciones: any[] = []; //aqui se guardarian las participaciones del partido para mostrar en el select
   notaSeleccionada: number = 5;//nota de prueba
 
@@ -25,13 +25,13 @@ export class Votaciones implements OnInit{
 
   notaArbitro: number = 5; //nota de prueba para el arbitro
   notaPartido: number = 5; //nota de prueba para el partido en general
-  //array del 1 al 10 para mostrar en el select
   notasPosibles: number[] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 
   constructor(
     private auth: AuthService,
     private votacionesService: VotacionesService,
-    private route: ActivatedRoute
+    private route: ActivatedRoute,
+    private router: Router
   ) {}
 
   ngOnInit(): void {
@@ -130,6 +130,63 @@ export class Votaciones implements OnInit{
           this.mensajeServidor = err.error?.mensaje || 'Error al guardar la votacion';
         }
       })
-    
   }
+
+  guardarTodoElFormulario(): void {
+    if (!this.idUsuario) return;
+
+    // Mapeamos los votos de los jugadores asegurando que todo sea numérico
+    const arrayVotosJugadores = this.listaParticipaciones.map(part => ({
+      id_participacion: Number(part.id_participacion),
+      nota: Number(part.notaSeleccionada)
+    }));
+
+    const payloadJugadores = {
+      id_usuario: this.idUsuario,
+      votos: arrayVotosJugadores
+    };
+
+    // Preparamos los datos del partido con el nombre exacto que espera el servicio
+    const datosVoto = {
+      id_partido: Number(this.idPartidoActivo),
+      id_usuario: this.idUsuario,
+      nota_partido: Number(this.notaPartido),
+      nota_arbitro: Number(this.notaArbitro)
+    };
+
+    this.mensajeServidor = 'Guardando tus valoraciones...';
+    this.errorServidor = false;
+
+    console.log('🚀 1. Enviando votos masivos de jugadores:', payloadJugadores);
+
+    // Primer envío: Votos de la plantilla
+    this.votacionesService.guardarVotosMasivos(payloadJugadores).subscribe({
+      next: (resMasivo) => {
+        console.log('✅ 2. Votos masivos guardados correctamente:', resMasivo);
+        
+        console.log('🚀 3. Enviando valoración global del encuentro:', datosVoto);
+        
+        // Segundo envío: Notas del encuentro y árbitro
+        this.votacionesService.votarPartidoGlobal(datosVoto).subscribe({
+          next: (resGlobal) => {
+            console.log('✅ 4. Votación global guardada correctamente:', resGlobal);
+            this.errorServidor = false;
+            this.mensajeServidor = '¡Evaluación del partido completa guardada con éxito! 🎉';
+            
+          },
+          error: (errGlobal) => {
+            console.error('❌ Error crítico en el endpoint GLOBAL:', errGlobal);
+            this.errorServidor = true;
+            this.mensajeServidor = errGlobal.error?.mensaje || 'Error al guardar la valoración del partido y árbitro.';
+          }
+        });
+      },
+      error: (errMasivo) => {
+        console.error('❌ Error crítico en el endpoint MASIVO de jugadores:', errMasivo);
+        this.errorServidor = true;
+        this.mensajeServidor = errMasivo.error?.mensaje || 'Error al procesar las notas de los jugadores.';
+      }
+    });
+  }
+
 }

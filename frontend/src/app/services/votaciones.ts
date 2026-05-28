@@ -20,7 +20,13 @@ export class VotacionesService {
     return this.http.post<any>(this.apiUrl, voto);
   }
 
+  //envia la votacion del partido y del arbitro
   votarPartidoGlobal(datosVoto: {id_partido: number; id_usuario: string; nota_partido: number; nota_arbitro: number }): Observable<any> {
     return this.http.post<any>(`${this.apiUrl}/partido`, datosVoto);  
+  }
+
+  //guarda todos los votos de los jugadores
+  guardarVotosMasivos(datos: any): Observable<any> {
+    return this.http.post<any>(`${this.apiUrl}/jugadores/masiva`, datos);
   }
 }

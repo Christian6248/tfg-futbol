@@ -1,13 +1,13 @@
 import { TestBed } from '@angular/core/testing';
 
-import { Votaciones } from './votaciones';
+import { VotacionesService } from './votaciones';
 
 describe('Votaciones', () => {
-  let service: Votaciones;
+  let service: VotacionesService;
 
   beforeEach(() => {
     TestBed.configureTestingModule({});
-    service = TestBed.inject(Votaciones);
+    service = TestBed.inject(VotacionesService);
   });
 
   it('should be created', () => {

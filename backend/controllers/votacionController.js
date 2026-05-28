@@ -39,6 +39,49 @@ const enviarVotacion = async (req, res) => {
   }
 };
 
+const enviarVotacionesMasivas = async (req, res) => {
+  try {
+    const { id_usuario, votos } = req.body; 
+    console.log(`-> Petición recibida: POST /api/votaciones/masiva del usuario ${id_usuario}`);
+
+    if (!id_usuario || !votos || votos.length === 0) {
+      return res.status(400).json({ exito: false, mensaje: "Datos de votación insuficientes o vacíos." });
+    }
+
+    const filasAInsertar = [];
+    for (const v of votos) {
+      const notaNum = parseFloat(v.nota);
+      if (notaNum < 1 || notaNum > 10) {
+        return res.status(400).json({ exito: false, mensaje: "Todas las puntuaciones deben estar entre 1 y 10." });
+      }
+      filasAInsertar.push({
+        id_usuario,
+        id_participacion: v.id_participacion,
+        nota: notaNum
+      });
+    }
+
+    // Insertamos o actualizamos en bloque masivo
+    const { data, error } = await supabase
+      .from('votacion_jugador')
+      .upsert(filasAInsertar, { onConflict: 'id_usuario, id_participacion' })
+      .select();
+
+    if (error) throw error;
+
+    res.status(200).json({
+      exito: true,
+      mensaje: "¡Todas las votaciones de los jugadores se han guardado con éxito!",
+      datos: data
+    });
+
+  } catch (error) {
+    console.error("❌ Error al guardar votación masiva de jugadores:", error.message);
+    res.status(500).json({ exito: false, mensaje: error.message });
+  }
+};
+
+
 const obtenerJugadoresPartido = async (req, res) => {
   try {
     const { id_partido } = req.params;
@@ -116,4 +159,9 @@ const votarPartido = async (req, res) => {
     }
 };
 
-module.exports = { enviarVotacion, obtenerJugadoresPartido, votarPartido };
+module.exports = { 
+  enviarVotacion, 
+  enviarVotacionesMasivas,
+  obtenerJugadoresPartido, 
+  votarPartido
+};
