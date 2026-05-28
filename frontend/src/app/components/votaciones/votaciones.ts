@@ -37,11 +37,7 @@ export class Votaciones implements OnInit{
   ngOnInit(): void {
     // Obtenemos el ID del usuario
     this.idUsuario = this.auth.obtenerIdUsuario();
-    if (!this.idUsuario) {
-      this.mensajeServidor = 'No se ha encontrado el ID del usuario. Por favor, inicia sesión.';
-      this.errorServidor = true;
-      return;
-    }
+    
 
     // Capturamos el idPartido de la URL de forma limpia y lo pasamos a número
     const idParam = this.route.snapshot.paramMap.get('idPartido');
@@ -189,4 +185,7 @@ export class Votaciones implements OnInit{
     });
   }
 
+  irAlLogin(): void {
+    this.router.navigate(['/login']);
+  }
 }

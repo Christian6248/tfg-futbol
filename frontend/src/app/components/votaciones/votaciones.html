@@ -8,61 +8,62 @@
 
     <div class="votacion-global-card">
         <h3>Valoración General del Encuentro</h3>
-        <p class="info-meta">Puntúa el rendimiento colectivo del equipo y la actuación arbitral</p>
+        <p class="info-meta">Rendimiento colectivo del equipo y actuación arbitral</p>
 
         <div class="selectores-inline">
             <div class="control-voto">
                 <label for="nota-partido">Nota del Partido:</label>
-                <select id="nota-partido" [(ngModel)]="notaPartido">
+                <select id="nota-partido" [(ngModel)]="notaPartido" *ngIf="idUsuario">
                     <option *ngFor="let nota of notasPosibles" [value]="nota">{{ nota }}</option>
                 </select>
+                <span class="nota-invitado-badge" *ngIf="!idUsuario"> {{ notaPartido }}</span>
             </div>
 
             <div class="control-voto">
                 <label for="nota-arbitro">Nota del Árbitro:</label>
-                <select id="nota-arbitro" [(ngModel)]="notaArbitro">
+                <select id="nota-arbitro" [(ngModel)]="notaArbitro" *ngIf="idUsuario">
                     <option *ngFor="let nota of notasPosibles" [value]="nota">{{ nota }}</option>
                 </select>
+                <span class="nota-invitado-badge" *ngIf="!idUsuario"> {{ notaArbitro }}</span>
             </div>
         </div>
     </div>
    
     <h2>Puntuar Jugadores</h2>
-    <p class="info-partido">Evaluando los jugadores del partido #{{ idPartidoActivo }}</p>
+    <p class="info-partido">Jugadores del partido #{{ idPartidoActivo }}</p>
 
-    <div *ngIf="!idUsuario" class="msg-error resultado">
-        Debes iniciar sesión para poder votar.
+    <div *ngIf="listaParticipaciones.length === 0" class="info-vacio">
+        Cargando alineaciones del partido...
     </div>
 
-    <div *ngIf="idUsuario">
-        <div *ngIf="listaParticipaciones.length === 0" class="info-vacio">
-            Cargando alineaciones del partido...
-        </div>
+    <div class="lista-jugadores" *ngIf="listaParticipaciones.length > 0">
+        <div *ngFor="let part of listaParticipaciones" class="tarjeta-jugador">
+            <div class="datos-futbolista">
+                <span class="nombre">{{ part.jugador?.nombre }}</span>
+                <span class="posicion">({{ part.jugador?.posicion }})</span>
+                <span class="titularidad" [ngClass]="part.titular ? 'titular' : 'suplente'">
+                    {{ part.titular ? 'Titular' : 'Suplente' }}
+                </span>
+            </div>
 
-        <div class="lista-jugadores" *ngIf="listaParticipaciones.length > 0">
-            <div *ngFor="let part of listaParticipaciones" class="tarjeta-jugador">
-                <div class="datos-futbolista">
-                    <span class="nombre">{{ part.jugador?.nombre }}</span>
-                    <span class="posicion">({{ part.jugador?.posicion }})</span>
-                    <span class="titularidad" [ngClass]="part.titular ? 'titular' : 'suplente'">
-                        {{ part.titular ? 'Titular' : 'Suplente' }}
-                    </span>
-                </div>
-
-                <div class="accion-votar">
-                    <select [(ngModel)]="part.notaSeleccionada">
-                        <option *ngFor="let nota of notasPosibles" [value]="nota">
-                            {{ nota }}
-                        </option>
-                    </select>
-                </div>
+            <div class="accion-votar">
+                <select [(ngModel)]="part.notaSeleccionada" *ngIf="idUsuario">
+                    <option *ngFor="let nota of notasPosibles" [value]="nota">{{ nota }}</option>
+                </select>
+                <span class="nota-bloqueada" *ngIf="!idUsuario">
+                    {{ part.notaSeleccionada }}
+                </span>
             </div>
         </div>
     </div>
 
-    <div class="floating-submit-container" *ngIf="idUsuario && listaParticipaciones.length > 0">
-        <button class="btn-guardar-todo" (click)="guardarTodoElFormulario()">
-            💾 Guardar Toda la Votación
+    <div class="floating-submit-container" *ngIf="listaParticipaciones.length > 0">
+        <button class="btn-guardar-todo" (click)="guardarTodoElFormulario()" *ngIf="idUsuario">
+            Guardar Toda la Votación
         </button>
+
+        <button class="btn-login-cta" (click)="irAlLogin()" *ngIf="!idUsuario">
+             Inicia sesión para poder votar
+        </button>   
     </div>
 </div>
