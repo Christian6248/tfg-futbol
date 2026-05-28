@@ -1,8 +1,44 @@
-<div class="ranking-container">
-  <h2>Mi Perfil de Usuario</h2>
-  <p class="subtitulo">Gestiona tus datos de cuenta y revisa tu actividad de votaciones.</p>
+<div class="perfil-container">
+    <h1>Mi Perfil</h1>
 
-  <div class="sin-datos-msg" style="margin-top: 40px;">
-     Sección en desarrollo. 
-  </div>
+    <div *ngIf="idUsuario" class="tarjeta-perfil-activa">
+        <div class="avatar-gran-placeholder">
+            {{ nombreUsuario.charAt(0).toUpperCase() }}
+        </div>
+        
+        <div class="user-info-block">
+            <h3>¡Hola, {{ nombreUsuario }}!</h3>
+            <p class="user-badge-rol">⚽ Miembro de la Comunidad</p>
+            <p class="user-subtext" *ngIf="emailUsuario">{{ emailUsuario }}</p>
+        </div>
+
+        <hr class="divisor-perfil">
+
+        <div class="stats-grid-perfil">
+            <div class="stat-box">
+                <span class="stat-num">📊</span>
+                <span class="stat-label">Comunidad Activa</span>
+            </div>
+            <div class="stat-box">
+                <span class="stat-num">⭐</span>
+                <span class="stat-label">Puntuar Partidos</span>
+            </div>
+        </div>
+
+        <button class="btn-cerrar-sesion" (click)="cerrarSesion()">
+            Cerrar Sesión Segura
+        </button>
+    </div>
+
+    <div *ngIf="!idUsuario" class="tarjeta-perfil-invitado">
+        <div class="lock-icon-container">
+            🔒
+        </div>
+        <h3>Modo Invitado Activo</h3>
+        <p class="invitado-p">Inicia sesión o crea una cuenta para poder guardar tus puntuaciones de los partidos, valorar a los árbitros y acceder a los rankings globales de la comunidad.</p>
+        
+        <button class="btn-perfil-login" (click)="irAlLogin()">
+            Iniciar Sesión / Registrarse
+        </button>
+    </div>
 </div>
