@@ -11,6 +11,12 @@
     </button>
     <button 
       class="tab-btn" 
+      [class.active]="pestanaActiva === 'asistencias'" 
+      (click)="cambiarPestana('asistencias')">
+      👟 Máximos Asistentes
+    </button>
+    <button 
+      class="tab-btn" 
       [class.active]="pestanaActiva === 'tarjetas'" 
       (click)="cambiarPestana('tarjetas')">
       🟨 Tabla de Tarjetas
@@ -44,6 +50,32 @@
     </div>
     <ng-template #sinDatosGoles>
       <p class="sin-datos-msg">Aún no hay goles registrados.</p>
+    </ng-template>
+  </div>
+
+  <div class="tabla-responsiva" *ngIf="pestanaActiva === 'asistencias'">
+    <div *ngIf="listadoAsistencias.length > 0; else sinDatosAsistencias">
+      <table class="tabla-ranking">
+        <thead>
+          <tr>
+            <th>Pos</th>
+            <th>Jugador</th>
+            <th>Posición</th>
+            <th class="text-center">Asistencias</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let jugador of listadoAsistencias; let i = index">
+            <td class="posicion-celda"><strong>#{{ i + 1 }}</strong></td>
+            <td><span class="nombre-jugador">{{ jugador.nombre }}</span></td>
+            <td><span class="badge-posicion">{{ jugador.posicion }}</span></td>
+            <td class="text-center asistencias-celda">👟 {{ jugador.asistencias }}</td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <ng-template #sinDatosAsistencias>
+      <p class="sin-datos-msg">Aún no hay asistencias registradas.</p>
     </ng-template>
   </div>
 

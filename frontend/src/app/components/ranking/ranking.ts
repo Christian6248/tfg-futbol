@@ -12,7 +12,8 @@ import { Estadisticas } from '../../services/estadisticas';
 export class Ranking {
   listadoGoleadores: any[] = [];
   listadoTarjetas: any[] = [];
-  pestanaActiva: 'goleadores' | 'tarjetas' = 'goleadores'; // Pestaña por defecto
+  listadoAsistencias: any[] = [];
+  pestanaActiva: 'goleadores' | 'tarjetas' | 'asistencias' = 'goleadores'; // Pestaña por defecto
   mensajeError: string = '';
 
   constructor(private estadisticasService: Estadisticas) {}
@@ -22,7 +23,7 @@ export class Ranking {
   }
 
   cargarEstadisticas(): void {
-    // 1. Cargamos Goleadores
+    // Cargamos Goleadores
     this.estadisticasService.obtenerRankingGoleadores().subscribe({
       next: (res) => {
         if (res.exito) this.listadoGoleadores = res.datos;
@@ -30,16 +31,24 @@ export class Ranking {
       error: (err) => this.manejarError(err)
     });
 
-    // 2. Cargamos Tarjetas
+    // Cargamos Tarjetas
     this.estadisticasService.obtenerRankingTarjetas().subscribe({
       next: (res) => {
         if (res.exito) this.listadoTarjetas = res.datos;
       },
       error: (err) => this.manejarError(err)
     });
+
+    // Cargamos Asistencias
+    this.estadisticasService.obtenerRankingAsistencias().subscribe({
+      next: (res) => {
+        if (res.exito) this.listadoAsistencias = res.datos;
+      },
+      error: (err) => this.manejarError(err)
+    });
   }
 
-  cambiarPestana(pestana: 'goleadores' | 'tarjetas'): void {
+  cambiarPestana(pestana: 'goleadores' | 'tarjetas' | 'asistencias'): void {
     this.pestanaActiva = pestana;
   }
 

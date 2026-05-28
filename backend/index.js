@@ -15,8 +15,8 @@ async function iniciarApp() {
     //await sincronizarJugadores();
     //await sincronizarArbitros();
     //await sincronizarPartidos();
-    //await sincronizarParticipaciones();
-    await sincronizarEventos();
+    await sincronizarParticipaciones();
+    //await sincronizarEventos();
 
     console.log("Aplicación iniciada correctamente.");
 }

@@ -154,3 +154,9 @@ h2 {
   color: #a0aec0;
   margin: 0;
 }
+
+.asistencias-celda {
+  font-weight: 700;
+  color: #2b6cb0;
+  font-size: 1.05rem;
+}

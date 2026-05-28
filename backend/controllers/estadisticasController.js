@@ -146,8 +146,63 @@ const sincronizarGolesYTarjetasExt = async (req, res) => {
     }
 };
 
+const getRankingAsistencias = async (req, res) => {
+    try {
+        console.log("-> Peticion recibida: GET /api/estadisticas/asistencias");
+
+        //Hacemos la consulta a la tabla filtrando por asistencias
+        const { data, error } = await supabase
+            .from('evento_partido')
+            .select(`
+                id_jugador,
+                jugador: id_jugador (
+                    nombre,
+                    posicion
+                )
+            `)
+            .eq('tipo_evento', 'ASISTENCIA');
+
+        if (error) throw error;
+
+        const conteoAsistentes = {};
+
+        data.forEach(evento => {
+            const id = evento.id_jugador;
+            const nombreJugador = evento.jugador?.nombre || 'Jugador Desconocido';
+            const posicionJugador = evento.jugador?.posicion || '-';
+
+            if (!conteoAsistentes[id]) {
+                conteoAsistentes[id] = {
+                    id_jugador: id,
+                    nombre: nombreJugador,
+                    posicion: posicionJugador,
+                    asistencias: 0
+                };
+            }
+            conteoAsistentes[id].asistencias += 1;
+        });
+
+        //ordenamos de mayor a menor por asistencias
+        const rankingOrdenado = Object.values(conteoAsistentes)
+            .sort((a, b) => b.asistencias -a.asistencias);
+
+        res.status(200).json({
+            exito: true,
+            datos:rankingOrdenado
+        });
+    } catch (error) {
+        console.error("Error al obtener el ranking de asistencias:", error.message);
+        res.status(500).json({
+            exito: false,
+            mensaje: "Error interno del servidor al calcular las asistencias.",
+            detalle: error.message
+        });
+    }
+};
+
 module.exports = {
     getRankingGoleadores,
     getRankingTarjetas,
-    sincronizarGolesYTarjetasExt
+    sincronizarGolesYTarjetasExt,
+    getRankingAsistencias
 };
