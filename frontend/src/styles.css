@@ -1,1 +1,204 @@
-/* You can add global styles to this file, and also import other style files */
+/* VARIABLES GLOBALES Y PALETA DE COLORES*/
+:root {
+  --color-primario: #2b6cb0;
+  --color-primario-light: #ebf8ff;
+  --color-secundario: #2f855a;
+  --color-secundario-light: #d4edda;
+  --color-neutro: #4a5568;
+  --color-neutro-light: #f7fafc;
+  --color-alerta-roja: #e53e3e; 
+  --color-alerta-roja-light: #fff5f5; 
+  
+  --shadow-suave: 0 4px 12px rgba(0, 0, 0, 0.05);
+  --fuente-pwa: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+}
+
+/* RESETS Y COMPONENTES REUTILIZABLES DE LA APP*/
+body {
+  font-family: var(--fuente-pwa);
+  background-color: #f8fafc;
+  margin: 0;
+  padding: 0;
+  color: #1a1a1a;
+}
+
+.main-container {
+  max-width: 650px;
+  margin: 20px auto;
+  padding: 0 16px;
+  box-sizing: border-box;
+}
+
+/* Tipografías Globales */
+h1, h2, h3 {
+  color: #1a1a1a;
+  font-weight: 700;
+  text-align: center;
+  margin-top: 0;
+}
+
+h1 { font-size: 1.8rem; margin-bottom: 25px; }
+h2 { font-size: 1.6rem; margin-bottom: 5px; }
+
+.subtitulo, .info-partido {
+  text-align: center;
+  color: var(--color-neutro);
+  margin-bottom: 25px;
+  font-size: 0.95rem;
+  margin-top: 0;
+}
+
+/* SELECTORES / DROPDOWNS GENERALES */
+select {
+  padding: 8px 16px;
+  border-radius: 6px;
+  border: 1px solid #cbd5e0;
+  background-color: #ffffff;
+  font-weight: 600;
+  color: #333333;
+  cursor: pointer;
+  outline: none;
+  font-family: var(--fuente-pwa);
+  transition: border-color 0.2s ease;
+}
+
+select:focus {
+  border-color: var(--color-primario);
+}
+
+/* CAJAS DE ALERTA Y FEEDBACK (Unificadas) */
+.error-box, .msg-error {
+  background-color: var(--color-alerta-roja-light);
+  color: var(--color-alerta-roja);
+  padding: 12px 16px;
+  border-radius: 8px;
+  margin-bottom: 20px;
+  border: 1px solid #feb2b2;
+  text-align: center;
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+.success-box, .msg-exito {
+  background-color: var(--color-secundario-light);
+  color: #155724;
+  padding: 12px 16px;
+  border-radius: 8px;
+  margin-bottom: 20px;
+  border: 1px solid #c3e6cb;
+  text-align: center;
+  font-weight: 600;
+  font-size: 0.95rem;
+}
+
+/* Estados Vacíos */
+.info-vacio, .sin-datos-msg {
+  text-align: center;
+  color: #a0aec0;
+  font-style: italic;
+  padding: 40px 20px;
+  margin: 0;
+}
+
+.text-center {
+  text-align: center;
+}
+
+
+/*FORMULARIOS DE ACCESO (LOGIN & REGISTRO) */
+
+/* Contenedor principal alineado con la estructura limpia de la app */
+.login-container, .registro-container {
+    max-width: 420px;
+    margin: 30px auto;
+    padding: 24px 20px;
+    background-color: #ffffff;
+    border-radius: 16px;
+    box-shadow: var(--shadow-suave);
+    border: 1px solid #edf2f7;
+}
+
+/* Espaciado de los bloques de cada campo de texto */
+.form-group {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+    margin-bottom: 18px;
+    text-align: left; 
+}
+
+/* Etiquetas de los campos */
+.form-group label {
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--color-neutro);
+    letter-spacing: 0.3px;
+}
+
+/* Cajas de entrada de texto */
+.form-group input {
+    padding: 12px 14px;
+    border-radius: 8px;
+    border: 1px solid #cbd5e0;
+    font-size: 0.95rem;
+    font-family: var(--fuente-pwa);
+    color: #1a1a1a;
+    background-color: #ffffff;
+    outline: none;
+    transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+/* Enfoque del input */
+.form-group input:focus {
+    border-color: var(--color-primario);
+    box-shadow: 0 0 0 3px rgba(43, 108, 176, 0.15);
+}
+
+/* Marcadores de posición */
+.form-group input::placeholder {
+    color: #a0aec0;
+    font-size: 0.9rem;
+}
+
+/* BOTONES DE ACCIÓN (Entrar / Registrarse) */
+button[type="submit"] {
+    width: 100%;
+    background-color: var(--color-primario);
+    color: white;
+    border: none;
+    padding: 14px;
+    border-radius: 10px;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 4px 12px rgba(43, 108, 176, 0.2);
+    transition: background-color 0.2s ease, transform 0.1s ease, opacity 0.2s ease;
+    margin-top: 10px;
+    margin-bottom: 15px;
+}
+
+button[type="submit"]:hover:not([disabled]) {
+    background-color: #235891; 
+}
+
+button[type="submit"]:active:not([disabled]) {
+    transform: scale(0.98);
+}
+
+/* Estado deshabilitado si el formulario de Angular es inválido */
+button[type="submit"]:disabled {
+    background-color: #cbd5e0;
+    color: #718096;
+    cursor: not-allowed;
+    box-shadow: none;
+    opacity: 0.7;
+}
+
+/* TEXTOS DE VALIDACIÓN DE ENTRADA */
+small.error {
+    font-size: 0.8rem;
+    color: var(--color-alerta-roja);
+    font-weight: 500;
+    margin-top: 2px;
+    display: block;
+}
