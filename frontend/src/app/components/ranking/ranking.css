@@ -1,10 +1,70 @@
+/* Contenedor Maestro */
+.ranking-container {
+  max-width: 900px;
+  margin: 20px auto;
+  padding: 10px 20px 85px 20px; /* Margen inferior holgado para que no tape la navbar */
+  font-family: 'Segoe UI', Roboto, sans-serif;
+}
+
+.subtitulo {
+  color: #64748b;
+  margin-top: -5px;
+  margin-bottom: 25px;
+  font-size: 0.95rem;
+}
+
+/*  TABS SCROLLABLE (Fluido y adaptable a móviles) */
+.tabs-container {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 20px;
+  border-bottom: 2px solid #e2e8f0;
+  padding-bottom: 8px;
+  overflow-x: auto;
+  white-space: nowrap;
+  -webkit-overflow-scrolling: touch;
+}
+
+.tabs-container::-webkit-scrollbar {
+  height: 4px;
+}
+.tabs-container::-webkit-scrollbar-thumb {
+  background-color: #cbd5e1;
+  border-radius: 4px;
+}
+
+.tab-btn {
+  background: none;
+  border: none;
+  padding: 8px 16px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #64748b;
+  cursor: pointer;
+  border-radius: 6px;
+  transition: all 0.2s ease;
+}
+
+.tab-btn:hover {
+  background-color: #f1f5f9;
+  color: #1e293b;
+}
+
+.tab-btn.active {
+  background-color: #eff6ff;
+  color: #1d4ed8;
+  border-bottom: 2px solid #2563eb;
+  border-radius: 6px 6px 0 0;
+}
+
+/*  TABLA ESTILO SOFASCORE */
 .tabla-responsiva {
   width: 100%;
   overflow-x: auto;
   background-color: #ffffff;
   border: 1px solid #e2e8f0;
   border-radius: 12px;
-  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.03);
 }
 
 .tabla-ranking {
@@ -15,21 +75,18 @@
 
 .tabla-ranking th, 
 .tabla-ranking td {
-  padding: 16px 20px;
+  padding: 14px 16px;
   border-bottom: 1px solid #e2e8f0;
+  font-size: 0.95rem;
 }
 
 .tabla-ranking th {
-  background-color: var(--color-neutro-light);
-  color: var(--color-neutro);
+  background-color: #f8fafc;
+  color: #64748b;
   font-weight: 700;
   text-transform: uppercase;
-  font-size: 0.85rem;
+  font-size: 0.8rem;
   letter-spacing: 0.05em;
-}
-
-.tabla-ranking tr:last-child td {
-  border-bottom: none;
 }
 
 .tabla-ranking tr:hover td {
@@ -37,80 +94,120 @@
 }
 
 .posicion-celda {
-  color: var(--color-primario);
-  width: 60px;
+  color: #2563eb;
+  width: 50px;
 }
 
 .nombre-jugador {
   font-weight: 600;
-  color: #2d3748;
+  color: #1e293b;
+}
+
+.texto-secundario {
+  color: #64748b;
+  font-size: 0.9rem;
+}
+
+.texto-votos {
+  color: #94a3b8;
+  font-size: 0.85rem;
 }
 
 .badge-posicion {
-  background-color: #edf2f7;
-  color: var(--color-neutro);
+  background-color: #f1f5f9;
+  color: #475569;
   padding: 4px 10px;
   border-radius: 9999px;
-  font-size: 0.85rem;
-  font-weight: 500;
-}
-
-.goles-celda {
-  font-weight: 700;
-  color: var(--color-secundario);
-  font-size: 1.05rem;
-}
-
-.tabs-container {
-  display: flex;
-  gap: 10px;
-  margin-bottom: 20px;
-  border-bottom: 2px solid #e2e8f0;
-  padding-bottom: 10px;
-}
-
-.tab-btn {
-  background: none;
-  border: none;
-  padding: 10px 20px;
-  font-size: 1rem;
+  font-size: 0.8rem;
   font-weight: 600;
-  color: #718096;
-  cursor: pointer;
+}
+
+/*  ÓVALOS CROMÁTICOS DE RENDIMIENTO COMUNITARIO */
+.ranking-nota-oval {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 32px;
+  height: 24px;
+  padding: 0 6px;
+  border-radius: 12px;
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 0.85rem;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.badge-resultado {
+  background-color: #f8fafc;
+  border: 1px solid #e2e8f0;
+  padding: 3px 8px;
+  border-radius: 4px;
+  font-weight: 700;
+  color: #334155;
+}
+
+/*  CONTENEDOR DE FILTROS INTERACTIVOS */
+.panel-filtros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 15px;
+  background-color: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 15px;
+  margin-bottom: 15px;
+  align-items: flex-end;
+}
+
+.grupo-filtro {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.grupo-filtro label {
+  font-size: 0.8rem;
+  font-weight: 700;
+  color: #475569;
+  text-transform: uppercase;
+}
+
+.grupo-filtro select {
+  padding: 8px 12px;
   border-radius: 6px;
+  border: 1px solid #cbd5e1;
+  background-color: #ffffff;
+  font-weight: 600;
+  color: #334155;
+  outline: none;
+  min-width: 180px;
+  cursor: pointer;
+}
+
+.btn-reset-filtros {
+  background-color: #ffffff;
+  border: 1px solid #cbd5e1;
+  padding: 8px 16px;
+  border-radius: 6px;
+  font-weight: 600;
+  color: #475569;
+  cursor: pointer;
   transition: all 0.2s ease;
+  height: 35px;
 }
 
-.tab-btn:hover {
-  background-color: var(--color-neutro-light);
-  color: var(--color-neutro);
+.btn-reset-filtros:hover {
+  background-color: #f1f5f9;
+  border-color: #94a3b8;
 }
 
-.tab-btn.active {
-  background-color: var(--color-primario-light);
-  color: #2b6cb0;
-  border-bottom: 2px solid var(--color-primario);
-  border-radius: 6px 6px 0 0;
-}
-
-.text-amarilla {
-  color: #d69e2e;
-  font-size: 1.1rem;
-}
-
-.text-roja {
-  color: var(--color-alerta-roja);
-  font-size: 1.1rem;
-}
-
-.pts-celda {
-  font-weight: 700;
-  color: var(--color-neutro);
-  background-color: var(--color-neutro-light);
-}
-
-.asistencias-celda {
-  font-weight: 700;
-  color: var(--color-primario);
-  font-size: 1.05rem;
-}
+/* Clases previas adaptadas */
+.goles-celda { font-weight: 700; color: #10b981; }
+.asistencias-celda { font-weight: 700; color: #3b82f6; }
+.text-amarilla { color: #eab308; }
+.text-roja { color: #ef4444; }
+.pts-celda { font-weight: 600; color: #475569; }
+.club-layout-col { display: flex; align-items: center; gap: 10px; }
+.escudo-ranking-min { width: 22px; height: 22px; object-fit: contain; }
+.sin-datos-msg { text-align: center; color: #94a3b8; padding: 25px; font-style: italic; }
+.error-box { background-color: #fef2f2; border: 1px solid #fca5a5; color: #b91c1c; padding: 12px; border-radius: 8px; margin-bottom: 15px; text-align: center; font-weight: 600; }

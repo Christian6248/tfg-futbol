@@ -1,0 +1,11 @@
+const express = require('express');
+const router = express.Router();
+const estadisticasComunidadController = require('../controllers/estadisticasComunidadController');
+
+// Definición de las tres rutas para los rankings de la comunidad
+router.get('/jugadores', estadisticasComunidadController.getMejoresJugadoresComunidad);
+router.get('/arbitros', estadisticasComunidadController.getMejoresArbitrosComunidad);
+router.get('/partidos', estadisticasComunidadController.getMejoresPartidosComunidad);
+router.get('/equipos', estadisticasComunidadController.getMejoresEquiposComunidad);
+
+module.exports = router;

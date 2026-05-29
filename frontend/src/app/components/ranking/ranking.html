@@ -1,26 +1,15 @@
 <div class="ranking-container">
   <h2>Clasificaciones y Estadísticas</h2>
-  <p class="subtitulo">Sigue los líderes en estadísticas de la plantilla</p>
+  <p class="subtitulo">Explora los líderes de la temporada y valoraciones de la comunidad</p>
 
   <div class="tabs-container">
-    <button 
-      class="tab-btn" 
-      [class.active]="pestanaActiva === 'goleadores'" 
-      (click)="cambiarPestana('goleadores')">
-      ⚽ Máximos Goleadores
-    </button>
-    <button 
-      class="tab-btn" 
-      [class.active]="pestanaActiva === 'asistencias'" 
-      (click)="cambiarPestana('asistencias')">
-      👟 Máximos Asistentes
-    </button>
-    <button 
-      class="tab-btn" 
-      [class.active]="pestanaActiva === 'tarjetas'" 
-      (click)="cambiarPestana('tarjetas')">
-      🟨 Tabla de Tarjetas
-    </button>
+    <button class="tab-btn" [class.active]="pestanaActiva === 'goleadores'" (click)="cambiarPestana('goleadores')">⚽ Goleadores</button>
+    <button class="tab-btn" [class.active]="pestanaActiva === 'asistencias'" (click)="cambiarPestana('asistencias')">👟 Asistentes</button>
+    <button class="tab-btn" [class.active]="pestanaActiva === 'tarjetas'" (click)="cambiarPestana('tarjetas')">🟨 Tarjetas</button>
+    <button class="tab-btn" [class.active]="pestanaActiva === 'jugadores'" (click)="cambiarPestana('jugadores')">👥 Top Jugadores</button>
+    <button class="tab-btn" [class.active]="pestanaActiva === 'equipos'" (click)="cambiarPestana('equipos')">🛡️ Top Equipos</button>
+    <button class="tab-btn" [class.active]="pestanaActiva === 'arbitros'" (click)="cambiarPestana('arbitros')">⚖️ Top Árbitros</button>
+    <button class="tab-btn" [class.active]="pestanaActiva === 'partidos'" (click)="cambiarPestana('partidos')">🏟️ Top Partidos</button>
   </div>
 
   <div *ngIf="mensajeError" class="error-box">
@@ -31,12 +20,7 @@
     <div *ngIf="listadoGoleadores.length > 0; else sinDatosGoles">
       <table class="tabla-ranking">
         <thead>
-          <tr>
-            <th>Pos</th>
-            <th>Jugador</th>
-            <th>Posición</th>
-            <th class="text-center">Goles</th>
-          </tr>
+          <tr><th>Pos</th><th>Jugador</th><th>Posición</th><th class="text-center">Goles</th></tr>
         </thead>
         <tbody>
           <tr *ngFor="let jugador of listadoGoleadores; let i = index">
@@ -48,21 +32,14 @@
         </tbody>
       </table>
     </div>
-    <ng-template #sinDatosGoles>
-      <p class="sin-datos-msg">Aún no hay goles registrados.</p>
-    </ng-template>
+    <ng-template #sinDatosGoles><p class="sin-datos-msg">Aún no hay goles registrados.</p></ng-template>
   </div>
 
   <div class="tabla-responsiva" *ngIf="pestanaActiva === 'asistencias'">
     <div *ngIf="listadoAsistencias.length > 0; else sinDatosAsistencias">
       <table class="tabla-ranking">
         <thead>
-          <tr>
-            <th>Pos</th>
-            <th>Jugador</th>
-            <th>Posición</th>
-            <th class="text-center">Asistencias</th>
-          </tr>
+          <tr><th>Pos</th><th>Jugador</th><th>Posición</th><th class="text-center">Asistencias</th></tr>
         </thead>
         <tbody>
           <tr *ngFor="let jugador of listadoAsistencias; let i = index">
@@ -74,23 +51,14 @@
         </tbody>
       </table>
     </div>
-    <ng-template #sinDatosAsistencias>
-      <p class="sin-datos-msg">Aún no hay asistencias registradas.</p>
-    </ng-template>
+    <ng-template #sinDatosAsistencias><p class="sin-datos-msg">Aún no hay asistencias registradas.</p></ng-template>
   </div>
 
   <div class="tabla-responsiva" *ngIf="pestanaActiva === 'tarjetas'">
     <div *ngIf="listadoTarjetas.length > 0; else sinDatosTarjetas">
       <table class="tabla-ranking">
         <thead>
-          <tr>
-            <th>Pos</th>
-            <th>Jugador</th>
-            <th>Posición</th>
-            <th class="text-center">🟨</th>
-            <th class="text-center">🟥</th>
-            <th class="text-center">Puntos P.</th>
-          </tr>
+          <tr><th>Pos</th><th>Jugador</th><th>Posición</th><th class="text-center">🟨</th><th class="text-center">🟥</th><th class="text-center">Penalización</th></tr>
         </thead>
         <tbody>
           <tr *ngFor="let jugador of listadoTarjetas; let i = index">
@@ -104,8 +72,120 @@
         </tbody>
       </table>
     </div>
-    <ng-template #sinDatosTarjetas>
-      <p class="sin-datos-msg">Aún no hay tarjetas registradas.</p>
-    </ng-template>
+    <ng-template #sinDatosTarjetas><p class="sin-datos-msg">Aún no hay tarjetas registradas.</p></ng-template>
+  </div>
+
+  <div *ngIf="pestanaActiva === 'jugadores'">
+    <div class="panel-filtros">
+      <div class="grupo-filtro">
+        <label>Demarcación:</label>
+        <select [(ngModel)]="posicionSeleccionada" (change)="filtrarJugadoresComunidad()">
+          <option value="">Todas las posiciones</option>
+          <option *ngFor="let pos of opcionesPosiciones" [value]="pos">{{ pos }}</option>
+        </select>
+      </div>
+
+      <div class="grupo-filtro">
+        <label>Club / Equipo:</label>
+        <select [(ngModel)]="equipoSeleccionado" (change)="filtrarJugadoresComunidad()">
+          <option value="">Todos los equipos</option>
+          <option *ngFor="let eq of opcionesEquipos" [value]="eq">{{ eq }}</option>
+        </select>
+      </div>
+
+      <button class="btn-reset-filtros" (click)="limpiarFiltrosJugadores()">🔄 Limpiar</button>
+    </div>
+
+    <div class="tabla-responsiva">
+      <div *ngIf="listadoMejoresJugadores.length > 0; else sinJugadoresComunidad">
+        <table class="tabla-ranking">
+          <thead>
+            <tr><th>Pos</th><th>Futbolista</th><th>Club</th><th>Posición</th><th class="text-center">Votos</th><th class="text-center">Nota Media</th></tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let j of listadoMejoresJugadores; let i = index">
+              <td class="posicion-celda"><strong>#{{ i + 1 }}</strong></td>
+              <td><span class="nombre-jugador">{{ j.nombre }}</span></td>
+              <td class="texto-secundario">{{ j.equipo }}</td>
+              <td><span class="badge-posicion">{{ j.posicion }}</span></td>
+              <td class="text-center texto-votos">{{ j.votosEmitidos }} v</td>
+              <td class="text-center">
+                <span class="ranking-nota-oval" [style.background-color]="obtenerColorNota(j.notaMedia)">{{ j.notaMedia }}</span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <ng-template #sinJugadoresComunidad><p class="sin-datos-msg">No hay jugadores que cumplan los criterios de filtrado.</p></ng-template>
+    </div>
+  </div>
+
+  <div class="tabla-responsiva" *ngIf="pestanaActiva === 'equipos'">
+    <div *ngIf="listadoMejoresEquipos.length > 0; else sinEquipos">
+      <table class="tabla-ranking">
+        <thead>
+          <tr><th>Pos</th><th>Club</th><th class="text-center">Partidos Votados</th><th class="text-center">Rendimiento Medio</th></tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let e of listadoMejoresEquipos; let i = index">
+            <td class="posicion-celda"><strong>#{{ i + 1 }}</strong></td>
+            <td>
+              <div class="club-layout-col">
+                <img *ngIf="e.logo_url" [src]="e.logo_url" class="escudo-ranking-min" alt="Escudo">
+                <span class="nombre-jugador">{{ e.nombre }}</span>
+              </div>
+            </td>
+            <td class="text-center texto-votos">{{ e.votosEmitidos }} partidos</td>
+            <td class="text-center">
+              <span class="ranking-nota-oval" [style.background-color]="obtenerColorNota(e.notaMedia)">{{ e.notaMedia }}</span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <ng-template #sinEquipos><p class="sin-datos-msg">Aún no hay puntuaciones para los clubes.</p></ng-template>
+  </div>
+
+  <div class="tabla-responsiva" *ngIf="pestanaActiva === 'arbitros'">
+    <div *ngIf="listadoMejoresArbitros.length > 0; else sinArbitros">
+      <table class="tabla-ranking">
+        <thead>
+          <tr><th>Pos</th><th>Colegiado</th><th class="text-center">Actuaciones Evaluadas</th><th class="text-center">Nota Comunidad</th></tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let a of listadoMejoresArbitros; let i = index">
+            <td class="posicion-celda"><strong>#{{ i + 1 }}</strong></td>
+            <td><span class="nombre-jugador">{{ a.nombre }}</span></td>
+            <td class="text-center texto-votos">{{ a.votosEmitidos }} chocs</td>
+            <td class="text-center">
+              <span class="ranking-nota-oval" [style.background-color]="obtenerColorNota(a.notaMedia)">{{ a.notaMedia }}</span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <ng-template #sinArbitros><p class="sin-datos-msg">Ningún árbitro ha recibido votos todavía.</p></ng-template>
+  </div>
+
+  <div class="tabla-responsiva" *ngIf="pestanaActiva === 'partidos'">
+    <div *ngIf="listadoMejoresPartidos.length > 0; else sinPartidos">
+      <table class="tabla-ranking">
+        <thead>
+          <tr><th>Pos</th><th>Jornada</th><th>Encuentro</th><th class="text-center">Resultado</th><th class="text-center">Espectáculo</th></tr>
+        </thead>
+        <tbody>
+          <tr *ngFor="let p of listadoMejoresPartidos; let i = index">
+            <td class="posicion-celda"><strong>#{{ i + 1 }}</strong></td>
+            <td class="texto-secundario">Jor. {{ p.jornada }}</td>
+            <td><span class="nombre-jugador">{{ p.partido }}</span></td>
+            <td class="text-center"><span class="badge-resultado">{{ p.resultado }}</span></td>
+            <td class="text-center">
+              <span class="ranking-nota-oval" [style.background-color]="obtenerColorNota(p.notaMedia)">{{ p.notaMedia }}</span>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+    <ng-template #sinPartidos><p class="sin-datos-msg">No hay histórico de partidos valorados.</p></ng-template>
   </div>
 </div>

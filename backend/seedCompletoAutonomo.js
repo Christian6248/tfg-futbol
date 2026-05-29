@@ -2,13 +2,11 @@ const supabase = require('./config/supabaseClient');
 
 function calcularNotaConEventosAleatorios(posicion, golesEncajados) {
   let notaBase = 6.0;
-
-  // Simulamos eventos lógicos en memoria para que haya dinamismo en los rankings
-  const suceso = Math.random();
-  if (suceso < 0.08) notaBase += 1.5;      // Metió Gol
-  else if (suceso < 0.15) notaBase += 1.0; // Dio Asistencia
-  else if (suceso < 0.25) notaBase -= 0.5; // Tarjeta Amarilla
-  else if (suceso < 0.27) notaBase -= 2.0; // Expulsado
+  const sucesos = Math.random();
+  if (sucesos < 0.08) notaBase += 1.5;      
+  else if (sucesos < 0.15) notaBase += 1.0; 
+  else if (sucesos < 0.25) notaBase -= 0.5; 
+  else if (sucesos < 0.27) notaBase -= 2.0; 
 
   const esDefensaOPortero = posicion === 'Goalkeeper' || posicion === 'Defender' || posicion === 'POR' || posicion === 'DF';
   if (esDefensaOPortero && golesEncajados > 0) {
@@ -18,91 +16,71 @@ function calcularNotaConEventosAleatorios(posicion, golesEncajados) {
   if (notaBase > 10) notaBase = 10;
   if (notaBase < 1) notaBase = 1;
 
-  const variacionHumana = (Math.random() - 0.5);
-  return Math.max(1, Math.min(10, Math.round(notaBase + variacionHumana)));
+  return Math.max(1, Math.min(10, Math.round(notaBase + (Math.random() - 0.5))));
 }
 
-async function bypassApiYVolcarTodo() {
+async function vaciarYRepoblarTodo() {
   try {
-    console.log('🛡️ Iniciando Plan de Contingencia: Generando ecosistema autónomo...');
+    console.log(' 1. Limpiando histórico antiguo para evitar conflictos de IDs...');
+    // Vaciamos votos primero
+    await supabase.from('votacion_jugador').delete().neq('nota', -1);
+    await supabase.from('votacion_partido').delete().neq('nota_partido', -1);
+    // Vaciamos participaciones antiguas para limpiar los IDs fantasmas (como el 46667)
+    await supabase.from('participacion').delete().neq('titular', -1);
+    console.log(' Base de datos higienizada.');
 
-    // 1. Obtener usuarios reales
+    // 2. Extraer entidades MAESTRAS reales del Supabase en pantalla
     const { data: usuariosReales } = await supabase.from('usuario').select('id_usuario').limit(5);
-    if (!usuariosReales || usuariosReales.length === 0) {
-      throw new Error('Necesitas tener al menos un usuario real en la tabla "usuario".');
-    }
-    const listaUsuarios = usuariosReales.map(u => u.id_usuario);
-
-    // 2. Obtener partidos y jugadores de la DB
     const { data: partidos } = await supabase.from('partido').select('id_partido, goles_local, goles_visitante');
+    
+    //  LEEMOS TODOS LOS JUGADORES REALES (Los 767 de tu captura)
     const { data: todosLosJugadores } = await supabase.from('jugador').select('id_jugador, posicion');
 
-    if (!partidos || partidos.length === 0 || !todosLosJugadores || todosLosJugadores.length < 25) {
-      throw new Error('Faltan partidos o jugadores base en la DB para poder simular las alineaciones.');
+    if (!usuariosReales || usuariosReales.length === 0 || !partidos || partidos.length === 0 || !todosLosJugadores || todosLosJugadores.length === 0) {
+      throw new Error(`Error de datos. Encontrados: ${usuariosReales?.length} usuarios, ${partidos?.length} partidos y ${todosLosJugadores?.length} jugadores.`);
     }
 
-    console.log(`📊 Datos base en DB: ${partidos.length} partidos y ${todosLosJugadores.length} futbolistas totales.`);
+    const listaUsuarios = usuariosReales.map(u => u.id_usuario);
+    const partidosSeleccionados = partidos.slice(0, 40);
+
+    console.log(` Datos reales cargados: ${todosLosJugadores.length} jugadores detectados en Supabase.`);
+    console.log(` Generando actas para ${partidosSeleccionados.length} partidos del calendario...`);
 
     const loteParticipaciones = [];
-    const loteVotosJugadores = [];
-    const loteVotosPartidos = [];
 
-    // Para evitar saturar las conexiones, procesaremos un bloque de 40 partidos de prueba bien rellenos
-    const partidosSeleccionados = partidos.slice(0, 40);
-    console.log(`⏳ Simulando plantillas y votos para los primeros ${partidosSeleccionados.length} partidos del calendario...`);
-
-    let contadorParticipacionVirtual = 100000; // ID temporal simulado para el mapeo en memoria
-
+    // 3. Generamos las alineaciones asegurándonos de usar ÚNICAMENTE futbolistas de la lista real
     partidosSeleccionados.forEach(partido => {
-      // Barajamos los jugadores de la DB aleatoriamente para elegir 22 distintos para este encuentro
+      // Barajamos estrictamente los jugadores que acabamos de leer de tu DB
       const jugadoresMezclados = [...todosLosJugadores].sort(() => 0.5 - Math.random());
+      
+      // Tomamos 22 jugadores cuyos IDs existen sí o sí en tu primera captura (ej: 15, 20, 29, 31...)
       const jugadoresDelPartido = jugadoresMezclados.slice(0, 22);
 
-      const golesEncajados = Math.max(partido.goles_local, partido.goles_visitante);
-
       jugadoresDelPartido.forEach((jugador, index) => {
-        contadorParticipacionVirtual++;
-        const esTitular = index < 14; // 14 titulares (7 por equipo de ejemplo rápido) y 8 suplentes
-
-        // A) Lote de Participaciones
         loteParticipaciones.push({
           id_partido: partido.id_partido,
           id_jugador: jugador.id_jugador,
-          titular: esTitular,
+          titular: index < 14,
           posicion_campo: jugador.posicion || 'Midfielder'
-        });
-
-        // B) Lote de votos de la comunidad para este jugador simulado
-        listaUsuarios.forEach(idUser => {
-          // Si es suplente, simulamos que el 50% de las veces no llega a saltar al campo (así probamos tu filtro de suplentes)
-          if (!esTitular && Math.random() < 0.5) return;
-
-          loteVotosJugadores.push({
-            id_usuario: idUser,
-            // Nota importante: Como en bulk insert no sabemos los IDs autoincrementales de la DB todavía,
-            // aquí se cruzarán con los registros reales una vez insertados, o simulamos los votos masivos directos.
-            // Para que este bypass funcione sin romper las FKs de la DB, primero insertaremos las participaciones
-            // y luego en el paso siguiente asociaremos los votos reales generados por Supabase.
-          });
         });
       });
     });
 
-    // Ejecución secuencial controlada de inserción en Supabase
-    console.log(`⚡ Pasando el rodillo: Insertando ${loteParticipaciones.length} alineaciones en 'participacion'...`);
+    console.log(`⚡ Pasando el rodillo: Insertando ${loteParticipaciones.length} convocatorias en 'participacion'...`);
     const { data: participacionesInsertadas, error: errPart } = await supabase
       .from('participacion')
       .insert(loteParticipaciones)
       .select('id_participacion, id_partido, posicion_campo');
 
     if (errPart) throw errPart;
-    console.log(`✅ Alineaciones fijadas con éxito.`);
+    console.log(` Convocatorias fijadas correctamente con IDs limpios.`);
 
-    // Ahora que tenemos los IDs reales que ha generado Supabase, creamos los votos lógicos perfectos
-    console.log('🧠 Cruzando IDs generados por Supabase para calcular votaciones...');
-    
+    const loteVotosJugadores = [];
+    const loteVotosPartidos = [];
+
+    console.log(' Cruzando los IDs autoincrementales generados en caliente por Supabase...');
     participacionesInsertadas.forEach(pIns => {
-      const infoPartido = partidos.find(p => p.id_partido === pIns.id_partido);
+      const infoPartido = partidosSeleccionados.find(p => p.id_partido === pIns.id_partido);
       const golesRes = infoPartido ? Math.max(infoPartido.goles_local, infoPartido.goles_visitante) : 0;
 
       listaUsuarios.forEach(idUser => {
@@ -126,21 +104,20 @@ async function bypassApiYVolcarTodo() {
       });
     });
 
-    console.log(`⚡ Volcando ${loteVotosJugadores.length} valoraciones en 'votacion_jugador'...`);
+    console.log(` Insertando ${loteVotosJugadores.length} valoraciones en 'votacion_jugador'...`);
     const { error: e1 } = await supabase.from('votacion_jugador').insert(loteVotosJugadores);
     if (e1) throw e1;
 
-    console.log(`⚡ Volcando ${loteVotosPartidos.length} valoraciones en 'votacion_partido'...`);
+    console.log(` Insertando ${loteVotosPartidos.length} valoraciones en 'votacion_partido'...`);
     const { error: e2 } = await supabase.from('votacion_partido').insert(loteVotosPartidos);
     if (e2) throw e2;
 
-    console.log(`\n🎉 [BYPASS COMPLETADO] Base de datos perfectamente poblada de forma interna.`);
-    console.log(`✅ ${participacionesInsertadas.length} alineaciones limpias y estructuradas (de 22 en 22 por partido).`);
-    console.log(`✅ ${loteVotosJugadores.length} votos lógicos cruzados listos para procesar.`);
+    console.log(`\n [BYPASS REAL DEFINITIVO] ¡Población relacional completada al 100%!`);
+    console.log(` Todo sincronizado usando tus ${todosLosJugadores.length} jugadores reales de Supabase.\n`);
 
   } catch (err) {
-    console.error('❌ Error en el bypass autónomo:', err.message);
+    console.error(' Error en el seed relacional:', err.message);
   }
 }
 
-bypassApiYVolcarTodo();
+vaciarYRepoblarTodo();
