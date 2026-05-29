@@ -6,7 +6,6 @@ import { AuthService } from '../../services/auth';
 import { VotacionesService } from '../../services/votaciones';
 import { Observable } from 'rxjs/internal/Observable';
 
-
 @Component({
   selector: 'app-votaciones',
   standalone: true,
@@ -14,17 +13,22 @@ import { Observable } from 'rxjs/internal/Observable';
   templateUrl: './votaciones.html',
   styleUrl: './votaciones.css',
 })
-export class Votaciones implements OnInit{
+export class Votaciones implements OnInit {
   idUsuario: string | null = null;
   idPartidoActivo: number = 0; 
-  listaParticipaciones: any[] = []; //aqui se guardarian las participaciones del partido para mostrar en el select
-  notaSeleccionada: number = 5;//nota de prueba
+  listaParticipaciones: any[] = []; // Aquí se guardan las participaciones del partido
+  notaSeleccionada: number = 5;
 
   mensajeServidor: string = '';
   errorServidor: boolean = false;
 
-  notaArbitro: number = 5; //nota de prueba para el arbitro
-  notaPartido: number = 5; //nota de prueba para el partido en general
+  notaArbitro: number = 5; 
+  notaPartido: number = 5; 
+
+  // 📊 Variables para almacenar las medias globales calculadas por el backend
+  mediaPartidoComunidad: number = 0;
+  mediaArbitroComunidad: number = 0;
+
   notasPosibles: number[] = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
 
   constructor(
@@ -35,9 +39,8 @@ export class Votaciones implements OnInit{
   ) {}
 
   ngOnInit(): void {
-    // Obtenemos el ID del usuario
+    // Obtenemos el ID del usuario logueado
     this.idUsuario = this.auth.obtenerIdUsuario();
-    
 
     // Capturamos el idPartido de la URL de forma limpia y lo pasamos a número
     const idParam = this.route.snapshot.paramMap.get('idPartido');
@@ -62,6 +65,9 @@ export class Votaciones implements OnInit{
         this.notaPartido = 5;
         this.notaArbitro = 5;
 
+        // 🚀 Lanzamos el refresco de las estadísticas medias en segundo plano
+        this.cargarMediasComunidad();
+
         // Si hay un usuario logueado, vamos a buscar si tiene votos guardados en Supabase
         if (this.idUsuario) {
           this.cargarVotosPreviosDelUsuario();
@@ -71,6 +77,39 @@ export class Votaciones implements OnInit{
         console.error('Error al cargar jugadores:', err);
         this.errorServidor = true;
         this.mensajeServidor = 'Error al cargar la plantilla del partido.';
+      }
+    });
+  }
+
+  // 📊 Descarga de medias globales de partido, árbitro e individuales de futbolistas
+  cargarMediasComunidad(): void {
+    this.votacionesService.obtenerMediasComunidad(this.idPartidoActivo).subscribe({
+      next: (res: any) => {
+        if (res.exito) {
+          console.log('📊 Medias de la comunidad recuperadas con éxito:', res);
+          
+          // Almacenamos las métricas globales para las tarjetas informativas superiores
+          this.mediaPartidoComunidad = res.mediasGlobales?.mediaPartido || 0;
+          this.mediaArbitroComunidad = res.mediasGlobales?.mediaArbitro || 0;
+
+          // Cruzamos secuencialmente los datos del backend con la lista de la UI usando el ID único de participación
+          if (res.plantilla && res.plantilla.length > 0) {
+            this.listaParticipaciones.forEach(part => {
+              const datosMedia = res.plantilla.find((p: any) => p.id_participacion === part.id_participacion);
+              if (datosMedia) {
+                // Inyectamos dinámicamente propiedades reactivas al objeto en memoria
+                part.mediaNotaComunidad = datosMedia.mediaNota;
+                part.totalVotosComunidad = datosMedia.totalVotos;
+              } else {
+                part.mediaNotaComunidad = 0;
+                part.totalVotosComunidad = 0;
+              }
+            });
+          }
+        }
+      },
+      error: (err) => {
+        console.warn('⚠️ No se pudieron procesar las estadísticas medias comunitarias:', err);
       }
     });
   }
@@ -100,33 +139,32 @@ export class Votaciones implements OnInit{
   guardarVotacionGlobal(): void {
     const idUsuarioReal = this.auth.obtenerIdUsuario();
       
-      if (!idUsuarioReal) {
-        this.errorServidor = true;
-        this.mensajeServidor = 'Debes iniciar sesion para poder votar.';
-        return;
-      }
+    if (!idUsuarioReal) {
+      this.errorServidor = true;
+      this.mensajeServidor = 'Debes iniciar sesión para poder votar.';
+      return;
+    }
 
-      const datosGlobales = {
-        id_partido: this.idPartidoActivo,
-        id_usuario: idUsuarioReal,
-        nota_partido: Number(this.notaPartido),
-        nota_arbitro: Number(this.notaArbitro)
-      };
+    const datosGlobales = {
+      id_partido: this.idPartidoActivo,
+      id_usuario: idUsuarioReal,
+      nota_partido: Number(this.notaPartido),
+      nota_arbitro: Number(this.notaArbitro)
+    };
 
-      //llamamos al servicio
-      this.votacionesService.votarPartidoGlobal(datosGlobales).subscribe({
-        next: (res: any) => {
-          if (res.exito) {
-            this.errorServidor = false;
-            this.mensajeServidor = 'Notas del partido y arbitro guardadas correctamente.';
-            console.log('Votacion del partido guardada con éxito');
-          }
-        },
-        error: (err: any) => {
-          this.errorServidor = true;
-          this.mensajeServidor = err.error?.mensaje || 'Error al guardar la votacion';
+    this.votacionesService.votarPartidoGlobal(datosGlobales).subscribe({
+      next: (res: any) => {
+        if (res.exito) {
+          this.errorServidor = false;
+          this.mensajeServidor = 'Notas del partido y árbitro guardadas correctamente.';
+          console.log('Votación del partido guardada con éxito');
         }
-      })
+      },
+      error: (err: any) => {
+        this.errorServidor = true;
+        this.mensajeServidor = err.error?.mensaje || 'Error al guardar la votación';
+      }
+    });
   }
 
   guardarTodoElFormulario(): void {
@@ -154,38 +192,38 @@ export class Votaciones implements OnInit{
     this.mensajeServidor = 'Guardando tus valoraciones...';
     this.errorServidor = false;
 
-    console.log(' Enviando votos masivos de jugadores:', payloadJugadores);
+    console.log('Enviando votos masivos de jugadores:', payloadJugadores);
 
-    // Primer envío: Votos de la plantilla
+    // Primer envío: Votos de la plantilla completa
     this.votacionesService.guardarVotosMasivos(payloadJugadores).subscribe({
       next: (resMasivo) => {
-        console.log(' Votos masivos guardados correctamente:', resMasivo);
+        console.log('Votos masivos guardados correctamente:', resMasivo);
+        console.log('Enviando valoración global del encuentro:', datosVoto);
         
-        console.log(' Enviando valoración global del encuentro:', datosVoto);
-        
-        // Segundo envío: Notas del encuentro y árbitro
+        // Segundo envío: Notas de partido y colegiado arbitral
         this.votacionesService.votarPartidoGlobal(datosVoto).subscribe({
           next: (resGlobal) => {
-            console.log(' Votación global guardada correctamente:', resGlobal);
+            console.log('Votación global guardada correctamente:', resGlobal);
             this.errorServidor = false;
             this.mensajeServidor = '¡Evaluación del partido completa guardada con éxito! 🎉';
             
+            // 🔄 REFRESCO REACTIVO EN CALIENTE: Actualiza decimales nada más votar
+            this.cargarMediasComunidad();
           },
           error: (errGlobal) => {
-            console.error(' Error crítico en el endpoint GLOBAL:', errGlobal);
+            console.error('Error crítico en el endpoint GLOBAL:', errGlobal);
             this.errorServidor = true;
             this.mensajeServidor = errGlobal.error?.mensaje || 'Error al guardar la valoración del partido y árbitro.';
           }
         });
       },
       error: (errMasivo) => {
-        console.error(' Error crítico en el endpoint MASIVO de jugadores:', errMasivo);
+        console.error('Error crítico en el endpoint MASIVO de jugadores:', errMasivo);
         this.errorServidor = true;
         this.mensajeServidor = errMasivo.error?.mensaje || 'Error al procesar las notas de los jugadores.';
       }
     });
   }
-
 
   cargarVotosPreviosDelUsuario(): void {
     if (!this.idUsuario || !this.idPartidoActivo) return;
@@ -193,31 +231,39 @@ export class Votaciones implements OnInit{
     this.votacionesService.obtenerVotosPrevios(this.idUsuario, this.idPartidoActivo).subscribe({
       next: (res: any) => {
         if (res.exito) {
-          console.log(' Votos previos recuperados del backend:', res);
+          console.log('Votos previos recuperados del backend:', res);
 
           // Si hay voto global (partido y árbitro), lo precargamos
           if (res.votoGlobal) {
             this.notaPartido = res.votoGlobal.nota_partido;
             this.notaArbitro = res.votoGlobal.nota_arbitro;
-            console.log(` Notas globales restauradas -> Partido: ${this.notaPartido}, Árbitro: ${this.notaArbitro}`);
+            console.log(`Notas globales restauradas -> Partido: ${this.notaPartido}, Árbitro: ${this.notaArbitro}`);
           }
 
           // Si hay votos de jugadores, recorremos la lista del HTML y cruzamos los IDs
           if (res.votosJugadores && Object.keys(res.votosJugadores).length > 0) {
             this.listaParticipaciones.forEach(part => {
-              // Si el ID de esta participación existe en el mapa que nos manda el backend, le asignamos su nota
               if (res.votosJugadores[part.id_participacion] !== undefined) {
                 part.notaSeleccionada = res.votosJugadores[part.id_participacion];
               }
             });
-            console.log(' Notas de la plantilla restauradas en los selectores.');
+            console.log('Notas de la plantilla restauradas en los selectores.');
           }
         }
       },
       error: (err) => {
-        console.warn(' No se pudieron recuperar votos previos (puede ser la primera vez que vota):', err);
+        console.warn('No se pudieron recuperar votos previos (puede ser la primera vez que vota):', err);
       }
     });
+  }
+
+  // 🎨 Devuelve el color del círculo según la nota (escala clásica de rendimiento)
+  obtenerColorNota(nota: number): string {
+    if (!nota || nota === 0) return '#cbd5e0'; // Gris si no hay votos
+    if (nota >= 7.5) return '#2e7d32';          // Verde oscuro (Excelente)
+    if (nota >= 6.0) return '#4caf50';          // Verde claro (Bien)
+    if (nota >= 5.0) return '#ff9800';          // Naranja (Suficiente/Regular)
+    return '#e53935';                           // Rojo (Insuficiente)
   }
 
   irAlLogin(): void {

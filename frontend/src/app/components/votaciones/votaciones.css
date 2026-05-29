@@ -261,3 +261,53 @@ h2 {
   background: linear-gradient(135deg, #2b6cb0 0%, #2c5282 100%);
   box-shadow: 0 6px 16px rgba(49, 130, 206, 0.4);
 }
+
+/* Círculo/Badge deportivo adaptativo para la nota */
+.nota-circulo {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 28px;
+  height: 28px;
+  padding: 0 6px;
+  border-radius: 14px; /* Hace que sea un círculo perfecto o un óvalo limpio si hay decimales */
+  color: #ffffff;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-align: center;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+  flex-shrink: 0;
+  font-variant-numeric: tabular-nums; /* Evita que los números bailen si cambian */
+  cursor: help;
+  position: relative;
+}
+
+/* Contenedores alineados para los títulos y selectores */
+.header-voto-inline {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.datos-futbolista-row {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+/* Tooltip nativo al pasar el ratón por encima del círculo */
+.nota-circulo[title]:hover::after {
+  content: attr(title);
+  position: absolute;
+  bottom: 28px;
+  left: 50%;
+  transform: translateX(-50%);
+  background-color: #333;
+  color: #fff;
+  padding: 4px 8px;
+  font-size: 0.75rem;
+  border-radius: 4px;
+  white-space: nowrap;
+  z-index: 10;
+  box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+}

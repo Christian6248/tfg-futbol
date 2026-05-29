@@ -12,7 +12,15 @@
 
         <div class="selectores-inline">
             <div class="control-voto">
-                <label for="nota-partido">Nota del Partido:</label>
+                <div class="header-voto-inline">
+                    <label for="nota-partido">Nota del Partido:</label>
+                    <span class="nota-circulo" 
+                        *ngIf="mediaPartidoComunidad > 0"
+                        [style.background-color]="obtenerColorNota(mediaPartidoComunidad)"
+                        [attr.title]="'Media comunidad: ' + mediaPartidoComunidad">
+                        {{ mediaPartidoComunidad }} 
+                    </span>
+                </div>
                 <select id="nota-partido" [(ngModel)]="notaPartido" *ngIf="idUsuario">
                     <option *ngFor="let nota of notasPosibles" [value]="nota">{{ nota }}</option>
                 </select>
@@ -20,7 +28,15 @@
             </div>
 
             <div class="control-voto">
-                <label for="nota-arbitro">Nota del Árbitro:</label>
+                <div class="header-voto-inline">
+                    <label for="nota-arbitro">Nota del Árbitro:</label>
+                    <span class="nota-circulo" 
+                        *ngIf="mediaArbitroComunidad > 0"
+                        [style.background-color]="obtenerColorNota(mediaArbitroComunidad)"
+                        [attr.title]="'Media comunidad: ' + mediaArbitroComunidad">
+                        {{ mediaArbitroComunidad }}
+                    </span>
+                </div>
                 <select id="nota-arbitro" [(ngModel)]="notaArbitro" *ngIf="idUsuario">
                     <option *ngFor="let nota of notasPosibles" [value]="nota">{{ nota }}</option>
                 </select>
@@ -38,15 +54,27 @@
 
     <div class="lista-jugadores" *ngIf="listaParticipaciones.length > 0">
         <div *ngFor="let part of listaParticipaciones" class="tarjeta-jugador">
+            
             <div class="datos-futbolista">
-                <span class="nombre">{{ part.jugador?.nombre }}</span>
-                <span class="posicion">({{ part.jugador?.posicion }})</span>
-                <span class="titularidad" [ngClass]="part.titular ? 'titular' : 'suplente'">
-                    {{ part.titular ? 'Titular' : 'Suplente' }}
-                </span>
+                <div class="datos-futbolista-row">
+                    <span class="nombre">{{ part.jugador?.nombre }}</span>
+                    <span class="nota-circulo" 
+                        *ngIf="part.mediaNotaComunidad > 0"
+                        [style.background-color]="obtenerColorNota(part.mediaNotaComunidad)"
+                        [attr.title]="'Nota Media: ' + part.mediaNotaComunidad + ' (' + part.totalVotosComunidad + ' votos)'">
+                        {{ part.mediaNotaComunidad }}
+                    </span>
+                </div>
+                <div>
+                    <span class="posicion">({{ part.jugador?.posicion }})</span> &nbsp;
+                    <span class="titularidad" [ngClass]="part.titular ? 'titular' : 'suplente'">
+                        {{ part.titular ? 'Titular' : 'Suplente' }}
+                    </span>
+                </div>
             </div>
 
             <div class="accion-votar">
+                <span class="tu-voto-label" *ngIf="idUsuario">Tu voto: </span>
                 <select [(ngModel)]="part.notaSeleccionada" *ngIf="idUsuario">
                     <option *ngFor="let nota of notasPosibles" [value]="nota">{{ nota }}</option>
                 </select>
@@ -54,6 +82,7 @@
                     {{ part.notaSeleccionada }}
                 </span>
             </div>
+
         </div>
     </div>
 

@@ -34,4 +34,9 @@ export class VotacionesService {
   obtenerVotosPrevios(idUsuario: string, idPartido: number): Observable<any> {
     return this.http.get<any>(`${this.apiUrl}/usuario/${idUsuario}/partido/${idPartido}`);
   }
+
+  // Añade este método dentro de tu VotacionesService junto a los demás
+  obtenerMediasComunidad(idPartido: number): Observable<any> {
+    return this.http.get(`http://localhost:4000/api/partidos/${idPartido}/medias`);
+  }
 }

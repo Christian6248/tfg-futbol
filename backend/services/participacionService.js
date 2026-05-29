@@ -7,10 +7,9 @@ async function sincronizarParticipaciones() {
     console.log("🔍 Paso 1: Buscando partidos que necesiten datos de alineación...");
 
     // 1.1 Obtenemos los partidos que ya están en la base de datos
-    // Filtramos para procesar solo partidos que NO sean "No empezados" (estado 0)
     const { data: partidosEnDb, error: errPartidos } = await supabase
       .from('partido')
-      .select('id_partido, estado')
+      .select('id_partido, estado');
 
     if (errPartidos) throw errPartidos;
 
@@ -35,14 +34,14 @@ async function sincronizarParticipaciones() {
       return;
     }
 
-    // 1.3 Cargamos el "escudo protector" de jugadores
+    // 1.3 Cargamos el caché de IDs de jugadores existentes para evitar inserts duplicados
     const { data: jugadoresDb } = await supabase.from('jugador').select('id_jugador');
     const jugadoresExistentes = new Set(jugadoresDb.map(j => j.id_jugador));
 
-    // LÍMITE DE SEGURIDAD (Para no agotar las 100 peticiones diarias)
+    // LÍMITE DE SEGURIDAD (Para no agotar las 100 peticiones diarias de la API)
     const partidosAProcesar = pendientes.slice(0, 90);
 
-    console.log(`🚀 Procesando una tanda de ${partidosAProcesar.length} partidos...`);
+    console.log(`🚀 Procesando una tanda de ${partidosAProcesar.length} partidos de forma secuencial...`);
 
     for (let idPartido of partidosAProcesar) {
       console.log(`\n⏳ Solicitando alineación para el partido ID: ${idPartido}...`);
@@ -52,25 +51,26 @@ async function sincronizarParticipaciones() {
       const equipos = respuesta.data.response;
 
       if (!equipos || equipos.length === 0) {
-        console.log(`   -> ⚠️ No hay datos de alineación disponibles (posible partido aplazado).`);
-        await new Promise(r => setTimeout(r, 7000));
+        console.log(`   -> ⚠️ No hay datos de alineación disponibles para el partido ${idPartido}.`);
+        await new Promise(r => setTimeout(r, 3000));
         continue;
       }
 
+      // 🔐 BLINDAJE CRÍTICO: El contenedor se vacía por completo para CADA partido
       const participacionesParaGuardar = [];
 
       for (let equipo of equipos) {
-        
-        const procesar = async (item, esTitular) => {
+        const startXI = equipo.startXI || [];
+        const substitutes = equipo.substitutes || [];
+
+        // A) Mapeamos los 11 Jugadores Titulares
+        for (let item of startXI) {
           const p = item.player;
-          
-          // Homogeneizamos la posición para que siempre sea el nombre completo
           const mapaPosiciones = { 'G': 'Goalkeeper', 'D': 'Defender', 'M': 'Midfielder', 'F': 'Attacker' };
           const posLarga = mapaPosiciones[p.pos] || 'Unknown';
 
-          // A) Si el jugador es nuevo (canterano, fichaje...), lo registramos
           if (!jugadoresExistentes.has(p.id)) {
-            console.log(`   -> 👤 Fichando a: ${p.name}`);
+            console.log(`   -> 👤 Fichando nuevo jugador: ${p.name}`);
             await supabase.from('jugador').insert({
               id_jugador: p.id,
               nombre: p.name,
@@ -79,40 +79,61 @@ async function sincronizarParticipaciones() {
             jugadoresExistentes.add(p.id);
           }
 
-          // B) Preparamos la fila para la tabla Participacion
           participacionesParaGuardar.push({
-            id_partido: idPartido,
+            id_partido: Number(idPartido),
             id_jugador: p.id,
-            titular: esTitular,
+            titular: true,
             posicion_campo: posLarga,
-            grid: p.grid || null // Los suplentes tienen grid null, lo cual es correcto
+            grid: p.grid || null
           });
-        };
+        }
 
-        // Procesamos los 11 que empezaron
-        for (let j of equipo.startXI) await procesar(j, true);
+        // B) Mapeamos los Jugadores Suplentes del Banquillo
+        for (let item of substitutes) {
+          const p = item.player;
+          const mapaPosiciones = { 'G': 'Goalkeeper', 'D': 'Defender', 'M': 'Midfielder', 'F': 'Attacker' };
+          const posLarga = mapaPosiciones[p.pos] || 'Unknown';
+
+          if (!jugadoresExistentes.has(p.id)) {
+            console.log(`   -> 👤 Fichando nuevo jugador: ${p.name}`);
+            await supabase.from('jugador').insert({
+              id_jugador: p.id,
+              nombre: p.name,
+              posicion: posLarga
+            });
+            jugadoresExistentes.add(p.id);
+          }
+
+          participacionesParaGuardar.push({
+            id_partido: Number(idPartido),
+            id_jugador: p.id,
+            titular: false,
+            posicion_campo: posLarga,
+            grid: null
+          });
+        }
+      }
+
+      // 💾 Guardamos el bloque exclusivo de este encuentro en Supabase
+      if (participacionesParaGuardar.length > 0) {
+        console.log(`   -> 💾 Volcando ${participacionesParaGuardar.length} jugadores reales en Supabase...`);
+        const { error: errIns } = await supabase.from('participacion').insert(participacionesParaGuardar);
         
-        // Procesamos todos los del banquillo
-        for (let j of equipo.substitutes) await procesar(j, false);
+        if (errIns) {
+          console.error(`   -> ❌ Error al guardar partido ${idPartido}: ${errIns.message}`);
+        } else {
+          console.log(`   -> ✅ Éxito: Partido ${idPartido} sincronizado correctamente.`);
+        }
       }
 
-      // Guardamos todo el bloque de jugadores de este partido de una vez
-      const { error: errIns } = await supabase.from('participacion').insert(participacionesParaGuardar);
-      
-      if (errIns) {
-        console.error(`   -> ❌ Error al guardar: ${errIns.message}`);
-      } else {
-        console.log(`   -> ✅ Éxito: ${participacionesParaGuardar.length} jugadores listos.`);
-      }
-
-      // Pausa técnica para respetar el límite de velocidad de la API (7 segundos)
+      // Pausa técnica obligatoria para respetar el límite de velocidad (Rate Limit) de la API
       await new Promise(r => setTimeout(r, 7000));
     }
 
-    console.log("\n✅ Tanda de sincronización finalizada.");
+    console.log("\n✅ Tanda de sincronización de alineaciones finalizada con éxito.");
 
   } catch (e) {
-    console.error("❌ Error crítico en el servicio:", e.message);
+    console.error("❌ Error crítico en el servicio de participaciones:", e.message);
   }
 }
 
