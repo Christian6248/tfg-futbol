@@ -1,12 +1,28 @@
 const supabase = require('../config/supabaseClient');
 
-// Función para obtener todos los partidos
+// Función para obtener todos los partidos con Nombres y Escudos Reales
 const obtenerPartidos = async (req, res) => {
     try {
-        console.log(" -> Petición recibida: GET /api/partidos");
+        console.log(" -> Petición recibida: GET /api/partidos | Generando escudos dinámicos");
 
-        // Pedimos a Supabase todos los partidos ordenados por fecha
-        const {data: partidos, error } = await supabase
+        // Cargamos los equipos de tu DB (solo id y nombre, ya que no hay logo)
+        const { data: listaEquipos, error: errEq } = await supabase
+            .from('equipo')
+            .select('id_equipo, nombre');
+        if (errEq) throw errEq;
+
+        const mapaEquipos = {};
+        listaEquipos.forEach(eq => {
+            const urlEscudoApi = `https://media.api-sports.io/football/teams/${eq.id_equipo}.png`;
+
+            mapaEquipos[eq.id_equipo] = {
+                nombre: eq.nombre,
+                logo: urlEscudoApi
+            };
+        });
+
+        // Pedimos los partidos ordenados por jornada y fecha
+        const { data: partidos, error } = await supabase
             .from('partido')
             .select('*')
             .order('jornada', { ascending: true })
@@ -14,14 +30,33 @@ const obtenerPartidos = async (req, res) => {
 
         if (error) throw error;
 
-        // Si todo va bien, devolvemos un estado 200 (ok) con los datos en formato JSON
+        // Cruzamos y enriquecemos el JSON para Angular
+        const partidosEnriquecidos = partidos.map(p => {
+            const equipoLocal = mapaEquipos[p.id_equipo_local] || { nombre: 'Local', logo: '' };
+            const equipoVisitante = mapaEquipos[p.id_equipo_visitante] || { nombre: 'Rival', logo: '' };
+
+            return {
+                ...p,
+                local: {
+                    nombre: equipoLocal.nombre,
+                    logo: equipoLocal.logo
+                },
+                visitante: {
+                    nombre: equipoVisitante.nombre,
+                    logo: equipoVisitante.logo
+                }
+            };
+        });
+
+        // Respuesta estándar e inmune a errores de columnas
         res.status(200).json({
             exito: true,
-            total: partidos.length,
-            datos: partidos
+            total: partidosEnriquecidos.length,
+            datos: partidosEnriquecidos
         });
+
     } catch (error) {
-        console.error("Error al obtener los partidos:", error.message);
+        console.error("❌ Error al obtener los partidos con escudos dinámicos:", error.message);
         res.status(500).json({
             exito: false,
             mensaje: "Error al obtener los partidos",
@@ -33,7 +68,7 @@ const obtenerPartidos = async (req, res) => {
 // Obtener un partido con sus jugadores (alineación)
 const obtenerDetallePartido = async (req, res) => {
     try {
-        const {id} = req.params; // Extraemos el id del partido de la url
+        const {id} = req.params; 
         console.log(`-> Peticion recibida: GET /api/partidos/${id}`);
 
         // Pedimos a Supabase el partido con ese id, incluyendo participaciones relacionadas
@@ -54,7 +89,7 @@ const obtenerDetallePartido = async (req, res) => {
                 )
             `)
             .eq('id_partido', id)
-            .single(); // Queremos solo un objeto, no un array
+            .single(); 
 
         if (error) throw error;
         if(!data) return res.status(404).json({
@@ -87,7 +122,6 @@ const obtenerEstadisticasMediasPartido = async (req, res) => {
 
     console.log(`📊 Calculando medias para el partido: ${id_partido}`);
 
-    // 1. CORRECCIÓN: Traemos las filas crudas de votación_partido para calcular la media en Node
     const { data: votacionesPartido, error: errGlobal } = await supabase
       .from('votacion_partido')
       .select('nota_partido, nota_arbitro')
@@ -107,7 +141,6 @@ const obtenerEstadisticasMediasPartido = async (req, res) => {
       mediaArbitroCalculada = parseFloat((sumaArbitro / votacionesPartido.length).toFixed(2));
     }
 
-    // 2. Recuperar todas las participaciones del partido incluyendo datos de disposición táctica
     const { data: participaciones, error: errPart } = await supabase
       .from('participacion')
       .select(`
@@ -124,7 +157,6 @@ const obtenerEstadisticasMediasPartido = async (req, res) => {
       return res.status(404).json({ exito: false, mensaje: "No hay alineaciones registradas para este encuentro." });
     }
 
-    // 3. Calcular la media de cada jugador individualmente en una sola query combinada (.in)
     const idsParticipaciones = participaciones.map(p => p.id_participacion);
     
     const { data: notasJugadores, error: errNotas } = await supabase
@@ -152,7 +184,6 @@ const obtenerEstadisticasMediasPartido = async (req, res) => {
       };
     });
 
-    // 4. Formateamos la respuesta final limpia para el cliente HTTP
     res.status(200).json({
       exito: true,
       id_partido: Number(id_partido),

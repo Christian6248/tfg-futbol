@@ -101,3 +101,44 @@
   border-radius: 4px;
   font-weight: 600;
 }
+
+/* Asegura que el escudo tenga un tamaño uniforme y contenga la imagen sin deformar */
+.escudo-club {
+  width: 32px;
+  height: 32px;
+  object-fit: contain;
+  filter: drop-shadow(0px 2px 4px rgba(0, 0, 0, 0.1)); /* Un toque de relieve */
+}
+
+/* Alineación interna de cada bloque para que el escudo y el texto convivan bien */
+.equipo-bloque {
+  display: flex;
+  align-items: center;
+  gap: 8px; /* Espaciado entre el escudo y el nombre */
+  flex: 1;
+}
+
+/* El equipo local muestra primero el escudo y luego el texto */
+.local-layout {
+  justify-content: flex-end; /* Alinea hacia el centro del marcador */
+}
+
+/* El visitante muestra primero el texto y luego el escudo */
+.visitante-layout {
+  justify-content: flex-start; /* Alinea hacia el centro del marcador */
+}
+
+/* Ajuste responsive para pantallas pequeñas (móviles) por si los nombres son largos */
+@media (max-width: 480px) {
+  .equipo-nombre {
+    font-size: 0.85rem;
+    max-width: 70px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis; /* Evita que los nombres largos rompan la fila */
+  }
+  .escudo-club {
+    width: 24px;
+    height: 24px;
+  }
+}

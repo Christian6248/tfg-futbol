@@ -33,8 +33,10 @@
       </div>
 
       <div class="marcador-bloque">
-        <div class="equipo-bloque">
-          <span class="equipo-nombre">Rival (Local)</span>
+        
+        <div class="equipo-bloque local-layout">
+          <img *ngIf="partido.local?.logo" [src]="partido.local.logo" alt="Escudo de {{ partido.local.nombre }}" class="escudo-club">
+          <span class="equipo-nombre">{{ partido.local?.nombre || 'Equipo Local' }}</span>
         </div>
 
         <div class="resultado-bloque">
@@ -43,9 +45,11 @@
           <span class="goles">{{ partido.goles_visitante }}</span>
         </div>
 
-        <div class="equipo-bloque">
-          <span class="equipo-nombre">Rival (Visitante)</span>
+        <div class="equipo-bloque visitante-layout">
+          <span class="equipo-nombre">{{ partido.visitante?.nombre || 'Equipo Visitante' }}</span>
+          <img *ngIf="partido.visitante?.logo" [src]="partido.visitante.logo" alt="Escudo de {{ partido.visitante.nombre }}" class="escudo-club">
         </div>
+
       </div>
 
       <div class="accion-info">
