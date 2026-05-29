@@ -2,6 +2,8 @@ const express = require('express');
 const router = express.Router();
 const votacionController = require('../controllers/votacionController');
 
+// Ruta GET para recuperar las notas previas puestas por el usuario
+router.get('/usuario/:id_usuario/partido/:id_partido', votacionController.obtenerVotosPreviosUsuario);
 // Ruta POST para enviar un voto
 router.post('/', votacionController.enviarVotacion);
 //Ruta POST para enviar votos de forma masiva

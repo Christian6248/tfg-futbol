@@ -159,9 +159,65 @@ const votarPartido = async (req, res) => {
     }
 };
 
+const obtenerVotosPreviosUsuario = async (req, res) => {
+  try {
+    const { id_usuario, id_partido } = req.params;
+    console.log(`-> Petición recibida: GET /api/votaciones/usuario/${id_usuario}/partido/${id_partido}`);
+
+    if (!id_usuario || !id_partido) {
+      return res.status(400).json({
+        exito: false,
+        mensaje: "El ID del usuario y el ID del partido son obligatorios."
+      });
+    }
+
+    // Obtener la votación global (partido y árbitro) si existe
+    const { data: votoPartido, error: errorPartido } = await supabase
+      .from('votacion_partido')
+      .select('nota_partido, nota_arbitro')
+      .eq('id_usuario', id_usuario)
+      .eq('id_partido', id_partido)
+      .maybeSingle(); // No da error si no hay registros, devuelve null
+
+    if (errorPartido) throw errorPartido;
+
+    // Obtener las votaciones de los jugadores cruzando con las participaciones del partido
+    const { data: votosJugadores, error: errorJugadores } = await supabase
+      .from('votacion_jugador')
+      .select(`
+        id_participacion,
+        nota,
+        participacion!inner(id_partido)
+      `)
+      .eq('id_usuario', id_usuario)
+      .eq('participacion.id_partido', id_partido);
+
+    if (errorJugadores) throw errorJugadores;
+
+    // Convertimos el array de votos a un mapa indexado { id_participacion: nota } para que Angular lo lea al vuelo
+    const mapaVotosJugadores = {};
+    if (votosJugadores) {
+      votosJugadores.forEach(v => {
+        mapaVotosJugadores[v.id_participacion] = v.nota;
+      });
+    }
+
+    res.status(200).json({
+      exito: true,
+      votoGlobal: votoPartido || null,
+      votosJugadores: mapaVotosJugadores
+    });
+
+  } catch (error) {
+    console.error("Error al obtener votos previos del usuario:", error.message);
+    res.status(500).json({ exito: false, mensaje: error.message });
+  }
+};
+
 module.exports = { 
   enviarVotacion, 
   enviarVotacionesMasivas,
   obtenerJugadoresPartido, 
-  votarPartido
+  votarPartido,
+  obtenerVotosPreviosUsuario
 };

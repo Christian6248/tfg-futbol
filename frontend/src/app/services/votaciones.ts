@@ -29,4 +29,9 @@ export class VotacionesService {
   guardarVotosMasivos(datos: any): Observable<any> {
     return this.http.post<any>(`${this.apiUrl}/jugadores/masiva`, datos);
   }
+
+  //obtener las valoraciones previas
+  obtenerVotosPrevios(idUsuario: string, idPartido: number): Observable<any> {
+    return this.http.get<any>(`${this.apiUrl}/usuario/${idUsuario}/partido/${idPartido}`);
+  }
 }
