@@ -8,20 +8,41 @@
         
         <div class="user-info-block">
             <h3>¡Hola, {{ nombreUsuario }}!</h3>
-            <p class="user-badge-rol">⚽ Miembro de la Comunidad</p>
+            <p class="user-badge-rol">{{ rangoUsuario }}</p>
             <p class="user-subtext" *ngIf="emailUsuario">{{ emailUsuario }}</p>
+        </div>
+
+        <hr class="divisor-perfil">
+
+        <div class="seccion-club-favorito">
+            <h4>Tu Club Favorito</h4>
+            
+            <div class="escudo-favorito-container" *ngIf="idEquipoFavorito">
+                <img [src]="'https://media.api-sports.io/football/teams/' + idEquipoFavorito + '.png'" 
+                     alt="Escudo de tu club" 
+                     class="escudo-perfil-gigante">
+            </div>
+
+            <div class="selector-club-block">
+                <select [(ngModel)]="idEquipoFavorito" (change)="guardarEquipoFavorito()">
+                    <option [ngValue]="null">Ninguno - Seleccionar club</option>
+                    <option *ngFor="let eq of listaEquipos" [value]="eq.id_equipo">
+                        {{ eq.nombre }}
+                    </option>
+                </select>
+            </div>
         </div>
 
         <hr class="divisor-perfil">
 
         <div class="stats-grid-perfil">
             <div class="stat-box">
-                <span class="stat-num">📊</span>
-                <span class="stat-label">Comunidad Activa</span>
+                <span class="stat-num">{{ partidosVotados }}</span>
+                <span class="stat-label">Partidos Votados</span>
             </div>
             <div class="stat-box">
-                <span class="stat-num">⭐</span>
-                <span class="stat-label">Puntuar Partidos</span>
+                <span class="stat-num">{{ jugadoresVotados }}</span>
+                <span class="stat-label">Notas a Jugadores</span>
             </div>
         </div>
 

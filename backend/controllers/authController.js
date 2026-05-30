@@ -79,5 +79,79 @@ const loginUsuario = async (req, res) => {
   }
 };
 
+// 3. ACTUALIZAR EL EQUIPO FAVORITO DEL USUARIO
+const actualizarEquipoFavorito = async (req, res) => {
+  try {
+    const { id_usuario, id_equipo_favorito } = req.body; 
+
+    if (!id_usuario) {
+      return res.status(400).json({ exito: false, mensaje: "ID de usuario requerido." });
+    }
+
+    console.log(`-> POST /api/auth/equipo-favorito | Usuario: ${id_usuario} | Equipo: ${id_equipo_favorito}`);
+
+    // Actualizamos la columna en Supabase
+    const { data, error } = await supabase
+      .from('usuario')
+      .update({ id_equipo_favorito: id_equipo_favorito || null })
+      .eq('id_usuario', id_usuario)
+      .select()
+      .single();
+
+    if (error) throw error;
+
+    return res.status(200).json({
+      exito: true,
+      mensaje: "Equipo favorito actualizado correctamente",
+      usuario: data
+    });
+
+  } catch (error) {
+    console.error("Error al actualizar equipo favorito:", error.message);
+    return res.status(500).json({ exito: false, mensaje: error.message });
+  }
+};
+
+// Obtener estadísticas de participación del usuario
+const obtenerEstadisticasUsuario = async (req, res) => {
+    try {
+        const { id_usuario } = req.params;
+
+        if (!id_usuario) {
+            return res.status(400).json({ exito: false, mensaje: "ID de usuario requerido." });
+        }
+
+        console.log(`-> GET /api/auth/stats/${id_usuario} | Calculando participación`);
+
+        // Contar cuántos partidos individuales ha votado
+        const { count: totalPartidos, error: errPartidos } = await supabase
+            .from('votacion_partido')
+            .select('*', { count: 'exact', head: true })
+            .eq('id_usuario', id_usuario);
+
+        if (errPartidos) throw errPartidos;
+
+        // Contar cuántas notas ha puesto a jugadores individuales
+        const { count: totalJugadores, error: errJugadores } = await supabase
+            .from('votacion_jugador')
+            .select('*', { count: 'exact', head: true })
+            .eq('id_usuario', id_usuario);
+
+        if (errJugadores) throw errJugadores;
+
+        return res.status(200).json({
+            exito: true,
+            estadisticas: {
+                partidosVotados: totalPartidos || 0,
+                jugadoresVotados: totalJugadores || 0
+            }
+        });
+
+    } catch (error) {
+        console.error("Error al obtener estadísticas del usuario:", error.message);
+        return res.status(500).json({ exito: false, mensaje: error.message });
+    }
+};
+
 // Exportamos ambas funciones con los nombres que tus rutas esperan
-module.exports = { registrarUsuario, loginUsuario };
+module.exports = { registrarUsuario, loginUsuario, actualizarEquipoFavorito, obtenerEstadisticasUsuario };
