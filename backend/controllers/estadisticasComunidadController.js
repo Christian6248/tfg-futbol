@@ -1,7 +1,7 @@
 const supabase = require('../config/supabaseClient');
 
 /**
- *  1. TOP 20: Mejores Jugadores de la Comunidad
+ * 1. TOP 20: Mejores Jugadores de la Comunidad
  * Soporta filtros opcionales por URL: ?posicion=Attacker&equipo=Osasuna
  */
 const getMejoresJugadoresComunidad = async (req, res) => {
@@ -24,38 +24,27 @@ const getMejoresJugadoresComunidad = async (req, res) => {
     const mapaJugadoresDB = {};
     listaJugadores.forEach(j => mapaJugadoresDB[j.id_jugador] = j);
 
-    // 3. Diccionario de PARTIDOS (id_partido -> { id_equipo_local, id_equipo_visitante })
-    const { data: listaPartidos, error: errPartidos } = await supabase
-      .from('partido')
-      .select('id_partido, id_equipo_local, id_equipo_visitante')
-      .range(0, 1000);
-    if (errPartidos) throw errPartidos;
-    const mapaPartidosDB = {};
-    listaPartidos.forEach(p => mapaPartidosDB[p.id_partido] = p);
-
-    // 4. Mapa de PARTICIPACIONES planas (Últimas 1.000 para sincronía con el seed)
+    // 3. Mapa de PARTICIPACIONES planas sin limites artificiales
     const { data: participaciones, error: errPart } = await supabase
       .from('participacion')
-      .select('id_participacion, id_partido, id_jugador, posicion_campo')
-      .order('id_participacion', { ascending: false })
-      .limit(1000);
+      .select('id_participacion, id_partido, id_jugador, posicion_campo, id_equipo')
+      .order('id_participacion', { ascending: false });
     if (errPart) throw errPart;
     const mapaParticipaciones = {};
     participaciones.forEach(p => mapaParticipaciones[p.id_participacion] = p);
 
-    // 5. VOTOS crudos (Últimos 1.000)
+    // 4. VOTOS crudos completos
     const { data: votos, error: errVotos } = await supabase
       .from('votacion_jugador')
       .select('id_participacion, nota')
-      .order('id_participacion', { ascending: false })
-      .limit(1000);
+      .order('id_participacion', { ascending: false });
     if (errVotos) throw errVotos;
 
     const mapeoRanking = {};
     const filtrarEquipo = equipo && equipo !== 'undefined' && equipo !== '' && equipo !== 'Todos';
     const filtrarPosicion = posicion && posicion !== 'undefined' && posicion !== '' && posicion !== 'Todas';
 
-    // 6. Cruce manual basado en el partido jugado
+    // 5. Cruce manual basado en el id_equipo real de la participacion
     votos.forEach(v => {
       if (!v.nota || !v.id_participacion) return;
 
@@ -63,23 +52,18 @@ const getMejoresJugadoresComunidad = async (req, res) => {
       if (!part) return;
 
       const jug = mapaJugadoresDB[part.id_jugador];
-      const partInfo = mapaPartidosDB[part.id_partido];
-      if (!jug || !partInfo) return;
+      if (!jug) return;
 
-      // Determinamos los nombres de los equipos del partido que jugó
-      const nomLocal = mapaEquipos[partInfo.id_equipo_local] || 'Equipo Local';
-      const nomVisitante = mapaEquipos[partInfo.id_equipo_visitante] || 'Equipo Visitante';
+      const nombreEquipoReal = mapaEquipos[part.id_equipo] || 'Equipo Desconocido';
       
       const posJugador = (part.posicion_campo || jug.posicion || 'Unknown').trim();
       const idJugador = part.id_jugador;
 
-      //  Filtro por Equipo: Comprobamos si el equipo buscado es el local o el visitante de ese partido
       if (filtrarEquipo) {
         const eqBusqueda = equipo.toLowerCase().trim();
-        if (nomLocal.toLowerCase().trim() !== eqBusqueda && nomVisitante.toLowerCase().trim() !== eqBusqueda) return;
+        if (nombreEquipoReal.toLowerCase().trim() !== eqBusqueda) return;
       }
 
-      //  Filtro por Posición
       if (filtrarPosicion) {
         if (posicion.toLowerCase().trim() !== posJugador.toLowerCase().trim()) return;
       }
@@ -89,7 +73,7 @@ const getMejoresJugadoresComunidad = async (req, res) => {
           id_jugador: idJugador,
           nombre: jug.nombre,
           posicion: posJugador,
-          equipo: nomLocal, // Le asignamos el equipo del partido de la votación
+          equipo: nombreEquipoReal,
           sumaNotas: 0,
           totalVotos: 0
         };
@@ -109,7 +93,15 @@ const getMejoresJugadoresComunidad = async (req, res) => {
     }));
 
     const top20 = ranking.sort((a, b) => b.notaMedia - a.notaMedia).slice(0, 20);
-    return res.status(200).json({ exito: true, datos: top20 });
+    
+    // Obtenemos todos los nombres de los equipos ordenados de la A a la Z
+    const equiposParaFiltro = Object.values(mapaEquipos).sort((a, b) => a.localeCompare(b));
+
+    return res.status(200).json({ 
+      exito: true, 
+      datos: top20,
+      equipos: equiposParaFiltro 
+    });
 
   } catch (error) {
     console.error("❌ Error grave en filtro relacional:", error.message);
@@ -118,7 +110,7 @@ const getMejoresJugadoresComunidad = async (req, res) => {
 };
 
 /**
- *  2. TOP 20: Mejores Árbitros de la Comunidad
+ * 2. TOP 20: Mejores Árbitros de la Comunidad
  */
 const getMejoresArbitrosComunidad = async (req, res) => {
   try {
@@ -172,7 +164,7 @@ const getMejoresArbitrosComunidad = async (req, res) => {
 };
 
 /**
- *  3. TOP 20: Mejores Partidos (Mayor espectáculo general)
+ * 3. TOP 20: Mejores Partidos (Mayor espectáculo general)
  */
 const getMejoresPartidosComunidad = async (req, res) => {
   try {
@@ -236,7 +228,7 @@ const getMejoresPartidosComunidad = async (req, res) => {
 };
 
 /**
- *  4. TOP 20: Mejores Equipos (Calculado según la nota media de sus partidos)
+ * 4. TOP 20: Mejores Equipos (Calculado según la nota media de sus partidos)
  */
 const getMejoresEquiposComunidad = async (req, res) => {
   try {

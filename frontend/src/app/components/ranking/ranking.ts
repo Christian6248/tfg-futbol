@@ -4,7 +4,6 @@ import { FormsModule } from '@angular/forms';
 import { Estadisticas } from '../../services/estadisticas';
 import { RankingsService } from '../../services/rankings';
 
-// Tipado estricto para las pestañas admitidas
 type PestanaRanking = 'goleadores' | 'asistencias' | 'tarjetas' | 'jugadores' | 'arbitros' | 'partidos' | 'equipos';
 
 @Component({
@@ -15,12 +14,10 @@ type PestanaRanking = 'goleadores' | 'asistencias' | 'tarjetas' | 'jugadores' | 
   styleUrl: './ranking.css',
 })
 export class Ranking implements OnInit {
-  // Listados tradicionales de la API externa
   listadoGoleadores: any[] = [];
   listadoTarjetas: any[] = [];
   listadoAsistencias: any[] = [];
 
-  // Listados del Top 20 calculados por la Comunidad en Node
   listadoMejoresJugadores: any[] = [];
   listadoMejoresArbitros: any[] = [];
   listadoMejoresPartidos: any[] = [];
@@ -29,13 +26,13 @@ export class Ranking implements OnInit {
   pestanaActiva: PestanaRanking = 'goleadores';
   mensajeError: string = '';
 
-  // Variables de control para filtros del Top Jugadores
   posicionSeleccionada: string = '';
   equipoSeleccionado: string = '';
 
-  // Arrays estáticos para rellenar los selectores de filtrado
   opcionesPosiciones: string[] = ['Goalkeeper', 'Defender', 'Midfielder', 'Attacker'];
-  opcionesEquipos: string[] = ['Osasuna', 'Real Madrid', 'Barcelona', 'Atlético Madrid', 'Valencia', 'Sevilla', 'Athletic Club', 'Real Sociedad'];
+  
+  // Convertido en un array vacio para cargarse de forma dinamica desde la base de datos
+  opcionesEquipos: string[] = [];
 
   constructor(
     private estadisticasService: Estadisticas,
@@ -43,9 +40,7 @@ export class Ranking implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    // Cargamos los rankings tradicionales de inicio
     this.cargarEstadisticasTradicionales();
-    // Cargamos las estadísticas comunitarias base
     this.cargarRankingsComunidad();
   }
 
@@ -66,9 +61,8 @@ export class Ranking implements OnInit {
     });
   }
 
-  // Descarga masiva inicial de los Top 20 de Supabase
   cargarRankingsComunidad(): void {
-    this.filtrarJugadoresComunidad(); // Carga jugadores aplicando filtros vigentes
+    this.filtrarJugadoresComunidad(); 
 
     this.rankingsService.obtenerMejoresArbitros().subscribe({
       next: (res) => { if (res.exito) this.listadoMejoresArbitros = res.datos; },
@@ -86,17 +80,21 @@ export class Ranking implements OnInit {
     });
   }
 
-  // Ejecuta la petición al servidor inyectando los parámetros query string de los filtros
   filtrarJugadoresComunidad(): void {
     this.rankingsService.obtenerMejoresJugadores(this.posicionSeleccionada, this.equipoSeleccionado).subscribe({
       next: (res) => {
-        if (res.exito) this.listadoMejoresJugadores = res.datos;
+        if (res.exito) {
+          this.listadoMejoresJugadores = res.datos;
+          // Mapeamos los equipos devueltos por el backend al desplegable si vienen en la respuesta
+          if (res.equipos) {
+            this.opcionesEquipos = res.equipos;
+          }
+        }
       },
       error: (err) => this.manejarError(err)
     });
   }
 
-  // Limpia los filtros selectores y recompone la lista completa
   limpiarFiltrosJugadores(): void {
     this.posicionSeleccionada = '';
     this.equipoSeleccionado = '';
@@ -107,13 +105,12 @@ export class Ranking implements OnInit {
     this.pestanaActiva = pestana;
   }
 
-  // Retorna el color del óvalo según el rendimiento exacto (Igual que en votaciones)
   obtenerColorNota(nota: number): string {
     if (!nota || nota === 0) return '#cbd5e0';
-    if (nota >= 7.5) return '#2e7d32'; // Verde Oscuro
-    if (nota >= 6.0) return '#4caf50'; // Verde Claro
-    if (nota >= 5.0) return '#ff9800'; // Naranja
-    return '#e53935'; // Rojo
+    if (nota >= 7.5) return '#2e7d32'; 
+    if (nota >= 6.0) return '#4caf50'; 
+    if (nota >= 5.0) return '#ff9800'; 
+    return '#e53935'; 
   }
 
   private manejarError(err: any): void {
