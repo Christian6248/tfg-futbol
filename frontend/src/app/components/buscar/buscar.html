@@ -1,8 +1,145 @@
-<div class="ranking-container">
-  <h2>Buscador de Jugadores y Equipos</h2>
-  <p class="subtitulo">Encuentra fichas técnicas, estadísticas individuales e historiales.</p>
-  
-  <div class="sin-datos-msg" style="margin-top: 40px;">
-     Sección en desarrollo.
+<div class="buscar-partidos-container">
+  <h2>Buscador Avanzado</h2>
+  <p class="subtitulo">Encuentra al instante enfrentamientos, clubes oficiales o fichas de jugadores.</p>
+
+  <div class="buscador-tabs">
+    <button [class.active]="pestanaActiva === 'partidos'" (click)="cambiarPestana('partidos')">⚽ Partidos</button>
+    <button [class.active]="pestanaActiva === 'equipos'" (click)="cambiarPestana('equipos')">🛡️ Equipos</button>
+    <button [class.active]="pestanaActiva === 'jugadores'" (click)="cambiarPestana('jugadores')">🏃‍♂️ Jugadores</button>
+  </div>
+
+  <div class="panel-filtros" style="margin-bottom: 25px;">
+    <div class="grupo-filtro" style="flex: 2;">
+      <label>Escribe tu búsqueda:</label>
+      <input 
+        type="text" 
+        [(ngModel)]="textoBusqueda" 
+        (input)="ejecutarBusqueda()" 
+        placeholder="Buscar club, futbolista..." 
+        style="padding: 8px; border: 1px solid #cbd5e0; border-radius: 6px; width: 100%;"
+      />
+    </div>
+
+    <div class="grupo-filtro" *ngIf="pestanaActiva === 'partidos'">
+      <label>Jornada:</label>
+      <select [(ngModel)]="jornadaSeleccionada" (change)="ejecutarBusqueda()">
+        <option value="">Todas</option>
+        <option *ngFor="let jor of opcionesJornadas" [value]="jor">Jornada {{ jor }}</option>
+      </select>
+    </div>
+
+    <div class="grupo-filtro" *ngIf="pestanaActiva === 'partidos'">
+      <label>Estado:</label>
+      <select [(ngModel)]="estadoPartidoSeleccionado" (change)="ejecutarBusqueda()">
+        <option value="">Todos</option>
+        <option value="2">Finalizados</option>
+        <option value="1">En juego</option>
+        <option value="0">Próximamente</option>
+      </select>
+    </div>
+
+    <div class="grupo-filtro" *ngIf="pestanaActiva === 'jugadores'">
+      <label>Demarcación:</label>
+      <select [(ngModel)]="posicionSeleccionada" (change)="ejecutarBusqueda()">
+        <option value="">Cualquier posición</option>
+        <option value="Goalkeeper">Portero</option>
+        <option value="Defender">Defensa</option>
+        <option value="Midfielder">Centrocampista</option>
+        <option value="Attacker">Delantero</option>
+      </select>
+    </div>
+
+    <div class="grupo-filtro" *ngIf="pestanaActiva === 'jugadores'">
+      <label>Club:</label>
+      <select [(ngModel)]="equipoJugadorSeleccionado">
+        <option value="">Todos los clubes</option>
+        <option *ngFor="let club of listaClubesDesplegable" [value]="club.id_equipo">
+          {{ club.nombre }}
+        </option>
+      </select>
+    </div>
+
+    <button class="btn-reset-filtros" (click)="limpiarBuscador()">🔄 Limpiar</button>
+  </div>
+
+  <div *ngIf="cargando" class="sin-datos-msg">
+    Buscando registros en el archivo deportivo...
+  </div>
+
+  <div *ngIf="!cargando">
+    
+    <div *ngIf="pestanaActiva === 'partidos'">
+      <div *ngIf="resultados.partidos.length > 0; else sinResultados" class="grid-partidos-buscar">
+        <div class="tarjeta-partido-buscar" *ngFor="let partido of resultados.partidos">
+          <div class="header-tarjeta-jornada-unica">
+            <div class="texto-jornada-buscar">Jornada {{ partido.jornada }}</div>
+            <div class="badge-estado-limpio" 
+                 [ngClass]="{
+                   'finalizado': partido.estado == 2,
+                   'en-directo': partido.estado == 1,
+                   'proximamente': partido.estado == 0 || partido.estado == 3
+                 }">
+              {{ partido.estado == 2 ? 'Finalizado' : (partido.estado == 1 ? '🔴 En Directo' : 'Próximamente') }}
+            </div>
+          </div>
+          <div class="cuerpo-enfrentamiento">
+            <div class="bloque-club-buscar">
+              <img *ngIf="partido.local?.logo_url" [src]="partido.local.logo_url" alt="Escudo Local" class="escudo-buscar">
+              <span class="nombre-club-buscar">{{ partido.local?.nombre }}</span>
+            </div>
+            <div class="marcador-buscar">
+              <strong *ngIf="partido.estado == 1 || partido.estado == 2">{{ partido.goles_local }} - {{ partido.goles_visitante }}</strong>
+              <strong *ngIf="partido.estado == 0 || partido.estado == 3">vs</strong>
+            </div>
+            <div class="bloque-club-buscar">
+              <img *ngIf="partido.visitante?.logo_url" [src]="partido.visitante.logo_url" alt="Escudo Visitante" class="escudo-buscar">
+              <span class="nombre-club-buscar">{{ partido.visitante?.nombre }}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div *ngIf="pestanaActiva === 'equipos'">
+      <div *ngIf="resultados.equipos.length > 0; else sinResultados" class="grid-generico-buscar">
+        <div class="tarjeta-entidad-buscar" *ngFor="let eq of resultados.equipos">
+          <img [src]="eq.logo_url" alt="Escudo Club" class="escudo-club-listado">
+          <div class="nombre-entidad">{{ eq.nombre }}</div>
+          <small class="tag-entidad">Club de LaLiga</small>
+        </div>
+      </div>
+    </div>
+
+    <div *ngIf="pestanaActiva === 'jugadores'">
+      <div *ngIf="resultados.jugadores.length > 0; else sinResultados" class="grid-generico-buscar">
+        
+        <ng-container *ngFor="let jug of resultados.jugadores">
+          <div class="tarjeta-entidad-buscar tarjeta-jugador-posicionamiento" 
+               *ngIf="equipoJugadorSeleccionado === '' || jug.id_equipo == equipoJugadorSeleccionado">
+            
+            <div class="avatar-jugador-vacio">
+              <span class="emoji-persona-texto">👤</span>
+            </div>
+            
+            <img *ngIf="jug.equipo_logo"
+                 [src]="jug.equipo_logo" 
+                 alt="Club" 
+                 class="escudo-club-miniatura-jugador" 
+                 [title]="jug.equipo">
+            
+            <div class="nombre-entidad" style="margin-top: 8px;">{{ jug.nombre }}</div>
+            <div class="detalle-jugador-sub">
+              <span class="badge-demarcacion">{{ jug.posicion }}</span>
+              <div style="margin-top: 5px;"><strong>{{ jug.equipo }}</strong></div>
+            </div>
+          </div>
+        </ng-container>
+
+      </div>
+    </div>
+
+    <ng-template #sinResultados>
+      <p class="sin-datos-msg">No se han encontrado registros coincidentes con los filtros seleccionados.</p>
+    </ng-template>
   </div>
 </div>

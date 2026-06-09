@@ -1,0 +1,299 @@
+.buscar-partidos-container {
+  padding: 20px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+
+.buscar-partidos-container h2 {
+  font-size: 1.8rem;
+  color: #1a202c;
+  margin-bottom: 4px;
+  text-align: center;
+}
+
+.subtitulo {
+  color: #718096;
+  font-size: 1rem;
+  margin-bottom: 25px;
+  text-align: center;
+}
+
+.grid-partidos-buscar {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+  gap: 20px;
+  margin-top: 20px;
+}
+
+.tarjeta-partido-buscar {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 16px;
+  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+}
+
+/* Cabecera de la tarjeta blindada contra estilos externos */
+.header-tarjeta-jornada-unica {
+  all: unset !important;
+  display: flex !important;
+  justify-content: space-between !important;
+  align-items: center !important;
+  border-bottom: 1px solid #edf2f7 !important;
+  padding-bottom: 8px !important;
+  margin-bottom: 12px !important;
+  width: 100% !important;
+  box-sizing: border-box !important;
+}
+
+.texto-jornada-buscar {
+  all: unset !important;
+  font-family: 'Segoe UI', Roboto, sans-serif !important;
+  font-size: 0.85rem !important;
+  color: #718096 !important;
+  font-weight: 600 !important;
+  display: block !important;
+}
+
+.estado-bloqueado-buscar {
+  all: unset !important;
+  font-family: 'Segoe UI', Roboto, sans-serif !important;
+  color: #ffffff !important;
+  padding: 4px 12px !important;
+  border-radius: 20px !important;
+  font-size: 0.75rem !important;
+  font-weight: 700 !important;
+  display: inline-block !important;
+  text-align: center !important;
+  line-height: 1.2 !important;
+  width: auto !important;
+  height: auto !important;
+  box-shadow: none !important;
+}
+
+.cuerpo-enfrentamiento {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.bloque-club-buscar {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  flex: 1;
+  text-align: center;
+}
+
+.escudo-buscar {
+  width: 45px;
+  height: 45px;
+  object-fit: contain;
+  margin-bottom: 6px;
+}
+
+.nombre-club-buscar {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #2d3748;
+}
+
+.marcador-buscar {
+  font-size: 1.25rem;
+  font-weight: 800;
+  color: #1a202c;
+  padding: 0 10px;
+}
+
+/* Cabecera del partido */
+.header-tarjeta-jornada-unica {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #edf2f7;
+  padding-bottom: 8px;
+  margin-bottom: 12px;
+}
+
+/* Texto de la jornada */
+.texto-jornada-buscar {
+  font-size: 0.85rem;
+  color: #718096;
+  font-weight: 600;
+}
+
+/* Badge base para el estado */
+.badge-estado-limpio {
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #ffffff;
+  text-align: center;
+}
+
+/* Color verde si está finalizado */
+.badge-estado-limpio.finalizado {
+  background-color: #2e7d32;
+}
+
+/* Color ocre/naranja si es próximamente */
+.badge-estado-limpio.proximamente {
+  background-color: #d97706;
+}
+
+/* Cabecera del partido */
+.header-tarjeta-jornada-unica {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-bottom: 1px solid #edf2f7;
+  padding-bottom: 8px;
+  margin-bottom: 12px;
+}
+
+.texto-jornada-buscar {
+  font-size: 0.85rem;
+  color: #718096;
+  font-weight: 600;
+}
+
+.badge-estado-limpio {
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #ffffff;
+  text-align: center;
+}
+
+.badge-estado-limpio.finalizado {
+  background-color: #2e7d32;
+}
+
+.badge-estado-limpio.proximamente {
+  background-color: #d97706;
+}
+
+.badge-estado-limpio.en-directo {
+  background-color: #e53e3e;
+  animation: pulso-directo 1.5s infinite alternate;
+}
+
+@keyframes pulso-directo {
+  from { opacity: 1; }
+  to { opacity: 0.7; }
+}
+
+/* Botonera de pestañas superiores */
+.buscador-tabs {
+  display: flex;
+  gap: 10px;
+  margin-bottom: 20px;
+  border-bottom: 2px solid #e2e8f0;
+  padding-bottom: 8px;
+}
+
+.buscador-tabs button {
+  background: none;
+  border: none;
+  padding: 8px 16px;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #718096;
+  cursor: pointer;
+  border-radius: 6px;
+  transition: all 0.2s ease;
+}
+
+.buscador-tabs button:hover {
+  background-color: #edf2f7;
+  color: #2d3748;
+}
+
+.buscador-tabs button.active {
+  background-color: #ebf8ff;
+  color: #2b6cb0;
+  border-bottom: 2px solid #2b6cb0;
+}
+
+/* Grids genéricos para entidades planas */
+.grid-generico-buscar {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 16px;
+  margin-top: 20px;
+}
+
+.tarjeta-entidad-buscar {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 10px;
+  padding: 16px;
+  text-align: center;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+}
+
+.escudo-club-listado {
+  width: 60px;
+  height: 60px;
+  object-fit: contain;
+  margin-bottom: 10px;
+}
+
+.escudo-club-miniatura {
+  width: 35px;
+  height: 35px;
+  object-fit: contain;
+  margin-bottom: 8px;
+}
+
+.nombre-entidad {
+  font-weight: 700;
+  color: #2d3748;
+  font-size: 1rem;
+}
+
+.tag-entidad, .detalle-jugador-sub {
+  font-size: 0.8rem;
+  color: #718096;
+  margin-top: 4px;
+}
+
+/* Contenedor del avatar con emoji */
+.avatar-jugador-vacio {
+  width: 55px;
+  height: 55px;
+  background-color: #edf2f7;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.8rem;
+  margin: 0 auto 10px auto;
+  border: 1px solid #e2e8f0;
+}
+
+/* Ajuste para el escudo del equipo dentro de la tarjeta del jugador */
+.tarjeta-jugador-posicionamiento {
+  position: relative;
+}
+
+.escudo-club-miniatura-jugador {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+}
+
+/* Un pequeño toque estético para la posición */
+.badge-demarcacion {
+  background-color: #f7fafc;
+  border: 1px solid #e2e8f0;
+  padding: 2px 6px;
+  border-radius: 4px;
+  font-size: 0.75rem;
+  color: #4a5568;
+}
