@@ -102,7 +102,9 @@
 
     <div *ngIf="pestanaActiva === 'equipos'">
       <div *ngIf="resultados.equipos.length > 0; else sinResultados" class="grid-generico-buscar">
-        <div class="tarjeta-entidad-buscar" *ngFor="let eq of resultados.equipos">
+        <div class="tarjeta-entidad-buscar clickable" 
+             *ngFor="let eq of resultados.equipos"
+             [routerLink]="['/equipo', eq.id_equipo]">
           <img [src]="eq.logo_url" alt="Escudo Club" class="escudo-club-listado">
           <div class="nombre-entidad">{{ eq.nombre }}</div>
           <small class="tag-entidad">Club de LaLiga</small>

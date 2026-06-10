@@ -1,0 +1,74 @@
+<div class="equipo-container" *ngIf="equipoData">
+  <header class="equipo-header">
+    <img [src]="equipoData.logo_url" [alt]="equipoData.nombre" class="escudo-grande">
+    <h1>{{ equipoData.nombre }}</h1>
+  </header>
+
+  <nav class="tabs">
+    <button [class.active]="activeTab === 'datos'" (click)="changeTab('datos')">Datos</button>
+    <button [class.active]="activeTab === 'partidos'" (click)="changeTab('partidos')">Partidos</button>
+    <button [class.active]="activeTab === 'jugadores'" (click)="changeTab('jugadores')">Jugadores</button>
+  </nav>
+
+  <main class="contenido-tab">
+    
+    <div *ngIf="activeTab === 'datos'">
+       <h2 class="titulo-seccion">Evolución de la temporada</h2>
+       <p class="sub-seccion">Próximamente la gráfica de rendimiento aquí.</p>
+    </div>
+
+    <div *ngIf="activeTab === 'partidos'">
+       <h2 class="titulo-seccion">Historial de Partidos</h2>
+       
+       <div class="lista-partidos-principal">
+         <div class="tarjeta-partido-principal" 
+              *ngFor="let partido of equipoData.partidos"
+              [routerLink]="['/votaciones', partido.id_partido]">
+           
+           <div class="header-partido-tarjeta">
+             <span class="fecha-partido">{{ partido.fecha | date:'dd/MM/yyyy' }}</span>
+             <span class="badge-jornada">JORNADA {{ partido.jornada }}</span>
+           </div>
+
+           <div class="cuerpo-partido-tarjeta">
+             <div class="bloque-equipo alignment-right">
+               <span class="nombre-club-tarjeta">{{ partido.local?.nombre }}</span>
+               <img [src]="partido.local?.logo_url" alt="Local" class="escudo-partido-tarjeta">
+             </div>
+
+             <div class="marcador-contenedor-tarjeta">
+               <span class="marcador-texto-tarjeta">
+                 {{ partido.goles_local ?? '-' }} - {{ partido.goles_visitante ?? '-' }}
+               </span>
+             </div>
+
+             <div class="bloque-equipo alignment-left">
+               <img [src]="partido.visitante?.logo_url" alt="Visitante" class="escudo-partido-tarjeta">
+               <span class="nombre-club-tarjeta">{{ partido.visitante?.nombre }}</span>
+             </div>
+           </div>
+
+           <div class="divisor-tarjeta"></div>
+           <div class="footer-partido-tarjeta">
+             Haga clic para votar →
+           </div>
+
+         </div>
+       </div>
+    </div>
+
+    <div *ngIf="activeTab === 'jugadores'">
+       <h2 class="titulo-seccion">Plantilla Oficial</h2>
+       <div class="grid-jugadores-equipo">
+         <div class="tarjeta-jugador-mini" *ngFor="let jug of equipoData.jugadores">
+           <div class="avatar-jugador-vacio">👤</div>
+           <div class="jugador-info">
+             <div class="jugador-nombre">{{ jug.nombre }}</div>
+             <div class="jugador-posicion">{{ jug.posicion }}</div>
+           </div>
+         </div>
+       </div>
+    </div>
+
+  </main>
+</div>

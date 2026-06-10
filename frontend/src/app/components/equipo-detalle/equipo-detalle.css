@@ -1,0 +1,240 @@
+/* --- CONTENEDOR PRINCIPAL Y BASE --- */
+.equipo-container {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 16px;
+  font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  background-color: #f8fafc;
+  min-height: 100vh;
+  box-sizing: border-box;
+}
+
+.equipo-header {
+  text-align: center;
+  background: white;
+  padding: 20px;
+  border-radius: 16px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+  margin-bottom: 20px;
+}
+
+.escudo-grande {
+  width: 100px;
+  height: 100px;
+  object-fit: contain;
+  margin-bottom: 8px;
+}
+
+/* --- SISTEMA DE PESTAÑAS (TABS) --- */
+.tabs {
+  display: flex;
+  justify-content: space-around;
+  background: #e2e8f0;
+  padding: 4px;
+  border-radius: 12px;
+  margin-bottom: 20px;
+}
+
+.tabs button {
+  flex: 1;
+  padding: 10px;
+  border: none;
+  border-radius: 10px;
+  font-weight: 600;
+  color: #64748b;
+  background: transparent;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.tabs button.active {
+  background: white;
+  color: #5b21b6;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+
+.contenido-tab {
+  background: white;
+  padding: 20px;
+  border-radius: 16px;
+  min-height: 300px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.02);
+  box-sizing: border-box;
+}
+
+/* --- TIPOGRAFÍAS DE SECCIÓN --- */
+.titulo-seccion {
+  font-size: 1.2rem;
+  color: #1e293b;
+  margin-bottom: 15px;
+  font-weight: 700;
+}
+
+.sub-seccion {
+  color: #64748b;
+  font-size: 0.9rem;
+}
+
+/* --- ESTILOS DE LA PESTAÑA DE JUGADORES --- */
+.grid-jugadores-equipo {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+
+.tarjeta-jugador-mini {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  background: #f8fafc;
+  border-radius: 10px;
+  border: 1px solid #e2e8f0;
+}
+
+.avatar-jugador-vacio {
+  font-size: 1.4rem;
+  background: #cbd5e1;
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.jugador-nombre {
+  font-weight: 600;
+  font-size: 0.9rem;
+  color: #1e293b;
+}
+
+.jugador-posicion {
+  font-size: 0.75rem;
+  color: #64748b;
+  text-transform: uppercase;
+  font-weight: 700;
+}
+
+/* ESTILOS DE LA PESTAÑA DE PARTIDOS */
+.lista-partidos-principal {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  background-color: transparent;
+  padding: 0;
+}
+
+.tarjeta-partido-principal {
+  background: white;
+  border-radius: 12px;
+  padding: 14px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
+  border: 1px solid #e2e8f0;
+  cursor: pointer;
+  transition: transform 0.2s ease;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.tarjeta-partido-principal:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
+}
+
+.header-partido-tarjeta {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 14px;
+}
+
+.fecha-partido {
+  font-size: 0.85rem;
+  color: #a0aec0;
+  font-weight: 500;
+}
+
+.badge-jornada {
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #2b6cb0;
+  background: #ebf8ff;
+  padding: 4px 10px;
+  border-radius: 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.cuerpo-partido-tarjeta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  width: 100%;
+  gap: 6px;
+}
+
+.bloque-equipo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.bloque-equipo.alignment-right {
+  justify-content: flex-end;
+  text-align: right;
+}
+
+.bloque-equipo.alignment-left {
+  justify-content: flex-start;
+  text-align: left;
+}
+
+.nombre-club-tarjeta {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #1e293b;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  width: 100%;
+}
+
+.escudo-partido-tarjeta {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.marcador-contenedor-tarjeta {
+  background: #f1f5f9;
+  padding: 4px 0;
+  border-radius: 6px;
+  width: 18%;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.marcador-texto-tarjeta {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #0f172a;
+  letter-spacing: 1px;
+}
+
+.divisor-tarjeta {
+  border-top: 1px dashed #e2e8f0;
+  margin: 12px 0 8px;
+}
+
+.footer-partido-tarjeta {
+  text-align: center;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #3182ce;
+}

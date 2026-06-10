@@ -6,11 +6,10 @@ import { PartidoLista } from './components/partido-lista/partido-lista';
 import { Ranking } from './components/ranking/ranking';
 import { Buscar } from './components/buscar/buscar';
 import { Perfil } from './components/perfil/perfil';
+import { EquipoDetalle } from './components/equipo-detalle/equipo-detalle';
 
 export const routes: Routes = [
-    // Redirige a login por defecto
     { path: '', redirectTo: 'login', pathMatch: 'full' },
-    //Rutas
     { path: 'registro', component: Registro },
     { path: 'login', component: Login },
     { path: 'votaciones/:idPartido', component: Votaciones },
@@ -18,5 +17,6 @@ export const routes: Routes = [
     { path: 'ranking', component: Ranking },
     { path: 'buscar', component: Buscar },
     { path: 'perfil', component: Perfil },
+    { path: 'equipo/:idEquipo', component: EquipoDetalle }, 
     { path: '**', redirectTo: 'login' }
 ];
