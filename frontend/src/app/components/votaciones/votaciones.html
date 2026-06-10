@@ -1,98 +1,176 @@
-<div class="votaciones-container" style="padding-bottom: 95px;">
-   
-    <h1>Votaciones del Partido</h1>
+<div class="vot-container" (click)="cerrarSelector()">
 
-    <div *ngIf="mensajeServidor" [ngClass]="{'msg-exito': !errorServidor, 'msg-error': errorServidor}" class="resultado">
-        {{ mensajeServidor }}
+  <!-- Mensaje de servidor -->
+  <div *ngIf="mensajeServidor"
+       class="msg-servidor"
+       [class.msg-exito]="!errorServidor"
+       [class.msg-error]="errorServidor">
+    {{ mensajeServidor }}
+  </div>
+
+  <!-- Cabecera del partido -->
+  <div class="match-header">
+    <div class="equipo-info">
+      <img *ngIf="logoLocal" [src]="logoLocal" class="equipo-logo" alt="">
+      <span class="equipo-nombre">{{ nombreEquipoLocal }}</span>
     </div>
+    <div class="marcador-wrap">
+      <span class="marcador">{{ marcador }}</span>
+      <span class="nota-partido-badge"
+            *ngIf="mediaPartidoComunidad > 0"
+            [style.background-color]="obtenerColorNota(mediaPartidoComunidad)">
+        {{ mediaPartidoComunidad }}
+      </span>
+    </div>
+    <div class="equipo-info equipo-info--visitante">
+      <img *ngIf="logoVisitante" [src]="logoVisitante" class="equipo-logo" alt="">
+      <span class="equipo-nombre">{{ nombreEquipoVisitante }}</span>
+    </div>
+  </div>
 
-    <div class="votacion-global-card">
-        <h3>Valoración General del Encuentro</h3>
-        <p class="info-meta">Rendimiento colectivo del equipo y actuación arbitral</p>
+  <!-- Pestañas de equipo -->
+  <div class="team-tabs">
+    <button class="tab-btn"
+            [class.active]="equipoSeleccionado === 'local'"
+            (click)="$event.stopPropagation(); cambiarEquipo('local')">
+      {{ nombreEquipoLocal }}
+    </button>
+    <button class="tab-btn"
+            [class.active]="equipoSeleccionado === 'visitante'"
+            (click)="$event.stopPropagation(); cambiarEquipo('visitante')">
+      {{ nombreEquipoVisitante }}
+    </button>
+  </div>
 
-        <div class="selectores-inline">
-            <div class="control-voto">
-                <div class="header-voto-inline">
-                    <label for="nota-partido">Nota del Partido:</label>
-                    <span class="nota-circulo" 
-                        *ngIf="mediaPartidoComunidad > 0"
-                        [style.background-color]="obtenerColorNota(mediaPartidoComunidad)"
-                        [attr.title]="'Media comunidad: ' + mediaPartidoComunidad">
-                        {{ mediaPartidoComunidad }} 
-                    </span>
-                </div>
-                <select id="nota-partido" [(ngModel)]="notaPartido" *ngIf="idUsuario">
-                    <option *ngFor="let nota of notasPosibles" [value]="nota">{{ nota }}</option>
-                </select>
-                <span class="nota-invitado-badge" *ngIf="!idUsuario"> {{ notaPartido }}</span>
-            </div>
+  <!-- Campo de fútbol -->
+  <div class="campo-wrapper">
+    <div class="campo" (click)="cerrarSelector()">
 
-            <div class="control-voto">
-                <div class="header-voto-inline">
-                    <label for="nota-arbitro">Nota del Árbitro:</label>
-                    <span class="nota-circulo" 
-                        *ngIf="mediaArbitroComunidad > 0"
-                        [style.background-color]="obtenerColorNota(mediaArbitroComunidad)"
-                        [attr.title]="'Media comunidad: ' + mediaArbitroComunidad">
-                        {{ mediaArbitroComunidad }}
-                    </span>
-                </div>
-                <select id="nota-arbitro" [(ngModel)]="notaArbitro" *ngIf="idUsuario">
-                    <option *ngFor="let nota of notasPosibles" [value]="nota">{{ nota }}</option>
-                </select>
-                <span class="nota-invitado-badge" *ngIf="!idUsuario"> {{ notaArbitro }}</span>
-            </div>
+        <div class="linea linea-medio"></div>
+        <div class="linea circulo-centro"></div>
+        <div class="linea area-grande-top"></div>
+        <div class="linea area-chica-top"></div>
+        <div class="linea area-grande-bot"></div>
+        <div class="linea area-chica-bot"></div>
+
+        <div *ngIf="listaParticipaciones.length === 0" class="campo-loading">
+            Cargando alineación...
         </div>
-    </div>
-   
-    <h2>Puntuar Jugadores</h2>
-    <p class="info-partido">Jugadores del partido #{{ idPartidoActivo }}</p>
 
-    <div *ngIf="listaParticipaciones.length === 0" class="info-vacio">
-        Cargando alineaciones del partido...
-    </div>
-
-    <div class="lista-jugadores" *ngIf="listaParticipaciones.length > 0">
-        <div *ngFor="let part of listaParticipaciones" class="tarjeta-jugador">
+        <div *ngFor="let part of participacionesFiltradas; let i = index"
+            class="jugador-wrap"
+            [style.left.%]="part.posX"
+            [style.top.%]="part.posY"
+            (click)="$event.stopPropagation(); toggleSelector(i)">
             
-            <div class="datos-futbolista">
-                <div class="datos-futbolista-row">
-                    <span class="nombre">{{ part.jugador?.nombre }}</span>
-                    <span class="nota-circulo" 
-                        *ngIf="part.mediaNotaComunidad > 0"
-                        [style.background-color]="obtenerColorNota(part.mediaNotaComunidad)"
-                        [attr.title]="'Nota Media: ' + part.mediaNotaComunidad + ' (' + part.totalVotosComunidad + ' votos)'">
-                        {{ part.mediaNotaComunidad }}
-                    </span>
-                </div>
-                <div>
-                    <span class="posicion">({{ part.jugador?.posicion }})</span> &nbsp;
-                    <span class="titularidad" [ngClass]="part.titular ? 'titular' : 'suplente'">
-                        {{ part.titular ? 'Titular' : 'Suplente' }}
-                    </span>
-                </div>
-            </div>
+            <div class="jugador-ico" 
+                 [class.jugador-ico--activo]="jugadorActivo === i"
+                 [style.background]="part.notaSeleccionada > 0 ? obtenerColorNumero(part.notaSeleccionada) : '#ffffff'"
+                 [style.border-color]="part.notaSeleccionada > 0 ? '#ffffff' : '#d1d5db'">
 
-            <div class="accion-votar">
-                <span class="tu-voto-label" *ngIf="idUsuario">Tu voto: </span>
-                <select [(ngModel)]="part.notaSeleccionada" *ngIf="idUsuario">
-                    <option *ngFor="let nota of notasPosibles" [value]="nota">{{ nota }}</option>
-                </select>
-                <span class="nota-bloqueada" *ngIf="!idUsuario">
-                    {{ part.notaSeleccionada }}
-                </span>
-            </div>
+            <span *ngIf="part.notaSeleccionada > 0" class="nota-propia-grande">
+                {{ part.notaSeleccionada }}
+            </span>
 
+            <span class="nota-badge"
+                  *ngIf="part.mediaNotaComunidad > 0"
+                  [style.background-color]="obtenerColorNumero(part.mediaNotaComunidad)">
+                {{ part.mediaNotaComunidad }}
+            </span>
+            </div>
+            
+            <span class="jugador-nombre">{{ part.jugador?.nombre }}</span>
+        </div><div *ngFor="let part of participacionesFiltradas; let i = index"
+            class="jugador-wrap"
+            [style.left.%]="part.posX"
+            [style.top.%]="part.posY"
+            (click)="$event.stopPropagation(); toggleSelector(i)">
+            
+            <div class="jugador-ico" 
+                 [class.jugador-ico--activo]="jugadorActivo === i"
+                 [style.background]="part.notaSeleccionada > 0 ? obtenerColorNumero(part.notaSeleccionada) : '#ffffff'"
+                 [style.border-color]="part.notaSeleccionada > 0 ? '#ffffff' : '#d1d5db'">
+
+            <span *ngIf="part.notaSeleccionada > 0" class="nota-propia-grande">
+                {{ part.notaSeleccionada }}
+            </span>
+
+            <span class="nota-badge"
+                  *ngIf="part.mediaNotaComunidad > 0"
+                  [style.background-color]="obtenerColorNumero(part.mediaNotaComunidad)">
+                {{ part.mediaNotaComunidad }}
+            </span>
+            </div>
+            
+            <span class="jugador-nombre">{{ part.jugador?.nombre }}</span>
         </div>
-    </div>
 
-    <div class="floating-submit-container" *ngIf="listaParticipaciones.length > 0">
-        <button class="btn-guardar-todo" (click)="guardarTodoElFormulario()" *ngIf="idUsuario">
-            Guardar Toda la Votación
-        </button>
+        <div class="nota-pop"
+            *ngIf="jugadorActivo !== null && idUsuario"
+            [style.left.%]="participacionesFiltradas[jugadorActivo]?.posX"
+            [style.top]="getPosPopup(jugadorActivo!)"
+            [style.transform]="getTransformPopup(jugadorActivo!)"
+            (click)="$event.stopPropagation()">
+            <div *ngFor="let n of [10,9,8,7,6,5,4,3]"
+                class="nota-pop-num"
+                [class.nota-pop-num--activa]="participacionesFiltradas[jugadorActivo!]?.notaSeleccionada === n"
+                [style.background-color]="obtenerColorNumero(n)"
+                (click)="seleccionarNota(jugadorActivo!, n)">
+            {{ n }}
+            </div>
+        </div>
 
-        <button class="btn-login-cta" (click)="irAlLogin()" *ngIf="!idUsuario">
-             Inicia sesión para poder votar
-        </button>   
     </div>
+  </div><!-- fin .campo-wrapper -->
+
+  <!-- Valoración global del partido -->
+  <div class="global-card">
+    <h3 class="global-card__titulo">Valoración general del encuentro</h3>
+    <p class="global-card__subtitulo">Rendimiento colectivo y actuación arbitral</p>
+
+    <div class="global-row">
+      <div class="global-ctrl">
+        <div class="global-ctrl__header">
+          <label class="global-ctrl__label">Nota del partido</label>
+          <span class="nota-circulo"
+                *ngIf="mediaPartidoComunidad > 0"
+                [style.background-color]="obtenerColorNumero(mediaPartidoComunidad)"
+                [title]="'Media comunidad: ' + mediaPartidoComunidad">
+            {{ mediaPartidoComunidad }}
+          </span>
+        </div>
+        <select [(ngModel)]="notaPartido" *ngIf="idUsuario" (click)="$event.stopPropagation()">
+          <option *ngFor="let n of notasPosibles" [value]="n">{{ n }}</option>
+        </select>
+        <span class="nota-bloqueada" *ngIf="!idUsuario">{{ notaPartido }}</span>
+      </div>
+
+      <div class="global-ctrl">
+        <div class="global-ctrl__header">
+          <label class="global-ctrl__label">Nota del árbitro</label>
+          <span class="nota-circulo"
+                *ngIf="mediaArbitroComunidad > 0"
+                [style.background-color]="obtenerColorNumero(mediaArbitroComunidad)"
+                [title]="'Media comunidad: ' + mediaArbitroComunidad">
+            {{ mediaArbitroComunidad }}
+          </span>
+        </div>
+        <select [(ngModel)]="notaArbitro" *ngIf="idUsuario" (click)="$event.stopPropagation()">
+          <option *ngFor="let n of notasPosibles" [value]="n">{{ n }}</option>
+        </select>
+        <span class="nota-bloqueada" *ngIf="!idUsuario">{{ notaArbitro }}</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Botón flotante -->
+  <div class="floating-bar" *ngIf="listaParticipaciones.length > 0">
+    <button class="btn-guardar" (click)="guardarTodoElFormulario()" *ngIf="idUsuario">
+      Guardar toda la votación
+    </button>
+    <button class="btn-login" (click)="irAlLogin()" *ngIf="!idUsuario">
+      Inicia sesión para votar
+    </button>
+  </div>
+
 </div>

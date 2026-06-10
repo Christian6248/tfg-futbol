@@ -4,7 +4,6 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AuthService } from '../../services/auth';
 import { VotacionesService } from '../../services/votaciones';
-import { Observable } from 'rxjs/internal/Observable';
 
 @Component({
   selector: 'app-votaciones',
@@ -14,18 +13,28 @@ import { Observable } from 'rxjs/internal/Observable';
   styleUrl: './votaciones.css',
 })
 export class Votaciones implements OnInit {
+
   idUsuario: string | null = null;
-  idPartidoActivo: number = 0; 
-  listaParticipaciones: any[] = []; // Aquí se guardan las participaciones del partido
-  notaSeleccionada: number = 5;
+  idPartidoActivo: number = 0;
+
+  nombreEquipoLocal: string = '';
+  nombreEquipoVisitante: string = '';
+  logoLocal: string = '';
+  logoVisitante: string = '';
+  marcador: string = '- : -';
+  idEquipoLocal: number = 0;
+  idEquipoVisitante: number = 0;
+
+  listaParticipaciones: any[] = [];
+  equipoSeleccionado: 'local' | 'visitante' = 'local';
+  jugadorActivo: number | null = null;
 
   mensajeServidor: string = '';
   errorServidor: boolean = false;
 
-  notaArbitro: number = 5; 
-  notaPartido: number = 5; 
+  notaArbitro: number = 5;
+  notaPartido: number = 5;
 
-  // 📊 Variables para almacenar las medias globales calculadas por el backend
   mediaPartidoComunidad: number = 0;
   mediaArbitroComunidad: number = 0;
 
@@ -39,189 +48,138 @@ export class Votaciones implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    // Obtenemos el ID del usuario logueado
     this.idUsuario = this.auth.obtenerIdUsuario();
-
-    // Capturamos el idPartido de la URL de forma limpia y lo pasamos a número
     const idParam = this.route.snapshot.paramMap.get('idPartido');
     if (idParam) {
       this.idPartidoActivo = Number(idParam);
-      console.log('--- ID de partido capturado desde la URL: ---', this.idPartidoActivo);
-      this.cargarJugadores();
+      this.cargarPartido();
     } else {
       this.errorServidor = true;
       this.mensajeServidor = 'No se ha especificado ningún código de partido en la URL.';
     }
   }
 
-  cargarJugadores(): void {
-    this.votacionesService.obtenerJugadoresPartido(this.idPartidoActivo).subscribe({
+  cargarPartido(): void {
+    this.votacionesService.obtenerDetallePartido(this.idPartidoActivo).subscribe({
       next: (res: any) => {
-        // Asumiendo que res.datos contiene el array de participaciones del backend
-        this.listaParticipaciones = res.datos || [];
-        
-        // Inicializamos a 5 por defecto por si acaso no hay votos previos
-        this.listaParticipaciones.forEach(part => part.notaSeleccionada = 5);
-        this.notaPartido = 5;
-        this.notaArbitro = 5;
+        const partido = res.datos;
 
-        // 🚀 Lanzamos el refresco de las estadísticas medias en segundo plano
+        this.idEquipoLocal         = partido.id_equipo_local;
+        this.idEquipoVisitante     = partido.id_equipo_visitante;
+        this.nombreEquipoLocal     = partido.local?.nombre     || 'Local';
+        this.nombreEquipoVisitante = partido.visitante?.nombre || 'Visitante';
+        this.logoLocal             = partido.local?.logo       || '';
+        this.logoVisitante         = partido.visitante?.logo   || '';
+        this.marcador = `${partido.goles_local ?? '-'} - ${partido.goles_visitante ?? '-'}`;
+
+        const participaciones: any[] = partido.participacion || [];
+        const titularesCrudos = participaciones.filter((p: any) => p.titular === true);
+
+        // Filtro Anti-Duplicados por si la Base de Datos trae registros dobles
+        const mapaUnicos = new Map();
+        titularesCrudos.forEach((p: any) => {
+          const idJugador = p.jugador?.id_jugador || p.id_jugador;
+          if (idJugador && !mapaUnicos.has(idJugador)) {
+            mapaUnicos.set(idJugador, p);
+          }
+        });
+        const titulares = Array.from(mapaUnicos.values());
+
+        const gruposPorEquipo: Record<number, Record<string, any[]>> = {};
+
+        titulares.forEach((p: any) => {
+          const idEq = p.id_equipo || 0;
+          if (!gruposPorEquipo[idEq]) {
+            gruposPorEquipo[idEq] = { gk: [], df: [], mc: [], fw: [] };
+          }
+          gruposPorEquipo[idEq][this.claveLinea(p)].push(p);
+        });
+
+        const contadoresPorEquipo: Record<number, Record<string, number>> = {};
+
+        this.listaParticipaciones = titulares.map((p: any) => {
+          const idEq = p.id_equipo || 0;
+          if (!contadoresPorEquipo[idEq]) {
+            contadoresPorEquipo[idEq] = { gk: 0, df: 0, mc: 0, fw: 0 };
+          }
+
+          const clave  = this.claveLinea(p);
+          const idx    = contadoresPorEquipo[idEq][clave]++;
+          const total  = gruposPorEquipo[idEq][clave].length;
+
+          const coords = this.resolverCoordenadas(p, idx, total);
+
+          return {
+            ...p,
+            notaSeleccionada: 0, 
+            mediaNotaComunidad: 0,
+            totalVotosComunidad: 0,
+            posX: coords.x,
+            posY: coords.y,
+          };
+        });
+
         this.cargarMediasComunidad();
-
-        // Si hay un usuario logueado, vamos a buscar si tiene votos guardados en Supabase
-        if (this.idUsuario) {
-          this.cargarVotosPreviosDelUsuario();
-        }
+        if (this.idUsuario) this.cargarVotosPreviosDelUsuario();
       },
       error: (err) => {
-        console.error('Error al cargar jugadores:', err);
+        console.error('Error al cargar el partido:', err);
         this.errorServidor = true;
         this.mensajeServidor = 'Error al cargar la plantilla del partido.';
       }
     });
   }
 
-  // 📊 Descarga de medias globales de partido, árbitro e individuales de futbolistas
+  private claveLinea(p: any): string {
+    const pos = (p.posicion_campo || p.jugador?.posicion || '').toLowerCase();
+    if (pos.includes('goalkeeper') || pos.includes('portero'))              return 'gk';
+    if (pos.includes('defender')   || pos.includes('defensa'))              return 'df';
+    if (pos.includes('midfielder') || pos.includes('medio') || pos.includes('centrocampista')) return 'mc';
+    return 'fw';
+  }
+
+  private resolverCoordenadas(p: any, indiceEnLinea: number, totalEnLinea: number): { x: number; y: number } {
+    const filaY: Record<string, number> = { gk: 88, df: 72, mc: 52, fw: 25 };
+    const y = filaY[this.claveLinea(p)] ?? 50;
+
+    let x: number;
+    if (totalEnLinea === 1) {
+      x = 50;
+    } else {
+      const margenLateral = 18; 
+      const espacioDisponible = 100 - (margenLateral * 2);
+      x = Math.round(margenLateral + (espacioDisponible / (totalEnLinea - 1)) * indiceEnLinea);
+    }
+
+    return { x, y };
+  }
+
+  get participacionesFiltradas(): any[] {
+    const idEquipo = this.equipoSeleccionado === 'local'
+      ? this.idEquipoLocal
+      : this.idEquipoVisitante;
+    return this.listaParticipaciones.filter(p => p.id_equipo === idEquipo);
+  }
+
   cargarMediasComunidad(): void {
     this.votacionesService.obtenerMediasComunidad(this.idPartidoActivo).subscribe({
       next: (res: any) => {
         if (res.exito) {
-          console.log('📊 Medias de la comunidad recuperadas con éxito:', res);
-          
-          // Almacenamos las métricas globales para las tarjetas informativas superiores
           this.mediaPartidoComunidad = res.mediasGlobales?.mediaPartido || 0;
           this.mediaArbitroComunidad = res.mediasGlobales?.mediaArbitro || 0;
 
-          // Cruzamos secuencialmente los datos del backend con la lista de la UI usando el ID único de participación
-          if (res.plantilla && res.plantilla.length > 0) {
+          if (res.plantilla?.length > 0) {
             this.listaParticipaciones.forEach(part => {
-              const datosMedia = res.plantilla.find((p: any) => p.id_participacion === part.id_participacion);
-              if (datosMedia) {
-                // Inyectamos dinámicamente propiedades reactivas al objeto en memoria
-                part.mediaNotaComunidad = datosMedia.mediaNota;
-                part.totalVotosComunidad = datosMedia.totalVotos;
-              } else {
-                part.mediaNotaComunidad = 0;
-                part.totalVotosComunidad = 0;
-              }
+              const datosMedia = res.plantilla.find(
+                (p: any) => p.id_participacion === part.id_participacion
+              );
+              part.mediaNotaComunidad  = datosMedia?.mediaNota  || 0;
+              part.totalVotosComunidad = datosMedia?.totalVotos || 0;
             });
           }
         }
       },
-      error: (err) => {
-        console.warn('⚠️ No se pudieron procesar las estadísticas medias comunitarias:', err);
-      }
-    });
-  }
-
-  // Método para votar a un jugador individual de la lista
-  votarJugador(participacion: any): void {
-    if (!this.idUsuario) return;
-
-    const datosVoto = {
-      id_usuario: this.idUsuario,
-      id_participacion: participacion.id_participacion,
-      nota: Number(participacion.notaSeleccionada)
-    };
-
-    this.votacionesService.guardarVoto(datosVoto).subscribe({
-      next: (res) => {
-        this.errorServidor = false;
-        this.mensajeServidor = `¡Nota guardada para ${participacion.jugador.nombre}!`;
-      },
-      error: (err) => {
-        this.errorServidor = true;
-        this.mensajeServidor = err.error?.mensaje || 'Error al guardar el voto.';
-      }
-    });
-  }
-
-  guardarVotacionGlobal(): void {
-    const idUsuarioReal = this.auth.obtenerIdUsuario();
-      
-    if (!idUsuarioReal) {
-      this.errorServidor = true;
-      this.mensajeServidor = 'Debes iniciar sesión para poder votar.';
-      return;
-    }
-
-    const datosGlobales = {
-      id_partido: this.idPartidoActivo,
-      id_usuario: idUsuarioReal,
-      nota_partido: Number(this.notaPartido),
-      nota_arbitro: Number(this.notaArbitro)
-    };
-
-    this.votacionesService.votarPartidoGlobal(datosGlobales).subscribe({
-      next: (res: any) => {
-        if (res.exito) {
-          this.errorServidor = false;
-          this.mensajeServidor = 'Notas del partido y árbitro guardadas correctamente.';
-          console.log('Votación del partido guardada con éxito');
-        }
-      },
-      error: (err: any) => {
-        this.errorServidor = true;
-        this.mensajeServidor = err.error?.mensaje || 'Error al guardar la votación';
-      }
-    });
-  }
-
-  guardarTodoElFormulario(): void {
-    if (!this.idUsuario) return;
-
-    // Mapeamos los votos de los jugadores asegurando que todo sea numérico
-    const arrayVotosJugadores = this.listaParticipaciones.map(part => ({
-      id_participacion: Number(part.id_participacion),
-      nota: Number(part.notaSeleccionada)
-    }));
-
-    const payloadJugadores = {
-      id_usuario: this.idUsuario,
-      votos: arrayVotosJugadores
-    };
-
-    // Preparamos los datos del partido con el nombre exacto que espera el servicio
-    const datosVoto = {
-      id_partido: Number(this.idPartidoActivo),
-      id_usuario: this.idUsuario,
-      nota_partido: Number(this.notaPartido),
-      nota_arbitro: Number(this.notaArbitro)
-    };
-
-    this.mensajeServidor = 'Guardando tus valoraciones...';
-    this.errorServidor = false;
-
-    console.log('Enviando votos masivos de jugadores:', payloadJugadores);
-
-    // Primer envío: Votos de la plantilla completa
-    this.votacionesService.guardarVotosMasivos(payloadJugadores).subscribe({
-      next: (resMasivo) => {
-        console.log('Votos masivos guardados correctamente:', resMasivo);
-        console.log('Enviando valoración global del encuentro:', datosVoto);
-        
-        // Segundo envío: Notas de partido y colegiado arbitral
-        this.votacionesService.votarPartidoGlobal(datosVoto).subscribe({
-          next: (resGlobal) => {
-            console.log('Votación global guardada correctamente:', resGlobal);
-            this.errorServidor = false;
-            this.mensajeServidor = '¡Evaluación del partido completa guardada con éxito! 🎉';
-            
-            // 🔄 REFRESCO REACTIVO EN CALIENTE: Actualiza decimales nada más votar
-            this.cargarMediasComunidad();
-          },
-          error: (errGlobal) => {
-            console.error('Error crítico en el endpoint GLOBAL:', errGlobal);
-            this.errorServidor = true;
-            this.mensajeServidor = errGlobal.error?.mensaje || 'Error al guardar la valoración del partido y árbitro.';
-          }
-        });
-      },
-      error: (errMasivo) => {
-        console.error('Error crítico en el endpoint MASIVO de jugadores:', errMasivo);
-        this.errorServidor = true;
-        this.mensajeServidor = errMasivo.error?.mensaje || 'Error al procesar las notas de los jugadores.';
-      }
+      error: (err) => console.warn('No se pudieron cargar las medias:', err)
     });
   }
 
@@ -231,39 +189,129 @@ export class Votaciones implements OnInit {
     this.votacionesService.obtenerVotosPrevios(this.idUsuario, this.idPartidoActivo).subscribe({
       next: (res: any) => {
         if (res.exito) {
-          console.log('Votos previos recuperados del backend:', res);
-
-          // Si hay voto global (partido y árbitro), lo precargamos
           if (res.votoGlobal) {
             this.notaPartido = res.votoGlobal.nota_partido;
             this.notaArbitro = res.votoGlobal.nota_arbitro;
-            console.log(`Notas globales restauradas -> Partido: ${this.notaPartido}, Árbitro: ${this.notaArbitro}`);
           }
-
-          // Si hay votos de jugadores, recorremos la lista del HTML y cruzamos los IDs
           if (res.votosJugadores && Object.keys(res.votosJugadores).length > 0) {
             this.listaParticipaciones.forEach(part => {
               if (res.votosJugadores[part.id_participacion] !== undefined) {
                 part.notaSeleccionada = res.votosJugadores[part.id_participacion];
               }
             });
-            console.log('Notas de la plantilla restauradas en los selectores.');
           }
         }
       },
-      error: (err) => {
-        console.warn('No se pudieron recuperar votos previos (puede ser la primera vez que vota):', err);
+      error: (err) => console.warn('Sin votos previos:', err)
+    });
+  }
+
+  guardarTodoElFormulario(): void {
+    if (!this.idUsuario) return;
+
+    const arrayVotosJugadores = this.listaParticipaciones
+      .filter(part => part.notaSeleccionada > 0)
+      .map(part => ({
+        id_participacion: Number(part.id_participacion),
+        nota: Number(part.notaSeleccionada)
+      }));
+
+    const payloadJugadores = { id_usuario: this.idUsuario, votos: arrayVotosJugadores };
+    const datosVoto = {
+      id_partido:   Number(this.idPartidoActivo),
+      id_usuario:   this.idUsuario,
+      nota_partido: Number(this.notaPartido),
+      nota_arbitro: Number(this.notaArbitro)
+    };
+
+    this.mensajeServidor = 'Guardando tus valoraciones...';
+    this.errorServidor = false;
+
+    if (arrayVotosJugadores.length === 0) {
+        this.votacionesService.votarPartidoGlobal(datosVoto).subscribe({
+          next: () => {
+            this.errorServidor = false;
+            this.mensajeServidor = '¡Valoración global guardada con éxito!';
+            this.cargarMediasComunidad();
+          },
+          error: (err: any) => {
+            this.errorServidor = true;
+            this.mensajeServidor = err.error?.mensaje || 'Error al guardar la valoración global.';
+          }
+        });
+        return;
+    }
+
+    this.votacionesService.guardarVotosMasivos(payloadJugadores).subscribe({
+      next: () => {
+        this.votacionesService.votarPartidoGlobal(datosVoto).subscribe({
+          next: () => {
+            this.errorServidor = false;
+            this.mensajeServidor = '¡Votación guardada con éxito!';
+            this.cargarMediasComunidad();
+          },
+          error: (err: any) => {
+            this.errorServidor = true;
+            this.mensajeServidor = err.error?.mensaje || 'Error al guardar la valoración global.';
+          }
+        });
+      },
+      error: (err: any) => {
+        this.errorServidor = true;
+        this.mensajeServidor = err.error?.mensaje || 'Error al guardar las notas de jugadores.';
       }
     });
   }
 
-  // 🎨 Devuelve el color del círculo según la nota (escala clásica de rendimiento)
+  toggleSelector(idx: number): void {
+    this.jugadorActivo = this.jugadorActivo === idx ? null : idx;
+  }
+
+  cerrarSelector(): void {
+    this.jugadorActivo = null;
+  }
+
+  seleccionarNota(idx: number, nota: number): void {
+    this.participacionesFiltradas[idx].notaSeleccionada = nota;
+    this.jugadorActivo = null;
+  }
+
+  getPosPopup(idx: number): string {
+    const posY = this.participacionesFiltradas[idx]?.posY || 50;
+    return posY < 20 ? `calc(${posY}% + 46px)` : `calc(${posY}% - 54px)`;
+  }
+
+  getTransformPopup(idx: number): string {
+    const posX = this.participacionesFiltradas[idx]?.posX || 50;
+    
+    if (posX < 30) {
+      return 'translateX(-15%)'; 
+    } else if (posX > 70) {
+      return 'translateX(-85%)'; 
+    }
+    return 'translateX(-50%)'; 
+  }
+
   obtenerColorNota(nota: number): string {
-    if (!nota || nota === 0) return '#cbd5e0'; // Gris si no hay votos
-    if (nota >= 7.5) return '#2e7d32';          // Verde oscuro (Excelente)
-    if (nota >= 6.0) return '#4caf50';          // Verde claro (Bien)
-    if (nota >= 5.0) return '#ff9800';          // Naranja (Suficiente/Regular)
-    return '#e53935';                           // Rojo (Insuficiente)
+    if (!nota || nota === 0) return '#94a3b8';
+    if (nota >= 7.5) return '#2e7d32';
+    if (nota >= 6.0) return '#4caf50';
+    if (nota >= 5.0) return '#ff9800';
+    return '#e53935';
+  }
+
+  obtenerColorNumero(n: number): string {
+    const cols: Record<number, string> = {
+      1: '#b91c1c', 2: '#dc2626', 3: '#ea580c',
+      4: '#f97316', 5: '#eab308', 6: '#84cc16',
+      7: '#22c55e', 8: '#16a34a', 9: '#0284c7', 10: '#0369a1'
+    };
+    return cols[n] || '#888';
+  }
+
+  cambiarEquipo(equipo: 'local' | 'visitante'): void {
+    this.equipoSeleccionado = equipo;
+    this.jugadorActivo = null;
   }
 
   irAlLogin(): void {

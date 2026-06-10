@@ -64,10 +64,22 @@ const obtenerPartidos = async (req, res) => {
 // Obtener un partido con sus jugadores (alineación)
 const obtenerDetallePartido = async (req, res) => {
     try {
-        const id = req.params.id || req.params.id_partido; 
-        console.log(`-> Peticion recibida: GET /api/partidos/${id}`);
+        const id = req.params.id || req.params.id_partido;
 
-        const {data, error} = await supabase
+        const { data: listaEquipos, error: errEq } = await supabase
+            .from('equipo')
+            .select('id_equipo, nombre');
+        if (errEq) throw errEq;
+
+        const mapaEquipos = {};
+        listaEquipos.forEach(eq => {
+            mapaEquipos[eq.id_equipo] = {
+                nombre: eq.nombre,
+                logo: `https://media.api-sports.io/football/teams/${eq.id_equipo}.png`
+            };
+        });
+
+        const { data, error } = await supabase
             .from('partido')
             .select(`
                 *,
@@ -76,6 +88,7 @@ const obtenerDetallePartido = async (req, res) => {
                     titular,
                     posicion_campo,
                     grid,
+                    id_equipo,
                     jugador (
                         id_jugador,
                         nombre,
@@ -84,27 +97,28 @@ const obtenerDetallePartido = async (req, res) => {
                 )
             `)
             .eq('id_partido', id)
-            .single(); 
+            .single();
 
         if (error) throw error;
-        if(!data) return res.status(404).json({
-            exito: false,
-            mensaje: "Partido no encontrado"
-        });
+        if (!data) return res.status(404).json({ exito: false, mensaje: "Partido no encontrado" });
+
+        const equipoLocal      = mapaEquipos[data.id_equipo_local]      || { nombre: 'Local',     logo: '' };
+        const equipoVisitante  = mapaEquipos[data.id_equipo_visitante]  || { nombre: 'Visitante', logo: '' };
 
         res.status(200).json({
             exito: true,
-            datos: data
+            datos: {
+                ...data,
+                local:      { nombre: equipoLocal.nombre,     logo: equipoLocal.logo },
+                visitante:  { nombre: equipoVisitante.nombre, logo: equipoVisitante.logo }
+            }
         });
+
     } catch (error) {
-        console.error(`Error al obtener el detalle del partido`, error.message);
-        res.status(500).json({
-            exito: false,
-            mensaje: "Error al obtener el detalle del partido",
-            detalle: error.message
-        });
+        console.error('Error al obtener el detalle del partido', error.message);
+        res.status(500).json({ exito: false, mensaje: "Error al obtener el detalle del partido", detalle: error.message });
     }
-}
+};
 
 // Obtener las estadísticas medias de puntuaciones de un partido
 const obtenerEstadisticasMediasPartido = async (req, res) => {
@@ -163,7 +177,7 @@ const obtenerEstadisticasMediasPartido = async (req, res) => {
 
     // Creamos un Set con los IDs de los suplentes que entraron al campo
     const idsSuplentesQueJugaron = new Set();
-    if (!errEventEventos && eventos) {
+    if (!errEventos && eventos) {
       eventos.forEach(ev => {
         if (ev.tipo === 'subst' || ev.tipo === 'Substitution') {
           if (ev.id_jugador_secundario) idsSuplentesQueJugaron.add(ev.id_jugador_secundario);

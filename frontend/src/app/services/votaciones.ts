@@ -39,4 +39,10 @@ export class VotacionesService {
   obtenerMediasComunidad(idPartido: number): Observable<any> {
     return this.http.get(`http://localhost:4000/api/partidos/${idPartido}/medias`);
   }
+
+  private partidosUrl = 'http://localhost:4000/api/partidos';
+
+  obtenerDetallePartido(id_partido: number): Observable<any> {
+    return this.http.get<any>(`${this.partidosUrl}/${id_partido}`);
+  }
 }
