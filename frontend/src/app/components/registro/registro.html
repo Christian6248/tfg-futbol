@@ -1,4 +1,7 @@
 <div class="registro-container">
+  
+  <img src="logo.png" alt="Logo TFG Fútbol" class="logo-app-sh">
+
   <h2>Crear Cuenta TFG Fútbol</h2>
 
   <form [formGroup]="formRegistro" (ngSubmit)="onSubmit()">
@@ -52,6 +55,12 @@
     <button type="submit" [disabled]="formRegistro.invalid">Registrarse</button>
 
   </form>
+
+  <div class="registro-actions-extra">
+    <p class="txt-login">
+      ¿Ya tienes cuenta? <a routerLink="/login">Inicia sesión aquí</a>
+    </p>
+  </div>
 
   <div *ngIf="mensajeServidor" [ngClass]="{'msg-exito': !errorServidor, 'msg-error': errorServidor}">
     {{ mensajeServidor }}

@@ -1,0 +1,27 @@
+.logo-app-sh {
+  width: 250px;
+  height: auto;
+  display: block;
+  margin: 0 auto 10px auto;
+  object-fit: contain;
+}
+
+.registro-actions-extra {
+  margin-top: 20px;
+  text-align: center;
+}
+
+.txt-login {
+  font-size: 0.9rem;
+  color: #64748b;
+}
+
+.txt-login a {
+  color: #2563eb;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.txt-login a:hover {
+  text-decoration: underline;
+}

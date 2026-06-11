@@ -3,12 +3,16 @@ import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angula
 import { AuthService } from '../../services/auth';
 import { EquiposService } from '../../services/equipos';
 import { CommonModule } from '@angular/common';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 
 @Component({
   selector: 'app-registro',
   standalone: true,
-  imports: [ReactiveFormsModule, CommonModule],
+  imports: [
+    ReactiveFormsModule, 
+    CommonModule, 
+    RouterLink
+  ],
   templateUrl: './registro.html',
   styleUrl: './registro.css',
 })
@@ -16,15 +20,14 @@ export class Registro implements OnInit {
   formRegistro: FormGroup;
   mensajeServidor: string = '';
   errorServidor: boolean = false;
-  listaEquipos: any[] = []; // Contenedor para rellenar el select dinámicamente
+  listaEquipos: any[] = [];
 
   constructor(
     private fb: FormBuilder,
     private authService: AuthService,
-    private equiposService: EquiposService, // Servicio para cargar los clubes
+    private equiposService: EquiposService,
     private router: Router
   ) {
-    // Inicializamos el formulario reactivo con todas las validaciones necesarias
     this.formRegistro = this.fb.group({
       email: ['', [Validators.required, Validators.email]],
       password: ['', [Validators.required, Validators.minLength(6)]],
@@ -52,7 +55,6 @@ export class Registro implements OnInit {
 
   onSubmit(): void {
     if (this.formRegistro.valid) {
-      // Formateamos el payload asegurando que el ID del equipo se envíe como tipo numérico
       const payload = {
         ...this.formRegistro.value,
         id_equipo_favorito: Number(this.formRegistro.value.id_equipo_favorito)
@@ -63,15 +65,12 @@ export class Registro implements OnInit {
           this.errorServidor = false;
           this.mensajeServidor = res.mensaje || 'Registro completado con éxito';
           
-          // Si tu endpoint de registro ya loguea automáticamente guardando el ID del usuario:
           if (res && res.datos && res.datos.id) {
             localStorage.setItem('id_usuario', res.datos.id);
-            localStorage.removeItem('invitado'); // Rompe el estado de invitado si existía
+            localStorage.removeItem('invitado');
           }
 
           this.formRegistro.reset();
-          
-          // Redirección directa al flujo principal de partidos
           this.router.navigate(['/partidos']);
         },
         error: (err) => {
