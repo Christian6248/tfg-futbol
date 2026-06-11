@@ -1,5 +1,5 @@
-/* --- CONTENEDOR PRINCIPAL Y BASE --- */
 .equipo-container {
+  width: 100%;
   max-width: 480px;
   margin: 0 auto;
   padding: 16px;
@@ -7,6 +7,7 @@
   background-color: #f8fafc;
   min-height: 100vh;
   box-sizing: border-box;
+  transition: max-width 0.3s ease;
 }
 
 .equipo-header {
@@ -25,7 +26,6 @@
   margin-bottom: 8px;
 }
 
-/* --- SISTEMA DE PESTAÑAS (TABS) --- */
 .tabs {
   display: flex;
   justify-content: space-around;
@@ -62,12 +62,12 @@
   box-sizing: border-box;
 }
 
-/* --- TIPOGRAFÍAS DE SECCIÓN --- */
 .titulo-seccion {
   font-size: 1.2rem;
-  color: #1e293b;
-  margin-bottom: 15px;
+  color: #0f172a;
+  margin-bottom: 20px;
   font-weight: 700;
+  letter-spacing: -0.3px;
 }
 
 .sub-seccion {
@@ -75,7 +75,6 @@
   font-size: 0.9rem;
 }
 
-/* --- ESTILOS DE LA PESTAÑA DE JUGADORES --- */
 .grid-jugadores-equipo {
   display: grid;
   grid-template-columns: repeat(2, 1fr);
@@ -117,7 +116,14 @@
   font-weight: 700;
 }
 
-/* ESTILOS DE LA PESTAÑA DE PARTIDOS */
+.grafica-contenedor {
+  position: relative;
+  width: 100%;
+  height: 240px;
+  margin: 0 auto;
+  box-sizing: border-box;
+}
+
 .lista-partidos-principal {
   display: flex;
   flex-direction: column;
@@ -237,4 +243,48 @@
   font-size: 0.85rem;
   font-weight: 600;
   color: #3182ce;
+}
+
+/* --- ADAPTACIÓN RESPONSIVE PARA IPAD / TABLET --- */
+@media (min-width: 600px) {
+  .equipo-container {
+    max-width: 720px;
+    padding: 24px;
+  }
+
+  .contenido-tab {
+    padding: 28px;
+  }
+
+  .grafica-contenedor {
+    height: 320px;
+  }
+
+  .grid-jugadores-equipo {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 16px;
+  }
+
+  .nombre-club-tarjeta {
+    font-size: 0.95rem;
+  }
+
+  .escudo-partido-tarjeta {
+    width: 34px;
+    height: 34px;
+  }
+
+  .marcador-texto-tarjeta {
+    font-size: 1.05rem;
+  }
+}
+
+@media (min-width: 900px) {
+  .equipo-container {
+    max-width: 860px;
+  }
+
+  .grid-jugadores-equipo {
+    grid-template-columns: repeat(4, 1fr);
+  }
 }

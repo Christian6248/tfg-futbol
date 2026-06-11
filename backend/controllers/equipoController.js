@@ -8,7 +8,7 @@ const obtenerEquipos = async (req, res) => {
             .order('nombre', { ascending: true });
 
         if (error) throw error;
-        res.status(200).json({exito: true, datos: data});
+        res.status(200).json({ exito: true, datos: data });
     } catch (error) {
         res.status(500).json({ exito: false, mensaje: error.message });
     }
@@ -18,7 +18,6 @@ const obtenerDetalleEquipo = async (req, res) => {
     try {
         const { id } = req.params;
         
-        // Datos básicos del equipo
         const { data: equipo, error: errorEquipo } = await supabase
             .from('equipo')
             .select('*')
@@ -27,7 +26,6 @@ const obtenerDetalleEquipo = async (req, res) => {
 
         if (errorEquipo) throw errorEquipo;
 
-        // Plantilla oficial a través de la tabla participacion
         const { data: participaciones, error: errorJugadores } = await supabase
             .from('participacion')
             .select(`jugador (id_jugador, nombre, posicion)`)
@@ -47,14 +45,25 @@ const obtenerDetalleEquipo = async (req, res) => {
             });
         }
 
-        // Historial de partidos del equipo
         const { data: partidos, error: errorPartidos } = await supabase
             .from('partido')
-            .select('*')
+            .select(`*, votacion_partido (nota_partido)`)
             .or(`id_equipo_local.eq.${id},id_equipo_visitante.eq.${id}`)
-            .order('fecha', { ascending: false });
+            .order('jornada', { ascending: true });
 
         if (errorPartidos) throw errorPartidos;
+
+        if (partidos) {
+            partidos.forEach(p => {
+                const votos = p.votacion_partido || [];
+                if (votos.length > 0) {
+                    const suma = votos.reduce((acc, v) => acc + (v.nota_partido || 0), 0);
+                    p.nota_media = Number((suma / votos.length).toFixed(2));
+                } else {
+                    p.nota_media = null;
+                }
+            });
+        }
 
         const { data: todosEquipos, error: errorTodos } = await supabase
             .from('equipo')
@@ -64,7 +73,6 @@ const obtenerDetalleEquipo = async (req, res) => {
             const elMapa = {};
             todosEquipos.forEach(e => { elMapa[e.id_equipo] = e; });
             
-            // Asignamos directamente los objetos sin fallas de consultas relacionales
             partidos.forEach(p => {
                 p.local = elMapa[p.id_equipo_local] || { nombre: 'Local', logo_url: '' };
                 p.visitante = elMapa[p.id_equipo_visitante] || { nombre: 'Visitante', logo_url: '' };
@@ -79,7 +87,7 @@ const obtenerDetalleEquipo = async (req, res) => {
         console.error("Error al obtener detalle del equipo:", error);
         res.status(500).json({ exito: false, mensaje: error.message });
     } 
-}
+};
 
 module.exports = {
     obtenerEquipos,
