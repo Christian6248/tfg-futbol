@@ -7,6 +7,7 @@ import { Ranking } from './components/ranking/ranking';
 import { Buscar } from './components/buscar/buscar';
 import { Perfil } from './components/perfil/perfil';
 import { EquipoDetalle } from './components/equipo-detalle/equipo-detalle';
+import { JugadorDetalle } from './components/jugador-detalle/jugador-detalle';
 
 export const routes: Routes = [
     { path: '', redirectTo: 'login', pathMatch: 'full' },
@@ -18,5 +19,6 @@ export const routes: Routes = [
     { path: 'buscar', component: Buscar },
     { path: 'perfil', component: Perfil },
     { path: 'equipo/:idEquipo', component: EquipoDetalle }, 
-    { path: '**', redirectTo: 'login' }
+    { path: 'jugador/:idJugador', component: JugadorDetalle },
+    { path: '**', redirectTo: 'login' }    
 ];

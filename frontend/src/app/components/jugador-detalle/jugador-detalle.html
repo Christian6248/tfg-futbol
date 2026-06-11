@@ -1,0 +1,46 @@
+<div *ngIf="mensajeError" class="error-msg">
+  {{ mensajeError }}
+</div>
+
+<div class="jugador-container" *ngIf="jugadorData">
+  <header class="jugador-header">
+    <div class="avatar-perfil">👤</div>
+    <h1>{{ jugadorData.nombre }}</h1>
+    <div class="badge-posicion">{{ jugadorData.posicion }}</div>
+    
+    <div class="club-asociado" *ngIf="jugadorData.club?.logo_url">
+      <img [src]="jugadorData.club.logo_url" [alt]="jugadorData.club.nombre">
+      <span>{{ jugadorData.club.nombre }}</span>
+    </div>
+  </header>
+
+  <section class="panel-stats">
+    <div class="card-stat">
+      <span class="emoji-stat">⚽</span>
+      <div class="valor-stat">{{ jugadorData.estadisticas.goles }}</div>
+      <div class="etiqueta-stat">Goles</div>
+    </div>
+    <div class="card-stat">
+      <span class="emoji-stat">👟</span>
+      <div class="valor-stat">{{ jugadorData.estadisticas.asistencias }}</div>
+      <div class="etiqueta-stat">Asistencias</div>
+    </div>
+    <div class="card-stat">
+      <span class="emoji-stat">🟨</span>
+      <div class="valor-stat">{{ jugadorData.estadisticas.amarillas }}</div>
+      <div class="etiqueta-stat">Amarillas</div>
+    </div>
+    <div class="card-stat">
+      <span class="emoji-stat">🟥</span>
+      <div class="valor-stat">{{ jugadorData.estadisticas.rojas }}</div>
+      <div class="etiqueta-stat">Rojas</div>
+    </div>
+  </section>
+
+  <main class="rendimiento-bloque">
+    <h2>Evolución de la temporada</h2>
+    <div class="grafica-jugador-contenedor">
+      <canvas id="canvasRendimientoJugador"></canvas>
+    </div>
+  </main>
+</div>

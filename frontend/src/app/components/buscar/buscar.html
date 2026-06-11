@@ -116,8 +116,9 @@
       <div *ngIf="resultados.jugadores.length > 0; else sinResultados" class="grid-generico-buscar">
         
         <ng-container *ngFor="let jug of resultados.jugadores">
-          <div class="tarjeta-entidad-buscar tarjeta-jugador-posicionamiento" 
-               *ngIf="equipoJugadorSeleccionado === '' || jug.id_equipo == equipoJugadorSeleccionado">
+          <div class="tarjeta-entidad-buscar tarjeta-jugador-posicionamiento clickable" 
+               *ngIf="equipoJugadorSeleccionado === '' || jug.id_equipo == equipoJugadorSeleccionado"
+               [routerLink]="['/jugador', jug.id_jugador]">
             
             <div class="avatar-jugador-vacio">
               <span class="emoji-persona-texto">👤</span>

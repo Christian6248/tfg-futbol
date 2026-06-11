@@ -1,0 +1,168 @@
+.jugador-container {
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 16px;
+  font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  background-color: #f8fafc;
+  min-height: 100vh;
+  box-sizing: border-box;
+  transition: max-width 0.3s ease;
+}
+
+.error-msg {
+  color: #ef4444;
+  text-align: center;
+  margin-top: 50px;
+  font-weight: 600;
+}
+
+.jugador-header {
+  text-align: center;
+  background: white;
+  padding: 24px;
+  border-radius: 16px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
+  margin-bottom: 20px;
+}
+
+.avatar-perfil {
+  font-size: 3rem;
+  background: #e2e8f0;
+  width: 80px;
+  height: 80px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  margin: 0 auto 12px;
+}
+
+.jugador-header h1 {
+  font-size: 1.4rem;
+  color: #0f172a;
+  margin: 0 0 6px 0;
+  font-weight: 700;
+}
+
+.badge-posicion {
+  display: inline-block;
+  font-size: 0.75rem;
+  font-weight: 700;
+  color: #475569;
+  background: #f1f5f9;
+  padding: 4px 12px;
+  border-radius: 20px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 14px;
+}
+
+.club-asociado {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border-top: 1px solid #f1f5f9;
+  padding-top: 12px;
+}
+
+.club-asociado img {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+}
+
+.club-asociado span {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #334155;
+}
+
+.panel-stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-bottom: 20px;
+}
+
+.card-stat {
+  background: white;
+  padding: 12px 4px;
+  border-radius: 12px;
+  text-align: center;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.02);
+  border: 1px solid #edf2f7;
+}
+
+.emoji-stat {
+  font-size: 1.2rem;
+  display: block;
+  margin-bottom: 4px;
+}
+
+.valor-stat {
+  font-size: 1.1rem;
+  font-weight: 700;
+  color: #0f172a;
+}
+
+.etiqueta-stat {
+  font-size: 0.7rem;
+  color: #64748b;
+  font-weight: 600;
+}
+
+.rendimiento-bloque {
+  background: white;
+  padding: 20px;
+  border-radius: 16px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.02);
+  box-sizing: border-box;
+}
+
+.rendimiento-bloque h2 {
+  font-size: 1.1rem;
+  color: #0f172a;
+  margin: 0 0 20px 0;
+  font-weight: 700;
+}
+
+.grafica-jugador-contenedor {
+  position: relative;
+  width: 100%;
+  height: 240px;
+}
+
+@media (min-width: 600px) {
+  .jugador-container {
+    max-width: 720px;
+    padding: 24px;
+  }
+
+  .panel-stats {
+    gap: 16px;
+  }
+
+  .card-stat {
+    padding: 16px 8px;
+  }
+
+  .valor-stat {
+    font-size: 1.3rem;
+  }
+
+  .rendimiento-bloque {
+    padding: 28px;
+  }
+
+  .grafica-jugador-contenedor {
+    height: 320px;
+  }
+}
+
+@media (min-width: 900px) {
+  .jugador-container {
+    max-width: 860px;
+  }
+}
