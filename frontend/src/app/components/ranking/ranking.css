@@ -1,213 +1,423 @@
-/* Contenedor Maestro */
 .ranking-container {
-  max-width: 900px;
-  margin: 20px auto;
-  padding: 10px 20px 85px 20px; /* Margen inferior holgado para que no tape la navbar */
-  font-family: 'Segoe UI', Roboto, sans-serif;
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 16px 16px 90px 16px;
+  font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  box-sizing: border-box;
+  background-color: #f8fafc;
+  min-height: 100vh;
 }
 
 .subtitulo {
   color: #64748b;
-  margin-top: -5px;
-  margin-bottom: 25px;
-  font-size: 0.95rem;
-}
-
-/*  TABS SCROLLABLE (Fluido y adaptable a móviles) */
-.tabs-container {
-  display: flex;
-  gap: 8px;
+  margin-top: -4px;
   margin-bottom: 20px;
-  border-bottom: 2px solid #e2e8f0;
-  padding-bottom: 8px;
-  overflow-x: auto;
-  white-space: nowrap;
-  -webkit-overflow-scrolling: touch;
-}
-
-.tabs-container::-webkit-scrollbar {
-  height: 4px;
-}
-.tabs-container::-webkit-scrollbar-thumb {
-  background-color: #cbd5e1;
-  border-radius: 4px;
-}
-
-.tab-btn {
-  background: none;
-  border: none;
-  padding: 8px 16px;
   font-size: 0.9rem;
-  font-weight: 600;
-  color: #64748b;
-  cursor: pointer;
-  border-radius: 6px;
-  transition: all 0.2s ease;
 }
 
-.tab-btn:hover {
-  background-color: #f1f5f9;
-  color: #1e293b;
+.mobile-only {
+  display: block;
 }
 
-.tab-btn.active {
-  background-color: #eff6ff;
-  color: #1d4ed8;
-  border-bottom: 2px solid #2563eb;
-  border-radius: 6px 6px 0 0;
+.desktop-only {
+  display: none;
 }
 
-/*  TABLA ESTILO SOFASCORE */
-.tabla-responsiva {
+/* --- INTERFAZ DEL DESPLEGABLE PERSONALIZADO CONTROLADO POR CSS --- */
+.custom-dropdown {
+  position: relative;
   width: 100%;
-  overflow-x: auto;
+  margin-bottom: 18px;
+  box-sizing: border-box;
+  z-index: 99;
+}
+
+.dropdown-trigger {
+  width: 100%;
+  padding: 12px 16px;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #1e293b;
+  background-color: #ffffff;
+  border: 1px solid #cbd5e1;
+  border-radius: 12px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  cursor: pointer;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+  box-sizing: border-box;
+  outline: none;
+}
+
+.dropdown-trigger:focus {
+  border-color: #2563eb;
+}
+
+.dropdown-flecha {
+  font-size: 0.75rem;
+  color: #64748b;
+  transition: transform 0.2s ease;
+}
+
+.dropdown-flecha.rotada {
+  transform: rotate(180deg);
+}
+
+.dropdown-menu {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  width: 100%;
   background-color: #ffffff;
   border: 1px solid #e2e8f0;
   border-radius: 12px;
-  box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.03);
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -4px rgba(0, 0, 0, 0.08);
+  overflow: hidden;
+  box-sizing: border-box;
 }
 
-.tabla-ranking {
-  width: 100%;
-  border-collapse: collapse;
+.dropdown-item {
+  padding: 12px 16px;
+  font-size: 0.95rem;
+  font-weight: 500;
+  color: #334155;
+  cursor: pointer;
+  transition: background-color 0.15s ease;
   text-align: left;
 }
 
-.tabla-ranking th, 
-.tabla-ranking td {
-  padding: 14px 16px;
-  border-bottom: 1px solid #e2e8f0;
-  font-size: 0.95rem;
+.dropdown-item:hover {
+  background-color: #f8fafc;
 }
 
-.tabla-ranking th {
+.dropdown-item.active {
+  background-color: #eff6ff;
+  color: #2563eb;
+  font-weight: 700;
+}
+
+/* --- BLOQUES DE LISTADO DE RANKING --- */
+.ranking-lista-bloque {
+  background: white;
+  border-radius: 14px;
+  border: 1px solid #e2e8f0;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.03);
+  overflow: hidden;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.ranking-cabecera-fila {
+  display: flex;
+  align-items: center;
   background-color: #f8fafc;
+  padding: 10px 14px;
+  border-bottom: 1px solid #e2e8f0;
   color: #64748b;
   font-weight: 700;
-  text-transform: uppercase;
-  font-size: 0.8rem;
-  letter-spacing: 0.05em;
+  font-size: 0.75rem;
+  letter-spacing: 0.5px;
 }
 
-.tabla-ranking tr:hover td {
+.ranking-item-fila {
+  display: flex;
+  align-items: center;
+  padding: 12px 14px;
+  border-bottom: 1px solid #f1f5f9;
+  transition: background-color 0.15s ease;
+}
+
+.ranking-item-fila:last-child {
+  border-bottom: none;
+}
+
+.ranking-item-fila:hover {
   background-color: #f8fafc;
 }
 
-.posicion-celda {
+.col-pos {
+  width: 38px;
+  flex-shrink: 0;
+}
+
+.posicion-destacada {
+  font-weight: 700;
   color: #2563eb;
-  width: 50px;
-}
-
-.nombre-jugador {
-  font-weight: 600;
-  color: #1e293b;
-}
-
-.texto-secundario {
-  color: #64748b;
   font-size: 0.9rem;
 }
 
-.texto-votos {
-  color: #94a3b8;
-  font-size: 0.85rem;
+.col-info {
+  flex: 1;
 }
 
-.badge-posicion {
-  background-color: #f1f5f9;
-  color: #475569;
-  padding: 4px 10px;
-  border-radius: 9999px;
+.col-info-meta {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.nombre-entidad {
+  font-weight: 600;
+  color: #0f172a;
+  font-size: 0.9rem;
+}
+
+.text-ellipsis {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.subtexto-demarcacion {
+  font-size: 0.75rem;
+  color: #64748b;
+  font-weight: 500;
+}
+
+.col-valor {
+  width: 80px;
+  flex-shrink: 0;
+}
+
+.col-valor-tarjetas {
+  width: 130px;
+  flex-shrink: 0;
+}
+
+.text-right {
+  text-align: right;
+}
+
+.flex-end-row {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
+.goles-celda {
+  font-weight: 700;
+  color: #10b981;
+  font-size: 0.9rem;
+}
+
+.asistencias-celda {
+  font-weight: 700;
+  color: #3b82f6;
+  font-size: 0.9rem;
+}
+
+.grid-valores-sub {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
   font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.text-amarilla { color: #eab308; }
+.text-roja { color: #ef4444; }
+.pts-celda { color: #475569; font-weight: 600; margin-left: 2px; }
+
+.texto-votos-badge {
+  font-size: 0.75rem;
+  color: #94a3b8;
+  background: #f8fafc;
+  padding: 2px 6px;
+  border-radius: 4px;
   font-weight: 600;
 }
 
-/*  ÓVALOS CROMÁTICOS DE RENDIMIENTO COMUNITARIO */
 .ranking-nota-oval {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 32px;
+  width: 32px;
   height: 24px;
-  padding: 0 6px;
-  border-radius: 12px;
-  color: #ffffff;
+  border-radius: 6px;
+  color: white;
   font-weight: 700;
-  font-size: 0.85rem;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+  font-size: 0.8rem;
+  flex-shrink: 0;
 }
 
 .badge-resultado {
-  background-color: #f8fafc;
-  border: 1px solid #e2e8f0;
-  padding: 3px 8px;
+  background-color: #f1f5f9;
+  padding: 3px 6px;
   border-radius: 4px;
   font-weight: 700;
   color: #334155;
+  font-size: 0.8rem;
 }
 
-/*  CONTENEDOR DE FILTROS INTERACTIVOS */
+.club-layout-col {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.flex-column-left {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.escudo-ranking-min {
+  width: 26px;
+  height: 26px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
 .panel-filtros {
   display: flex;
-  flex-wrap: wrap;
-  gap: 15px;
-  background-color: #f8fafc;
+  flex-direction: column;
+  gap: 10px;
+  background-color: white;
   border: 1px solid #e2e8f0;
-  border-radius: 10px;
-  padding: 15px;
-  margin-bottom: 15px;
-  align-items: flex-end;
+  border-radius: 12px;
+  padding: 14px;
+  margin-bottom: 12px;
 }
 
 .grupo-filtro {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 4px;
 }
 
 .grupo-filtro label {
-  font-size: 0.8rem;
+  font-size: 0.7rem;
   font-weight: 700;
   color: #475569;
   text-transform: uppercase;
 }
 
 .grupo-filtro select {
-  padding: 8px 12px;
+  padding: 8px 10px;
   border-radius: 6px;
   border: 1px solid #cbd5e1;
   background-color: #ffffff;
   font-weight: 600;
   color: #334155;
+  font-size: 0.85rem;
   outline: none;
-  min-width: 180px;
-  cursor: pointer;
+  width: 100%;
+  box-sizing: border-box;
 }
 
 .btn-reset-filtros {
-  background-color: #ffffff;
-  border: 1px solid #cbd5e1;
-  padding: 8px 16px;
+  background-color: #f1f5f9;
+  border: none;
+  padding: 10px;
   border-radius: 6px;
   font-weight: 600;
   color: #475569;
   cursor: pointer;
-  transition: all 0.2s ease;
-  height: 35px;
+  font-size: 0.85rem;
+  width: 100%;
+  margin-top: 4px;
 }
 
-.btn-reset-filtros:hover {
-  background-color: #f1f5f9;
-  border-color: #94a3b8;
+.sin-datos-msg {
+  text-align: center;
+  color: #94a3b8;
+  padding: 30px;
+  font-style: italic;
+  font-size: 0.9rem;
 }
 
-/* Clases previas adaptadas */
-.goles-celda { font-weight: 700; color: #10b981; }
-.asistencias-celda { font-weight: 700; color: #3b82f6; }
-.text-amarilla { color: #eab308; }
-.text-roja { color: #ef4444; }
-.pts-celda { font-weight: 600; color: #475569; }
-.club-layout-col { display: flex; align-items: center; gap: 10px; }
-.escudo-ranking-min { width: 22px; height: 22px; object-fit: contain; }
-.sin-datos-msg { text-align: center; color: #94a3b8; padding: 25px; font-style: italic; }
-.error-box { background-color: #fef2f2; border: 1px solid #fca5a5; color: #b91c1c; padding: 12px; border-radius: 8px; margin-bottom: 15px; text-align: center; font-weight: 600; }
+.error-box {
+  background-color: #fef2f2;
+  border: 1px solid #fca5a5;
+  color: #b91c1c;
+  padding: 10px;
+  border-radius: 8px;
+  margin-bottom: 12px;
+  text-align: center;
+  font-weight: 600;
+  font-size: 0.85rem;
+}
+
+/* --- ADAPTACIÓN RESPONSIVA (iPad / PC) --- */
+@media (min-width: 600px) {
+  .ranking-container {
+    max-width: 768px;
+  }
+
+  .mobile-only {
+    display: none;
+  }
+
+  .desktop-only {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    margin-bottom: 20px;
+    border-bottom: 2px solid #e2e8f0;
+    padding-bottom: 8px;
+  }
+
+  .tabs-container {
+    overflow-x: visible;
+    white-space: normal;
+  }
+
+  .tab-btn {
+    background: none;
+    border: none;
+    padding: 8px 16px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    color: #64748b;
+    cursor: pointer;
+    border-radius: 6px;
+    transition: all 0.2s ease;
+  }
+
+  .tab-btn:hover {
+    background-color: #f1f5f9;
+    color: #1e293b;
+  }
+
+  .tab-btn.active {
+    background-color: #eff6ff;
+    color: #2563eb;
+    border-radius: 6px;
+  }
+
+  .panel-filtros {
+    flex-direction: row;
+    align-items: flex-end;
+    gap: 14px;
+  }
+
+  .grupo-filtro {
+    flex: 1;
+  }
+
+  .btn-reset-filtros {
+    width: auto;
+    height: 35px;
+    padding: 0 16px;
+    margin-top: 0;
+  }
+
+  .nombre-entidad {
+    font-size: 0.95rem;
+  }
+
+  .ranking-cabecera-fila {
+    font-size: 0.8rem;
+  }
+}
+
+@media (min-width: 900px) {
+  .ranking-container {
+    max-width: 900px;
+  }
+}

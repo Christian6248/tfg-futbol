@@ -2,144 +2,145 @@ const axios = require('axios');
 const supabase = require('../config/supabaseClient');
 const apiFootballConfig = require('../config/apiFootball');
 
-async function sincronizarParticipaciones() {
+async function sincronizarEventosReales() {
   try {
-    console.log("Paso 1: Buscando partidos que necesiten datos de alineacion...");
+    console.log(" Buscando partidos registrados para descargar actas de eventos reales...");
 
-    // 1.1 Obtenemos los partidos que ya estan en la base de datos
+    //Obtener todos los partidos de tu base de datos
     const { data: partidosEnDb, error: errPartidos } = await supabase
       .from('partido')
-      .select('id_partido, estado');
+      .select('id_partido');
 
     if (errPartidos) throw errPartidos;
+    if (!partidosEnDb || partidosEnDb.length === 0) {
+      console.log("No hay partidos en la base de datos.");
+      return;
+    }
 
-    // 1.2 Buscamos que partidos ya tienen participaciones guardadas
-    const { data: yaProcesados, error: errPart } = await supabase
-      .from('participacion')
-      .select('id_partido');
-    
-    if (errPart) throw errPart;
+    console.log(" Analizando qué partidos ya tienen su acta blindada en Supabase...");
+    const setProcesados = new Set();
+    let desde = 0;
+    let hasta = 999;
+    let cargandoHistorial = true;
 
-    const setProcesados = new Set(yaProcesados.map(p => p.id_partido));
-    
-    // Filtramos: Partidos que estan en la DB pero no tienen participaciones aun
+    while (cargandoHistorial) {
+      const { data: registros, error: errorHistorial } = await supabase
+        .from('evento_partido')
+        .select('id_partido')
+        .range(desde, hasta);
+
+      if (errorHistorial) throw errorHistorial;
+
+      if (!registros || registros.length === 0) {
+        cargandoHistorial = false;
+      } else {
+        registros.forEach(e => setProcesados.add(e.id_partido));
+        desde += 1000;
+        hasta += 1000;
+      }
+    }
+
+    // Filtrar los partidos que de verdad están pendientes
     const pendientes = partidosEnDb
       .map(p => p.id_partido)
       .filter(id => !setProcesados.has(id));
 
-    console.log(`Estado del Almacen: ${setProcesados.size} con datos | ${pendientes.length} pendientes.`);
+    console.log(` Estado del Almacén: ${setProcesados.size} ya listos | ${pendientes.length} pendientes reales.`);
 
     if (pendientes.length === 0) {
-      console.log("Todo al dia. No hay nuevas alineaciones para descargar.");
+      console.log(" Todo al día. Las actas de todos los partidos están sincronizadas.");
       return;
     }
 
-    // 1.3 Cargamos el cache de IDs de jugadores existentes para evitar inserts duplicados
-    const { data: jugadoresDb } = await supabase.from('jugador').select('id_jugador');
-    const jugadoresExistentes = new Set(jugadoresDb.map(j => j.id_jugador));
+    // Procesamos de 30 en 30 para cuidar tu tarifa de API-Football
+    const LIMITE_TANDA = 30;
+    const partidosAProcesar = pendientes.slice(0, LIMITE_TANDA);
 
-    // LIMITE DE SEGURIDAD (Ampliado a 38 partidos)
-    const partidosAProcesar = pendientes.slice(0, 38);
-
-    console.log(`Procesando una tanda de ${partidosAProcesar.length} partidos de forma secuencial...`);
+    console.log(` Procesando una tanda de ${partidosAProcesar.length} partidos pendientes secuencialmente...`);
 
     for (let idPartido of partidosAProcesar) {
-      console.log(`\nSolicitando alineacion para el partido ID: ${idPartido}...`);
+      console.log(`\n -> Solicitando eventos del partido ID: ${idPartido}...`);
 
-      const url = `https://v3.football.api-sports.io/fixtures/lineups?fixture=${idPartido}`;
+      const url = `https://v3.football.api-sports.io/fixtures/events?fixture=${idPartido}`;
       const respuesta = await axios.get(url, apiFootballConfig);
-      const equipos = respuesta.data.response;
+      const eventosApi = respuesta.data.response;
 
-      if (!equipos || equipos.length === 0) {
-        console.log(`   -> No hay datos de alineacion disponibles para el partido ${idPartido}.`);
-        await new Promise(r => setTimeout(r, 3000));
-        continue;
-      }
+      const loteEventosPartidos = [];
 
-      // BLINDAJE CRITICO: El contenedor se vacia por completo para CADA partido
-      const participacionesParaGuardar = [];
+      // Si el partido quedó 0-0 y sin tarjetas, metemos el flag de control para darlo por cerrado
+      if (!eventosApi || eventosApi.length === 0) {
+        console.log(`    -> Partido sin incidencias (0-0 limpio). Marcando como completado.`);
+        loteEventosPartidos.push({
+          id_partido: Number(idPartido),
+          id_jugador: null,
+          tipo_evento: 'SINCRO_OK',
+          minuto: 0
+        });
+      } else {
+        eventosApi.forEach(ev => {
+          const minuto = ev.time.elapsed;
+          const idJugador = ev.player?.id;
 
-      for (let equipo of equipos) {
-        // Capturamos el ID del equipo directamente de la API
-        const idEquipoActual = equipo.team.id;
+          if (!idJugador) return;
 
-        const startXI = equipo.startXI || [];
-        const substitutes = equipo.substitutes || [];
-
-        // A) Mapeamos los 11 Jugadores Titulares
-        for (let item of startXI) {
-          const p = item.player;
-          const mapaPosiciones = { 'G': 'Goalkeeper', 'D': 'Defender', 'M': 'Midfielder', 'F': 'Attacker' };
-          const posLarga = mapaPosiciones[p.pos] || 'Unknown';
-
-          if (!jugadoresExistentes.has(p.id)) {
-            console.log(`   -> Fichando nuevo jugador: ${p.name}`);
-            await supabase.from('jugador').insert({
-              id_jugador: p.id,
-              nombre: p.name,
-              posicion: posLarga
+          if (ev.type === 'Goal') {
+            loteEventosPartidos.push({
+              id_partido: Number(idPartido),
+              id_jugador: idJugador,
+              tipo_evento: 'GOL',
+              minuto: minuto
             });
-            jugadoresExistentes.add(p.id);
+
+            if (ev.assist?.id) {
+              loteEventosPartidos.push({
+                id_partido: Number(idPartido),
+                id_jugador: ev.assist.id,
+                tipo_evento: 'ASISTENCIA',
+                minuto: minuto
+              });
+            }
           }
 
-          participacionesParaGuardar.push({
-            id_partido: Number(idPartido),
-            id_jugador: p.id,
-            id_equipo: idEquipoActual, // Vinculamos el jugador a su equipo en este partido
-            titular: true,
-            posicion_campo: posLarga,
-            grid: p.grid || null
-          });
-        }
-
-        // B) Mapeamos los Jugadores Suplentes del Banquillo
-        for (let item of substitutes) {
-          const p = item.player;
-          const mapaPosiciones = { 'G': 'Goalkeeper', 'D': 'Defender', 'M': 'Midfielder', 'F': 'Attacker' };
-          const posLarga = mapaPosiciones[p.pos] || 'Unknown';
-
-          if (!jugadoresExistentes.has(p.id)) {
-            console.log(`   -> Fichando nuevo jugador: ${p.name}`);
-            await supabase.from('jugador').insert({
-              id_jugador: p.id,
-              nombre: p.name,
-              posicion: posLarga
-            });
-            jugadoresExistentes.add(p.id);
+          if (ev.type === 'Card') {
+            if (ev.detail === 'Yellow Card') {
+              loteEventosPartidos.push({
+                id_partido: Number(idPartido),
+                id_jugador: idJugador,
+                tipo_evento: 'TARJETA_AMARILLA',
+                minuto: minuto
+              });
+            } else if (ev.detail === 'Red Card') {
+              loteEventosPartidos.push({
+                id_partido: Number(idPartido),
+                id_jugador: idJugador,
+                tipo_evento: 'TARJETA_ROJA',
+                minuto: minuto
+              });
+            }
           }
-
-          participacionesParaGuardar.push({
-            id_partido: Number(idPartido),
-            id_jugador: p.id,
-            id_equipo: idEquipoActual, // Vinculamos el jugador a su equipo en este partido
-            titular: false,
-            posicion_campo: posLarga,
-            grid: null
-          });
-        }
+        });
       }
 
-      // Guardamos el bloque exclusivo de este encuentro en Supabase
-      if (participacionesParaGuardar.length > 0) {
-        console.log(`   -> Volcando ${participacionesParaGuardar.length} jugadores reales en Supabase...`);
-        const { error: errIns } = await supabase.from('participacion').insert(participacionesParaGuardar);
+      if (loteEventosPartidos.length > 0) {
+        await supabase.from('evento_partido').delete().eq('id_partido', idPartido);
         
+        const { error: errIns } = await supabase.from('evento_partido').insert(loteEventosPartidos);
         if (errIns) {
-          console.error(`   -> Error al guardar partido ${idPartido}: ${errIns.message}`);
+          console.error(` Error insertando eventos del partido ${idPartido}:`, errIns.message);
         } else {
-          console.log(`   -> Exito: Partido ${idPartido} sincronizado correctamente.`);
+          console.log(`    Éxito: Partido ${idPartido} sincronizado y blindado.`);
         }
       }
 
-      // Pausa tecnica obligatoria para respetar el limite de velocidad (Rate Limit) de la API
-      await new Promise(r => setTimeout(r, 7000));
+      // Ventana de tiempo prudencial para el Rate Limit de la API externa
+      await new Promise(r => setTimeout(r, 3000));
     }
 
-    console.log("\nTanda de sincronizacion de alineaciones finalizada con exito.");
+    console.log("\n Sincronización de la tanda de actas reales finalizada con éxito.");
 
   } catch (e) {
-    console.error("Error critico en el servicio de participaciones:", e.message);
+    console.error("Error crítico en el servicio de eventos:", e.message);
   }
 }
 
-module.exports = { sincronizarParticipaciones };
+sincronizarEventosReales();

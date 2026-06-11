@@ -25,14 +25,23 @@ export class Ranking implements OnInit {
 
   pestanaActiva: PestanaRanking = 'goleadores';
   mensajeError: string = '';
+  dropdownAbierto: boolean = false;
 
   posicionSeleccionada: string = '';
   equipoSeleccionado: string = '';
 
   opcionesPosiciones: string[] = ['Goalkeeper', 'Defender', 'Midfielder', 'Attacker'];
-  
-  // Convertido en un array vacio para cargarse de forma dinamica desde la base de datos
   opcionesEquipos: string[] = [];
+
+  opcionesCategorias = [
+    { id: 'goleadores', label: '⚽ Goleadores' },
+    { id: 'asistencias', label: '👟 Asistentes' },
+    { id: 'tarjetas', label: '🟨 Tarjetas' },
+    { id: 'jugadores', label: '👥 Top Jugadores' },
+    { id: 'equipos', label: '🛡️ Top Equipos' },
+    { id: 'arbitros', label: '⚖️ Top Árbitros' },
+    { id: 'partidos', label: '🏟️ Top Partidos' }
+  ];
 
   constructor(
     private estadisticasService: Estadisticas,
@@ -85,7 +94,6 @@ export class Ranking implements OnInit {
       next: (res) => {
         if (res.exito) {
           this.listadoMejoresJugadores = res.datos;
-          // Mapeamos los equipos devueltos por el backend al desplegable si vienen en la respuesta
           if (res.equipos) {
             this.opcionesEquipos = res.equipos;
           }
@@ -101,8 +109,22 @@ export class Ranking implements OnInit {
     this.filtrarJugadoresComunidad();
   }
 
-  cambiarPestana(pestana: PestanaRanking): void {
-    this.pestanaActiva = pestana;
+  cambiarPestana(pestana: string): void {
+    this.pestanaActiva = pestana as PestanaRanking;
+    this.dropdownAbierto = false;
+  }
+
+  toggleDropdown(): void {
+    this.dropdownAbierto = !this.dropdownAbierto;
+  }
+
+  seleccionarCategoria(idCategoria: string): void {
+    this.cambiarPestana(idCategoria);
+  }
+
+  obtenerLabelActivo(): string {
+    const categoria = this.opcionesCategorias.find(o => o.id === this.pestanaActiva);
+    return categoria ? categoria.label : 'Seleccionar categoría';
   }
 
   obtenerColorNota(nota: number): string {

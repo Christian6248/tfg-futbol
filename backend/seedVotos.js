@@ -1,8 +1,16 @@
 const supabase = require('./config/supabaseClient');
 
-function calcularNotaAleatoria() {
-  const notaBase = 6.0;
-  const variacionHumana = (Math.random() - 0.5) * 4;
+function calcularNotaInteligente(eventosJugador) {
+  let notaBase = 6.0;
+
+  eventosJugador.forEach(ev => {
+    if (ev.tipo_evento === 'GOL') notaBase += 1.5;
+    if (ev.tipo_evento === 'ASISTENCIA') notaBase += 1.0;
+    if (ev.tipo_evento === 'TARJETA_AMARILLA') notaBase -= 0.5;
+    if (ev.tipo_evento === 'TARJETA_ROJA') notaBase -= 2.5;
+  });
+
+  const variacionHumana = (Math.random() - 0.5) * 2;
   return Math.max(1, Math.min(10, Math.round(notaBase + variacionHumana)));
 }
 
@@ -51,20 +59,27 @@ async function procesarPorLotes(tabla, datos, columnaConflicto = null) {
 
 async function simularEntornoCompleto() {
   try {
-    console.log(' Iniciando simulación ilimitada del entorno de datos...');
+    console.log(' Iniciando simulación lógica basada en estadísticas reales...');
 
     const { data: usuarios } = await supabase.from('usuario').select('id_usuario').limit(5);
-    
     const partidos = await obtenerTodoElHistorial('partido', 'id_partido');
-    const participaciones = await obtenerTodoElHistorial('participacion', 'id_participacion, id_partido, id_jugador, posicion_campo');
+    const participaciones = await obtenerTodoElHistorial('participacion', 'id_participacion, id_partido, id_jugador');
+    const eventosReales = await obtenerTodoElHistorial('evento_partido', 'id_partido, id_jugador, tipo_evento');
 
     if (!usuarios || usuarios.length === 0 || !partidos || partidos.length === 0) {
-      throw new Error('Faltan datos base en la DB. Comprueba las tablas usuario y partido.');
+      throw new Error('Faltan datos base en la DB. Comprueba las tablas usuario, partido y eventos.');
     }
 
     const idsPartidosUnicos = partidos.map(p => p.id_partido);
 
-    console.log(` Procesando base de datos completa: ${idsPartidosUnicos.length} partidos y ${participaciones.length} actuaciones.`);
+    const mapaEventos = {};
+    eventosReales.forEach(ev => {
+      const clave = `${ev.id_partido}_${ev.id_jugador}`;
+      if (!mapaEventos[clave]) mapaEventos[clave] = [];
+      mapaEventos[clave].push(ev);
+    });
+
+    console.log(` Procesando votaciones: ${idsPartidosUnicos.length} partidos y ${participaciones.length} actuaciones.`);
 
     console.log(' Generando/Actualizando valoraciones de encuentros y árbitros...');
     const loteVotosPartidos = [];
@@ -82,68 +97,25 @@ async function simularEntornoCompleto() {
 
     await procesarPorLotes('votacion_partido', loteVotosPartidos, 'id_usuario,id_partido');
 
-    console.log(' Generando/Actualizando calificaciones de rendimiento para los futbolistas...');
+    console.log(' Calificando actuaciones de futbolistas según el acta real del partido...');
     const loteVotosJugadores = [];
 
     participaciones.forEach(p => {
+      const clave = `${p.id_partido}_${p.id_jugador}`;
+      const eventosJugador = mapaEventos[clave] || [];
+
       usuarios.forEach(u => {
         loteVotosJugadores.push({
           id_usuario: u.id_usuario,
           id_participacion: p.id_participacion,
-          nota: calcularNotaAleatoria()
+          nota: calcularNotaInteligente(eventosJugador)
         });
       });
     });
 
     await procesarPorLotes('votacion_jugador', loteVotosJugadores, 'id_usuario,id_participacion');
 
-    console.log(' Simulando actas de juego en "evento_partido"...');
-    const loteEventos = [];
-
-    participaciones.forEach(p => {
-      const azar = Math.random();
-
-      if (p.posicion_campo !== 'Goalkeeper') {
-        if (azar < 0.06) { 
-          loteEventos.push({
-            id_partido: p.id_partido,
-            id_jugador: p.id_jugador,
-            tipo_evento: 'GOL',
-            minuto: Math.floor(Math.random() * 90) + 1
-          });
-        } else if (azar < 0.12) { 
-          loteEventos.push({
-            id_partido: p.id_partido,
-            id_jugador: p.id_jugador,
-            tipo_evento: 'ASISTENCIA',
-            minuto: Math.floor(Math.random() * 90) + 1
-          });
-        }
-      }
-
-      if (azar > 0.88 && azar <= 0.98) {
-        loteEventos.push({
-          id_partido: p.id_partido,
-          id_jugador: p.id_jugador,
-          tipo_evento: 'TARJETA_AMARILLA',
-          minuto: Math.floor(Math.random() * 90) + 1
-        });
-      } else if (azar > 0.98) {
-        loteEventos.push({
-          id_partido: p.id_partido,
-          id_jugador: p.id_jugador,
-          tipo_evento: 'TARJETA_ROJA',
-          minuto: Math.floor(Math.random() * 90) + 1
-        });
-      }
-    });
-
-    if (loteEventos.length > 0) {
-      await supabase.from('evento_partido').delete().in('id_partido', idsPartidosUnicos);
-      await procesarPorLotes('evento_partido', loteEventos);
-    }
-
-    console.log(' ¡Simulación completada con éxito! La totalidad de los partidos han sido votados.');
+    console.log(' ¡Proceso finalizado! Votos calculados en base a las estadísticas oficiales.');
 
   } catch (err) {
     console.error(' Error en el proceso de siembra masiva:', err.message);
