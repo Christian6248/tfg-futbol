@@ -46,6 +46,38 @@
             </div>
         </div>
 
+        <hr class="divisor-perfil" *ngIf="sesgoUsuario && sesgoUsuario.mediaFavorito > 0">
+
+        <div class="seccion-sesgo" *ngIf="sesgoUsuario && sesgoUsuario.mediaFavorito > 0">
+            <h3>🔍 Análisis de Subjetividad (Filtro Antifraude)</h3>
+            <div class="tarjeta-sesgo">
+                <div class="badge-etiqueta" [ngClass]="{
+                    'neutral': sesgoUsuario.indice < 1.0 && sesgoUsuario.indice > -1.0,
+                    'subjetivo': sesgoUsuario.indice >= 1.0 && sesgoUsuario.indice < 2.0,
+                    'forofo': sesgoUsuario.indice >= 2.0,
+                    'critico': sesgoUsuario.indice <= -1.0
+                }">
+                    {{ sesgoUsuario.etiqueta }}
+                </div>
+                <div class="metricas-sesgo-grid">
+                    <div class="metrica-item">
+                        <span class="metrica-titulo">Media a tu Club:</span>
+                        <span class="metrica-valor color-fav">{{ sesgoUsuario.mediaFavorito }}</span>
+                    </div>
+                    <div class="metrica-item">
+                        <span class="metrica-titulo">Media al Resto:</span>
+                        <span class="metrica-valor color-resto">{{ sesgoUsuario.mediaResto }}</span>
+                    </div>
+                    <div class="metrica-item">
+                        <span class="metrica-titulo">Desviación:</span>
+                        <span class="metrica-valor" [ngClass]="{'color-positivo': sesgoUsuario.indice > 0, 'color-negativo': sesgoUsuario.indice < 0}">
+                            {{ sesgoUsuario.indice > 0 ? '+' : '' }}{{ sesgoUsuario.indice }} pts
+                        </span>
+                    </div>
+                </div>
+            </div>
+        </div>
+
         <hr class="divisor-perfil" *ngIf="topEquipos.length > 0 || partidosVotados > 0">
 
         <div class="rankings-usuario-section" *ngIf="topEquipos.length > 0 || partidosVotados > 0">

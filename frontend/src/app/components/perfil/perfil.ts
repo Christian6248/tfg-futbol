@@ -26,6 +26,7 @@ export class Perfil implements OnInit {
   topPartidos: any[] = [];
   topJugadores: any[] = [];
   topEquipos: any[] = [];
+  sesgoUsuario: any = null;
 
   private apiURL = 'http://localhost:4000/api';
 
@@ -86,6 +87,10 @@ export class Perfil implements OnInit {
             this.topPartidos = res.rankings.partidos;
             this.topJugadores = res.rankings.jugadores;
             this.topEquipos = res.rankings.equipos;
+          }
+
+          if (res.sesgo) {
+            this.sesgoUsuario = res.sesgo;
           }
 
           this.calcularRango();

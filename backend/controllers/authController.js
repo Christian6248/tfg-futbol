@@ -3,7 +3,6 @@ const supabase = require('../config/supabaseClient');
 const registrarUsuario = async (req, res) => {
   try {
     const { email, password, nickname, id_equipo_favorito } = req.body; 
-    console.log(`-> Petición recibida: POST /api/auth/registro para ${email}`);
 
     if (!nickname) {
       return res.status(400).json({ exito: false, mensaje: "El nickname es obligatorio." });
@@ -45,7 +44,6 @@ const registrarUsuario = async (req, res) => {
     });
 
   } catch (error) {
-    console.error("Error en registro:", error.message);
     res.status(500).json({ exito: false, mensaje: error.message });
   }
 };
@@ -53,7 +51,6 @@ const registrarUsuario = async (req, res) => {
 const loginUsuario = async (req, res) => {
   try {
     const { email, password } = req.body; 
-    console.log(`-> Petición recibida: POST /api/auth/login para ${email}`);
 
     const { data, error } = await supabase.auth.signInWithPassword({
       email: email,
@@ -68,10 +65,6 @@ const loginUsuario = async (req, res) => {
       .eq('id_usuario', data.user.id)
       .single();
 
-    if (errorPerfil) {
-      console.warn(`Aviso: No se encontraron metadatos públicos para el usuario ${data.user.id}`);
-    }
-
     res.status(200).json({
       exito: true,
       mensaje: "Login exitoso",
@@ -85,7 +78,6 @@ const loginUsuario = async (req, res) => {
     });
 
   } catch (error) {
-    console.error("Error en login:", error.message);
     res.status(401).json({ exito: false, mensaje: "Credenciales incorrectas o error en el login" });
   }
 };
@@ -97,8 +89,6 @@ const actualizarEquipoFavorito = async (req, res) => {
     if (!id_usuario) {
       return res.status(400).json({ exito: false, mensaje: "ID de usuario requerido." });
     }
-
-    console.log(`-> POST /api/auth/equipo-favorito | Usuario: ${id_usuario} | Equipo: ${id_equipo_favorito}`);
 
     const { data, error } = await supabase
       .from('usuario')
@@ -116,7 +106,6 @@ const actualizarEquipoFavorito = async (req, res) => {
     });
 
   } catch (error) {
-    console.error("Error al actualizar equipo favorito:", error.message);
     return res.status(500).json({ exito: false, mensaje: error.message });
   }
 };
@@ -129,9 +118,6 @@ const obtenerEstadisticasUsuario = async (req, res) => {
       return res.status(400).json({ exito: false, mensaje: "ID de usuario requerido." });
     }
 
-    console.log(`-> GET /api/auth/stats/${id_usuario} | Consultando vistas optimizadas`);
-
-    // Contadores rápidos
     const { count: totalPartidos } = await supabase
       .from('votacion_partido')
       .select('*', { count: 'exact', head: true })
@@ -142,14 +128,12 @@ const obtenerEstadisticasUsuario = async (req, res) => {
       .select('*', { count: 'exact', head: true })
       .eq('id_usuario', id_usuario);
 
-    // Datos básicos del usuario
     const { data: usuarioDb } = await supabase
       .from('usuario')
       .select('nickname, email, id_equipo_favorito')
       .eq('id_usuario', id_usuario)
       .single();
 
-    // Top 3 Partidos
     const { data: partidosVotados } = await supabase
       .from('votacion_partido')
       .select('nota_partido, id_partido')
@@ -157,16 +141,14 @@ const obtenerEstadisticasUsuario = async (req, res) => {
       .order('nota_partido', { ascending: false })
       .limit(3);
 
-    // Top 3 Jugadores filtrados directamente desde la Vista de Supabase
     const { data: topJugadoresDb } = await supabase
       .from('vista_top_jugadores')
       .select('nombre, id_equipo, nota_media')
       .eq('id_usuario', id_usuario)
-      .gte('total_votos', 5) // Mínimo 5 partidos votados aplicado en base de datos
+      .gte('total_votos', 5) 
       .order('nota_media', { ascending: false })
       .limit(3);
 
-    // Top 3 Equipos calculados desde la Vista de Supabase
     const { data: topEquiposDb } = await supabase
       .from('vista_top_equipos')
       .select('id_equipo, nota_media')
@@ -174,7 +156,59 @@ const obtenerEstadisticasUsuario = async (req, res) => {
       .order('nota_media', { ascending: false })
       .limit(3);
 
-    // Mapeamos al formato exacto que ya espera tu frontend de Angular
+    let sesgo = {
+      mediaFavorito: 0,
+      mediaResto: 0,
+      indice: 0,
+      etiqueta: "Analista Neutral"
+    };
+
+    if (usuarioDb && usuarioDb.id_equipo_favorito) {
+      const { data: votosUsuario } = await supabase
+        .from('votacion_jugador')
+        .select('nota, participacion(id_equipo)')
+        .eq('id_usuario', id_usuario);
+
+      if (votosUsuario && votosUsuario.length > 0) {
+        let sumaFav = 0;
+        let cuentaFav = 0;
+        let sumaResto = 0;
+        let cuentaResto = 0;
+
+        votosUsuario.forEach(v => {
+          if (v.participacion) {
+            if (v.participacion.id_equipo === usuarioDb.id_equipo_favorito) {
+              sumaFav += v.nota;
+              cuentaFav++;
+            } else {
+              sumaResto += v.nota;
+              cuentaResto++;
+            }
+          }
+        });
+
+        const mediaFav = cuentaFav > 0 ? Number((sumaFav / cuentaFav).toFixed(1)) : 0;
+        const mediaResto = cuentaResto > 0 ? Number((sumaResto / cuentaResto).toFixed(1)) : 0;
+        const diferencia = Number((mediaFav - mediaResto).toFixed(1));
+
+        let etiqueta = "Analista Neutral";
+        if (diferencia >= 2.0) {
+          etiqueta = "Ultra Forofo";
+        } else if (diferencia >= 1.0) {
+          etiqueta = "Subjetivo / Apasionado";
+        } else if (diferencia <= -1.0) {
+          etiqueta = "Crítico Exigente";
+        }
+
+        sesgo = {
+          mediaFavorito: mediaFav,
+          mediaResto: mediaResto,
+          indice: diferencia,
+          etiqueta: etiqueta
+        };
+      }
+    }
+
     const jugadoresFormateados = (topJugadoresDb || []).map(j => ({
       nombre: j.nombre,
       id_equipo: j.id_equipo,
@@ -197,11 +231,11 @@ const obtenerEstadisticasUsuario = async (req, res) => {
         partidos: partidosVotados || [],
         jugadores: jugadoresFormateados,
         equipos: equiposFormateados
-      }
+      },
+      sesgo: sesgo
     });
 
   } catch (error) {
-    console.error("Error al obtener estadísticas del usuario:", error.message);
     return res.status(500).json({ exito: false, mensaje: error.message });
   }
 };
