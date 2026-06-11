@@ -46,6 +46,42 @@
             </div>
         </div>
 
+        <hr class="divisor-perfil" *ngIf="topEquipos.length > 0 || partidosVotados > 0">
+
+        <div class="rankings-usuario-section" *ngIf="topEquipos.length > 0 || partidosVotados > 0">
+            <h4>Tus Máximas Puntuaciones (Top 3)</h4>
+            
+            <div class="rankings-grid">
+                <div class="ranking-col" *ngIf="topEquipos.length > 0">
+                  <h5>🛡️ Clubes mejor valorados</h5>
+                  <div class="ranking-item" *ngFor="let eq of topEquipos; let idx = index">
+                    <span class="podio-num">#{{idx + 1}}</span>
+                    <img [src]="'https://media.api-sports.io/football/teams/' + eq.id_equipo + '.png'" class="mini-escudo-rank">
+                    <span class="rank-name">{{ obtenerNombreEquipo(eq.id_equipo) }}</span>
+                    <span class="rank-score">{{ eq.media }}</span>
+                  </div>
+                </div>
+
+                <div class="ranking-col">
+                  <h5>🏃‍♂️ Jugadores predilectos</h5>
+                  
+                  <div *ngIf="topJugadores.length > 0">
+                    <div class="ranking-item" *ngFor="let jug of topJugadores; let idx = index">
+                      <span class="podio-num">#{{idx + 1}}</span>
+                      <img [src]="'https://media.api-sports.io/football/teams/' + jug.id_equipo + '.png'" class="mini-escudo-rank" *ngIf="jug.id_equipo">
+                      <span class="rank-name">{{ jug.nombre }}</span>
+                      <span class="rank-score-azul">{{ jug.nota }}</span>
+                    </div>
+                  </div>
+
+                  <div *ngIf="topJugadores.length === 0" class="ranking-vacio">
+                    <span class="icon-vacio">⚠️</span>
+                    <p>Falta votar más veces a los mismos jugadores. Debes valorar a un futbolista en al menos 5 partidos para calcular su rendimiento medio constante.</p>
+                  </div>
+                </div>
+            </div>
+        </div>
+
         <button class="btn-cerrar-sesion" (click)="cerrarSesion()">
             Cerrar Sesión Segura
         </button>

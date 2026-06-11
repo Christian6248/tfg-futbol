@@ -129,36 +129,74 @@ const obtenerEstadisticasUsuario = async (req, res) => {
       return res.status(400).json({ exito: false, mensaje: "ID de usuario requerido." });
     }
 
-    console.log(`-> GET /api/auth/stats/${id_usuario} | Calculando participación de comunidad`);
+    console.log(`-> GET /api/auth/stats/${id_usuario} | Consultando vistas optimizadas`);
 
-    const { count: totalPartidos, error: errPartidos } = await supabase
+    // Contadores rápidos
+    const { count: totalPartidos } = await supabase
       .from('votacion_partido')
       .select('*', { count: 'exact', head: true })
       .eq('id_usuario', id_usuario);
 
-    if (errPartidos) throw errPartidos;
-
-    const { count: totalJugadores, error: errJugadores } = await supabase
+    const { count: totalJugadores } = await supabase
       .from('votacion_jugador')
       .select('*', { count: 'exact', head: true })
       .eq('id_usuario', id_usuario);
 
-    if (errJugadores) throw errJugadores;
-
-    const { data: usuarioDb, error: errUsuario } = await supabase
+    // Datos básicos del usuario
+    const { data: usuarioDb } = await supabase
       .from('usuario')
       .select('nickname, email, id_equipo_favorito')
       .eq('id_usuario', id_usuario)
       .single();
 
-    if (errUsuario) throw errUsuario;
+    // Top 3 Partidos
+    const { data: partidosVotados } = await supabase
+      .from('votacion_partido')
+      .select('nota_partido, id_partido')
+      .eq('id_usuario', id_usuario)
+      .order('nota_partido', { ascending: false })
+      .limit(3);
+
+    // Top 3 Jugadores filtrados directamente desde la Vista de Supabase
+    const { data: topJugadoresDb } = await supabase
+      .from('vista_top_jugadores')
+      .select('nombre, id_equipo, nota_media')
+      .eq('id_usuario', id_usuario)
+      .gte('total_votos', 5) // Mínimo 5 partidos votados aplicado en base de datos
+      .order('nota_media', { ascending: false })
+      .limit(3);
+
+    // Top 3 Equipos calculados desde la Vista de Supabase
+    const { data: topEquiposDb } = await supabase
+      .from('vista_top_equipos')
+      .select('id_equipo, nota_media')
+      .eq('id_usuario', id_usuario)
+      .order('nota_media', { ascending: false })
+      .limit(3);
+
+    // Mapeamos al formato exacto que ya espera tu frontend de Angular
+    const jugadoresFormateados = (topJugadoresDb || []).map(j => ({
+      nombre: j.nombre,
+      id_equipo: j.id_equipo,
+      nota: j.nota_media
+    }));
+
+    const equiposFormateados = (topEquiposDb || []).map(e => ({
+      id_equipo: e.id_equipo,
+      media: e.nota_media
+    }));
 
     return res.status(200).json({
       exito: true,
-      usuario: usuarioDb, 
+      usuario: usuarioDb,
       estadisticas: {
         partidosVotados: totalPartidos || 0,
         jugadoresVotados: totalJugadores || 0
+      },
+      rankings: {
+        partidos: partidosVotados || [],
+        jugadores: jugadoresFormateados,
+        equipos: equiposFormateados
       }
     });
 
