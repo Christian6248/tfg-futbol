@@ -37,14 +37,14 @@ export class Perfil implements OnInit {
     if (this.idUsuario) {
       console.log('👤 Perfil: Usuario logueado con ID:', this.idUsuario);
       
-      // Recuperamos los datos básicos de la sesión
+      // Intentamos recuperar los datos descriptivos de la sesión guardados al hacer login
       this.nombreUsuario = localStorage.getItem('nickname_usuario') || 'Aficionado';
       this.emailUsuario = localStorage.getItem('email_usuario') || '';
       
       const favGuardado = localStorage.getItem('id_equipo_favorito');
       this.idEquipoFavorito = favGuardado ? Number(favGuardado) : null;
 
-      // Cargamos los datos dinámicos del servidor
+      // Cargamos los catálogos y métricas desde el backend
       this.cargarEquipos();
       this.obtenerEstadisticas();
     } else {
@@ -71,6 +71,16 @@ export class Perfil implements OnInit {
         if (res && res.exito) {
           this.partidosVotados = res.estadisticas.partidosVotados;
           this.jugadoresVotados = res.estadisticas.jugadoresVotados;
+          
+          // Si el backend además nos devuelve datos del usuario actualizados, los sincronizamos aquí
+          if (res.usuario) {
+            this.nombreUsuario = res.usuario.nickname || this.nombreUsuario;
+            this.emailUsuario = res.usuario.email || this.emailUsuario;
+            if (res.usuario.id_equipo_favorito) {
+              this.idEquipoFavorito = Number(res.usuario.id_equipo_favorito);
+            }
+          }
+          
           this.calcularRango();
         }
       },
@@ -91,17 +101,20 @@ export class Perfil implements OnInit {
   guardarEquipoFavorito(): void {
     if (!this.idUsuario) return;
 
+    // Convertimos explícitamente a número o null para que Supabase no proteste con los tipos
+    const idFavoritoProcesado = this.idEquipoFavorito ? Number(this.idEquipoFavorito) : null;
+
     const payload = {
       id_usuario: this.idUsuario,
-      id_equipo_favorito: this.idEquipoFavorito
+      id_equipo_favorito: idFavoritoProcesado
     };
 
     this.http.post(`${this.apiURL}/auth/equipo-favorito`, payload).subscribe({
       next: (res: any) => {
         if (res.exito) {
           console.log('Equipo favorito actualizado con éxito en Supabase');
-          if (this.idEquipoFavorito) {
-            localStorage.setItem('id_equipo_favorito', this.idEquipoFavorito.toString());
+          if (idFavoritoProcesado) {
+            localStorage.setItem('id_equipo_favorito', idFavoritoProcesado.toString());
           } else {
             localStorage.removeItem('id_equipo_favorito');
           }
@@ -112,12 +125,14 @@ export class Perfil implements OnInit {
   }
 
   cerrarSesion(): void {
-    console.log('🚪 Cerrando sesión del usuario...');
-    localStorage.clear(); 
+    console.log('🚪 Cerrando sesión y limpiando rastro local...');
+    this.auth.logout(); // Limpia los tokens e invitados del almacenamiento
+    localStorage.clear();
     this.router.navigate(['/login']);
   }
 
   irAlLogin(): void {
+    this.auth.logout(); // Nos aseguramos de limpiar el flag de invitado antes de ir al Login
     this.router.navigate(['/login']);
   }
 }

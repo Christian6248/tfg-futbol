@@ -1,17 +1,14 @@
 const supabase = require('../config/supabaseClient');
 
-// 1. REGISTRAR UN NUEVO USUARIO (Sign Up)
 const registrarUsuario = async (req, res) => {
   try {
-    const { email, password, nickname } = req.body; // 1º Sacamos los datos que envía el usuario
+    const { email, password, nickname, id_equipo_favorito } = req.body; 
     console.log(`-> Petición recibida: POST /api/auth/registro para ${email}`);
 
-    // Validación por si se les olvida el nickname
     if (!nickname) {
       return res.status(400).json({ exito: false, mensaje: "El nickname es obligatorio." });
     }
 
-    // Usamos signUp para CREAR la cuenta en Supabase
     const { data: authData, error: authError } = await supabase.auth.signUp({
       email,
       password,
@@ -19,22 +16,22 @@ const registrarUsuario = async (req, res) => {
 
     if (authError) throw authError;
 
-    const uuidUsuario = authData.user?.id; // Este es el ID único que Supabase asigna al usuario
+    const uuidUsuario = authData.user?.id; 
 
-    if(!uuidUsuario) {
+    if (!uuidUsuario) {
       throw new Error("No se pudo obtener el ID del usuario registrado.");
     }
 
-    const {error: dbError} = await supabase
+    const { error: dbError } = await supabase
       .from('usuario')
       .insert({
         id_usuario: uuidUsuario,
         email: email,
-        nickname: nickname
+        nickname: nickname,
+        id_equipo_favorito: id_equipo_favorito ? Number(id_equipo_favorito) : null 
       });
 
-      if (dbError) throw dbError;
-
+    if (dbError) throw dbError;
 
     res.status(201).json({
       exito: true,
@@ -42,7 +39,8 @@ const registrarUsuario = async (req, res) => {
       datos: {
         id: uuidUsuario,
         email,
-        nickname
+        nickname,
+        id_equipo_favorito
       }
     });
 
@@ -52,13 +50,11 @@ const registrarUsuario = async (req, res) => {
   }
 };
 
-// 2. INICIAR SESIÓN / LOGIN (Sign In)
 const loginUsuario = async (req, res) => {
   try {
-    const { email, password } = req.body; // 1º Sacamos los datos que envía el usuario
+    const { email, password } = req.body; 
     console.log(`-> Petición recibida: POST /api/auth/login para ${email}`);
 
-    // Usamos signInWithPassword para COMPROBAR las credenciales
     const { data, error } = await supabase.auth.signInWithPassword({
       email: email,
       password: password,
@@ -66,11 +62,26 @@ const loginUsuario = async (req, res) => {
 
     if (error) throw error;
 
+    const { data: datosPerfil, error: errorPerfil } = await supabase
+      .from('usuario')
+      .select('nickname, id_equipo_favorito')
+      .eq('id_usuario', data.user.id)
+      .single();
+
+    if (errorPerfil) {
+      console.warn(`Aviso: No se encontraron metadatos públicos para el usuario ${data.user.id}`);
+    }
+
     res.status(200).json({
       exito: true,
       mensaje: "Login exitoso",
-      datos: data.user,
-      token: data.session.access_token // Esta es la "llave" de sesión
+      datos: {
+        id: data.user.id,
+        email: data.user.email,
+        nickname: datosPerfil?.nickname || 'Aficionado',
+        id_equipo_favorito: datosPerfil?.id_equipo_favorito || null
+      },
+      token: data.session.access_token 
     });
 
   } catch (error) {
@@ -79,7 +90,6 @@ const loginUsuario = async (req, res) => {
   }
 };
 
-// 3. ACTUALIZAR EL EQUIPO FAVORITO DEL USUARIO
 const actualizarEquipoFavorito = async (req, res) => {
   try {
     const { id_usuario, id_equipo_favorito } = req.body; 
@@ -90,10 +100,9 @@ const actualizarEquipoFavorito = async (req, res) => {
 
     console.log(`-> POST /api/auth/equipo-favorito | Usuario: ${id_usuario} | Equipo: ${id_equipo_favorito}`);
 
-    // Actualizamos la columna en Supabase
     const { data, error } = await supabase
       .from('usuario')
-      .update({ id_equipo_favorito: id_equipo_favorito || null })
+      .update({ id_equipo_favorito: id_equipo_favorito ? Number(id_equipo_favorito) : null })
       .eq('id_usuario', id_usuario)
       .select()
       .single();
@@ -112,46 +121,56 @@ const actualizarEquipoFavorito = async (req, res) => {
   }
 };
 
-// Obtener estadísticas de participación del usuario
 const obtenerEstadisticasUsuario = async (req, res) => {
-    try {
-        const { id_usuario } = req.params;
+  try {
+    const { id_usuario } = req.params;
 
-        if (!id_usuario) {
-            return res.status(400).json({ exito: false, mensaje: "ID de usuario requerido." });
-        }
-
-        console.log(`-> GET /api/auth/stats/${id_usuario} | Calculando participación`);
-
-        // Contar cuántos partidos individuales ha votado
-        const { count: totalPartidos, error: errPartidos } = await supabase
-            .from('votacion_partido')
-            .select('*', { count: 'exact', head: true })
-            .eq('id_usuario', id_usuario);
-
-        if (errPartidos) throw errPartidos;
-
-        // Contar cuántas notas ha puesto a jugadores individuales
-        const { count: totalJugadores, error: errJugadores } = await supabase
-            .from('votacion_jugador')
-            .select('*', { count: 'exact', head: true })
-            .eq('id_usuario', id_usuario);
-
-        if (errJugadores) throw errJugadores;
-
-        return res.status(200).json({
-            exito: true,
-            estadisticas: {
-                partidosVotados: totalPartidos || 0,
-                jugadoresVotados: totalJugadores || 0
-            }
-        });
-
-    } catch (error) {
-        console.error("Error al obtener estadísticas del usuario:", error.message);
-        return res.status(500).json({ exito: false, mensaje: error.message });
+    if (!id_usuario) {
+      return res.status(400).json({ exito: false, mensaje: "ID de usuario requerido." });
     }
+
+    console.log(`-> GET /api/auth/stats/${id_usuario} | Calculando participación de comunidad`);
+
+    const { count: totalPartidos, error: errPartidos } = await supabase
+      .from('votacion_partido')
+      .select('*', { count: 'exact', head: true })
+      .eq('id_usuario', id_usuario);
+
+    if (errPartidos) throw errPartidos;
+
+    const { count: totalJugadores, error: errJugadores } = await supabase
+      .from('votacion_jugador')
+      .select('*', { count: 'exact', head: true })
+      .eq('id_usuario', id_usuario);
+
+    if (errJugadores) throw errJugadores;
+
+    const { data: usuarioDb, error: errUsuario } = await supabase
+      .from('usuario')
+      .select('nickname, email, id_equipo_favorito')
+      .eq('id_usuario', id_usuario)
+      .single();
+
+    if (errUsuario) throw errUsuario;
+
+    return res.status(200).json({
+      exito: true,
+      usuario: usuarioDb, 
+      estadisticas: {
+        partidosVotados: totalPartidos || 0,
+        jugadoresVotados: totalJugadores || 0
+      }
+    });
+
+  } catch (error) {
+    console.error("Error al obtener estadísticas del usuario:", error.message);
+    return res.status(500).json({ exito: false, mensaje: error.message });
+  }
 };
 
-// Exportamos ambas funciones con los nombres que tus rutas esperan
-module.exports = { registrarUsuario, loginUsuario, actualizarEquipoFavorito, obtenerEstadisticasUsuario };
+module.exports = { 
+  registrarUsuario, 
+  loginUsuario, 
+  actualizarEquipoFavorito, 
+  obtenerEstadisticasUsuario 
+};

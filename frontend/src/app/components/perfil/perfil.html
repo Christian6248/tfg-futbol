@@ -2,7 +2,7 @@
     <h1>Mi Perfil</h1>
 
     <div *ngIf="idUsuario" class="tarjeta-perfil-activa">
-        <div class="avatar-gran-placeholder">
+        <div class="avatar-gran-placeholder" *ngIf="nombreUsuario">
             {{ nombreUsuario.charAt(0).toUpperCase() }}
         </div>
         
@@ -26,7 +26,7 @@
             <div class="selector-club-block">
                 <select [(ngModel)]="idEquipoFavorito" (change)="guardarEquipoFavorito()">
                     <option [ngValue]="null">Ninguno - Seleccionar club</option>
-                    <option *ngFor="let eq of listaEquipos" [value]="eq.id_equipo">
+                    <option *ngFor="let eq of listaEquipos" [ngValue]="eq.id_equipo">
                         {{ eq.nombre }}
                     </option>
                 </select>

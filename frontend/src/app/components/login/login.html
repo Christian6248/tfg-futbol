@@ -19,9 +19,18 @@
       </small>
     </div>
 
-    <button type="submit" [disabled]="formLogin.invalid">Entrar</button>
+    <button type="submit" [disabled]="formLogin.invalid" class="btn-entrar">Entrar</button>
 
   </form>
+
+  <div class="login-actions-extra">
+    <button type="button" class="btn-invitado" (click)="entrarComoInvitado()">
+      🏃‍♂️ Entrar como Invitado
+    </button>
+    <p class="txt-registro">
+      ¿No tienes cuenta? <a routerLink="/registro">Regístrate aquí</a>
+    </p>
+  </div>
 
   <div *ngIf="mensajeServidor" [ngClass]="{'msg-exito': !errorServidor, 'msg-error': errorServidor}">
     {{ mensajeServidor }}

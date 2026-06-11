@@ -2,7 +2,6 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, tap } from 'rxjs';
 
-
 @Injectable({
   providedIn: 'root',
 })
@@ -12,30 +11,42 @@ export class AuthService {
 
   constructor(private http: HttpClient) {}
 
-  //registrar usuario nuevo
+  // Registrar usuario nuevo
   registrar(usuario: any): Observable<any> {
     return this.http.post(`${this.apiUrl}/registro`, usuario);
   }
 
-  //login del usuario y nos devuelve su ID unico
+  // Login del usuario y almacenamiento de sesión real
   login(credenciales: any): Observable<any> {
     return this.http.post<any>(`${this.apiUrl}/login`, credenciales).pipe(
       tap(res => {
-        // Apuntamos a res.datos e ingresamos a su .id
         if (res && res.datos && res.datos.id) {
           localStorage.setItem('id_usuario', res.datos.id);
+          localStorage.removeItem('invitado'); 
         }
       })
     );
   }
 
-  //metodo para recuperar el ID del usuario desde localStorage
+  // Activar el estado de invitado de forma local
+  loginComoInvitado(): void {
+    localStorage.setItem('invitado', 'true');
+    localStorage.removeItem('id_usuario'); // Limpiamos cualquier ID de usuario previo
+  }
+
+  // Comprobar si el usuario actual está navegando como invitado
+  esInvitado(): boolean {
+    return localStorage.getItem('invitado') === 'true';
+  }
+
+  // Método para recuperar el ID del usuario desde localStorage
   obtenerIdUsuario(): string | null {
     return localStorage.getItem('id_usuario');
   }
 
-  //metodo para cerrar sesion y limpiar el rastro
+  // Método para cerrar sesión y limpiar todo el rastro
   logout(): void {
     localStorage.removeItem('id_usuario');
+    localStorage.removeItem('invitado');
   }
 }

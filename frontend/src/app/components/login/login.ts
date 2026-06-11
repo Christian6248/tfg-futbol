@@ -2,12 +2,12 @@ import { Component } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { AuthService } from '../../services/auth';
 import { CommonModule } from '@angular/common';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [ReactiveFormsModule, CommonModule],
+  imports: [ReactiveFormsModule, CommonModule, RouterLink], 
   templateUrl: './login.html',
   styleUrl: './login.css',
 })
@@ -21,7 +21,7 @@ export class Login {
     private authService: AuthService,
     private router: Router
   ) {
-    //Inicializamos el formulario de login
+    // Inicializamos el formulario de login
     this.formLogin = this.fb.group({
       email: ['', [Validators.required, Validators.email]],
       password: ['', [Validators.required]]
@@ -33,10 +33,10 @@ export class Login {
       this.authService.login(this.formLogin.value).subscribe({
         next: (res) => {
           this.errorServidor = false;
-          this.mensajeServidor = 'Inicio de sesion correcto';
+          this.mensajeServidor = 'Inicio de sesión correcto';
           console.log('ID del usuario guardado: ', this.authService.obtenerIdUsuario());
           
-          // 🚀 ¡LA PIEZA QUE FALTA!: Redirigir al historial de partidos tras el éxito
+          // Redirigir al historial de partidos tras el éxito
           this.router.navigate(['/partidos']); 
         },
         error: (err) => {
@@ -45,5 +45,11 @@ export class Login {
         }
       });
     }
+  }
+
+  entrarComoInvitado(): void {
+    this.authService.loginComoInvitado();
+    console.log('Navegando en modo invitado...');
+    this.router.navigate(['/buscar']);
   }
 }
