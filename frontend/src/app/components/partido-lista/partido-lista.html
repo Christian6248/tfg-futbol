@@ -2,30 +2,35 @@
   <h2>Historial de Partidos</h2>
   <p class="subtitulo">Selecciona un partido para puntuar a los jugadores</p>
 
+  <!-- Contenedor de filtro de jornada unificado con el estilo del buscador -->
   <div class="filtro-jornada-container">
     <label for="selector-jornada">Filtrar por Jornada:</label>
-    <select id="selector-jornada" 
-            [(ngModel)]="jornadaSeleccionada" 
-            (change)="filtrarPartidosPorJornada()">
+    <select 
+      id="selector-jornada" 
+      [(ngModel)]="jornadaSeleccionada" 
+      (change)="filtrarPartidosPorJornada()">
       <option *ngFor="let jor of jornadasPosibles" [value]="jor">
         Jornada {{ jor }}
       </option>
     </select>
   </div>
 
+  <!-- Alertas de estado optimizadas -->
   <div *ngIf="errorServidor" class="msg-error">
-    {{ mensajeServidor }}
+    <span class="alert-icon">⚠️</span> {{ mensajeServidor }}
   </div>
 
   <div *ngIf="listaPartidosFiltrada.length === 0 && !errorServidor" class="info-vacio">
-    No hay partidos registrados para la Jornada {{ jornadaSeleccionada }}...
+    <span class="alert-icon">ℹ️</span> No hay partidos registrados para la Jornada {{ jornadaSeleccionada }}...
   </div>
 
+  <!-- Listado de enfrentamientos -->
   <div class="lista-partidos" *ngIf="listaPartidosFiltrada.length > 0">
     
-    <div *ngFor="let partido of listaPartidosFiltrada" 
-         class="tarjeta-partido" 
-         (click)="irAVotaciones(partido.id_partido)">
+    <div 
+      *ngFor="let partido of listaPartidosFiltrada" 
+      class="tarjeta-partido" 
+      (click)="irAVotaciones(partido.id_partido)">
       
       <div class="info-meta">
         <span class="fecha">{{ partido.fecha | date:'dd/MM/yyyy' }}</span>
@@ -34,17 +39,20 @@
 
       <div class="marcador-bloque">
         
+        <!-- Bloque Local -->
         <div class="equipo-bloque local-layout">
           <img *ngIf="partido.local?.logo" [src]="partido.local.logo" alt="Escudo de {{ partido.local.nombre }}" class="escudo-club">
           <span class="equipo-nombre">{{ partido.local?.nombre || 'Equipo Local' }}</span>
         </div>
 
+        <!-- Marcador Central -->
         <div class="resultado-bloque">
           <span class="goles">{{ partido.goles_local }}</span>
           <span class="separador">-</span>
           <span class="goles">{{ partido.goles_visitante }}</span>
         </div>
 
+        <!-- Bloque Visitante -->
         <div class="equipo-bloque visitante-layout">
           <span class="equipo-nombre">{{ partido.visitante?.nombre || 'Equipo Visitante' }}</span>
           <img *ngIf="partido.visitante?.logo" [src]="partido.visitante.logo" alt="Escudo de {{ partido.visitante.nombre }}" class="escudo-club">

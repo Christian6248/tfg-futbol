@@ -8,29 +8,29 @@
     <button [class.active]="pestanaActiva === 'jugadores'" (click)="cambiarPestana('jugadores')">🏃‍♂️ Jugadores</button>
   </div>
 
-  <div class="panel-filtros" style="margin-bottom: 25px;">
-    <div class="grupo-filtro" style="flex: 2;">
-      <label>Escribe tu búsqueda:</label>
+  <div class="panel-filtros">
+    <div class="grupo-filtro busqueda-principal">
+      <label for="buscar-texto">Escribe tu búsqueda:</label>
       <input 
+        id="buscar-texto"
         type="text" 
         [(ngModel)]="textoBusqueda" 
         (input)="ejecutarBusqueda()" 
         placeholder="Buscar club, futbolista..." 
-        style="padding: 8px; border: 1px solid #cbd5e0; border-radius: 6px; width: 100%;"
       />
     </div>
 
     <div class="grupo-filtro" *ngIf="pestanaActiva === 'partidos'">
-      <label>Jornada:</label>
-      <select [(ngModel)]="jornadaSeleccionada" (change)="ejecutarBusqueda()">
+      <label for="filtro-jornada">Jornada:</label>
+      <select id="filtro-jornada" [(ngModel)]="jornadaSeleccionada" (change)="ejecutarBusqueda()">
         <option value="">Todas</option>
         <option *ngFor="let jor of opcionesJornadas" [value]="jor">Jornada {{ jor }}</option>
       </select>
     </div>
 
     <div class="grupo-filtro" *ngIf="pestanaActiva === 'partidos'">
-      <label>Estado:</label>
-      <select [(ngModel)]="estadoPartidoSeleccionado" (change)="ejecutarBusqueda()">
+      <label for="filtro-estado">Estado:</label>
+      <select id="filtro-estado" [(ngModel)]="estadoPartidoSeleccionado" (change)="ejecutarBusqueda()">
         <option value="">Todos</option>
         <option value="2">Finalizados</option>
         <option value="1">En juego</option>
@@ -39,8 +39,8 @@
     </div>
 
     <div class="grupo-filtro" *ngIf="pestanaActiva === 'jugadores'">
-      <label>Demarcación:</label>
-      <select [(ngModel)]="posicionSeleccionada" (change)="ejecutarBusqueda()">
+      <label for="filtro-posicion">Demarcación:</label>
+      <select id="filtro-posicion" [(ngModel)]="posicionSeleccionada" (change)="ejecutarBusqueda()">
         <option value="">Cualquier posición</option>
         <option value="Goalkeeper">Portero</option>
         <option value="Defender">Defensa</option>
@@ -50,8 +50,8 @@
     </div>
 
     <div class="grupo-filtro" *ngIf="pestanaActiva === 'jugadores'">
-      <label>Club:</label>
-      <select [(ngModel)]="equipoJugadorSeleccionado">
+      <label for="filtro-club">Club:</label>
+      <select id="filtro-club" [(ngModel)]="equipoJugadorSeleccionado" (change)="ejecutarBusqueda()">
         <option value="">Todos los clubes</option>
         <option *ngFor="let club of listaClubesDesplegable" [value]="club.id_equipo">
           {{ club.nombre }}
@@ -63,7 +63,7 @@
   </div>
 
   <div *ngIf="cargando" class="sin-datos-msg">
-    Buscando registros en el archivo deportivo...
+    <span class="spinner-icon">⏳</span> Buscando registros en el archivo deportivo...
   </div>
 
   <div *ngIf="!cargando">
@@ -130,10 +130,10 @@
                  class="escudo-club-miniatura-jugador" 
                  [title]="jug.equipo">
             
-            <div class="nombre-entidad" style="margin-top: 8px;">{{ jug.nombre }}</div>
+            <div class="nombre-entidad-jugador">{{ jug.nombre }}</div>
             <div class="detalle-jugador-sub">
               <span class="badge-demarcacion">{{ jug.posicion }}</span>
-              <div style="margin-top: 5px;"><strong>{{ jug.equipo }}</strong></div>
+              <div class="nombre-club-interno"><strong>{{ jug.equipo }}</strong></div>
             </div>
           </div>
         </ng-container>
@@ -142,7 +142,9 @@
     </div>
 
     <ng-template #sinResultados>
-      <p class="sin-datos-msg">No se han encontrado registros coincidentes con los filtros seleccionados.</p>
+      <div class="sin-datos-msg">
+        <span class="info-icon">⚠️</span> No se han encontrado registros coincidentes con los filtros seleccionados.
+      </div>
     </ng-template>
   </div>
 </div>
