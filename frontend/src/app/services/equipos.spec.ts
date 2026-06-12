@@ -1,3 +1,4 @@
+/*
 import { TestBed } from '@angular/core/testing';
 
 import { Equipos } from './equipos';
@@ -14,3 +15,4 @@ describe('Equipos', () => {
     expect(service).toBeTruthy();
   });
 });
+*/

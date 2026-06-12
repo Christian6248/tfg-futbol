@@ -4,11 +4,12 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AuthService } from '../../services/auth';
 import { VotacionesService } from '../../services/votaciones';
+import { AcortarNombrePipe } from '../../pipes/acortar-nombre.pipe';
 
 @Component({
   selector: 'app-votaciones',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, AcortarNombrePipe],
   templateUrl: './votaciones.html',
   styleUrl: './votaciones.css',
 })
