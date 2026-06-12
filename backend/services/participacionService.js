@@ -144,3 +144,7 @@ async function sincronizarEventosReales() {
 }
 
 sincronizarEventosReales();
+
+module.exports = {
+    sincronizarParticipaciones: sincronizarEventosReales
+};

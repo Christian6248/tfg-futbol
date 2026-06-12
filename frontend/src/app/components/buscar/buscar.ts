@@ -21,6 +21,7 @@ export class Buscar implements OnInit {
   
   pestanaActiva: 'partidos' | 'equipos' | 'jugadores' = 'partidos';
   cargando: boolean = false;
+  hayMas: boolean = false; // Controla la visibilidad del botón para cargar la siguiente tanda
 
   resultados = {
     partidos: [] as any[],
@@ -30,18 +31,18 @@ export class Buscar implements OnInit {
 
   listaClubesDesplegable: any[] = []; 
   opcionesJornadas: number[] = Array.from({ length: 38 }, (_, i) => i + 1);
+  limitePorPagina: number = 15;
 
   constructor(private estadisticasService: Estadisticas) {}
 
   ngOnInit(): void {
-    this.ejecutarBusqueda();
+    this.ejecutarBusqueda(false);
     this.cargarClubesFiltro(); 
   }
 
-  // Carga los equipos directo desde la pestaña 'equipos' interna para no duplicar endpoints
   cargarClubesFiltro(): void {
     this.estadisticasService.obtenerPartidosFiltradosAvanzado({
-      jornada: '', equipo: '', tipo: 'equipos', posicion: '', estadoPartido: '', equipoId: ''
+      jornada: '', equipo: '', tipo: 'equipos', posicion: '', estadoPartido: '', equipoId: '', ultimoId: '', limite: 100
     }).subscribe({
       next: (res) => {
         if (res.exito && res.datos) {
@@ -53,11 +54,22 @@ export class Buscar implements OnInit {
 
   cambiarPestana(pestana: 'partidos' | 'equipos' | 'jugadores'): void {
     this.pestanaActiva = pestana;
-    this.ejecutarBusqueda();
+    this.ejecutarBusqueda(false);
   }
 
-  ejecutarBusqueda(): void {
+  // El parámetro 'cargarMas' define si añadimos datos a la lista existente o si empezamos una nueva búsqueda de cero
+  ejecutarBusqueda(cargarMas: boolean = false): void {
     this.cargando = true;
+    let ultimoId = '';
+
+    if (cargarMas) {
+      ultimoId = this.obtenerUltimoIdActual();
+    } else {
+      // Si es una búsqueda nueva, limpiamos los arrays antes de rellenar
+      this.resultados.partidos = [];
+      this.resultados.equipos = [];
+      this.resultados.jugadores = [];
+    }
 
     this.estadisticasService.obtenerPartidosFiltradosAvanzado({
       jornada: this.jornadaSeleccionada,
@@ -65,14 +77,24 @@ export class Buscar implements OnInit {
       tipo: this.pestanaActiva,
       posicion: this.posicionSeleccionada,
       estadoPartido: this.estadoPartidoSeleccionado,
-      equipoId: this.equipoJugadorSeleccionado
+      equipoId: this.equipoJugadorSeleccionado,
+      ultimoId: ultimoId,
+      limite: this.limitePorPagina
     })
     .subscribe({
       next: (res) => {
         if (res.exito && res.datos) {
-          this.resultados.partidos = res.datos.partidos || [];
-          this.resultados.equipos = res.datos.equipos || [];
-          this.resultados.jugadores = res.datos.jugadores || [];
+          if (cargarMas) {
+            // Concatenamos los nuevos elementos al fondo del array que ya se está mostrando
+            this.resultados.partidos = [...this.resultados.partidos, ...(res.datos.partidos || [])];
+            this.resultados.equipos = [...this.resultados.equipos, ...(res.datos.equipos || [])];
+            this.resultados.jugadores = [...this.resultados.jugadores, ...(res.datos.jugadores || [])];
+          } else {
+            this.resultados.partidos = res.datos.partidos || [];
+            this.resultados.equipos = res.datos.equipos || [];
+            this.resultados.jugadores = res.datos.jugadores || [];
+          }
+          this.hayMas = res.datos.hayMas || false;
         }
         this.cargando = false;
       },
@@ -83,12 +105,26 @@ export class Buscar implements OnInit {
     });
   }
 
+  // Evalúa cuál es el último ID renderizado según la pestaña activa para usarlo como cursor
+  private obtenerUltimoIdActual(): string {
+    if (this.pestanaActiva === 'partidos' && this.resultados.partidos.length > 0) {
+      return this.resultados.partidos[this.resultados.partidos.length - 1].id_partido.toString();
+    }
+    if (this.pestanaActiva === 'equipos' && this.resultados.equipos.length > 0) {
+      return this.resultados.equipos[this.resultados.equipos.length - 1].id_equipo.toString();
+    }
+    if (this.pestanaActiva === 'jugadores' && this.resultados.jugadores.length > 0) {
+      return this.resultados.jugadores[this.resultados.jugadores.length - 1].id_jugador.toString();
+    }
+    return '';
+  }
+
   limpiarBuscador(): void {
     this.textoBusqueda = '';
     this.jornadaSeleccionada = '';
     this.posicionSeleccionada = '';
     this.estadoPartidoSeleccionado = '';
     this.equipoJugadorSeleccionado = '';
-    this.ejecutarBusqueda();
+    this.ejecutarBusqueda(false);
   }
 }

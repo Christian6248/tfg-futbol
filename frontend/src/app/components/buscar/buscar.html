@@ -15,14 +15,14 @@
         id="buscar-texto"
         type="text" 
         [(ngModel)]="textoBusqueda" 
-        (input)="ejecutarBusqueda()" 
+        (input)="ejecutarBusqueda(false)" 
         placeholder="Buscar club, futbolista..." 
       />
     </div>
 
     <div class="grupo-filtro" *ngIf="pestanaActiva === 'partidos'">
       <label for="filtro-jornada">Jornada:</label>
-      <select id="filtro-jornada" [(ngModel)]="jornadaSeleccionada" (change)="ejecutarBusqueda()">
+      <select id="filtro-jornada" [(ngModel)]="jornadaSeleccionada" (change)="ejecutarBusqueda(false)">
         <option value="">Todas</option>
         <option *ngFor="let jor of opcionesJornadas" [value]="jor">Jornada {{ jor }}</option>
       </select>
@@ -30,7 +30,7 @@
 
     <div class="grupo-filtro" *ngIf="pestanaActiva === 'partidos'">
       <label for="filtro-estado">Estado:</label>
-      <select id="filtro-estado" [(ngModel)]="estadoPartidoSeleccionado" (change)="ejecutarBusqueda()">
+      <select id="filtro-estado" [(ngModel)]="estadoPartidoSeleccionado" (change)="ejecutarBusqueda(false)">
         <option value="">Todos</option>
         <option value="2">Finalizados</option>
         <option value="1">En juego</option>
@@ -40,7 +40,7 @@
 
     <div class="grupo-filtro" *ngIf="pestanaActiva === 'jugadores'">
       <label for="filtro-posicion">Demarcación:</label>
-      <select id="filtro-posicion" [(ngModel)]="posicionSeleccionada" (change)="ejecutarBusqueda()">
+      <select id="filtro-posicion" [(ngModel)]="posicionSeleccionada" (change)="ejecutarBusqueda(false)">
         <option value="">Cualquier posición</option>
         <option value="Goalkeeper">Portero</option>
         <option value="Defender">Defensa</option>
@@ -51,7 +51,7 @@
 
     <div class="grupo-filtro" *ngIf="pestanaActiva === 'jugadores'">
       <label for="filtro-club">Club:</label>
-      <select id="filtro-club" [(ngModel)]="equipoJugadorSeleccionado" (change)="ejecutarBusqueda()">
+      <select id="filtro-club" [(ngModel)]="equipoJugadorSeleccionado" (change)="ejecutarBusqueda(false)">
         <option value="">Todos los clubes</option>
         <option *ngFor="let club of listaClubesDesplegable" [value]="club.id_equipo">
           {{ club.nombre }}
@@ -62,14 +62,14 @@
     <button class="btn-reset-filtros" (click)="limpiarBuscador()">🔄 Limpiar</button>
   </div>
 
-  <div *ngIf="cargando" class="sin-datos-msg">
+  <div *ngIf="cargando && resultados.partidos.length === 0 && resultados.equipos.length === 0 && resultados.jugadores.length === 0" class="sin-datos-msg">
     <span class="spinner-icon">⏳</span> Buscando registros en el archivo deportivo...
   </div>
 
-  <div *ngIf="!cargando">
+  <div *ngIf="resultados.partidos.length > 0 || resultados.equipos.length > 0 || resultados.jugadores.length > 0">
     
     <div *ngIf="pestanaActiva === 'partidos'">
-      <div *ngIf="resultados.partidos.length > 0; else sinResultados" class="grid-partidos-buscar">
+      <div class="grid-partidos-buscar">
         <div class="tarjeta-partido-buscar" *ngFor="let partido of resultados.partidos">
           <div class="header-tarjeta-jornada-unica">
             <div class="texto-jornada-buscar">Jornada {{ partido.jornada }}</div>
@@ -101,7 +101,7 @@
     </div>
 
     <div *ngIf="pestanaActiva === 'equipos'">
-      <div *ngIf="resultados.equipos.length > 0; else sinResultados" class="grid-generico-buscar">
+      <div class="grid-generico-buscar">
         <div class="tarjeta-entidad-buscar clickable" 
              *ngFor="let eq of resultados.equipos"
              [routerLink]="['/equipo', eq.id_equipo]">
@@ -113,8 +113,7 @@
     </div>
 
     <div *ngIf="pestanaActiva === 'jugadores'">
-      <div *ngIf="resultados.jugadores.length > 0; else sinResultados" class="grid-generico-buscar">
-        
+      <div class="grid-generico-buscar">
         <ng-container *ngFor="let jug of resultados.jugadores">
           <div class="tarjeta-entidad-buscar tarjeta-jugador-posicionamiento clickable" 
                *ngIf="equipoJugadorSeleccionado === '' || jug.id_equipo == equipoJugadorSeleccionado"
@@ -137,14 +136,22 @@
             </div>
           </div>
         </ng-container>
-
       </div>
     </div>
 
-    <ng-template #sinResultados>
-      <div class="sin-datos-msg">
-        <span class="info-icon">⚠️</span> No se han encontrado registros coincidentes con los filtros seleccionados.
-      </div>
-    </ng-template>
+    <div class="paginacion-wrap" *ngIf="hayMas && !cargando" style="text-align: center; margin-top: 20px;">
+      <button class="btn-cargar-mas" (click)="ejecutarBusqueda(true)">
+        Cargar más resultados
+      </button>
+    </div>
+
+    <div class="loading-scroll" *ngIf="cargando" style="text-align: center; margin-top: 20px;">
+      <span>⏳ Descargando más registros...</span>
+    </div>
+
+  </div>
+
+  <div *ngIf="!cargando && resultados.partidos.length === 0 && resultados.equipos.length === 0 && resultados.jugadores.length === 0" class="sin-datos-msg">
+    <span class="info-icon">⚠️</span> No se han encontrado registros coincidentes con los filtros seleccionados.
   </div>
 </div>

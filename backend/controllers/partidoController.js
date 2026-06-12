@@ -242,20 +242,24 @@ const obtenerEstadisticasMediasPartido = async (req, res) => {
 };
 
 // Buscar globalmente partidos, equipos y/o jugadores con filtros avanzados
+// Buscar globalmente partidos, equipos y/o jugadores con filtros avanzados y paginación por cursor
 const buscarPartidosFiltrados = async (req, res) => {
   try {
-    const { jornada, equipo, tipo = 'todos', posicion, estadoPartido } = req.query;
-    console.log(`-> GET /api/partidos/buscar | Filtros avanzados: tipo=${tipo}`);
+    // Capturamos los parámetros del cursor desde la query del cliente
+    const { jornada, equipo, tipo = 'todos', posicion, estadoPartido, ultimoId, limite = 15 } = req.query;
+    console.log(`-> GET /api/partidos/buscar | Filtros: tipo=${tipo} | Cursor: ultimoId=${ultimoId}, limite=${limite}`);
 
+    const sizeLimite = Number(limite);
     let resultado = {
       partidos: [],
       equipos: [],
-      jugadores: []
+      jugadores: [],
+      hayMas: false // Flag para avisar a Angular si debe ocultar o mostrar el botón "Cargar más"
     };
 
     const terminoBusqueda = equipo ? equipo.toLowerCase().trim() : '';
 
-    // 1. OBTENER MAPA DE EQUIPOS (Para asociar nombres y logos en memoria)
+    // 1. OBTENER MAPA DE EQUIPOS
     const { data: listaEquipos, error: errEq } = await supabase
         .from('equipo')
         .select('id_equipo, nombre');
@@ -269,8 +273,8 @@ const buscarPartidosFiltrados = async (req, res) => {
         };
     });
 
-    // BANDEJA DE PARTIDOS 
-    if (tipo === 'todos' || tipo === 'partidos') {
+    // --- BANDEJA DE PARTIDOS ---
+    if (tipo === 'partidos') {
       let consultaPartidos = supabase.from('partido').select('*');
 
       if (jornada && jornada !== '') {
@@ -279,8 +283,17 @@ const buscarPartidosFiltrados = async (req, res) => {
       if (estadoPartido && estadoPartido !== '') {
         consultaPartidos = consultaPartidos.eq('estado', Number(estadoPartido));
       }
+      
+      // Aplicar cursor para Partidos (Paginamos basándonos en id_partido)
+      if (ultimoId && ultimoId !== '') {
+        consultaPartidos = consultaPartidos.gt('id_partido', Number(ultimoId));
+      }
 
-      const { data: partidos, error: errP } = await consultaPartidos;
+      // Pedimos un registro extra (sizeLimite + 1) para comprobar si quedan más páginas sin contar la tabla entera
+      const { data: partidos, error: errP } = await consultaPartidos
+        .order('id_partido', { ascending: true })
+        .limit(sizeLimite + 1);
+        
       if (errP) throw errP;
 
       let partidosEnriquecidos = partidos.map(p => {
@@ -294,40 +307,59 @@ const buscarPartidosFiltrados = async (req, res) => {
           goles_local: p.goles_local,
           goles_visitante: p.goles_visitante,
           local: { nombre: eqLocal.nombre, logo_url: eqLocal.logo },
-          visitante: { nombre: eqVisitante.nombre, logo_url: eqVisitante.logo }
+          visitor: { nombre: eqVisitante.nombre, logo_url: eqVisitante.logo }
         };
       });
 
       if (terminoBusqueda !== '') {
         partidosEnriquecidos = partidosEnriquecidos.filter(p => 
           p.local.nombre.toLowerCase().includes(terminoBusqueda) || 
-          p.visitante.nombre.toLowerCase().includes(terminoBusqueda)
+          p.visitor.nombre.toLowerCase().includes(terminoBusqueda)
         );
       }
-      partidosEnriquecidos.sort((a, b) => a.jornada - b.jornada);
+
+      // Evaluamos si hay más registros
+      if (partidosEnriquecidos.length > sizeLimite) {
+        resultado.hayMas = true;
+        partidosEnriquecidos.pop(); // Quitamos el elemento extra que solo usamos para el control
+      }
       resultado.partidos = partidosEnriquecidos;
     }
 
-    // BANDEJA DE EQUIPOS
-    if (tipo === 'todos' || tipo === 'equipos') {
+    // --- BANDEJA DE EQUIPOS ---
+    if (tipo === 'equipos') {
       let consultaEquipos = supabase.from('equipo').select('*');
       
       if (terminoBusqueda !== '') {
         consultaEquipos = consultaEquipos.ilike('nombre', `%${terminoBusqueda}%`);
       }
       
-      const { data: equipos, error: errE } = await consultaEquipos;
+      // Aplicar cursor para Equipos
+      if (ultimoId && ultimoId !== '') {
+        consultaEquipos = consultaEquipos.gt('id_equipo', Number(ultimoId));
+      }
+
+      const { data: equipos, error: errE } = await consultaEquipos
+        .order('id_equipo', { ascending: true })
+        .limit(sizeLimite + 1);
+
       if (errE) throw errE;
 
-      resultado.equipos = equipos.map(e => ({
+      let equiposMapeados = equipos.map(e => ({
         id_equipo: e.id_equipo,
         nombre: e.nombre,
         logo_url: `https://media.api-sports.io/football/teams/${e.id_equipo}.png`
       }));
+
+      if (equiposMapeados.length > sizeLimite) {
+        resultado.hayMas = true;
+        equiposMapeados.pop();
+      }
+      resultado.equipos = equiposMapeados;
     }
 
-    // BANDEJA DE JUGADORES
-    if (tipo === 'todos' || tipo === 'jugadores') {
+    // --- BANDEJA DE JUGADORES ---
+    if (tipo === 'jugadores') {
       let consultaJugadores = supabase.from('jugador').select('*');
 
       if (terminoBusqueda !== '') {
@@ -336,15 +368,22 @@ const buscarPartidosFiltrados = async (req, res) => {
       if (posicion && posicion !== '') {
         consultaJugadores = consultaJugadores.eq('posicion', posicion);
       }
+      
+      // Aplicar cursor para Jugadores
+      if (ultimoId && ultimoId !== '') {
+        consultaJugadores = consultaJugadores.gt('id_jugador', Number(ultimoId));
+      }
 
-      const { data: jugadores, error: errJ } = await consultaJugadores;
+      const { data: jugadores, error: errJ } = await consultaJugadores
+        .order('id_jugador', { ascending: true })
+        .limit(sizeLimite + 1);
+
       if (errJ) throw errJ;
 
       if (jugadores && jugadores.length > 0) {
         const idsJugadoresFinales = jugadores.map(j => j.id_jugador);
         let mapaJugadorEquipo = {};
 
-        // Rescatamos la relación de equipo de cada jugador usando la tabla participacion
         const { data: actas } = await supabase
           .from('participacion')
           .select('id_jugador, id_equipo')
@@ -356,8 +395,7 @@ const buscarPartidosFiltrados = async (req, res) => {
           });
         }
 
-        // Mapeamos los campos limpios que recibirá Angular para pintar sus tarjetas
-        resultado.jugadores = jugadores.map(j => {
+        let jugadoresMapeados = jugadores.map(j => {
           const idClubAsociado = mapaJugadorEquipo[j.id_jugador];
           const datosClub = mapaEquipos[idClubAsociado] || null;
 
@@ -370,6 +408,12 @@ const buscarPartidosFiltrados = async (req, res) => {
             equipo_logo: datosClub ? datosClub.logo : ''
           };
         });
+
+        if (jugadoresMapeados.length > sizeLimite) {
+          resultado.hayMas = true;
+          jugadoresMapeados.pop();
+        }
+        resultado.jugadores = jugadoresMapeados;
       }
     }
 
@@ -379,7 +423,7 @@ const buscarPartidosFiltrados = async (req, res) => {
     });
 
   } catch (error) {
-    console.error("❌ Error en el buscador avanzado:", error.message);
+    console.error(" Error en el buscador avanzado con cursor:", error.message);
     res.status(500).json({ exito: false, mensaje: error.message });
   }
 };

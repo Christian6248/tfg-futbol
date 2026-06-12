@@ -1,14 +1,12 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
 @Injectable({
   providedIn: 'root',
 })
 export class Estadisticas {
-  // Base para rankings
   private apiUrl = 'http://localhost:4000/api/estadisticas';
-  // Base para partidos/búsquedas
   private apiPartidosUrl = 'http://localhost:4000/api/partidos';
 
   constructor(private http: HttpClient) {}
@@ -32,8 +30,27 @@ export class Estadisticas {
     posicion: string;
     estadoPartido: string;
     equipoId: string;
+    ultimoId?: string; // Parámetro opcional para el cursor
+    limite?: number;   // Parámetro opcional para el tamaño de tanda
   }): Observable<any> {
-    const url = `${this.apiPartidosUrl}/buscar?jornada=${filtros.jornada}&equipo=${filtros.equipo}&tipo=${filtros.tipo}&posicion=${filtros.posicion}&estadoPartido=${filtros.estadoPartido}`;
-    return this.http.get<any>(url);
+    
+    // Construcción base de parámetros obligatorios
+    let params = new HttpParams()
+      .set('jornada', filtros.jornada)
+      .set('equipo', filtros.equipo)
+      .set('tipo', filtros.tipo)
+      .set('posicion', filtros.posicion)
+      .set('estadoPartido', filtros.estadoPartido)
+      .set('equipoId', filtros.equipoId);
+
+    // Adjuntar cursores condicionalmente si vienen informados desde el componente
+    if (filtros.ultimoId) {
+      params = params.set('ultimoId', filtros.ultimoId);
+    }
+    if (filtros.limite) {
+      params = params.set('limite', filtros.limite.toString());
+    }
+
+    return this.http.get<any>(`${this.apiPartidosUrl}/buscar`, { params });
   }
 }

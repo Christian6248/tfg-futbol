@@ -353,3 +353,47 @@
     justify-content: center;
   }
 }
+
+/* Genera un espacio de seguridad al final de la vista para que el navbar no tape nada */
+.buscar-partidos-container {
+  padding-bottom: 120px !important;
+  box-sizing: border-box;
+}
+
+/* Forzar posicionamiento limpio y centrado del botón de paginación */
+.paginacion-wrap {
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+  width: 100% !important;
+  margin-top: 35px !important;
+  margin-bottom: 25px !important;
+  clear: both;
+}
+
+/* Estilo visual estandarizado para el botón de acción */
+.btn-cargar-mas {
+  background-color: #10b981;
+  color: #ffffff;
+  border: none;
+  padding: 12px 28px;
+  font-size: 15px;
+  font-weight: 600;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background-color 0.2s ease;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.15);
+}
+
+.btn-cargar-mas:hover {
+  background-color: #059669;
+}
+
+/* Estilo para la etiqueta de espera */
+.loading-scroll {
+  display: block;
+  text-align: center;
+  color: #6b7280;
+  font-size: 14px;
+  margin-top: 20px;
+}
