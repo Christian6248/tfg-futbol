@@ -1,11 +1,15 @@
 const supabase = require('../config/supabaseClient');
+const { calcularSesgo } = require('../utils/calculos');
+const { validarRegistro } = require('../utils/validaciones');
+const { validarCredencialesLogin } = require('../utils/seguridad');
 
 const registrarUsuario = async (req, res) => {
   try {
     const { email, password, nickname, id_equipo_favorito } = req.body; 
 
-    if (!nickname) {
-      return res.status(400).json({ exito: false, mensaje: "El nickname es obligatorio." });
+    const validacion = validarRegistro({ email, password, nickname });
+    if (!validacion.valido) {
+      return res.status(400).json({ exito: false, mensaje: validacion.mensaje });
     }
 
     const { data: authData, error: authError } = await supabase.auth.signUp({
@@ -52,9 +56,16 @@ const loginUsuario = async (req, res) => {
   try {
     const { email, password } = req.body; 
 
+    // Aplicamos la validación de seguridad aislada que hemos testeado con Jest
+    const validacion = validarCredencialesLogin(email, password);
+    if (!validacion.valido) {
+      return res.status(400).json({ exito: false, mensaje: validacion.mensaje });
+    }
+
+    // Usamos los datos limpios y sanitizados devueltos por la función (email en minúsculas y sin espacios)
     const { data, error } = await supabase.auth.signInWithPassword({
-      email: email,
-      password: password,
+      email: validacion.datos.email,
+      password: validacion.datos.password,
     });
 
     if (error) throw error;
@@ -189,23 +200,8 @@ const obtenerEstadisticasUsuario = async (req, res) => {
 
         const mediaFav = cuentaFav > 0 ? Number((sumaFav / cuentaFav).toFixed(1)) : 0;
         const mediaResto = cuentaResto > 0 ? Number((sumaResto / cuentaResto).toFixed(1)) : 0;
-        const diferencia = Number((mediaFav - mediaResto).toFixed(1));
-
-        let etiqueta = "Analista Neutral";
-        if (diferencia >= 2.0) {
-          etiqueta = "Ultra Forofo";
-        } else if (diferencia >= 1.0) {
-          etiqueta = "Subjetivo / Apasionado";
-        } else if (diferencia <= -1.0) {
-          etiqueta = "Crítico Exigente";
-        }
-
-        sesgo = {
-          mediaFavorito: mediaFav,
-          mediaResto: mediaResto,
-          indice: diferencia,
-          etiqueta: etiqueta
-        };
+        
+        sesgo = calcularSesgo(mediaFav, mediaResto);
       }
     }
 

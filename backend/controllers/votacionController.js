@@ -1,28 +1,26 @@
 const supabase = require('../config/supabaseClient');
+const { validarPuntuacion } = require('../utils/votos');
 
 // Guardar la votación de un usuario
 const enviarVotacion = async (req, res) => {
   try {
-    // Extraemos las columnas reales que tienes en tu base de datos
     const { id_usuario, id_participacion, nota } = req.body;
     console.log(`-> Petición recibida: POST /api/votaciones del usuario ${id_usuario} para la participación ${id_participacion}`);
 
-    // 1. Validación de seguridad
-    if (nota < 1 || nota > 10) {
-      return res.status(400).json({ 
-        exito: false, 
-        mensaje: "La puntuación debe ser un número entre 1 y 10." 
-      });
+    // Validación de seguridad mediante utilidad aislada
+    const validacion = validarPuntuacion(nota);
+    if (!validacion.valido) {
+      return res.status(400).json({ exito: false, mensaje: validacion.mensaje });
     }
 
-    // 2. Insertar o actualizar usando tus columnas reales
+    // Insertar o actualizar usando tus columnas reales
     const { data, error } = await supabase
       .from('votacion_jugador')
       .upsert({
         id_usuario,
         id_participacion,
-        nota
-      }, { onConflict: 'id_usuario, id_participacion' }) // Evita que un mismo usuario vote dos veces a la misma participación
+        nota: validacion.nota
+      }, { onConflict: 'id_usuario, id_participacion' })
       .select();
 
     if (error) throw error;
@@ -34,7 +32,7 @@ const enviarVotacion = async (req, res) => {
     });
 
   } catch (error) {
-    console.error("❌ Error al guardar votación:", error.message);
+    console.error(" Error al guardar votación:", error.message);
     res.status(500).json({ exito: false, mensaje: error.message });
   }
 };
@@ -50,18 +48,19 @@ const enviarVotacionesMasivas = async (req, res) => {
 
     const filasAInsertar = [];
     for (const v of votos) {
-      const notaNum = parseFloat(v.nota);
-      if (notaNum < 1 || notaNum > 10) {
-        return res.status(400).json({ exito: false, mensaje: "Todas las puntuaciones deben estar entre 1 y 10." });
+      // Validamos cada una de las notas del bloque masivo
+      const validacion = validarPuntuacion(v.nota);
+      if (!validacion.valido) {
+        return res.status(400).json({ exito: false, mensaje: `Error en voto: ${validacion.mensaje}` });
       }
+
       filasAInsertar.push({
         id_usuario,
         id_participacion: v.id_participacion,
-        nota: notaNum
+        nota: validacion.nota
       });
     }
 
-    // Insertamos o actualizamos en bloque masivo
     const { data, error } = await supabase
       .from('votacion_jugador')
       .upsert(filasAInsertar, { onConflict: 'id_usuario, id_participacion' })
@@ -76,11 +75,10 @@ const enviarVotacionesMasivas = async (req, res) => {
     });
 
   } catch (error) {
-    console.error("❌ Error al guardar votación masiva de jugadores:", error.message);
+    console.error(" Error al guardar votación masiva de jugadores:", error.message);
     res.status(500).json({ exito: false, mensaje: error.message });
   }
 };
-
 
 const obtenerJugadoresPartido = async (req, res) => {
   try {
@@ -120,7 +118,6 @@ const votarPartido = async (req, res) => {
         const { id_partido, id_usuario, nota_partido, nota_arbitro } = req.body;
         console.log(`-> Petición recibida: POST /api/votaciones/partido para el partido ${id_partido}`);
 
-        // Validaciones básicas de los datos de entrada
         if (!id_partido || !id_usuario) {
             return res.status(400).json({
                 exito: false,
@@ -128,16 +125,27 @@ const votarPartido = async (req, res) => {
             });
         }
 
-        // Insertamos o actualizamos en la tabla 'votacion_partido'
+        // Validamos la nota global del encuentro
+        const valPartido = validarPuntuacion(nota_partido);
+        // Validamos la nota de la actuación arbitral
+        const valArbitro = validarPuntuacion(nota_arbitro);
+
+        if (!valPartido.valido || !valArbitro.valido) {
+            return res.status(400).json({
+                exito: false,
+                mensaje: "Las puntuaciones del partido y del árbitro deben ser números válidos entre 1 y 10."
+            });
+        }
+
         const { data, error } = await supabase
             .from('votacion_partido')
             .upsert({
                 id_partido: id_partido,
                 id_usuario: id_usuario,
-                nota_partido: nota_partido, // Nota global del encuentro
-                nota_arbitro: nota_arbitro  // Nota de la actuación arbitral
+                nota_partido: valPartido.nota,
+                nota_arbitro: valArbitro.nota
             }, { 
-                onConflict: 'id_partido, id_usuario' // Evita duplicados si el mismo usuario vota el mismo partido
+                onConflict: 'id_partido, id_usuario'
             })
             .select();
 
@@ -150,7 +158,7 @@ const votarPartido = async (req, res) => {
         });
 
     } catch (error) {
-        console.error("❌ Error al guardar la votación del partido:", error.message);
+        console.error(" Error al guardar la votación del partido:", error.message);
         res.status(500).json({
             exito: false,
             mensaje: "Error interno al procesar la votación del partido",
@@ -171,17 +179,15 @@ const obtenerVotosPreviosUsuario = async (req, res) => {
       });
     }
 
-    // Obtener la votación global (partido y árbitro) si existe
     const { data: votoPartido, error: errorPartido } = await supabase
       .from('votacion_partido')
       .select('nota_partido, nota_arbitro')
       .eq('id_usuario', id_usuario)
       .eq('id_partido', id_partido)
-      .maybeSingle(); // No da error si no hay registros, devuelve null
+      .maybeSingle();
 
     if (errorPartido) throw errorPartido;
 
-    // Obtener las votaciones de los jugadores cruzando con las participaciones del partido
     const { data: votosJugadores, error: errorJugadores } = await supabase
       .from('votacion_jugador')
       .select(`
@@ -194,7 +200,6 @@ const obtenerVotosPreviosUsuario = async (req, res) => {
 
     if (errorJugadores) throw errorJugadores;
 
-    // Convertimos el array de votos a un mapa indexado { id_participacion: nota } para que Angular lo lea al vuelo
     const mapaVotosJugadores = {};
     if (votosJugadores) {
       votosJugadores.forEach(v => {
