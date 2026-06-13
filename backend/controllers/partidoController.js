@@ -36,11 +36,13 @@ const obtenerPartidos = async (req, res) => {
                 ...p,
                 local: {
                     nombre: equipoLocal.nombre,
-                    logo: equipoLocal.logo
+                    logo: equipoLocal.logo,
+                    logo_url: equipoLocal.logo
                 },
                 visitante: {
                     nombre: equipoVisitante.nombre,
-                    logo: equipoVisitante.logo
+                    logo: equipoVisitante.logo,
+                    logo_url: equipoVisitante.logo
                 }
             };
         });
@@ -306,15 +308,15 @@ const buscarPartidosFiltrados = async (req, res) => {
           estado: p.estado,
           goles_local: p.goles_local,
           goles_visitante: p.goles_visitante,
-          local: { nombre: eqLocal.nombre, logo_url: eqLocal.logo },
-          visitor: { nombre: eqVisitante.nombre, logo_url: eqVisitante.logo }
+          local: { nombre: eqLocal.nombre, logo: eqLocal.logo, logo_url: eqLocal.logo },
+          visitante: { nombre: eqVisitante.nombre, logo: eqVisitante.logo, logo_url: eqVisitante.logo }
         };
       });
 
       if (terminoBusqueda !== '') {
         partidosEnriquecidos = partidosEnriquecidos.filter(p => 
           p.local.nombre.toLowerCase().includes(terminoBusqueda) || 
-          p.visitor.nombre.toLowerCase().includes(terminoBusqueda)
+          p.visitante.nombre.toLowerCase().includes(terminoBusqueda)
         );
       }
 

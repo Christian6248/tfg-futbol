@@ -76,7 +76,7 @@ export class Votaciones implements OnInit {
         const participaciones: any[] = partido.participacion || [];
         const titularesCrudos = participaciones.filter((p: any) => p.titular === true);
 
-        // Filtro Anti-Duplicados por si la Base de Datos trae registros dobles
+        // Filtro Anti-Duplicados
         const mapaUnicos = new Map();
         titularesCrudos.forEach((p: any) => {
           const idJugador = p.jugador?.id_jugador || p.id_jugador;
@@ -86,37 +86,50 @@ export class Votaciones implements OnInit {
         });
         const titulares = Array.from(mapaUnicos.values());
 
-        const gruposPorEquipo: Record<number, Record<string, any[]>> = {};
-
-        titulares.forEach((p: any) => {
-          const idEq = p.id_equipo || 0;
-          if (!gruposPorEquipo[idEq]) {
-            gruposPorEquipo[idEq] = { gk: [], df: [], mc: [], fw: [] };
-          }
-          gruposPorEquipo[idEq][this.claveLinea(p)].push(p);
-        });
-
-        const contadoresPorEquipo: Record<number, Record<string, number>> = {};
-
         this.listaParticipaciones = titulares.map((p: any) => {
           const idEq = p.id_equipo || 0;
-          if (!contadoresPorEquipo[idEq]) {
-            contadoresPorEquipo[idEq] = { gk: 0, df: 0, mc: 0, fw: 0 };
+          const titularesDeSuEquipo = titulares.filter((t: any) => t.id_equipo === idEq);
+
+          const getFila = (jug: any) => {
+            if (jug.grid) return jug.grid.split(':')[0];
+            return this.claveLinea(jug); 
+          };
+
+          const filaActual = getFila(p);
+          const jugadoresEnMismaFila = titularesDeSuEquipo
+            .filter(t => getFila(t) === filaActual)
+            .sort((a, b) => {
+              if (a.grid && b.grid) return Number(a.grid.split(':')[1]) - Number(b.grid.split(':')[1]);
+              return 0;
+            });
+
+          const totalEnFila = jugadoresEnMismaFila.length;
+          const indiceEnFila = jugadoresEnMismaFila.findIndex(t => 
+            (t.jugador?.id_jugador || t.id_jugador) === (p.jugador?.id_jugador || p.id_jugador)
+          );
+
+          let y = 50;
+          if (p.grid) {
+            y = 108 - (Number(filaActual) * 20);
+          } else {
+            const filaY: Record<string, number> = { gk: 88, df: 72, mc: 52, fw: 25 };
+            y = filaY[filaActual] || 50;
           }
 
-          const clave  = this.claveLinea(p);
-          const idx    = contadoresPorEquipo[idEq][clave]++;
-          const total  = gruposPorEquipo[idEq][clave].length;
-
-          const coords = this.resolverCoordenadas(p, idx, total);
+          let x = 50;
+          if (totalEnFila > 1) {
+            const margenLateral = 15;
+            const anchoDisponible = 100 - (margenLateral * 2);
+            x = margenLateral + (anchoDisponible / (totalEnFila - 1)) * indiceEnFila;
+          }
 
           return {
             ...p,
             notaSeleccionada: 0, 
             mediaNotaComunidad: 0,
             totalVotosComunidad: 0,
-            posX: coords.x,
-            posY: coords.y,
+            posX: x,
+            posY: y,
           };
         });
 
@@ -140,6 +153,21 @@ export class Votaciones implements OnInit {
   }
 
   private resolverCoordenadas(p: any, indiceEnLinea: number, totalEnLinea: number): { x: number; y: number } {
+    if (p.grid) {
+      try {
+        const [fila, columna] = p.grid.split(':').map(Number);
+        
+        const y = 108 - (fila * 20); 
+        
+        const x = 50 + (columna - 3) * 19;
+        
+        return { x, y };
+      } catch (e) {
+        console.warn('Error parseando grid:', p.grid);
+      }
+    }
+
+    // Fallback: Lógica manual por líneas si no hay grid
     const filaY: Record<string, number> = { gk: 88, df: 72, mc: 52, fw: 25 };
     const y = filaY[this.claveLinea(p)] ?? 50;
 

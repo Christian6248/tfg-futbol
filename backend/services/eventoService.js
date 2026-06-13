@@ -4,140 +4,88 @@ const apiFootballConfig = require('../config/apiFootball');
 
 async function sincronizarEventos() {
     try {
-        console.log(" Iniciando sincronización masiva de eventos de partidos...");
+        console.log("--- Iniciando Sincronización de Eventos Reales ---");
 
-        // Obtener todos los partidos registrados en el sistema
-        const { data: partidos, error: errorPartidos } = await supabase
-            .from('partido')
-            .select('id_partido');
+        const { data: todosPartidos } = await supabase.from('partido').select('id_partido');
+        const { data: yaSincronizados } = await supabase.from('evento_partido').select('id_partido');
+        
+        const setSincro = new Set(yaSincronizados?.map(e => e.id_partido));
+        const pendientes = todosPartidos.filter(p => !setSincro.has(p.id_partido));
 
-        if (errorPartidos) throw errorPartidos;
+        console.log(` Pendientes de eventos: ${pendientes.length}`);
 
-        if (!partidos || partidos.length === 0) {
-            console.log(" No hay partidos guardados en la base de datos.");
-            return;
-        }
+        if (pendientes.length === 0) return;
 
-        // SOLUCIÓN AL LÍMITE DE 1000: Paginación para recuperar TODO el histórico procesado
-        console.log(" Analizando el almacén completo de eventos en Supabase...");
-        const setProcesados = new Set();
-        let desde = 0;
-        let hasta = 999;
-        let cargandoHistorial = true;
+        const LIMITE_TANDA = 40;
+        const tanda = pendientes.slice(0, LIMITE_TANDA);
 
-        while (cargandoHistorial) {
-            const { data: registros, error: errorHistorial } = await supabase
-                .from('evento_partido')
-                .select('id_partido')
-                .range(desde, hasta);
-
-            if (errorHistorial) throw errorHistorial;
-
-            if (!registros || registros.length === 0) {
-                cargandoHistorial = false;
-            } else {
-                registros.forEach(e => setProcesados.add(e.id_partido));
-                desde += 1000;
-                hasta += 1000;
-            }
-        }
-
-        // Filtrar los partidos que realmente están pendientes
-        const pendientes = partidos
-            .map(p => p.id_partido)
-            .filter(id => !setProcesados.has(id));
-
-        console.log(` Estadísticas de carga: En DB: ${partidos.length} | Blindados: ${setProcesados.size} | Pendientes reales: ${pendientes.length}`);
-
-        if (pendientes.length === 0) {
-            console.log(" Todos los partidos están al día. Cero llamadas gastadas a la API.");
-            return;
-        }
-
-        // Límite prudencial por ejecución para controlar el Rate Limit
-        const LIMITE_TANDA = 30;
-        const partidosAProcesar = pendientes.slice(0, LIMITE_TANDA);
-
-        console.log(` Procesando una tanda de ${partidosAProcesar.length} partidos de forma secuencial...`);
-
-        for (let idPartido of partidosAProcesar) {
-            console.log(`\n Descargando acta del partido ID: ${idPartido}...`);
+        for (let p of tanda) {
+            const idPartido = p.id_partido;
+            console.log(` -> Descargando eventos del partido ${idPartido}...`);
 
             const url = `https://v3.football.api-sports.io/fixtures/events?fixture=${idPartido}`;
             const respuesta = await axios.get(url, apiFootballConfig);
-            const listaEventosAPI = respuesta.data.response;
+            const eventosAPI = respuesta.data.response;
 
-            const loteEventosPartido = [];
+            const loteEventos = [];
+            const loteJugadoresParaUpsert = [];
 
-            // Si el partido quedó 0-0 y sin tarjetas, metemos un flag para no re-procesarlo
-            if (!listaEventosAPI || listaEventosAPI.length === 0) {
-                loteEventosPartido.push({
-                    id_partido: idPartido,
-                    id_jugador: null,
-                    tipo_evento: 'SINCRO_OK',
-                    minuto: 0
-                });
+            if (!eventosAPI || eventosAPI.length === 0) {
+                loteEventos.push({ id_partido: idPartido, id_jugador: null, tipo_evento: 'SINCRO_OK', minuto: 0 });
             } else {
-                for (let item of listaEventosAPI) {
-                    let tipoEstandarizado = null;
+                eventosAPI.forEach(item => {
+                    let tipo = null;
+                    if (item.type === 'Goal') tipo = 'GOL';
+                    else if (item.type === 'Card' && item.detail === 'Yellow Card') tipo = 'TARJETA_AMARILLA';
+                    else if (item.type === 'Card' && item.detail === 'Red Card') tipo = 'TARJETA_ROJA';
 
-                    if (item.type === 'Goal') {
-                        tipoEstandarizado = 'GOL';
-                    } else if (item.type === 'Card') {
-                        if (item.detail === 'Yellow Card') {
-                            tipoEstandarizado = 'TARJETA_AMARILLA';
-                        } else if (item.detail === 'Red Card') {
-                            tipoEstandarizado = 'TARJETA_ROJA';
-                        }
-                    }
+                    if (tipo && item.player?.id) {
+                        loteJugadoresParaUpsert.push({
+                            id_jugador: item.player.id,
+                            nombre: item.player.name,
+                            posicion: 'Unknown'
+                        });
 
-                    // Guardamos el evento principal (Gol o Tarjeta)
-                    if (tipoEstandarizado && item.player?.id) {
-                        loteEventosPartido.push({
+                        loteEventos.push({
                             id_partido: idPartido,
-                            id_jugador: item.player.id, 
-                            tipo_evento: tipoEstandarizado,
+                            id_jugador: item.player.id,
+                            tipo_evento: tipo,
                             minuto: item.time.elapsed || 0
                         });
                     }
 
-                    // Si es un gol y la API reporta un asistente, lo extraemos e insertamos en el mismo lote
                     if (item.type === 'Goal' && item.assist?.id) {
-                        loteEventosPartido.push({
+                        loteJugadoresParaUpsert.push({
+                            id_jugador: item.assist.id,
+                            nombre: item.assist.name,
+                            posicion: 'Unknown'
+                        });
+
+                        loteEventos.push({
                             id_partido: idPartido,
                             id_jugador: item.assist.id,
                             tipo_evento: 'ASISTENCIA',
                             minuto: item.time.elapsed || 0
                         });
                     }
-                }
+                });
             }
 
-            if (loteEventosPartido.length > 0) {
-                await supabase.from('evento_partido').delete().eq('id_partido', idPartido);
-
-                const { error: errorInsert } = await supabase
-                    .from('evento_partido')
-                    .insert(loteEventosPartido);
-
-                if (errorInsert) {
-                    console.error(`  Error al guardar eventos del partido ${idPartido}:`, errorInsert.message);
-                } else {
-                    console.log(`  Partido ${idPartido} guardado y blindado con éxito (${loteEventosPartido.length} registros).`);
-                }
+            if (loteJugadoresParaUpsert.length > 0) {
+                await supabase.from('jugador').upsert(loteJugadoresParaUpsert, { onConflict: 'id_jugador' });
             }
 
-            // Ventana de tiempo prudencial para respetar los servidores de la API
-            await new Promise(r => setTimeout(r, 3000));
+            if (loteEventos.length > 0) {
+                await supabase.from('evento_partido').insert(loteEventos);
+                console.log(`    OK: ${loteEventos.length} registros guardados.`);
+            }
+
+            await new Promise(r => setTimeout(r, 7000));
         }
 
-        console.log("\n Sincronización de la tanda finalizada con éxito.");
-
     } catch (error) {
-        console.error(" Ocurrió un error general en el servicio de eventos:", error.message);
+        console.error("Error en sincronizarEventos:", error.message);
     }
 }
 
-module.exports = {
-    sincronizarEventos 
-};
+module.exports = { sincronizarEventos };
