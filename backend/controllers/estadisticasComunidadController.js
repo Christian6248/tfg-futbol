@@ -61,7 +61,7 @@ const getMejoresJugadoresComunidad = async (req, res) => {
 
       if (filtrarEquipo) {
         const eqBusqueda = equipo.toLowerCase().trim();
-        if (nombreEquipoReal.toLowerCase().trim() !== eqBusqueda) return;
+        if (!nombreEquipoReal.toLowerCase().includes(eqBusqueda)) return;
       }
 
       if (filtrarPosicion) {
@@ -83,14 +83,17 @@ const getMejoresJugadoresComunidad = async (req, res) => {
       mapeoRanking[idJugador].totalVotos += 1;
     });
 
-    const ranking = Object.values(mapeoRanking).map(j => ({
-      id_jugador: j.id_jugador,
-      nombre: j.nombre,
-      posicion: j.posicion,
-      equipo: j.equipo,
-      notaMedia: j.totalVotos > 0 ? parseFloat((j.sumaNotas / j.totalVotos).toFixed(2)) : 0,
-      votosEmitidos: j.totalVotos
-    }));
+    // Filtro de umbral: Solo entran al ranking jugadores con al menos 3 votos para evitar anomalías estadísticas
+    const ranking = Object.values(mapeoRanking)
+      .filter(j => j.totalVotos >= 3)
+      .map(j => ({
+        id_jugador: j.id_jugador,
+        nombre: j.nombre,
+        posicion: j.posicion,
+        equipo: j.equipo,
+        notaMedia: parseFloat((j.sumaNotas / j.totalVotos).toFixed(2)),
+        votosEmitidos: j.totalVotos
+      }));
 
     const top20 = ranking.sort((a, b) => b.notaMedia - a.notaMedia).slice(0, 20);
     

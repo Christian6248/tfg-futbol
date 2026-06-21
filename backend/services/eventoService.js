@@ -6,21 +6,33 @@ async function sincronizarEventos() {
     try {
         console.log("--- Iniciando Sincronización de Eventos Reales ---");
 
-        const { data: todosPartidos } = await supabase.from('partido').select('id_partido');
+        // 1. Buscamos partidos que YA tengan alineación registrada (participacion)
+        const { data: partidosConAlineacion } = await supabase
+            .from('participacion')
+            .select('id_partido');
+            
+        if (!partidosConAlineacion || partidosConAlineacion.length === 0) {
+            console.log(" Aún no hay partidos con alineaciones cargadas. Esperando...");
+            return;
+        }
+
+        const setPartidosConAlineacion = new Set(partidosConAlineacion.map(p => p.id_partido));
+
+        // 2. Buscamos partidos que ya tengan eventos registrados
         const { data: yaSincronizados } = await supabase.from('evento_partido').select('id_partido');
-        
         const setSincro = new Set(yaSincronizados?.map(e => e.id_partido));
-        const pendientes = todosPartidos.filter(p => !setSincro.has(p.id_partido));
 
-        console.log(` Pendientes de eventos: ${pendientes.length}`);
+        // 3. Filtramos: Tiene alineación && NO tiene eventos
+        const pendientesIds = Array.from(setPartidosConAlineacion).filter(id => !setSincro.has(id));
 
-        if (pendientes.length === 0) return;
+        console.log(` Pendientes de eventos (con alineación previa): ${pendientesIds.length}`);
+
+        if (pendientesIds.length === 0) return;
 
         const LIMITE_TANDA = 40;
-        const tanda = pendientes.slice(0, LIMITE_TANDA);
+        const tanda = pendientesIds.slice(0, LIMITE_TANDA);
 
-        for (let p of tanda) {
-            const idPartido = p.id_partido;
+        for (let idPartido of tanda) {
             console.log(` -> Descargando eventos del partido ${idPartido}...`);
 
             const url = `https://v3.football.api-sports.io/fixtures/events?fixture=${idPartido}`;
