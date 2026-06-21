@@ -1,7 +1,8 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
+import { Subscription } from 'rxjs';
 import { AuthService } from '../../services/auth';
 import { VotacionesService } from '../../services/votaciones';
 import { AcortarNombrePipe } from '../../pipes/acortar-nombre.pipe';
@@ -13,10 +14,11 @@ import { AcortarNombrePipe } from '../../pipes/acortar-nombre.pipe';
   templateUrl: './votaciones.html',
   styleUrl: './votaciones.css',
 })
-export class Votaciones implements OnInit {
+export class Votaciones implements OnInit, OnDestroy {
 
   idUsuario: string | null = null;
   idPartidoActivo: number = 0;
+  private syncSub: Subscription | null = null;
 
   nombreEquipoLocal: string = '';
   nombreEquipoVisitante: string = '';
@@ -57,6 +59,26 @@ export class Votaciones implements OnInit {
     } else {
       this.errorServidor = true;
       this.mensajeServidor = 'No se ha especificado ningún código de partido en la URL.';
+    }
+
+    // Sincronización en segundo plano
+    this.syncSub = this.votacionesService.syncSuccess$.subscribe({
+      next: (idPartido) => {
+        if (idPartido === this.idPartidoActivo) {
+          this.errorServidor = false;
+          this.mensajeServidor = '¡Tus votaciones guardadas sin conexión se han sincronizado!';
+          this.cargarMediasComunidad();
+          if (this.idUsuario) {
+            this.cargarVotosPreviosDelUsuario();
+          }
+        }
+      }
+    });
+  }
+
+  ngOnDestroy(): void {
+    if (this.syncSub) {
+      this.syncSub.unsubscribe();
     }
   }
 
@@ -253,6 +275,11 @@ export class Votaciones implements OnInit {
       nota_arbitro: Number(this.notaArbitro)
     };
 
+    if (typeof window !== 'undefined' && !navigator.onLine) {
+      this.guardarVotosOffline(payloadJugadores, datosVoto);
+      return;
+    }
+
     this.mensajeServidor = 'Guardando tus valoraciones...';
     this.errorServidor = false;
 
@@ -290,6 +317,34 @@ export class Votaciones implements OnInit {
         this.mensajeServidor = err.error?.mensaje || 'Error al guardar las notas de jugadores.';
       }
     });
+  }
+
+  guardarVotosOffline(payloadJugadores: any, datosVoto: any): void {
+    if (typeof window === 'undefined') return;
+    try {
+      const queue = JSON.parse(localStorage.getItem('votos_offline') || '[]');
+      const index = queue.findIndex((item: any) => 
+        item.datosVoto.id_partido === datosVoto.id_partido && 
+        item.datosVoto.id_usuario === datosVoto.id_usuario
+      );
+
+      const nuevoItem = { payloadJugadores, datosVoto };
+
+      if (index !== -1) {
+        queue[index] = nuevoItem;
+      } else {
+        queue.push(nuevoItem);
+      }
+
+      localStorage.setItem('votos_offline', JSON.stringify(queue));
+      
+      this.errorServidor = false;
+      this.mensajeServidor = 'Sin conexión. Tu votación se ha guardado localmente en tu dispositivo y se enviará automáticamente cuando recuperes la conexión.';
+    } catch (e) {
+      console.error('Error al guardar votos offline en localStorage:', e);
+      this.errorServidor = true;
+      this.mensajeServidor = 'Error al intentar guardar tu votación localmente.';
+    }
   }
 
   toggleSelector(idx: number): void {

@@ -1,48 +1,121 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
+import { Observable, Subject } from 'rxjs';
 
 @Injectable({
   providedIn: 'root',
 })
 export class VotacionesService {
-  //URL del controlador de votaciones del backend
   private apiUrl = 'http://localhost:4000/api/votaciones';
-  constructor(private http: HttpClient) {}
+  private partidosUrl = 'http://localhost:4000/api/partidos';
 
-  //obtener jugadores de un partido para mostrar en votaciones
+  public syncSuccess$ = new Subject<number>();
+
+  constructor(private http: HttpClient) {
+    if (typeof window !== 'undefined') {
+      window.addEventListener('online', () => {
+        this.sincronizarVotosPendientes();
+      });
+      if (navigator.onLine) {
+        this.sincronizarVotosPendientes();
+      }
+    }
+  }
+
+  sincronizarVotosPendientes(): void {
+    if (typeof window === 'undefined') return;
+    try {
+      const queue = JSON.parse(localStorage.getItem('votos_offline') || '[]');
+      if (queue.length === 0) return;
+
+      console.log('Sincronizando votos guardados en local...');
+      this.procesarColaSecuencial(queue);
+    } catch (e) {
+      console.error('Error al sincronizar votos offline:', e);
+    }
+  }
+
+  private procesarColaSecuencial(queue: any[]): void {
+    if (queue.length === 0) {
+      if (typeof window !== 'undefined') {
+        localStorage.setItem('votos_offline', JSON.stringify([]));
+      }
+      return;
+    }
+
+    const item = queue[0];
+    const { payloadJugadores, datosVoto } = item;
+
+    const guardarGlobal = () => {
+      this.votarPartidoGlobal(datosVoto).subscribe({
+        next: () => {
+          this.syncSuccess$.next(datosVoto.id_partido);
+          queue.shift();
+          this.procesarColaSecuencial(queue);
+        },
+        error: (err) => {
+          console.error('Error al sincronizar voto global:', err);
+          if (err.status === 0) {
+            if (typeof window !== 'undefined') {
+              localStorage.setItem('votos_offline', JSON.stringify(queue));
+            }
+          } else {
+            queue.shift();
+            this.procesarColaSecuencial(queue);
+          }
+        }
+      });
+    };
+
+    if (payloadJugadores && payloadJugadores.votos && payloadJugadores.votos.length > 0) {
+      this.guardarVotosMasivos(payloadJugadores).subscribe({
+        next: () => {
+          guardarGlobal();
+        },
+        error: (err) => {
+          console.error('Error al sincronizar votos de jugadores:', err);
+          if (err.status === 0) {
+            if (typeof window !== 'undefined') {
+              localStorage.setItem('votos_offline', JSON.stringify(queue));
+            }
+          } else {
+            queue.shift();
+            this.procesarColaSecuencial(queue);
+          }
+        }
+      });
+    } else {
+      guardarGlobal();
+    }
+  }
+
   obtenerJugadoresPartido(id_partido: number): Observable<any> {
     return this.http.get<any>(`${this.apiUrl}/partido/${id_partido}`);
   }
 
-  //envia o actualiza la nota de un jugaodor
-  guardarVoto(voto: {id_usuario: string; id_participacion: number; nota: number }): Observable<any> {
+  guardarVoto(voto: { id_usuario: string; id_participacion: number; nota: number }): Observable<any> {
     return this.http.post<any>(this.apiUrl, voto);
   }
 
-  //envia la votacion del partido y del arbitro
-  votarPartidoGlobal(datosVoto: {id_partido: number; id_usuario: string; nota_partido: number; nota_arbitro: number }): Observable<any> {
-    return this.http.post<any>(`${this.apiUrl}/partido`, datosVoto);  
+  votarPartidoGlobal(datosVoto: { id_partido: number; id_usuario: string; nota_partido: number; nota_arbitro: number }): Observable<any> {
+    return this.http.post<any>(`${this.apiUrl}/partido`, datosVoto);
   }
 
-  //guarda todos los votos de los jugadores
   guardarVotosMasivos(datos: any): Observable<any> {
     return this.http.post<any>(`${this.apiUrl}/jugadores/masiva`, datos);
   }
 
-  //obtener las valoraciones previas
   obtenerVotosPrevios(idUsuario: string, idPartido: number): Observable<any> {
     return this.http.get<any>(`${this.apiUrl}/usuario/${idUsuario}/partido/${idPartido}`);
   }
 
-  // Añade este método dentro de tu VotacionesService junto a los demás
   obtenerMediasComunidad(idPartido: number): Observable<any> {
-    return this.http.get(`http://localhost:4000/api/partidos/${idPartido}/medias`);
+    return this.http.get(`${this.partidosUrl}/${idPartido}/medias`);
   }
-
-  private partidosUrl = 'http://localhost:4000/api/partidos';
 
   obtenerDetallePartido(id_partido: number): Observable<any> {
     return this.http.get<any>(`${this.partidosUrl}/${id_partido}`);
   }
 }
+
+
