@@ -61,10 +61,10 @@
             
             <div class="jugador-ico" 
                  [class.jugador-ico--activo]="jugadorActivo === i"
-                 [style.background]="part.notaSeleccionada > 0 ? obtenerColorNumero(part.notaSeleccionada) : '#ffffff'"
-                 [style.border-color]="part.notaSeleccionada > 0 ? '#ffffff' : '#d1d5db'">
+                 [style.background]="part.notaSeleccionada !== null && part.notaSeleccionada !== undefined ? obtenerColorNumero(part.notaSeleccionada) : '#ffffff'"
+                 [style.border-color]="part.notaSeleccionada !== null && part.notaSeleccionada !== undefined ? '#ffffff' : '#d1d5db'">
 
-              <span *ngIf="part.notaSeleccionada > 0" class="nota-propia-grande">
+              <span *ngIf="part.notaSeleccionada !== null && part.notaSeleccionada !== undefined" class="nota-propia-grande">
                   {{ part.notaSeleccionada }}
               </span>
 
@@ -84,10 +84,10 @@
             [style.top]="getPosPopup(jugadorActivo!)"
             [style.transform]="getTransformPopup(jugadorActivo!)"
             (click)="$event.stopPropagation()">
-            <div *ngFor="let n of [10,9,8,7,6,5,4,3]"
+            <div *ngFor="let n of [10,9,8,7,6,5,4,3,2,1,0]"
                 class="nota-pop-num"
                 [class.nota-pop-num--activa]="participacionesFiltradas[jugadorActivo!]?.notaSeleccionada === n"
-                [style.background-color]="obtenerColorNota(n)"
+                [style.background-color]="obtenerColorNumero(n)"
                 (click)="seleccionarNota(jugadorActivo!, n)">
             {{ n }}
             </div>

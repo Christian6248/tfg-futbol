@@ -49,7 +49,7 @@
         <hr class="divisor-perfil" *ngIf="sesgoUsuario && sesgoUsuario.mediaFavorito > 0">
 
         <div class="seccion-sesgo" *ngIf="sesgoUsuario && sesgoUsuario.mediaFavorito > 0">
-            <h3>🔍 Análisis de Subjetividad (Filtro Antifraude)</h3>
+            <h3> Análisis de Subjetividad</h3>
             <div class="tarjeta-sesgo">
                 <div class="badge-etiqueta" [ngClass]="{
                     'neutral': sesgoUsuario.indice < 1.0 && sesgoUsuario.indice > -1.0,
@@ -77,8 +77,6 @@
                 </div>
             </div>
         </div>
-
-        <hr class="divisor-perfil" *ngIf="topEquipos.length > 0 || partidosVotados > 0">
 
         <div class="rankings-usuario-section" *ngIf="topEquipos.length > 0 || partidosVotados > 0">
             <h4>Tus Máximas Puntuaciones (Top 3)</h4>

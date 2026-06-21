@@ -239,7 +239,7 @@ export class Votaciones implements OnInit {
     if (!this.idUsuario) return;
 
     const arrayVotosJugadores = this.listaParticipaciones
-      .filter(part => part.notaSeleccionada > 0)
+      .filter(part => part.notaSeleccionada !== null && part.notaSeleccionada !== undefined)
       .map(part => ({
         id_participacion: Number(part.id_participacion),
         nota: Number(part.notaSeleccionada)
@@ -331,7 +331,7 @@ export class Votaciones implements OnInit {
 
   obtenerColorNumero(n: number): string {
     const cols: Record<number, string> = {
-      1: '#b91c1c', 2: '#dc2626', 3: '#ea580c',
+      0: '#7f1d1d', 1: '#b91c1c', 2: '#dc2626', 3: '#ea580c',
       4: '#f97316', 5: '#eab308', 6: '#84cc16',
       7: '#22c55e', 8: '#16a34a', 9: '#0284c7', 10: '#0369a1'
     };

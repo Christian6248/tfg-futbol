@@ -1,6 +1,5 @@
 <div class="buscar-partidos-container">
-  <h2>Buscador Avanzado</h2>
-  <p class="subtitulo">Encuentra al instante enfrentamientos, clubes oficiales o fichas de jugadores.</p>
+  <h2>Buscador</h2>
 
   <div class="buscador-tabs">
     <button [class.active]="pestanaActiva === 'partidos'" (click)="cambiarPestana('partidos')">⚽ Partidos</button>
@@ -59,7 +58,7 @@
       </select>
     </div>
 
-    <button class="btn-reset-filtros" (click)="limpiarBuscador()">🔄 Limpiar</button>
+    <button class="btn-reset-filtros" (click)="limpiarBuscador()"> Limpiar</button>
   </div>
 
   <div *ngIf="cargando && resultados.partidos.length === 0 && resultados.equipos.length === 0 && resultados.jugadores.length === 0" class="sin-datos-msg">

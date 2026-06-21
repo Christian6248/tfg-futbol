@@ -1,6 +1,5 @@
 <div class="ranking-container">
   <h2>Clasificaciones y Estadísticas</h2>
-  <p class="subtitulo">Explora los líderes de la temporada y valoraciones de la comunidad</p>
 
   <!-- CONTROL DESPLEGABLE PERSONALIZADO PARA MÓVILES -->
   <div class="custom-dropdown mobile-only">
@@ -108,7 +107,7 @@
         </select>
       </div>
 
-      <button class="btn-reset-filtros" (click)="limpiarFiltrosJugadores()">🔄 Limpiar</button>
+      <button class="btn-reset-filtros" (click)="limpiarFiltrosJugadores()"> Limpiar</button>
     </div>
 
     <div class="ranking-lista-bloque">
@@ -147,7 +146,6 @@
           <img *ngIf="e.logo_url" [src]="e.logo_url" class="escudo-ranking-min" alt="Escudo">
           <div class="flex-column-left">
             <span class="nombre-entidad">{{ e.nombre }}</span>
-            <span class="subtexto-demarcacion">{{ e.votosEmitidos }} partidos votados</span>
           </div>
         </div>
         <div class="col-valor flex-end-row">
