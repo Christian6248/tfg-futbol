@@ -22,6 +22,9 @@ export class AuthService {
       tap(res => {
         if (res && res.datos && res.datos.id) {
           localStorage.setItem('id_usuario', res.datos.id);
+          if (res.token) {
+            localStorage.setItem('token', res.token);
+          }
           localStorage.removeItem('invitado'); 
         }
       })
@@ -31,7 +34,8 @@ export class AuthService {
   // Activar el estado de invitado de forma local
   loginComoInvitado(): void {
     localStorage.setItem('invitado', 'true');
-    localStorage.removeItem('id_usuario'); // Limpiamos cualquier ID de usuario previo
+    localStorage.removeItem('id_usuario');
+    localStorage.removeItem('token');
   }
 
   // Comprobar si el usuario actual está navegando como invitado
@@ -44,9 +48,14 @@ export class AuthService {
     return localStorage.getItem('id_usuario');
   }
 
+  isSessionActive(): boolean {
+    return !!localStorage.getItem('token');
+  }
+
   // Método para cerrar sesión y limpiar todo el rastro
   logout(): void {
     localStorage.removeItem('id_usuario');
+    localStorage.removeItem('token');
     localStorage.removeItem('invitado');
   }
 }

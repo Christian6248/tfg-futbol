@@ -7,14 +7,13 @@ const enviarVotacion = async (req, res) => {
     const { id_usuario, id_participacion, nota } = req.body;
     console.log(`-> Petición recibida: POST /api/votaciones del usuario ${id_usuario} para la participación ${id_participacion}`);
 
-    // Validación de seguridad mediante utilidad aislada
     const validacion = validarPuntuacion(nota);
     if (!validacion.valido) {
       return res.status(400).json({ exito: false, mensaje: validacion.mensaje });
     }
 
-    // Insertar o actualizar usando tus columnas reales
-    const { data, error } = await supabase
+    const client = req.supabase || supabase;
+    const { data, error } = await client
       .from('votacion_jugador')
       .upsert({
         id_usuario,
@@ -48,7 +47,6 @@ const enviarVotacionesMasivas = async (req, res) => {
 
     const filasAInsertar = [];
     for (const v of votos) {
-      // Validamos cada una de las notas del bloque masivo
       const validacion = validarPuntuacion(v.nota);
       if (!validacion.valido) {
         return res.status(400).json({ exito: false, mensaje: `Error en voto: ${validacion.mensaje}` });
@@ -61,7 +59,8 @@ const enviarVotacionesMasivas = async (req, res) => {
       });
     }
 
-    const { data, error } = await supabase
+    const client = req.supabase || supabase;
+    const { data, error } = await client
       .from('votacion_jugador')
       .upsert(filasAInsertar, { onConflict: 'id_usuario, id_participacion' })
       .select();
@@ -125,9 +124,7 @@ const votarPartido = async (req, res) => {
             });
         }
 
-        // Validamos la nota global del encuentro
         const valPartido = validarPuntuacion(nota_partido);
-        // Validamos la nota de la actuación arbitral
         const valArbitro = validarPuntuacion(nota_arbitro);
 
         if (!valPartido.valido || !valArbitro.valido) {
@@ -137,7 +134,8 @@ const votarPartido = async (req, res) => {
             });
         }
 
-        const { data, error } = await supabase
+        const client = req.supabase || supabase;
+        const { data, error } = await client
             .from('votacion_partido')
             .upsert({
                 id_partido: id_partido,
@@ -179,7 +177,8 @@ const obtenerVotosPreviosUsuario = async (req, res) => {
       });
     }
 
-    const { data: votoPartido, error: errorPartido } = await supabase
+    const client = req.supabase || supabase;
+    const { data: votoPartido, error: errorPartido } = await client
       .from('votacion_partido')
       .select('nota_partido, nota_arbitro')
       .eq('id_usuario', id_usuario)
@@ -188,7 +187,7 @@ const obtenerVotosPreviosUsuario = async (req, res) => {
 
     if (errorPartido) throw errorPartido;
 
-    const { data: votosJugadores, error: errorJugadores } = await supabase
+    const { data: votosJugadores, error: errorJugadores } = await client
       .from('votacion_jugador')
       .select(`
         id_participacion,

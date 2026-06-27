@@ -101,7 +101,8 @@ const actualizarEquipoFavorito = async (req, res) => {
       return res.status(400).json({ exito: false, mensaje: "ID de usuario requerido." });
     }
 
-    const { data, error } = await supabase
+    const client = req.supabase || supabase;
+    const { data, error } = await client
       .from('usuario')
       .update({ id_equipo_favorito: id_equipo_favorito ? Number(id_equipo_favorito) : null })
       .eq('id_usuario', id_usuario)
@@ -129,30 +130,32 @@ const obtenerEstadisticasUsuario = async (req, res) => {
       return res.status(400).json({ exito: false, mensaje: "ID de usuario requerido." });
     }
 
-    const { count: totalPartidos } = await supabase
+    const client = req.supabase || supabase;
+
+    const { count: totalPartidos } = await client
       .from('votacion_partido')
       .select('*', { count: 'exact', head: true })
       .eq('id_usuario', id_usuario);
 
-    const { count: totalJugadores } = await supabase
+    const { count: totalJugadores } = await client
       .from('votacion_jugador')
       .select('*', { count: 'exact', head: true })
       .eq('id_usuario', id_usuario);
 
-    const { data: usuarioDb } = await supabase
+    const { data: usuarioDb } = await client
       .from('usuario')
       .select('nickname, email, id_equipo_favorito')
       .eq('id_usuario', id_usuario)
       .single();
 
-    const { data: partidosVotados } = await supabase
+    const { data: partidosVotados } = await client
       .from('votacion_partido')
       .select('nota_partido, id_partido')
       .eq('id_usuario', id_usuario)
       .order('nota_partido', { ascending: false })
       .limit(3);
 
-    const { data: topJugadoresDb } = await supabase
+    const { data: topJugadoresDb } = await client
       .from('vista_top_jugadores')
       .select('nombre, id_equipo, nota_media')
       .eq('id_usuario', id_usuario)
@@ -160,7 +163,7 @@ const obtenerEstadisticasUsuario = async (req, res) => {
       .order('nota_media', { ascending: false })
       .limit(3);
 
-    const { data: topEquiposDb } = await supabase
+    const { data: topEquiposDb } = await client
       .from('vista_top_equipos')
       .select('id_equipo, nota_media')
       .eq('id_usuario', id_usuario)
@@ -175,7 +178,7 @@ const obtenerEstadisticasUsuario = async (req, res) => {
     };
 
     if (usuarioDb && usuarioDb.id_equipo_favorito) {
-      const { data: votosUsuario } = await supabase
+      const { data: votosUsuario } = await client
         .from('votacion_jugador')
         .select('nota, participacion(id_equipo)')
         .eq('id_usuario', id_usuario);
