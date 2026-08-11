@@ -49,7 +49,7 @@
         <hr class="divisor-perfil" *ngIf="sesgoUsuario && sesgoUsuario.mediaFavorito > 0">
 
         <div class="seccion-sesgo" *ngIf="sesgoUsuario && sesgoUsuario.mediaFavorito > 0">
-            <h3> Análisis de Subjetividad</h3>
+            <h3><i class="fa-solid fa-chart-pie" style="margin-right: 6px;"></i> Análisis de Subjetividad</h3>
             <div class="tarjeta-sesgo">
                 <div class="badge-etiqueta" [ngClass]="{
                     'neutral': sesgoUsuario.indice < 1.0 && sesgoUsuario.indice > -1.0,
@@ -83,7 +83,7 @@
             
             <div class="rankings-grid">
                 <div class="ranking-col" *ngIf="topEquipos.length > 0">
-                  <h5>🛡️ Clubes mejor valorados</h5>
+                  <h5><i class="fa-solid fa-shield-halved" style="margin-right: 6px;"></i> Clubes mejor valorados</h5>
                   <div class="ranking-item" *ngFor="let eq of topEquipos; let idx = index">
                     <span class="podio-num">#{{idx + 1}}</span>
                     <img [src]="'https://media.api-sports.io/football/teams/' + eq.id_equipo + '.png'" class="mini-escudo-rank">
@@ -93,7 +93,7 @@
                 </div>
 
                 <div class="ranking-col">
-                  <h5>🏃‍♂️ Jugadores predilectos</h5>
+                  <h5><i class="fa-solid fa-person-running" style="margin-right: 6px;"></i> Jugadores predilectos</h5>
                   
                   <div *ngIf="topJugadores.length > 0">
                     <div class="ranking-item" *ngFor="let jug of topJugadores; let idx = index">
@@ -105,7 +105,7 @@
                   </div>
 
                   <div *ngIf="topJugadores.length === 0" class="ranking-vacio">
-                    <span class="icon-vacio">⚠️</span>
+                    <span class="icon-vacio"><i class="fa-solid fa-triangle-exclamation"></i></span>
                     <p>Falta votar más veces a los mismos jugadores. Debes valorar a un futbolista en al menos 5 partidos para calcular su rendimiento medio constante.</p>
                   </div>
                 </div>
@@ -119,7 +119,7 @@
 
     <div *ngIf="!idUsuario" class="tarjeta-perfil-invitado">
         <div class="lock-icon-container">
-            🔒
+            <i class="fa-solid fa-lock"></i>
         </div>
         <h3>Modo Invitado Activo</h3>
         <p class="invitado-p">Inicia sesión o crea una cuenta para poder guardar tus puntuaciones de los partidos, valorar a los árbitros y acceder a los rankings globales de la comunidad.</p>

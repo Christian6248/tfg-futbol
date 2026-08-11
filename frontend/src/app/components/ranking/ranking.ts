@@ -34,13 +34,13 @@ export class Ranking implements OnInit {
   opcionesEquipos: string[] = [];
 
   opcionesCategorias = [
-    { id: 'goleadores', label: '⚽ Goleadores' },
-    { id: 'asistencias', label: '👟 Asistentes' },
-    { id: 'tarjetas', label: '🟨 Tarjetas' },
-    { id: 'jugadores', label: '👥 Top Jugadores' },
-    { id: 'equipos', label: '🛡️ Top Equipos' },
-    { id: 'arbitros', label: '⚖️ Top Árbitros' },
-    { id: 'partidos', label: '🏟️ Top Partidos' }
+    { id: 'goleadores', label: 'Goleadores', icon: 'fa-solid fa-futbol' },
+    { id: 'asistencias', label: 'Asistentes', icon: 'fa-solid fa-shoe-prints' },
+    { id: 'tarjetas', label: 'Tarjetas', icon: 'fa-solid fa-square' },
+    { id: 'jugadores', label: 'Top Jugadores', icon: 'fa-solid fa-users' },
+    { id: 'equipos', label: 'Top Equipos', icon: 'fa-solid fa-shield-halved' },
+    { id: 'arbitros', label: 'Top Árbitros', icon: 'fa-solid fa-scale-balanced' },
+    { id: 'partidos', label: 'Top Partidos', icon: 'fa-solid fa-trophy' }
   ];
 
   constructor(

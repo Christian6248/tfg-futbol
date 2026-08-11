@@ -2,9 +2,9 @@
   <h2>Buscador</h2>
 
   <div class="buscador-tabs">
-    <button [class.active]="pestanaActiva === 'partidos'" (click)="cambiarPestana('partidos')">⚽ Partidos</button>
-    <button [class.active]="pestanaActiva === 'equipos'" (click)="cambiarPestana('equipos')">🛡️ Equipos</button>
-    <button [class.active]="pestanaActiva === 'jugadores'" (click)="cambiarPestana('jugadores')">🏃‍♂️ Jugadores</button>
+    <button [class.active]="pestanaActiva === 'partidos'" (click)="cambiarPestana('partidos')"><i class="fa-solid fa-futbol"></i> Partidos</button>
+    <button [class.active]="pestanaActiva === 'equipos'" (click)="cambiarPestana('equipos')"><i class="fa-solid fa-shield-halved"></i> Equipos</button>
+    <button [class.active]="pestanaActiva === 'jugadores'" (click)="cambiarPestana('jugadores')"><i class="fa-solid fa-person-running"></i> Jugadores</button>
   </div>
 
   <div class="panel-filtros">
@@ -62,7 +62,7 @@
   </div>
 
   <div *ngIf="cargando && resultados.partidos.length === 0 && resultados.equipos.length === 0 && resultados.jugadores.length === 0" class="sin-datos-msg">
-    <span class="spinner-icon">⏳</span> Buscando registros en el archivo deportivo...
+    <span class="spinner-icon"><i class="fa-solid fa-spinner fa-spin"></i></span> Buscando registros en el archivo deportivo...
   </div>
 
   <div *ngIf="resultados.partidos.length > 0 || resultados.equipos.length > 0 || resultados.jugadores.length > 0">
@@ -78,7 +78,7 @@
                    'en-directo': partido.estado == 1,
                    'proximamente': partido.estado == 0 || partido.estado == 3
                  }">
-              {{ partido.estado == 2 ? 'Finalizado' : (partido.estado == 1 ? '🔴 En Directo' : 'Próximamente') }}
+              <ng-container *ngIf="partido.estado == 1"><i class="fa-solid fa-circle" style="color: #ef4444; font-size: 0.6em; margin-right: 4px;"></i></ng-container>{{ partido.estado == 2 ? 'Finalizado' : (partido.estado == 1 ? 'En Directo' : 'Próximamente') }}
             </div>
           </div>
           <div class="cuerpo-enfrentamiento">
@@ -119,7 +119,7 @@
                [routerLink]="['/jugador', jug.id_jugador]">
             
             <div class="avatar-jugador-vacio">
-              <span class="emoji-persona-texto">👤</span>
+              <span class="emoji-persona-texto"><i class="fa-solid fa-user"></i></span>
             </div>
             
             <img *ngIf="jug.equipo_logo"
@@ -145,12 +145,12 @@
     </div>
 
     <div class="loading-scroll" *ngIf="cargando" style="text-align: center; margin-top: 20px;">
-      <span>⏳ Descargando más registros...</span>
+      <span><i class="fa-solid fa-spinner fa-spin"></i> Descargando más registros...</span>
     </div>
 
   </div>
 
   <div *ngIf="!cargando && resultados.partidos.length === 0 && resultados.equipos.length === 0 && resultados.jugadores.length === 0" class="sin-datos-msg">
-    <span class="info-icon">⚠️</span> No se han encontrado registros coincidentes con los filtros seleccionados.
+    <span class="info-icon"><i class="fa-solid fa-triangle-exclamation"></i></span> No se han encontrado registros coincidentes con los filtros seleccionados.
   </div>
 </div>

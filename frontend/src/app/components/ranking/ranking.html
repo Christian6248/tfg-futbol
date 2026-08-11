@@ -12,7 +12,7 @@
            *ngFor="let cat of opcionesCategorias" 
            [class.active]="pestanaActiva === cat.id"
            (click)="seleccionarCategoria(cat.id)">
-        {{ cat.label }}
+        <i [class]="cat.icon" style="margin-right: 6px;"></i>{{ cat.label }}
       </div>
     </div>
   </div>
@@ -20,7 +20,7 @@
   <!-- TABS PARA TABLET Y PANTALLAS GRANDES -->
   <div class="tabs-container desktop-only">
     <button class="tab-btn" *ngFor="let cat of opcionesCategorias" [class.active]="pestanaActiva === cat.id" (click)="cambiarPestana(cat.id)">
-      {{ cat.label }}
+      <i [class]="cat.icon" style="margin-right: 6px;"></i>{{ cat.label }}
     </button>
   </div>
 
@@ -41,7 +41,7 @@
           <span class="nombre-entidad">{{ jugador.nombre }}</span>
           <span class="subtexto-demarcacion">{{ jugador.posicion }}</span>
         </div>
-        <div class="col-valor text-right goles-celda">⚽ {{ jugador.goles }}</div>
+        <div class="col-valor text-right goles-celda"><i class="fa-solid fa-futbol" style="margin-right: 4px;"></i> {{ jugador.goles }}</div>
       </div>
     </div>
     <ng-template #sinDatosGoles><p class="sin-datos-msg">Aún no hay goles registrados.</p></ng-template>
@@ -60,7 +60,7 @@
           <span class="nombre-entidad">{{ jugador.nombre }}</span>
           <span class="subtexto-demarcacion">{{ jugador.posicion }}</span>
         </div>
-        <div class="col-valor text-right asistencias-celda">👟 {{ jugador.asistencias }}</div>
+        <div class="col-valor text-right asistencias-celda"><i class="fa-solid fa-shoe-prints" style="margin-right: 4px;"></i> {{ jugador.asistencias }}</div>
       </div>
     </div>
     <ng-template #sinDatosAsistencias><p class="sin-datos-msg">Aún no hay asistencias registradas.</p></ng-template>
@@ -80,8 +80,8 @@
           <span class="subtexto-demarcacion">{{ jugador.posicion }}</span>
         </div>
         <div class="col-valor-tarjetas text-right grid-valores-sub">
-          <span class="text-amarilla">🟨 {{ jugador.amarillas }}</span>
-          <span class="text-roja">🟥 {{ jugador.rojas }}</span>
+          <span class="text-amarilla"><i class="fa-solid fa-square" style="color: #eab308; margin-right: 2px;"></i> {{ jugador.amarillas }}</span>
+          <span class="text-roja"><i class="fa-solid fa-square" style="color: #ef4444; margin-right: 2px;"></i> {{ jugador.rojas }}</span>
           <span class="pts-celda">{{ jugador.puntos_penalizacion }} pts</span>
         </div>
       </div>

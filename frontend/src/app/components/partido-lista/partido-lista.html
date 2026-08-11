@@ -16,11 +16,11 @@
 
   <!-- Alertas de estado optimizadas -->
   <div *ngIf="errorServidor" class="msg-error">
-    <span class="alert-icon">⚠️</span> {{ mensajeServidor }}
+    <span class="alert-icon"><i class="fa-solid fa-triangle-exclamation"></i></span> {{ mensajeServidor }}
   </div>
 
   <div *ngIf="listaPartidosFiltrada.length === 0 && !errorServidor" class="info-vacio">
-    <span class="alert-icon">ℹ️</span> No hay partidos registrados para la Jornada {{ jornadaSeleccionada }}...
+    <span class="alert-icon"><i class="fa-solid fa-circle-info"></i></span> No hay partidos registrados para la Jornada {{ jornadaSeleccionada }}...
   </div>
 
   <!-- Listado de enfrentamientos -->

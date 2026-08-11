@@ -4,7 +4,7 @@
 
 <div class="jugador-container" *ngIf="jugadorData">
   <header class="jugador-header">
-    <div class="avatar-perfil">👤</div>
+    <div class="avatar-perfil"><i class="fa-solid fa-user"></i></div>
     <h1>{{ jugadorData.nombre }}</h1>
     <div class="badge-posicion">{{ jugadorData.posicion }}</div>
     
@@ -16,22 +16,22 @@
 
   <section class="panel-stats">
     <div class="card-stat">
-      <span class="emoji-stat">⚽</span>
+      <span class="emoji-stat"><i class="fa-solid fa-futbol"></i></span>
       <div class="valor-stat">{{ jugadorData.estadisticas.goles }}</div>
       <div class="etiqueta-stat">Goles</div>
     </div>
     <div class="card-stat">
-      <span class="emoji-stat">👟</span>
+      <span class="emoji-stat"><i class="fa-solid fa-shoe-prints"></i></span>
       <div class="valor-stat">{{ jugadorData.estadisticas.asistencias }}</div>
       <div class="etiqueta-stat">Asistencias</div>
     </div>
     <div class="card-stat">
-      <span class="emoji-stat">🟨</span>
+      <span class="emoji-stat"><i class="fa-solid fa-square" style="color: #eab308;"></i></span>
       <div class="valor-stat">{{ jugadorData.estadisticas.amarillas }}</div>
       <div class="etiqueta-stat">Amarillas</div>
     </div>
     <div class="card-stat">
-      <span class="emoji-stat">🟥</span>
+      <span class="emoji-stat"><i class="fa-solid fa-square" style="color: #ef4444;"></i></span>
       <div class="valor-stat">{{ jugadorData.estadisticas.rojas }}</div>
       <div class="etiqueta-stat">Rojas</div>
     </div>
