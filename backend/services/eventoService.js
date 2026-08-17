@@ -2,32 +2,70 @@ const axios = require('axios');
 const supabase = require('../config/supabaseClient');
 const apiFootballConfig = require('../config/apiFootball');
 
+async function obtenerPartidosConAlineacion() {
+    const setPartidos = new Set();
+    let desde = 0;
+    const PASO = 1000;
+
+    while (true) {
+        const { data, error } = await supabase
+            .from('participacion')
+            .select('id_partido')
+            .range(desde, desde + PASO - 1);
+
+        if (error || !data || data.length === 0) break;
+        data.forEach(item => setPartidos.add(item.id_partido));
+        if (data.length < PASO) break;
+        desde += PASO;
+    }
+
+    return setPartidos;
+}
+
+async function obtenerPartidosConEventos() {
+    const setEventos = new Set();
+    let desde = 0;
+    const PASO = 1000;
+
+    while (true) {
+        const { data, error } = await supabase
+            .from('evento_partido')
+            .select('id_partido')
+            .range(desde, desde + PASO - 1);
+
+        if (error || !data || data.length === 0) break;
+        data.forEach(item => setEventos.add(item.id_partido));
+        if (data.length < PASO) break;
+        desde += PASO;
+    }
+
+    return setEventos;
+}
+
 async function sincronizarEventos() {
     try {
         console.log("--- Iniciando Sincronización de Eventos Reales ---");
 
         // 1. Buscamos partidos que YA tengan alineación registrada (participacion)
-        const { data: partidosConAlineacion } = await supabase
-            .from('participacion')
-            .select('id_partido');
+        const setPartidosConAlineacion = await obtenerPartidosConAlineacion();
             
-        if (!partidosConAlineacion || partidosConAlineacion.length === 0) {
+        if (setPartidosConAlineacion.size === 0) {
             console.log(" Aún no hay partidos con alineaciones cargadas. Esperando...");
             return;
         }
 
-        const setPartidosConAlineacion = new Set(partidosConAlineacion.map(p => p.id_partido));
-
         // 2. Buscamos partidos que ya tengan eventos registrados
-        const { data: yaSincronizados } = await supabase.from('evento_partido').select('id_partido');
-        const setSincro = new Set(yaSincronizados?.map(e => e.id_partido));
+        const setSincro = await obtenerPartidosConEventos();
 
         // 3. Filtramos: Tiene alineación && NO tiene eventos
         const pendientesIds = Array.from(setPartidosConAlineacion).filter(id => !setSincro.has(id));
 
-        console.log(` Pendientes de eventos (con alineación previa): ${pendientesIds.length}`);
+        console.log(` Partidos con alineación: ${setPartidosConAlineacion.size} | Con eventos: ${setSincro.size} | Pendientes de eventos: ${pendientesIds.length}`);
 
-        if (pendientesIds.length === 0) return;
+        if (pendientesIds.length === 0) {
+            console.log(" Todos los eventos están al día.");
+            return;
+        }
 
         const LIMITE_TANDA = 40;
         const tanda = pendientesIds.slice(0, LIMITE_TANDA);
@@ -83,8 +121,13 @@ async function sincronizarEventos() {
                 });
             }
 
-            if (loteJugadoresParaUpsert.length > 0) {
-                await supabase.from('jugador').upsert(loteJugadoresParaUpsert, { onConflict: 'id_jugador' });
+            // Deduplicación en memoria para jugadores
+            const jugadoresUnicos = Array.from(
+                new Map(loteJugadoresParaUpsert.map(j => [j.id_jugador, j])).values()
+            );
+
+            if (jugadoresUnicos.length > 0) {
+                await supabase.from('jugador').upsert(jugadoresUnicos, { onConflict: 'id_jugador' });
             }
 
             if (loteEventos.length > 0) {
@@ -101,3 +144,4 @@ async function sincronizarEventos() {
 }
 
 module.exports = { sincronizarEventos };
+

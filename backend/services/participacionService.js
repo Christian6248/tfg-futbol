@@ -2,6 +2,26 @@ const axios = require('axios');
 const supabase = require('../config/supabaseClient');
 const apiFootballConfig = require('../config/apiFootball');
 
+// Función auxiliar para obtener todos los id_partido sin sufrir el límite de 1000 filas de PostgREST
+async function obtenerPartidosConAlineacion() {
+  const setPartidos = new Set();
+  let desde = 0;
+  const PASO = 1000;
+
+  while (true) {
+    const { data, error } = await supabase
+      .from('participacion')
+      .select('id_partido')
+      .range(desde, desde + PASO - 1);
+
+    if (error || !data || data.length === 0) break;
+    data.forEach(item => setPartidos.add(item.id_partido));
+    if (data.length < PASO) break;
+    desde += PASO;
+  }
+
+  return setPartidos;
+}
 
 async function sincronizarParticipacionesReales() {
   try {
@@ -14,24 +34,21 @@ async function sincronizarParticipacionesReales() {
 
     if (errP) throw errP;
 
-    const { data: yaCargados } = await supabase
-      .from('participacion')
-      .select('id_partido');
-    
-    const setCargados = new Set(yaCargados?.map(p => p.id_partido));
+    // Obtenemos todos los partidos ya cargados paginando adecuadamente
+    const setCargados = await obtenerPartidosConAlineacion();
     const pendientes = todosPartidos.filter(p => !setCargados.has(p.id_partido));
 
     console.log(` Partidos totales: ${todosPartidos.length} | Ya sincronizados: ${setCargados.size} | Pendientes: ${pendientes.length}`);
 
     if (pendientes.length === 0) {
-      console.log(" Todo está al día.");
+      console.log(" Todo está al día. Los 380 partidos ya tienen sus alineaciones cargadas.");
       return;
     }
 
     const LIMITE_TANDA = 40; 
     const tanda = pendientes.slice(0, LIMITE_TANDA);
 
-    console.log(` Procesando ${tanda.length} partidos...`);
+    console.log(` Procesando tanda de ${tanda.length} partidos pendientes...`);
 
     for (let p of tanda) {
       const idPartido = p.id_partido;
@@ -42,7 +59,7 @@ async function sincronizarParticipacionesReales() {
       const lineups = respuesta.data.response; 
 
       if (!lineups || lineups.length === 0) {
-        console.log(`    [!] No hay alineaciones para el partido ${idPartido}.`);
+        console.log(`    [!] No hay alineaciones disponibles en la API para el partido ${idPartido}.`);
         continue;
       }
 
@@ -65,7 +82,7 @@ async function sincronizarParticipacionesReales() {
               id_jugador: item.player.id,
               id_equipo: idEquipo,
               titular: esTitular,
-              posicion_campo: item.player.pos,
+              posicion_campo: item.player.pos || null,
               grid: item.player.grid || null
             });
           });
@@ -75,24 +92,34 @@ async function sincronizarParticipacionesReales() {
         procesarLista(teamLineup.substitutes, false);
       });
 
-      if (loteJugadoresParaUpsert.length > 0) {
+      // Deduplicación en memoria para evitar colisiones en PostgreSQL
+      const jugadoresUnicos = Array.from(
+        new Map(loteJugadoresParaUpsert.map(j => [j.id_jugador, j])).values()
+      );
+      const participacionesUnicas = Array.from(
+        new Map(loteParticipaciones.map(part => [`${part.id_partido}_${part.id_jugador}`, part])).values()
+      );
+
+      if (jugadoresUnicos.length > 0) {
         const { error: errJug } = await supabase
           .from('jugador')
-          .upsert(loteJugadoresParaUpsert, { onConflict: 'id_jugador' });
+          .upsert(jugadoresUnicos, { onConflict: 'id_jugador' });
 
         if (errJug) {
           console.error(`    Error al registrar jugadores del partido ${idPartido}:`, errJug.message);
           continue; 
         }
+      }
 
+      if (participacionesUnicas.length > 0) {
         const { error: errIns } = await supabase
           .from('participacion')
-          .insert(loteParticipaciones);
+          .upsert(participacionesUnicas, { onConflict: 'id_partido, id_jugador' });
 
         if (errIns) {
           console.error(`    Error al insertar participaciones del partido ${idPartido}:`, errIns.message);
         } else {
-          console.log(`    Éxito: ${loteParticipaciones.length} jugadores registrados.`);
+          console.log(`    Éxito: ${participacionesUnicas.length} jugadores registrados/actualizados.`);
         }
       }
 
@@ -109,3 +136,4 @@ async function sincronizarParticipacionesReales() {
 module.exports = {
   sincronizarParticipaciones: sincronizarParticipacionesReales
 };
+

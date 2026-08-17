@@ -9,5 +9,6 @@ backend/node_modules/
 # Archivos compilados
 dist/
 
-# Documentación
+# Documentación y Memorias
 *.md
+*.pdf
