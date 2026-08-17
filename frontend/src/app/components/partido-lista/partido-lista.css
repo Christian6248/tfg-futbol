@@ -57,119 +57,139 @@
 }
 
 /* Listado de Tarjetas */
-.lista-partidos {
+.lista-partidos-principal {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 14px;
 }
 
-.tarjeta-partido {
-  background-color: #ffffff;
+.tarjeta-partido-principal {
+  background: white;
   border-radius: 12px;
-  padding: 18px;
-  box-shadow: 0 4px 6px -1px rgba(15, 23, 42, 0.04);
-  cursor: pointer;
+  padding: 16px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
   border: 1px solid #e2e8f0;
+  cursor: pointer;
   transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+  width: 100%;
+  box-sizing: border-box;
 }
 
-.tarjeta-partido:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 10px 15px -3px rgba(15, 23, 42, 0.08);
-  border-color: #2563eb;
+.tarjeta-partido-principal:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
 }
 
-/* Bloque de Metadatos superior */
-.info-meta {
+.header-partido-tarjeta {
   display: flex;
   justify-content: space-between;
-  font-size: 0.8rem;
-  color: #64748b;
-  margin-bottom: 12px;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
+  align-items: center;
+  margin-bottom: 14px;
+}
+
+.fecha-partido {
+  font-size: 0.85rem;
+  color: #a0aec0;
   font-weight: 500;
 }
 
-.jornada-tag {
-  background-color: #dbeafe;
-  color: #2563eb;
-  padding: 2px 10px;
-  border-radius: 6px;
+.header-derecha-partido {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.badge-jornada {
+  font-size: 0.75rem;
   font-weight: 700;
+  color: #2b6cb0;
+  background: #ebf8ff;
+  padding: 4px 10px;
+  border-radius: 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
 }
 
-/* Estructura del Marcador */
-.marcador-bloque {
+.badge-nota-partido {
+  color: white;
+  font-size: 0.78rem;
+  font-weight: 800;
+  padding: 3px 8px;
+  border-radius: 6px;
+  letter-spacing: 0.3px;
+  min-width: 26px;
+  text-align: center;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+}
+
+.cuerpo-partido-tarjeta {
   display: flex;
+  align-items: center;
   justify-content: space-between;
-  align-items: center;
-  padding: 8px 0;
+  width: 100%;
+  gap: 6px;
 }
 
-.equipo-bloque {
+.bloque-equipo {
   display: flex;
   align-items: center;
-  gap: 12px;
+  gap: 10px;
   flex: 1;
-  font-weight: 600;
-  color: #1e293b;
-  font-size: 1.05rem;
+  min-width: 0;
+  overflow: hidden;
 }
 
-.local-layout {
+.bloque-equipo.alignment-right {
   justify-content: flex-end;
   text-align: right;
 }
 
-.visitante-layout {
+.bloque-equipo.alignment-left {
   justify-content: flex-start;
   text-align: left;
 }
 
-.escudo-club {
-  width: 36px;
-  height: 36px;
+.nombre-club-tarjeta {
+  font-size: 0.92rem;
+  font-weight: 600;
+  color: #1e293b;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.escudo-partido-tarjeta {
+  width: 32px;
+  height: 32px;
   object-fit: contain;
-  filter: drop-shadow(0px 2px 4px rgba(15, 23, 42, 0.08));
+  flex-shrink: 0;
 }
 
-.resultado-bloque {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 10px;
-  background-color: #f1f5f9;
-  padding: 6px 18px;
+.marcador-contenedor-tarjeta {
+  background: #f1f5f9;
+  padding: 5px 14px;
   border-radius: 8px;
+  text-align: center;
+  flex-shrink: 0;
+}
+
+.marcador-texto-tarjeta {
+  font-size: 1.05rem;
   font-weight: 800;
-  font-size: 1.3rem;
   color: #0f172a;
-  min-width: 60px;
-  text-align: center;
+  letter-spacing: 1px;
 }
 
-.separador {
-  color: #94a3b8;
-}
-
-/* Enlace inferior de acción */
-.accion-info {
-  text-align: center;
-  margin-top: 14px;
+.divisor-tarjeta {
   border-top: 1px dashed #e2e8f0;
-  padding-top: 10px;
+  margin: 14px 0 10px;
 }
 
-.btn-enlace {
+.footer-partido-tarjeta {
+  text-align: center;
   font-size: 0.85rem;
-  color: #2563eb;
-  font-weight: 700;
-  transition: color 0.2s;
-}
-
-.tarjeta-partido:hover .btn-enlace {
-  color: #1d4ed8;
+  font-weight: 600;
+  color: #3182ce;
 }
 
 /* Mensajes de Alerta e Información Vacía */

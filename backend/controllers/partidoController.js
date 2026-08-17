@@ -22,7 +22,7 @@ const obtenerPartidos = async (req, res) => {
 
         const { data: partidos, error } = await supabase
             .from('partido')
-            .select('*')
+            .select('*, votacion_partido (nota_partido)')
             .order('jornada', { ascending: true })
             .order('fecha', { ascending: true });
 
@@ -32,8 +32,16 @@ const obtenerPartidos = async (req, res) => {
             const equipoLocal = mapaEquipos[p.id_equipo_local] || { nombre: 'Local', logo: '' };
             const equipoVisitante = mapaEquipos[p.id_equipo_visitante] || { nombre: 'Rival', logo: '' };
 
+            let nota_media = null;
+            const votos = p.votacion_partido || [];
+            if (votos.length > 0) {
+                const suma = votos.reduce((acc, v) => acc + (v.nota_partido || 0), 0);
+                nota_media = Number((suma / votos.length).toFixed(1));
+            }
+
             return {
                 ...p,
+                nota_media,
                 local: {
                     nombre: equipoLocal.nombre,
                     logo: equipoLocal.logo,

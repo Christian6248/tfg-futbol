@@ -1,0 +1,5 @@
+.app-main-layout {
+  min-height: 100vh;
+  padding-bottom: calc(85px + env(safe-area-inset-bottom, 0px));
+  box-sizing: border-box;
+}

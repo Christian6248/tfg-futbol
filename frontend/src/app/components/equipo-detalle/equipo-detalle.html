@@ -122,7 +122,12 @@
       <!-- HISTORIAL DE TODOS LOS PARTIDOS -->
       <h2 class="titulo-seccion" style="margin-top: 18px;">Historial de Partidos</h2>
       <div class="lista-partidos-principal">
-        <div class="tarjeta-partido-principal" *ngFor="let partido of equipoData.partidos" [routerLink]="['/votaciones', partido.id_partido]">
+        <div 
+          class="tarjeta-partido-principal" 
+          *ngFor="let partido of equipoData.partidos" 
+          [style.background]="partido.nota_media ? obtenerColorNotaRgba(partido.nota_media, 0.08) : '#ffffff'"
+          [style.border-color]="partido.nota_media ? obtenerColorNota(partido.nota_media) : '#e2e8f0'"
+          [routerLink]="['/votaciones', partido.id_partido]">
           
           <div class="header-partido-tarjeta">
             <span class="fecha-partido">{{ partido.fecha | date:'dd/MM/yyyy' }}</span>

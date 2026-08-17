@@ -202,3 +202,13 @@ small.error {
     margin-top: 2px;
     display: block;
 }
+
+/* ESPACIADO INFERIOR DE SEGURIDAD PARA EL NAVBAR EN TODAS LAS PANTALLAS */
+.partidos-container,
+.buscar-partidos-container,
+.ranking-container,
+.perfil-container,
+.equipo-container,
+.jugador-container {
+    padding-bottom: calc(90px + env(safe-area-inset-bottom, 0px)) !important;
+}

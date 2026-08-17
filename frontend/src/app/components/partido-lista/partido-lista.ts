@@ -52,4 +52,20 @@ export class PartidoLista {
   irAVotaciones(idPartido: number): void {
     this.router.navigate(['/votaciones', idPartido]);
   }
+
+  obtenerColorNota(nota: number): string {
+    if (!nota || nota === 0) return '#cbd5e0';
+    if (nota >= 7.5) return '#2e7d32'; 
+    if (nota >= 6.0) return '#4caf50'; 
+    if (nota >= 5.0) return '#ff9800'; 
+    return '#e53935'; 
+  }
+
+  obtenerColorNotaRgba(nota: number, alpha: number = 0.08): string {
+    if (!nota || nota === 0) return '#ffffff';
+    if (nota >= 7.5) return `rgba(46, 125, 50, ${alpha})`; 
+    if (nota >= 6.0) return `rgba(76, 175, 80, ${alpha})`; 
+    if (nota >= 5.0) return `rgba(255, 152, 0, ${alpha})`; 
+    return `rgba(229, 57, 53, ${alpha})`; 
+  }
 }
