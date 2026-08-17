@@ -282,6 +282,45 @@
   box-sizing: border-box;
 }
 
+.seccion-mejor-partido {
+  margin-bottom: 20px;
+}
+
+.subtitulo-destacado {
+  font-size: 0.8rem;
+  font-weight: 800;
+  color: #475569;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.tarjeta-partido-destacada {
+  border-width: 1.5px !important;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06) !important;
+}
+
+.header-derecha-partido {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.badge-nota-partido {
+  color: white;
+  font-size: 0.78rem;
+  font-weight: 800;
+  padding: 3px 8px;
+  border-radius: 6px;
+  letter-spacing: 0.3px;
+  min-width: 26px;
+  text-align: center;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+}
+
 .lista-partidos-principal {
   display: flex;
   flex-direction: column;

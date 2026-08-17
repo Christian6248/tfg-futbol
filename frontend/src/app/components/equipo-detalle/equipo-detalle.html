@@ -71,40 +71,94 @@
     </div>
 
     <div *ngIf="activeTab === 'partidos'">
-       <h2 class="titulo-seccion">Historial de Partidos</h2>
-       <div class="lista-partidos-principal">
-         <div class="tarjeta-partido-principal" *ngFor="let partido of equipoData.partidos" [routerLink]="['/votaciones', partido.id_partido]">
-           
-           <div class="header-partido-tarjeta">
-             <span class="fecha-partido">{{ partido.fecha | date:'dd/MM/yyyy' }}</span>
-             <span class="badge-jornada">JORNADA {{ partido.jornada }}</span>
-           </div>
+      
+      <!-- PARTIDO MEJOR VALORADO (DESTACADO ARRIBA DEL TODO) -->
+      <section class="seccion-mejor-partido" *ngIf="obtenerMejorPartido() as mejorPartido">
+        <div class="subtitulo-destacado">
+          <i class="fa-solid fa-star" style="color: #eab308;"></i> Partido Mejor Valorado
+        </div>
+        <div 
+          class="tarjeta-partido-principal tarjeta-partido-destacada" 
+          [style.background]="obtenerColorNotaRgba(mejorPartido.nota_media, 0.09)"
+          [style.border-color]="obtenerColorNota(mejorPartido.nota_media)"
+          [routerLink]="['/votaciones', mejorPartido.id_partido]">
+          
+          <div class="header-partido-tarjeta">
+            <span class="fecha-partido">{{ mejorPartido.fecha | date:'dd/MM/yyyy' }}</span>
+            <div class="header-derecha-partido">
+              <span class="badge-jornada">JORNADA {{ mejorPartido.jornada }}</span>
+              <span class="badge-nota-partido" [style.background-color]="obtenerColorNota(mejorPartido.nota_media)">
+                {{ mejorPartido.nota_media }}
+              </span>
+            </div>
+          </div>
 
-           <div class="cuerpo-partido-tarjeta">
-             <div class="bloque-equipo alignment-right">
-               <span class="nombre-club-tarjeta">{{ partido.local?.nombre }}</span>
-               <img *ngIf="partido.local?.logo_url" [src]="partido.local?.logo_url" alt="Local" class="escudo-partido-tarjeta">
-             </div>
+          <div class="cuerpo-partido-tarjeta">
+            <div class="bloque-equipo alignment-right">
+              <span class="nombre-club-tarjeta">{{ mejorPartido.local?.nombre }}</span>
+              <img *ngIf="mejorPartido.local?.logo_url" [src]="mejorPartido.local?.logo_url" alt="Local" class="escudo-partido-tarjeta">
+            </div>
 
-             <div class="marcador-contenedor-tarjeta">
-               <span class="marcador-texto-tarjeta">
-                 {{ partido.goles_local ?? '-' }} - {{ partido.goles_visitante ?? '-' }}
-               </span>
-             </div>
+            <div class="marcador-contenedor-tarjeta">
+              <span class="marcador-texto-tarjeta">
+                {{ mejorPartido.goles_local ?? '-' }} - {{ mejorPartido.goles_visitante ?? '-' }}
+              </span>
+            </div>
 
-             <div class="bloque-equipo alignment-left">
-               <img *ngIf="partido.visitante?.logo_url" [src]="partido.visitante?.logo_url" alt="Visitante" class="escudo-partido-tarjeta">
-               <span class="nombre-club-tarjeta">{{ partido.visitante?.nombre }}</span>
-             </div>
-           </div>
+            <div class="bloque-equipo alignment-left">
+              <img *ngIf="mejorPartido.visitante?.logo_url" [src]="mejorPartido.visitante?.logo_url" alt="Visitante" class="escudo-partido-tarjeta">
+              <span class="nombre-club-tarjeta">{{ mejorPartido.visitante?.nombre }}</span>
+            </div>
+          </div>
 
-           <div class="divisor-tarjeta"></div>
-           <div class="footer-partido-tarjeta">
-             Haga clic para votar →
-           </div>
+          <div class="divisor-tarjeta"></div>
+          <div class="footer-partido-tarjeta">
+            Haga clic para votar →
+          </div>
 
-         </div>
-       </div>
+        </div>
+      </section>
+
+      <!-- HISTORIAL DE TODOS LOS PARTIDOS -->
+      <h2 class="titulo-seccion" style="margin-top: 18px;">Historial de Partidos</h2>
+      <div class="lista-partidos-principal">
+        <div class="tarjeta-partido-principal" *ngFor="let partido of equipoData.partidos" [routerLink]="['/votaciones', partido.id_partido]">
+          
+          <div class="header-partido-tarjeta">
+            <span class="fecha-partido">{{ partido.fecha | date:'dd/MM/yyyy' }}</span>
+            <div class="header-derecha-partido">
+              <span class="badge-jornada">JORNADA {{ partido.jornada }}</span>
+              <span *ngIf="partido.nota_media !== null && partido.nota_media !== undefined" class="badge-nota-partido" [style.background-color]="obtenerColorNota(partido.nota_media)">
+                {{ partido.nota_media }}
+              </span>
+            </div>
+          </div>
+
+          <div class="cuerpo-partido-tarjeta">
+            <div class="bloque-equipo alignment-right">
+              <span class="nombre-club-tarjeta">{{ partido.local?.nombre }}</span>
+              <img *ngIf="partido.local?.logo_url" [src]="partido.local?.logo_url" alt="Local" class="escudo-partido-tarjeta">
+            </div>
+
+            <div class="marcador-contenedor-tarjeta">
+              <span class="marcador-texto-tarjeta">
+                {{ partido.goles_local ?? '-' }} - {{ partido.goles_visitante ?? '-' }}
+              </span>
+            </div>
+
+            <div class="bloque-equipo alignment-left">
+              <img *ngIf="partido.visitante?.logo_url" [src]="partido.visitante?.logo_url" alt="Visitante" class="escudo-partido-tarjeta">
+              <span class="nombre-club-tarjeta">{{ partido.visitante?.nombre }}</span>
+            </div>
+          </div>
+
+          <div class="divisor-tarjeta"></div>
+          <div class="footer-partido-tarjeta">
+            Haga clic para votar →
+          </div>
+
+        </div>
+      </div>
     </div>
 
     <div *ngIf="activeTab === 'jugadores'">
