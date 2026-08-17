@@ -2,7 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Estadisticas } from '../../services/estadisticas';
-import { RouterLink } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 
 @Component({
   selector: 'app-buscar',
@@ -32,7 +32,28 @@ export class Buscar implements OnInit {
   opcionesJornadas: number[] = Array.from({ length: 38 }, (_, i) => i + 1);
   limitePorPagina: number = 15;
 
-  constructor(private estadisticasService: Estadisticas) {}
+  constructor(
+    private estadisticasService: Estadisticas,
+    private router: Router
+  ) {}
+
+  irAEquipo(idEquipo: number): void {
+    if (idEquipo) {
+      this.router.navigate(['/equipo', idEquipo]);
+    }
+  }
+
+  irAJugador(idJugador: number): void {
+    if (idJugador) {
+      this.router.navigate(['/jugador', idJugador]);
+    }
+  }
+
+  irAPartido(idPartido: number): void {
+    if (idPartido) {
+      this.router.navigate(['/votaciones', idPartido]);
+    }
+  }
 
   ngOnInit(): void {
     this.ejecutarBusqueda(false);

@@ -1,6 +1,42 @@
 const supabase = require('../config/supabaseClient');
 
 /**
+ * Helper para paginar y traer TODOS los registros sin el límite de 1000 filas de PostgREST
+ */
+const fetchAllRows = async (tableName, selectQuery, orderCol = null) => {
+  let allRows = [];
+  let from = 0;
+  const pageSize = 1000;
+  let hasMore = true;
+
+  while (hasMore) {
+    let query = supabase
+      .from(tableName)
+      .select(selectQuery)
+      .range(from, from + pageSize - 1);
+
+    if (orderCol) {
+      query = query.order(orderCol, { ascending: true });
+    }
+
+    const { data, error } = await query;
+    if (error) throw error;
+
+    if (!data || data.length === 0) {
+      hasMore = false;
+    } else {
+      allRows = allRows.concat(data);
+      if (data.length < pageSize) {
+        hasMore = false;
+      } else {
+        from += pageSize;
+      }
+    }
+  }
+  return allRows;
+};
+
+/**
  * 1. TOP 20: Mejores Jugadores de la Comunidad
  * Soporta filtros opcionales por URL: ?posicion=Attacker&equipo=Osasuna
  */
@@ -16,29 +52,17 @@ const getMejoresJugadoresComunidad = async (req, res) => {
     listaEquipos.forEach(eq => mapaEquipos[eq.id_equipo] = eq.nombre);
 
     // 2. Diccionario de JUGADORES (id_jugador -> { nombre, posicion })
-    const { data: listaJugadores, error: errJug } = await supabase
-      .from('jugador')
-      .select('id_jugador, nombre, posicion')
-      .range(0, 2000);
-    if (errJug) throw errJug;
+    const listaJugadores = await fetchAllRows('jugador', 'id_jugador, nombre, posicion');
     const mapaJugadoresDB = {};
     listaJugadores.forEach(j => mapaJugadoresDB[j.id_jugador] = j);
 
     // 3. Mapa de PARTICIPACIONES planas sin limites artificiales
-    const { data: participaciones, error: errPart } = await supabase
-      .from('participacion')
-      .select('id_participacion, id_partido, id_jugador, posicion_campo, id_equipo')
-      .order('id_participacion', { ascending: false });
-    if (errPart) throw errPart;
+    const participaciones = await fetchAllRows('participacion', 'id_participacion, id_partido, id_jugador, posicion_campo, id_equipo');
     const mapaParticipaciones = {};
     participaciones.forEach(p => mapaParticipaciones[p.id_participacion] = p);
 
     // 4. VOTOS crudos completos
-    const { data: votos, error: errVotos } = await supabase
-      .from('votacion_jugador')
-      .select('id_participacion, nota')
-      .order('id_participacion', { ascending: false });
-    if (errVotos) throw errVotos;
+    const votos = await fetchAllRows('votacion_jugador', 'id_participacion, nota');
 
     const mapeoRanking = {};
     const filtrarEquipo = equipo && equipo !== 'undefined' && equipo !== '' && equipo !== 'Todos';
@@ -119,16 +143,12 @@ const getMejoresArbitrosComunidad = async (req, res) => {
   try {
     console.log(`-> GET /api/estadisticas-comunidad/arbitros`);
 
-    const { data: votosPartido, error: errVotos } = await supabase
-      .from('votacion_partido')
-      .select(`
-        nota_arbitro,
-        partido: id_partido (
-          arbitro: id_arbitro ( id_arbitro, nombre )
-        )
-      `);
-
-    if (errVotos) throw errVotos;
+    const votosPartido = await fetchAllRows('votacion_partido', `
+      nota_arbitro,
+      partido: id_partido (
+        arbitro: id_arbitro ( id_arbitro, nombre )
+      )
+    `);
 
     const mapaArbitros = {};
 
@@ -173,21 +193,17 @@ const getMejoresPartidosComunidad = async (req, res) => {
   try {
     console.log(`-> GET /api/estadisticas-comunidad/partidos`);
 
-    const { data: votosPartido, error: errVotos } = await supabase
-      .from('votacion_partido')
-      .select(`
-        nota_partido,
-        partido: id_partido (
-          id_partido,
-          jornada,
-          goles_local,
-          goles_visitante,
-          local: id_equipo_local ( nombre ),
-          visitante: id_equipo_visitante ( nombre )
-        )
-      `);
-
-    if (errVotos) throw errVotos;
+    const votosPartido = await fetchAllRows('votacion_partido', `
+      nota_partido,
+      partido: id_partido (
+        id_partido,
+        jornada,
+        goles_local,
+        goles_visitante,
+        local: id_equipo_local ( nombre ),
+        visitante: id_equipo_visitante ( nombre )
+      )
+    `);
 
     const mapaPartidos = {};
 
@@ -237,17 +253,13 @@ const getMejoresEquiposComunidad = async (req, res) => {
   try {
     console.log(`-> GET /api/estadisticas-comunidad/equipos`);
 
-    const { data: votosPartido, error: errVotos } = await supabase
-      .from('votacion_partido')
-      .select(`
-        nota_partido,
-        partido: id_partido (
-          local: id_equipo_local ( id_equipo, nombre, logo_url ),
-          visitante: id_equipo_visitante ( id_equipo, nombre, logo_url )
-        )
-      `);
-
-    if (errVotos) throw errVotos;
+    const votosPartido = await fetchAllRows('votacion_partido', `
+      nota_partido,
+      partido: id_partido (
+        local: id_equipo_local ( id_equipo, nombre, logo_url ),
+        visitante: id_equipo_visitante ( id_equipo, nombre, logo_url )
+      )
+    `);
 
     const mapaEquipos = {};
 

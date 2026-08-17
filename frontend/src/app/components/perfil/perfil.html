@@ -17,7 +17,7 @@
         <div class="seccion-club-favorito">
             <h4>Tu Club Favorito</h4>
             
-            <div class="escudo-favorito-container" *ngIf="idEquipoFavorito">
+            <div class="escudo-favorito-container clickable" *ngIf="idEquipoFavorito" [routerLink]="['/equipo', idEquipoFavorito]" style="cursor: pointer;" title="Ver perfil de tu club">
                 <img [src]="'https://media.api-sports.io/football/teams/' + idEquipoFavorito + '.png'" 
                      alt="Escudo de tu club" 
                      class="escudo-perfil-gigante">
@@ -84,7 +84,7 @@
             <div class="rankings-grid">
                 <div class="ranking-col" *ngIf="topEquipos.length > 0">
                   <h5><i class="fa-solid fa-shield-halved" style="margin-right: 6px;"></i> Clubes mejor valorados</h5>
-                  <div class="ranking-item" *ngFor="let eq of topEquipos; let idx = index">
+                  <div class="ranking-item clickable" *ngFor="let eq of topEquipos; let idx = index" [routerLink]="['/equipo', eq.id_equipo]" style="cursor: pointer;" title="Ver perfil del club">
                     <span class="podio-num">#{{idx + 1}}</span>
                     <img [src]="'https://media.api-sports.io/football/teams/' + eq.id_equipo + '.png'" class="mini-escudo-rank">
                     <span class="rank-name">{{ obtenerNombreEquipo(eq.id_equipo) }}</span>
@@ -96,7 +96,7 @@
                   <h5><i class="fa-solid fa-person-running" style="margin-right: 6px;"></i> Jugadores predilectos</h5>
                   
                   <div *ngIf="topJugadores.length > 0">
-                    <div class="ranking-item" *ngFor="let jug of topJugadores; let idx = index">
+                    <div class="ranking-item clickable" *ngFor="let jug of topJugadores; let idx = index" [routerLink]="['/jugador', jug.id_jugador]" style="cursor: pointer;" title="Ver ficha del jugador">
                       <span class="podio-num">#{{idx + 1}}</span>
                       <img [src]="'https://media.api-sports.io/football/teams/' + jug.id_equipo + '.png'" class="mini-escudo-rank" *ngIf="jug.id_equipo">
                       <span class="rank-name">{{ jug.nombre }}</span>

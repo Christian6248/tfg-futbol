@@ -12,7 +12,7 @@
     <h1>{{ jugadorData.nombre }}</h1>
     <div class="badge-posicion">{{ formatearPosicion(jugadorData.posicion) || 'Futbolista' }}</div>
     
-    <div class="club-asociado" *ngIf="jugadorData.club?.logo_url">
+    <div class="club-asociado clickable" *ngIf="jugadorData.club?.logo_url" [routerLink]="['/equipo', jugadorData.club.id_equipo]" style="cursor: pointer;" title="Ver perfil del club">
       <img [src]="jugadorData.club.logo_url" [alt]="jugadorData.club.nombre">
       <span>{{ jugadorData.club.nombre }}</span>
     </div>

@@ -1,6 +1,7 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { Router } from '@angular/router';
 import { Estadisticas } from '../../services/estadisticas';
 import { RankingsService } from '../../services/rankings';
 
@@ -45,8 +46,27 @@ export class Ranking implements OnInit {
 
   constructor(
     private estadisticasService: Estadisticas,
-    private rankingsService: RankingsService
+    private rankingsService: RankingsService,
+    private router: Router
   ) {}
+
+  irAJugador(idJugador: number): void {
+    if (idJugador) {
+      this.router.navigate(['/jugador', idJugador]);
+    }
+  }
+
+  irAEquipo(idEquipo: number): void {
+    if (idEquipo) {
+      this.router.navigate(['/equipo', idEquipo]);
+    }
+  }
+
+  irAPartido(idPartido: number): void {
+    if (idPartido) {
+      this.router.navigate(['/votaciones', idPartido]);
+    }
+  }
 
   ngOnInit(): void {
     this.cargarEstadisticasTradicionales();

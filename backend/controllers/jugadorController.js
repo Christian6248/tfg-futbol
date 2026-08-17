@@ -48,7 +48,7 @@ const obtenerDetalleJugador = async (req, res) => {
                 id_participacion,
                 partido!id_partido (jornada),
                 votacion_jugador (nota),
-                equipo!id_equipo (nombre, logo_url)
+                equipo!id_equipo (id_equipo, nombre, logo_url)
             `)
             .eq('id_jugador', id);
 

@@ -29,6 +29,7 @@ export class Votaciones implements OnInit, OnDestroy {
   idEquipoVisitante: number = 0;
 
   listaParticipaciones: any[] = [];
+  listaSuplentes: any[] = [];
   equipoSeleccionado: 'local' | 'visitante' = 'local';
   jugadorActivo: number | null = null;
 
@@ -53,6 +54,12 @@ export class Votaciones implements OnInit, OnDestroy {
 
   volver(): void {
     this.location.back();
+  }
+
+  irAEquipo(idEquipo: number): void {
+    if (idEquipo) {
+      this.router.navigate(['/equipo', idEquipo]);
+    }
   }
 
   ngOnInit(): void {
@@ -101,6 +108,17 @@ export class Votaciones implements OnInit, OnDestroy {
         this.marcador = `${partido.goles_local ?? '-'} - ${partido.goles_visitante ?? '-'}`;
 
         const participaciones: any[] = partido.participacion || [];
+        
+        // Suplentes que tuvieron incidencia en el partido
+        const suplentesCrudos = participaciones.filter((p: any) => p.titular === false && (p.goles > 0 || p.asistencias > 0 || p.amarillas > 0 || p.rojas > 0));
+        this.listaSuplentes = suplentesCrudos.map((p: any) => ({
+          ...p,
+          goles: p.goles || 0,
+          asistencias: p.asistencias || 0,
+          amarillas: p.amarillas || 0,
+          rojas: p.rojas || 0
+        }));
+
         const titularesCrudos = participaciones.filter((p: any) => p.titular === true);
 
         // Filtro Anti-Duplicados
@@ -152,6 +170,10 @@ export class Votaciones implements OnInit, OnDestroy {
 
           return {
             ...p,
+            goles: p.goles || 0,
+            asistencias: p.asistencias || 0,
+            amarillas: p.amarillas || 0,
+            rojas: p.rojas || 0,
             notaSeleccionada: 0, 
             mediaNotaComunidad: 0,
             totalVotosComunidad: 0,
@@ -215,6 +237,13 @@ export class Votaciones implements OnInit, OnDestroy {
       ? this.idEquipoLocal
       : this.idEquipoVisitante;
     return this.listaParticipaciones.filter(p => p.id_equipo === idEquipo);
+  }
+
+  get suplentesFiltrados(): any[] {
+    const idEquipo = this.equipoSeleccionado === 'local'
+      ? this.idEquipoLocal
+      : this.idEquipoVisitante;
+    return this.listaSuplentes.filter(p => p.id_equipo === idEquipo);
   }
 
   cargarMediasComunidad(): void {

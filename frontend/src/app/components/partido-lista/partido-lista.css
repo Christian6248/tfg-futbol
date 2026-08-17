@@ -156,6 +156,26 @@
   flex: 1;
   min-width: 0;
   overflow: hidden;
+  border-radius: 8px;
+  padding: 4px;
+  transition: background-color 0.15s ease;
+}
+
+.clickable-equipo {
+  cursor: pointer;
+}
+
+.clickable-equipo:hover {
+  background-color: rgba(37, 99, 235, 0.06);
+}
+
+.clickable-equipo:hover .link-equipo {
+  color: #2563eb;
+  text-decoration: underline;
+}
+
+.clickable-equipo:hover img {
+  transform: scale(1.12);
 }
 
 .bloque-equipo.alignment-right {
@@ -175,6 +195,7 @@
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  transition: color 0.15s ease;
 }
 
 .escudo-partido-tarjeta {
@@ -182,6 +203,7 @@
   height: 32px;
   object-fit: contain;
   flex-shrink: 0;
+  transition: transform 0.2s ease;
 }
 
 .marcador-contenedor-tarjeta {

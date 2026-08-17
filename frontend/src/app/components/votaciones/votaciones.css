@@ -38,6 +38,16 @@
   align-items: center;
   gap: 5px;
   flex: 1;
+  padding: 4px 8px;
+  border-radius: 8px;
+  transition: transform 0.15s ease, background-color 0.15s ease;
+}
+.clickable-header-team:hover {
+  background-color: #f1f5f9;
+  transform: translateY(-2px);
+}
+.clickable-header-team:hover .equipo-nombre {
+  color: #2563eb;
 }
 .equipo-info--visitante { align-items: center; }
 .equipo-logo {
@@ -195,6 +205,136 @@
   padding: 0 3px;
   box-shadow: 0 1px 4px rgba(0,0,0,0.3);
   border: 1.5px solid rgba(255,255,255,0.6);
+  z-index: 4;
+}
+
+/* ── Distintivos de eventos en el partido (Goles, Asistencias, Tarjetas) ── */
+.eventos-jugador-wrap {
+  position: absolute;
+  top: -6px;
+  left: -10px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  z-index: 5;
+  pointer-events: none;
+}
+
+.badge-evento {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  padding: 1.5px 3.5px;
+  border-radius: 6px;
+  font-size: 0.6rem;
+  font-weight: 800;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+  line-height: 1;
+  border: 1px solid rgba(255, 255, 255, 0.7);
+}
+
+.badge-gol {
+  background: #ffffff;
+  color: #0f172a;
+}
+
+.badge-gol i {
+  font-size: 0.68rem;
+  color: #0f172a;
+}
+
+.badge-asistencia {
+  background: #2563eb;
+  color: #ffffff;
+}
+
+.badge-asistencia i {
+  font-size: 0.62rem;
+}
+
+.badge-amarilla {
+  background: #fef08a;
+  color: #854d0e;
+  border-color: #facc15;
+  padding: 2px 3px;
+}
+
+.badge-amarilla i {
+  font-size: 0.62rem;
+  color: #ca8a04;
+}
+
+.badge-roja {
+  background: #fee2e2;
+  color: #991b1b;
+  border-color: #f87171;
+  padding: 2px 3px;
+}
+
+.badge-roja i {
+  font-size: 0.62rem;
+  color: #dc2626;
+}
+
+.qty-evento {
+  font-size: 0.58rem;
+  font-weight: 900;
+  margin-left: 1px;
+}
+
+/* ── Banquillo y Suplentes con incidencias ── */
+.suplentes-banner {
+  background: #f8fafc;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 10px 14px;
+  margin-bottom: 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
+}
+
+.suplentes-label {
+  font-size: 0.76rem;
+  font-weight: 700;
+  color: #64748b;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+
+.suplentes-label i {
+  color: #3b82f6;
+}
+
+.suplentes-chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.suplente-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  background: white;
+  border: 1px solid #cbd5e1;
+  padding: 4px 10px;
+  border-radius: 20px;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #1e293b;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+
+.suplente-nombre {
+  font-size: 0.8rem;
+  color: #1e293b;
 }
 
 /* ── Popup selector de nota ── */

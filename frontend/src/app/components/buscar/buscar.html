@@ -69,7 +69,7 @@
     
     <div *ngIf="pestanaActiva === 'partidos'">
       <div class="grid-partidos-buscar">
-        <div class="tarjeta-partido-buscar" *ngFor="let partido of resultados.partidos">
+        <div class="tarjeta-partido-buscar clickable" *ngFor="let partido of resultados.partidos" (click)="irAPartido(partido.id_partido)">
           <div class="header-tarjeta-jornada-unica">
             <div class="texto-jornada-buscar">Jornada {{ partido.jornada }}</div>
             <div class="badge-estado-limpio" 
@@ -82,7 +82,9 @@
             </div>
           </div>
           <div class="cuerpo-enfrentamiento">
-            <div class="bloque-club-buscar">
+            <div class="bloque-club-buscar clickable-sub" 
+                 (click)="$event.stopPropagation(); irAEquipo(partido.id_equipo_local)"
+                 title="Ver perfil de {{ partido.local?.nombre }}">
               <img *ngIf="partido.local?.logo_url" [src]="partido.local.logo_url" alt="Escudo Local" class="escudo-buscar">
               <span class="nombre-club-buscar">{{ partido.local?.nombre }}</span>
             </div>
@@ -90,7 +92,9 @@
               <strong *ngIf="partido.estado == 1 || partido.estado == 2">{{ partido.goles_local }} - {{ partido.goles_visitante }}</strong>
               <strong *ngIf="partido.estado == 0 || partido.estado == 3">vs</strong>
             </div>
-            <div class="bloque-club-buscar">
+            <div class="bloque-club-buscar clickable-sub" 
+                 (click)="$event.stopPropagation(); irAEquipo(partido.id_equipo_visitante)"
+                 title="Ver perfil de {{ partido.visitante?.nombre }}">
               <img *ngIf="partido.visitante?.logo_url" [src]="partido.visitante.logo_url" alt="Escudo Visitante" class="escudo-buscar">
               <span class="nombre-club-buscar">{{ partido.visitante?.nombre }}</span>
             </div>

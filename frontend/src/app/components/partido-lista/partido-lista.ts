@@ -16,7 +16,7 @@ import { AuthService } from '../../services/auth';
 export class PartidoLista {
   listaPartidosCompleta: any[] = [];
   listaPartidosFiltrada: any[] = [];
-  jornadaSeleccionada: number = 1;
+  jornadaSeleccionada: number = 38;
   jornadasPosibles: number[] = Array.from({ length: 38 }, (_, i) => i + 1);
   mensajeServidor: string = '';
   errorServidor: boolean = false;
@@ -88,6 +88,12 @@ export class PartidoLista {
 
   irAVotaciones(idPartido: number): void {
     this.router.navigate(['/votaciones', idPartido]);
+  }
+
+  irAEquipo(idEquipo: number): void {
+    if (idEquipo) {
+      this.router.navigate(['/equipo', idEquipo]);
+    }
   }
 
   obtenerColorNota(nota: number): string {

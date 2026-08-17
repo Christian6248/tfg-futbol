@@ -35,7 +35,7 @@
         <span class="col-info">JUGADOR</span>
         <span class="col-valor text-right">GOLES</span>
       </div>
-      <div class="ranking-item-fila" *ngFor="let jugador of listadoGoleadores; let i = index">
+      <div class="ranking-item-fila clickable-fila" *ngFor="let jugador of listadoGoleadores; let i = index" (click)="irAJugador(jugador.id_jugador)">
         <div class="col-pos posicion-destacada">#{{ i + 1 }}</div>
         <div class="col-info-meta">
           <span class="nombre-entidad">{{ jugador.nombre }}</span>
@@ -54,7 +54,7 @@
         <span class="col-info">JUGADOR</span>
         <span class="col-valor text-right">ASISTENCIAS</span>
       </div>
-      <div class="ranking-item-fila" *ngFor="let jugador of listadoAsistencias; let i = index">
+      <div class="ranking-item-fila clickable-fila" *ngFor="let jugador of listadoAsistencias; let i = index" (click)="irAJugador(jugador.id_jugador)">
         <div class="col-pos posicion-destacada">#{{ i + 1 }}</div>
         <div class="col-info-meta">
           <span class="nombre-entidad">{{ jugador.nombre }}</span>
@@ -73,7 +73,7 @@
         <span class="col-info">JUGADOR</span>
         <span class="col-valor-tarjetas text-right">TARJETAS / PTS</span>
       </div>
-      <div class="ranking-item-fila" *ngFor="let jugador of listadoTarjetas; let i = index">
+      <div class="ranking-item-fila clickable-fila" *ngFor="let jugador of listadoTarjetas; let i = index" (click)="irAJugador(jugador.id_jugador)">
         <div class="col-pos posicion-destacada">#{{ i + 1 }}</div>
         <div class="col-info-meta">
           <span class="nombre-entidad">{{ jugador.nombre }}</span>
@@ -117,7 +117,7 @@
           <span class="col-info">FUTBOLISTA</span>
           <span class="col-valor text-right">NOTA</span>
         </div>
-        <div class="ranking-item-fila" *ngFor="let j of listadoMejoresJugadores; let i = index">
+        <div class="ranking-item-fila clickable-fila" *ngFor="let j of listadoMejoresJugadores; let i = index" (click)="irAJugador(j.id_jugador)">
           <div class="col-pos posicion-destacada">#{{ i + 1 }}</div>
           <div class="col-info-meta">
             <span class="nombre-entidad">{{ j.nombre }}</span>
@@ -140,7 +140,7 @@
         <span class="col-info">CLUB</span>
         <span class="col-valor text-right">RENDIMIENTO</span>
       </div>
-      <div class="ranking-item-fila" *ngFor="let e of listadoMejoresEquipos; let i = index">
+      <div class="ranking-item-fila clickable-fila" *ngFor="let e of listadoMejoresEquipos; let i = index" (click)="irAEquipo(e.id_equipo)">
         <div class="col-pos posicion-destacada">#{{ i + 1 }}</div>
         <div class="col-info-meta club-layout-col">
           <img *ngIf="e.logo_url" [src]="e.logo_url" class="escudo-ranking-min" alt="Escudo">
@@ -184,7 +184,7 @@
         <span class="col-info">ENCUENTRO</span>
         <span class="col-valor text-right">ESPECTÁCULO</span>
       </div>
-      <div class="ranking-item-fila" *ngFor="let p of listadoMejoresPartidos; let i = index">
+      <div class="ranking-item-fila clickable-fila" *ngFor="let p of listadoMejoresPartidos; let i = index" (click)="irAPartido(p.id_partido)">
         <div class="col-pos posicion-destacada">#{{ i + 1 }}</div>
         <div class="col-info-meta">
           <span class="nombre-entidad text-ellipsis">{{ p.partido }}</span>

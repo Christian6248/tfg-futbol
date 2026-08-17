@@ -112,6 +112,49 @@ const obtenerDetallePartido = async (req, res) => {
         if (error) throw error;
         if (!data) return res.status(404).json({ exito: false, mensaje: "Partido no encontrado" });
 
+        // Recuperar eventos del partido (Goles, Asistencias, Tarjetas)
+        const { data: eventosPartido } = await supabase
+            .from('evento_partido')
+            .select('id_jugador, tipo_evento, minuto')
+            .eq('id_partido', id);
+
+        const mapaEventosJugador = {};
+        if (eventosPartido && eventosPartido.length > 0) {
+            eventosPartido.forEach(ev => {
+                const idJ = ev.id_jugador;
+                if (!idJ) return;
+                if (!mapaEventosJugador[idJ]) {
+                    mapaEventosJugador[idJ] = {
+                        goles: 0,
+                        asistencias: 0,
+                        amarillas: 0,
+                        rojas: 0
+                    };
+                }
+                if (ev.tipo_evento === 'GOL') {
+                    mapaEventosJugador[idJ].goles += 1;
+                } else if (ev.tipo_evento === 'ASISTENCIA') {
+                    mapaEventosJugador[idJ].asistencias += 1;
+                } else if (ev.tipo_evento === 'TARJETA_AMARILLA') {
+                    mapaEventosJugador[idJ].amarillas += 1;
+                } else if (ev.tipo_evento === 'TARJETA_ROJA') {
+                    mapaEventosJugador[idJ].rojas += 1;
+                }
+            });
+        }
+
+        const participacionesEnriquecidas = (data.participacion || []).map(p => {
+            const idJ = p.jugador?.id_jugador || p.id_jugador;
+            const ev = mapaEventosJugador[idJ] || { goles: 0, asistencias: 0, amarillas: 0, rojas: 0 };
+            return {
+                ...p,
+                goles: ev.goles,
+                asistencias: ev.asistencias,
+                amarillas: ev.amarillas,
+                rojas: ev.rojas
+            };
+        });
+
         const equipoLocal      = mapaEquipos[data.id_equipo_local]      || { nombre: 'Local',     logo: '' };
         const equipoVisitante  = mapaEquipos[data.id_equipo_visitante]  || { nombre: 'Visitante', logo: '' };
 
@@ -119,6 +162,7 @@ const obtenerDetallePartido = async (req, res) => {
             exito: true,
             datos: {
                 ...data,
+                participacion: participacionesEnriquecidas,
                 local:      { nombre: equipoLocal.nombre,     logo: equipoLocal.logo },
                 visitante:  { nombre: equipoVisitante.nombre, logo: equipoVisitante.logo }
             }

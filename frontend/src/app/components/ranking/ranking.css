@@ -126,7 +126,19 @@
   align-items: center;
   padding: 12px 14px;
   border-bottom: 1px solid #f1f5f9;
-  transition: background-color 0.15s ease;
+  transition: background-color 0.15s ease, transform 0.15s ease;
+}
+
+.clickable-fila {
+  cursor: pointer;
+}
+
+.clickable-fila:hover {
+  background-color: #f8fafc;
+}
+
+.clickable-fila:hover .nombre-entidad {
+  color: #2563eb;
 }
 
 .ranking-item-fila:last-child {
