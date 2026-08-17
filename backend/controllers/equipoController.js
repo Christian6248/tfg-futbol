@@ -28,22 +28,66 @@ const obtenerDetalleEquipo = async (req, res) => {
 
         const { data: participaciones, error: errorJugadores } = await supabase
             .from('participacion')
-            .select(`jugador (id_jugador, nombre, posicion)`)
+            .select(`
+                id_participacion,
+                id_jugador,
+                jugador (id_jugador, nombre, posicion),
+                votacion_jugador (nota)
+            `)
             .eq('id_equipo', id);
 
         if (errorJugadores) throw errorJugadores;
 
         const jugadoresUnicos = [];
         const mapaJugadores = new Set();
+        const statsJugadores = {};
+
         if (participaciones) {
             participaciones.forEach(p => {
                 const jug = Array.isArray(p.jugador) ? p.jugador[0] : p.jugador;
-                if (jug && !mapaJugadores.has(jug.id_jugador)) {
+                if (!jug) return;
+
+                if (!mapaJugadores.has(jug.id_jugador)) {
                     mapaJugadores.add(jug.id_jugador);
                     jugadoresUnicos.push(jug);
                 }
+
+                if (!statsJugadores[jug.id_jugador]) {
+                    statsJugadores[jug.id_jugador] = {
+                        id_jugador: jug.id_jugador,
+                        nombre: jug.nombre,
+                        posicion: jug.posicion,
+                        sumaNotas: 0,
+                        totalVotos: 0
+                    };
+                }
+
+                const votos = p.votacion_jugador || [];
+                votos.forEach(v => {
+                    if (v.nota !== null && v.nota !== undefined) {
+                        statsJugadores[jug.id_jugador].sumaNotas += Number(v.nota);
+                        statsJugadores[jug.id_jugador].totalVotos += 1;
+                    }
+                });
             });
         }
+
+        // Calculamos la nota media de cada futbolista
+        const listaConMedias = Object.values(statsJugadores).map(j => {
+            return {
+                id_jugador: j.id_jugador,
+                nombre: j.nombre,
+                posicion: j.posicion,
+                media: j.totalVotos > 0 ? Number((j.sumaNotas / j.totalVotos).toFixed(1)) : null,
+                totalVotos: j.totalVotos
+            };
+        });
+
+        // Ordenamos descendente por media y seleccionamos el Top 3
+        const topJugadores = listaConMedias
+            .filter(j => j.media !== null && j.totalVotos > 0)
+            .sort((a, b) => b.media - a.media)
+            .slice(0, 3);
 
         const { data: partidos, error: errorPartidos } = await supabase
             .from('partido')
@@ -80,6 +124,7 @@ const obtenerDetalleEquipo = async (req, res) => {
         }
 
         equipo.jugadores = jugadoresUnicos;
+        equipo.topJugadores = topJugadores;
         equipo.partidos = partidos || [];
 
         res.status(200).json({ exito: true, datos: equipo });

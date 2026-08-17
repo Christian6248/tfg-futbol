@@ -17,10 +17,57 @@
   <main class="contenido-tab">
     
     <div *ngIf="activeTab === 'datos'">
-       <h2 class="titulo-seccion">Evolución de la temporada</h2>
-       <div class="grafica-contenedor">
-         <canvas id="canvasRendimiento"></canvas>
-       </div>
+      <!-- Sección Top 3 Jugadores Mejor Valorados (Podio Minimalista) -->
+      <section class="podio-seccion" *ngIf="equipoData.topJugadores && equipoData.topJugadores.length > 0">
+        <h2 class="titulo-seccion">Jugadores Mejor Valorados</h2>
+        <div class="podio-contenedor">
+          
+          <!-- 2º PUESTO (PLATA - IZQUIERDA) -->
+          <div class="podio-tarjeta puesto-2" *ngIf="equipoData.topJugadores[1]" [routerLink]="['/jugador', equipoData.topJugadores[1].id_jugador]">
+            <span class="badge-posicion badge-plata">2º</span>
+            <div class="circulo-media circulo-plata">
+              <span class="nota-podio">{{ equipoData.topJugadores[1].media }}</span>
+            </div>
+            <div class="jugador-podio-info">
+              <span class="nombre-jugador-podio">{{ equipoData.topJugadores[1].nombre }}</span>
+              <span class="posicion-jugador-podio" *ngIf="formatearPosicion(equipoData.topJugadores[1].posicion)">{{ formatearPosicion(equipoData.topJugadores[1].posicion) }}</span>
+            </div>
+          </div>
+
+          <!-- 1º PUESTO (ORO - CENTRO Y ELEVADO) -->
+          <div class="podio-tarjeta puesto-1" *ngIf="equipoData.topJugadores[0]" [routerLink]="['/jugador', equipoData.topJugadores[0].id_jugador]">
+            <span class="badge-posicion badge-oro">1º</span>
+            <div class="circulo-media circulo-oro">
+              <span class="nota-podio">{{ equipoData.topJugadores[0].media }}</span>
+            </div>
+            <div class="jugador-podio-info">
+              <span class="nombre-jugador-podio">{{ equipoData.topJugadores[0].nombre }}</span>
+              <span class="posicion-jugador-podio" *ngIf="formatearPosicion(equipoData.topJugadores[0].posicion)">{{ formatearPosicion(equipoData.topJugadores[0].posicion) }}</span>
+            </div>
+          </div>
+
+          <!-- 3º PUESTO (BRONCE - DERECHA) -->
+          <div class="podio-tarjeta puesto-3" *ngIf="equipoData.topJugadores[2]" [routerLink]="['/jugador', equipoData.topJugadores[2].id_jugador]">
+            <span class="badge-posicion badge-bronce">3º</span>
+            <div class="circulo-media circulo-bronce">
+              <span class="nota-podio">{{ equipoData.topJugadores[2].media }}</span>
+            </div>
+            <div class="jugador-podio-info">
+              <span class="nombre-jugador-podio">{{ equipoData.topJugadores[2].nombre }}</span>
+              <span class="posicion-jugador-podio" *ngIf="formatearPosicion(equipoData.topJugadores[2].posicion)">{{ formatearPosicion(equipoData.topJugadores[2].posicion) }}</span>
+            </div>
+          </div>
+
+        </div>
+      </section>
+
+      <!-- Evolución de la temporada -->
+      <section class="grafica-seccion">
+        <h2 class="titulo-seccion">Evolución de la temporada</h2>
+        <div class="grafica-contenedor">
+          <canvas id="canvasRendimiento"></canvas>
+        </div>
+      </section>
     </div>
 
     <div *ngIf="activeTab === 'partidos'">
@@ -67,7 +114,7 @@
            <div class="avatar-jugador-vacio"><i class="fa-solid fa-user"></i></div>
            <div class="jugador-info">
              <div class="jugador-nombre">{{ jug.nombre }}</div>
-             <div class="jugador-posicion">{{ jug.posicion }}</div>
+             <div class="jugador-posicion">{{ formatearPosicion(jug.posicion) || 'Jugador' }}</div>
            </div>
          </div>
        </div>

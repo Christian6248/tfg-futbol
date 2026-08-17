@@ -58,6 +58,26 @@ export class EquipoDetalle implements OnInit, OnDestroy {
     });
   }
 
+  formatearPosicion(pos: string): string {
+    if (!pos || pos === 'Unknown') return '';
+    const mapa: Record<string, string> = {
+      'G': 'Portero',
+      'GK': 'Portero',
+      'Goalkeeper': 'Portero',
+      'D': 'Defensa',
+      'DF': 'Defensa',
+      'Defender': 'Defensa',
+      'M': 'Centrocampista',
+      'MF': 'Centrocampista',
+      'Midfielder': 'Centrocampista',
+      'F': 'Delantero',
+      'FW': 'Delantero',
+      'Forward': 'Delantero',
+      'Attacker': 'Delantero'
+    };
+    return mapa[pos] || pos;
+  }
+
   changeTab(tab: 'datos' | 'partidos' | 'jugadores') {
     this.activeTab = tab;
     if (tab === 'datos') {
