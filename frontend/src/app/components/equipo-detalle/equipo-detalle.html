@@ -10,6 +10,13 @@
   <header class="equipo-header">
     <img [src]="equipoData.logo_url" [alt]="equipoData.nombre" class="escudo-grande">
     <h1>{{ equipoData.nombre }}</h1>
+    
+    <div class="nota-general-badge-wrap" *ngIf="equipoData.nota_general !== null && equipoData.nota_general !== undefined">
+      <span class="nota-general-circulo" [style.background-color]="obtenerColorNota(equipoData.nota_general)">
+        {{ equipoData.nota_general }}
+      </span>
+      <span class="nota-general-texto">Nota Media del Club</span>
+    </div>
   </header>
 
   <nav class="tabs">
@@ -173,12 +180,17 @@
     <div *ngIf="activeTab === 'jugadores'">
        <h2 class="titulo-seccion">Plantilla Oficial</h2>
        <div class="grid-jugadores-equipo">
-         <div class="tarjeta-jugador-mini" *ngFor="let jug of equipoData.jugadores">
-           <div class="avatar-jugador-vacio"><i class="fa-solid fa-user"></i></div>
-           <div class="jugador-info">
-             <div class="jugador-nombre">{{ jug.nombre }}</div>
-             <div class="jugador-posicion">{{ formatearPosicion(jug.posicion) || 'Jugador' }}</div>
+         <div class="tarjeta-jugador-mini" *ngFor="let jug of equipoData.jugadores" [routerLink]="['/jugador', jug.id_jugador]">
+           <div class="jugador-info-wrap">
+             <div class="avatar-jugador-vacio"><i class="fa-solid fa-user"></i></div>
+             <div class="jugador-info">
+               <div class="jugador-nombre">{{ jug.nombre }}</div>
+               <div class="jugador-posicion">{{ formatearPosicion(jug.posicion) || 'Jugador' }}</div>
+             </div>
            </div>
+           <span *ngIf="jug.media !== null && jug.media !== undefined" class="badge-nota-plantilla" [style.background-color]="obtenerColorNota(jug.media)">
+             {{ jug.media }}
+           </span>
          </div>
        </div>
     </div>

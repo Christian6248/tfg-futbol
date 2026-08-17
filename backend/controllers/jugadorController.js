@@ -57,6 +57,9 @@ const obtenerDetalleJugador = async (req, res) => {
         const rendimientoJornadas = Array(38).fill(null);
         let clubActual = { nombre: 'Sin Club', logo_url: '' };
 
+        let totalVotosJugador = 0;
+        let sumaNotasJugador = 0;
+
         if (participaciones && participaciones.length > 0) {
             const ultimaPart = participaciones[participaciones.length - 1];
             if (ultimaPart.equipo) {
@@ -67,21 +70,37 @@ const obtenerDetalleJugador = async (req, res) => {
             participaciones.forEach(p => {
                 const jornada = p.partido?.jornada;
                 const votos = p.votacion_jugador || [];
+                if (votos.length > 0) {
+                    votos.forEach(v => {
+                        if (v.nota !== null && v.nota !== undefined) {
+                            sumaNotasJugador += Number(v.nota);
+                            totalVotosJugador++;
+                        }
+                    });
+                }
                 if (jornada && votos.length > 0) {
                     if (!votosPorJornada[jornada]) votosPorJornada[jornada] = [];
-                    votos.forEach(v => votosPorJornada[jornada].push(v.nota));
+                    votos.forEach(v => {
+                        if (v.nota !== null && v.nota !== undefined) {
+                            votosPorJornada[jornada].push(Number(v.nota));
+                        }
+                    });
                 }
             });
 
             for (const jor in votosPorJornada) {
                 const notas = votosPorJornada[jor];
-                const suma = notas.reduce((acc, n) => acc + n, 0);
-                const index = Number(jor) - 1;
-                if (index >= 0 && index < 38) {
-                    rendimientoJornadas[index] = Number((suma / notas.length).toFixed(2));
+                if (notas.length > 0) {
+                    const suma = notas.reduce((acc, n) => acc + n, 0);
+                    const index = Number(jor) - 1;
+                    if (index >= 0 && index < 38) {
+                        rendimientoJornadas[index] = Number((suma / notas.length).toFixed(2));
+                    }
                 }
             }
         }
+
+        const notaGeneralJugador = totalVotosJugador > 0 ? Number((sumaNotasJugador / totalVotosJugador).toFixed(1)) : null;
 
         res.status(200).json({
             exito: true,
@@ -90,6 +109,8 @@ const obtenerDetalleJugador = async (req, res) => {
                 nombre: jugador.nombre,
                 posicion: jugador.posicion,
                 club: clubActual,
+                nota_general: notaGeneralJugador,
+                total_votos: totalVotosJugador,
                 estadisticas,
                 rendimiento: rendimientoJornadas
             }

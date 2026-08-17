@@ -97,12 +97,17 @@ const obtenerDetalleEquipo = async (req, res) => {
 
         if (errorPartidos) throw errorPartidos;
 
+        let sumaNotasEquipo = 0;
+        let totalVotosEquipo = 0;
+
         if (partidos) {
             partidos.forEach(p => {
                 const votos = p.votacion_partido || [];
                 if (votos.length > 0) {
                     const suma = votos.reduce((acc, v) => acc + (v.nota_partido || 0), 0);
                     p.nota_media = Number((suma / votos.length).toFixed(2));
+                    sumaNotasEquipo += suma;
+                    totalVotosEquipo += votos.length;
                 } else {
                     p.nota_media = null;
                 }
@@ -123,9 +128,11 @@ const obtenerDetalleEquipo = async (req, res) => {
             });
         }
 
-        equipo.jugadores = jugadoresUnicos;
+        equipo.jugadores = listaConMedias;
         equipo.topJugadores = topJugadores;
         equipo.partidos = partidos || [];
+        equipo.nota_general = totalVotosEquipo > 0 ? Number((sumaNotasEquipo / totalVotosEquipo).toFixed(1)) : null;
+        equipo.total_votos = totalVotosEquipo;
 
         res.status(200).json({ exito: true, datos: equipo });
     } catch (error) {

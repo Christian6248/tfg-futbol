@@ -16,6 +16,14 @@
       <img [src]="jugadorData.club.logo_url" [alt]="jugadorData.club.nombre">
       <span>{{ jugadorData.club.nombre }}</span>
     </div>
+
+    <!-- NOTA GENERAL DEL JUGADOR -->
+    <div class="nota-general-badge-wrap" *ngIf="jugadorData.nota_general !== null && jugadorData.nota_general !== undefined">
+      <span class="nota-general-circulo" [style.background-color]="obtenerColorNota(jugadorData.nota_general)">
+        {{ jugadorData.nota_general }}
+      </span>
+      <span class="nota-general-texto">Nota Media del Jugador</span>
+    </div>
   </header>
 
   <section class="panel-stats">
