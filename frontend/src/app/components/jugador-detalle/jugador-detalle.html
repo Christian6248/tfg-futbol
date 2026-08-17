@@ -3,10 +3,14 @@
 </div>
 
 <div class="jugador-container" *ngIf="jugadorData">
+  <button class="btn-volver" (click)="volver()">
+    <i class="fa-solid fa-arrow-left"></i> Volver
+  </button>
+
   <header class="jugador-header">
     <div class="avatar-perfil"><i class="fa-solid fa-user"></i></div>
     <h1>{{ jugadorData.nombre }}</h1>
-    <div class="badge-posicion">{{ jugadorData.posicion }}</div>
+    <div class="badge-posicion">{{ formatearPosicion(jugadorData.posicion) || 'Futbolista' }}</div>
     
     <div class="club-asociado" *ngIf="jugadorData.club?.logo_url">
       <img [src]="jugadorData.club.logo_url" [alt]="jugadorData.club.nombre">

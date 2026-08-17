@@ -203,6 +203,36 @@ small.error {
     display: block;
 }
 
+/* BOTÓN DE VOLVER GLOBAL */
+.btn-volver {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background-color: #ffffff;
+  color: #475569;
+  border: 1px solid #e2e8f0;
+  padding: 8px 14px;
+  border-radius: 10px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+  transition: background-color 0.2s ease, border-color 0.2s ease, transform 0.15s ease, color 0.2s ease;
+  margin-bottom: 16px;
+  font-family: var(--fuente-pwa);
+}
+
+.btn-volver:hover {
+  background-color: #f1f5f9;
+  border-color: #cbd5e1;
+  color: #0f172a;
+  transform: translateX(-3px);
+}
+
+.btn-volver i {
+  font-size: 0.85rem;
+}
+
 /* ESPACIADO INFERIOR DE SEGURIDAD PARA EL NAVBAR EN TODAS LAS PANTALLAS */
 .partidos-container,
 .buscar-partidos-container,

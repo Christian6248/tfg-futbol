@@ -1,5 +1,5 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { CommonModule, Location } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { EquiposService } from '../../services/equipos'; 
 import { Chart } from 'chart.js/auto';
@@ -22,8 +22,13 @@ export class EquipoDetalle implements OnInit, OnDestroy {
 
   constructor(
     private route: ActivatedRoute,
-    private equiposService: EquiposService
+    private equiposService: EquiposService,
+    private location: Location
   ) {}
+
+  volver(): void {
+    this.location.back();
+  }
 
   ngOnInit(): void {
     this.routeSub = this.route.paramMap.subscribe(params => {

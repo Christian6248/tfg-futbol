@@ -22,6 +22,13 @@ export class AuthService {
       tap(res => {
         if (res && res.datos && res.datos.id) {
           localStorage.setItem('id_usuario', res.datos.id);
+          localStorage.setItem('nickname_usuario', res.datos.nickname || 'Aficionado');
+          localStorage.setItem('email_usuario', res.datos.email || '');
+          if (res.datos.id_equipo_favorito) {
+            localStorage.setItem('id_equipo_favorito', String(res.datos.id_equipo_favorito));
+          } else {
+            localStorage.removeItem('id_equipo_favorito');
+          }
           if (res.token) {
             localStorage.setItem('token', res.token);
           }
@@ -35,6 +42,7 @@ export class AuthService {
   loginComoInvitado(): void {
     localStorage.setItem('invitado', 'true');
     localStorage.removeItem('id_usuario');
+    localStorage.removeItem('id_equipo_favorito');
     localStorage.removeItem('token');
   }
 
@@ -48,6 +56,12 @@ export class AuthService {
     return localStorage.getItem('id_usuario');
   }
 
+  // Método para recuperar el ID del equipo favorito del usuario
+  obtenerIdEquipoFavorito(): number | null {
+    const fav = localStorage.getItem('id_equipo_favorito');
+    return fav ? Number(fav) : null;
+  }
+
   isSessionActive(): boolean {
     return !!localStorage.getItem('token');
   }
@@ -55,6 +69,9 @@ export class AuthService {
   // Método para cerrar sesión y limpiar todo el rastro
   logout(): void {
     localStorage.removeItem('id_usuario');
+    localStorage.removeItem('id_equipo_favorito');
+    localStorage.removeItem('nickname_usuario');
+    localStorage.removeItem('email_usuario');
     localStorage.removeItem('token');
     localStorage.removeItem('invitado');
   }

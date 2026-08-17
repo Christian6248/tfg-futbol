@@ -1,5 +1,5 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { CommonModule, Location } from '@angular/common';
 import { ActivatedRoute } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
 import { Chart } from 'chart.js/auto';
@@ -21,7 +21,26 @@ export class JugadorDetalle implements OnInit, OnDestroy {
   private routeSub!: Subscription;
   private apiUrl = 'http://localhost:4000/api/jugadores';
 
-  constructor(private route: ActivatedRoute, private http: HttpClient) {}
+  constructor(
+    private route: ActivatedRoute, 
+    private http: HttpClient,
+    private location: Location
+  ) {}
+
+  volver(): void {
+    this.location.back();
+  }
+
+  formatearPosicion(pos: string): string {
+    if (!pos || pos === 'Unknown') return '';
+    const mapa: Record<string, string> = {
+      'G': 'Portero', 'GK': 'Portero', 'Goalkeeper': 'Portero',
+      'D': 'Defensa', 'DF': 'Defensa', 'Defender': 'Defensa',
+      'M': 'Centrocampista', 'MF': 'Centrocampista', 'Midfielder': 'Centrocampista',
+      'F': 'Delantero', 'FW': 'Delantero', 'Forward': 'Delantero', 'Attacker': 'Delantero'
+    };
+    return mapa[pos] || pos;
+  }
 
   ngOnInit(): void {
     this.routeSub = this.route.paramMap.subscribe(params => {

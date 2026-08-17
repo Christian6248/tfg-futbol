@@ -2,7 +2,9 @@ import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
+import { HttpClient } from '@angular/common/http';
 import { Partidos } from '../../services/partidos';
+import { AuthService } from '../../services/auth';
 
 @Component({
   selector: 'app-partido-lista',
@@ -21,7 +23,9 @@ export class PartidoLista {
 
   constructor(
     private partidoService: Partidos,
-    private router: Router
+    private authService: AuthService,
+    private router: Router,
+    private http: HttpClient
   ) {}
 
   ngOnInit(): void {
@@ -29,6 +33,19 @@ export class PartidoLista {
   }
 
   cargarPartidos(): void {
+    const idUsuario = this.authService.obtenerIdUsuario();
+    if (idUsuario && !this.authService.obtenerIdEquipoFavorito()) {
+      this.http.get(`http://localhost:4000/api/auth/stats/${idUsuario}`).subscribe({
+        next: (res: any) => {
+          if (res && res.usuario && res.usuario.id_equipo_favorito) {
+            localStorage.setItem('id_equipo_favorito', String(res.usuario.id_equipo_favorito));
+            this.filtrarPartidosPorJornada();
+          }
+        },
+        error: () => {}
+      });
+    }
+
     this.partidoService.obtenerPartidos().subscribe({
       next: (res: any) => {
         if (res.exito) {
@@ -44,9 +61,29 @@ export class PartidoLista {
   }
 
   filtrarPartidosPorJornada(): void {
-    this.listaPartidosFiltrada = this.listaPartidosCompleta.filter(
-      partido => partido.jornada === Number(this.jornadaSeleccionada)
+    const idFavorito = this.authService.obtenerIdEquipoFavorito();
+    const partidosJornada = this.listaPartidosCompleta.filter(
+      partido => Number(partido.jornada) === Number(this.jornadaSeleccionada)
     );
+
+    if (idFavorito) {
+      // Priorizamos el partido de su equipo favorito para que aparezca arriba del todo
+      this.listaPartidosFiltrada = [...partidosJornada].sort((a, b) => {
+        const aEsFav = (Number(a.id_equipo_local) === Number(idFavorito) || Number(a.id_equipo_visitante) === Number(idFavorito));
+        const bEsFav = (Number(b.id_equipo_local) === Number(idFavorito) || Number(b.id_equipo_visitante) === Number(idFavorito));
+        if (aEsFav && !bEsFav) return -1;
+        if (!aEsFav && bEsFav) return 1;
+        return 0;
+      });
+    } else {
+      this.listaPartidosFiltrada = partidosJornada;
+    }
+  }
+
+  esPartidoFavorito(partido: any): boolean {
+    const idFavorito = this.authService.obtenerIdEquipoFavorito();
+    if (!idFavorito) return false;
+    return Number(partido.id_equipo_local) === Number(idFavorito) || Number(partido.id_equipo_visitante) === Number(idFavorito);
   }
 
   irAVotaciones(idPartido: number): void {

@@ -34,7 +34,12 @@
       (click)="irAVotaciones(partido.id_partido)">
       
       <div class="header-partido-tarjeta">
-        <span class="fecha-partido">{{ partido.fecha | date:'dd/MM/yyyy' }}</span>
+        <div class="header-izquierda-partido">
+          <span class="fecha-partido">{{ partido.fecha | date:'dd/MM/yyyy' }}</span>
+          <span *ngIf="esPartidoFavorito(partido)" class="badge-favorito">
+            <i class="fa-solid fa-star"></i> Tu Club
+          </span>
+        </div>
         <div class="header-derecha-partido">
           <span class="badge-jornada">JORNADA {{ partido.jornada }}</span>
           <span *ngIf="partido.nota_media !== null && partido.nota_media !== undefined" 

@@ -80,6 +80,7 @@ export class Perfil implements OnInit {
             this.emailUsuario = res.usuario.email || this.emailUsuario;
             if (res.usuario.id_equipo_favorito) {
               this.idEquipoFavorito = Number(res.usuario.id_equipo_favorito);
+              localStorage.setItem('id_equipo_favorito', String(res.usuario.id_equipo_favorito));
             }
           }
           

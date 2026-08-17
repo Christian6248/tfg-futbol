@@ -1,5 +1,5 @@
 import { Component, OnInit, OnDestroy } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { CommonModule, Location } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Subscription } from 'rxjs';
@@ -47,8 +47,13 @@ export class Votaciones implements OnInit, OnDestroy {
     private auth: AuthService,
     private votacionesService: VotacionesService,
     private route: ActivatedRoute,
-    private router: Router
+    private router: Router,
+    private location: Location
   ) {}
+
+  volver(): void {
+    this.location.back();
+  }
 
   ngOnInit(): void {
     this.idUsuario = this.auth.obtenerIdUsuario();

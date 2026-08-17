@@ -3,6 +3,10 @@
 </div>
 
 <div class="equipo-container" *ngIf="equipoData">
+  <button class="btn-volver" (click)="volver()">
+    <i class="fa-solid fa-arrow-left"></i> Volver
+  </button>
+
   <header class="equipo-header">
     <img [src]="equipoData.logo_url" [alt]="equipoData.nombre" class="escudo-grande">
     <h1>{{ equipoData.nombre }}</h1>
