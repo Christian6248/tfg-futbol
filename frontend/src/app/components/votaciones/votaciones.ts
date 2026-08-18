@@ -447,6 +447,13 @@ export class Votaciones implements OnInit, OnDestroy {
     return cols[n] || '#888';
   }
 
+  esMvp(part: any): boolean {
+    if (!part || !part.mediaNotaComunidad || part.mediaNotaComunidad <= 0) return false;
+    const todos = [...this.listaParticipaciones, ...this.listaSuplentes];
+    const maxNota = Math.max(...todos.map(p => p.mediaNotaComunidad || 0));
+    return maxNota > 0 && part.mediaNotaComunidad === maxNota;
+  }
+
   cambiarEquipo(equipo: 'local' | 'visitante'): void {
     this.equipoSeleccionado = equipo;
     this.jugadorActivo = null;

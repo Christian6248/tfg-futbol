@@ -67,6 +67,11 @@
                  [style.background]="part.notaSeleccionada ? obtenerColorNumero(part.notaSeleccionada) : 'rgba(255,255,255,0.18)'"
                  [style.border-color]="part.notaSeleccionada ? '#ffffff' : 'rgba(255,255,255,0.55)'">
 
+              <!-- Corona MVP encima del jugador mejor valorado -->
+              <div class="mvp-corona" *ngIf="esMvp(part)" [title]="'MVP del Partido (Nota media: ' + part.mediaNotaComunidad + ')'">
+                <i class="fa-solid fa-crown"></i>
+              </div>
+
               <span *ngIf="part.notaSeleccionada" class="nota-propia-grande">
                   {{ part.notaSeleccionada }}
               </span>
@@ -134,6 +139,9 @@
           <div class="suplente-meta">
             <span class="suplente-nombre-principal">{{ s.jugador?.nombre || 'Suplente' }}</span>
             <div class="suplente-subinfo">
+              <span class="badge-mvp-suplente" *ngIf="esMvp(s)" [title]="'MVP del Partido (Nota media: ' + s.mediaNotaComunidad + ')'">
+                <i class="fa-solid fa-crown"></i> MVP
+              </span>
               <span class="suplente-pos-tag">{{ s.posicion_campo || s.jugador?.posicion || 'Suplente' }}</span>
               <span class="suplente-minuto-tag" *ngIf="s.minuto"><i class="fa-solid fa-right-left"></i> {{ s.minuto }}'</span>
               <!-- Distintivos de eventos en el partido -->
