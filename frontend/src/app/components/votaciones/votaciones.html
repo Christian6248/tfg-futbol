@@ -135,6 +135,7 @@
             <span class="suplente-nombre-principal">{{ s.jugador?.nombre || 'Suplente' }}</span>
             <div class="suplente-subinfo">
               <span class="suplente-pos-tag">{{ s.posicion_campo || s.jugador?.posicion || 'Suplente' }}</span>
+              <span class="suplente-minuto-tag" *ngIf="s.minuto"><i class="fa-solid fa-right-left"></i> {{ s.minuto }}'</span>
               <!-- Distintivos de eventos en el partido -->
               <span class="badge-evento badge-gol" *ngIf="s.goles > 0" [title]="s.goles + (s.goles === 1 ? ' gol' : ' goles')">
                 <i class="fa-solid fa-futbol"></i>

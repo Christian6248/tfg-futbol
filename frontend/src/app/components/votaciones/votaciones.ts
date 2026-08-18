@@ -110,14 +110,15 @@ export class Votaciones implements OnInit, OnDestroy {
 
         const participaciones: any[] = partido.participacion || [];
         
-        // Suplentes que tuvieron incidencia en el partido
-        const suplentesCrudos = participaciones.filter((p: any) => p.titular === false && (p.goles > 0 || p.asistencias > 0 || p.amarillas > 0 || p.rojas > 0));
+        // Suplentes que disputaron minutos en el partido
+        const suplentesCrudos = participaciones.filter((p: any) => p.titular === false && p.ha_jugado === true);
         this.listaSuplentes = suplentesCrudos.map((p: any) => ({
           ...p,
           goles: p.goles || 0,
           asistencias: p.asistencias || 0,
           amarillas: p.amarillas || 0,
           rojas: p.rojas || 0,
+          minuto: p.minuto || null,
           notaSeleccionada: null,
           mediaNotaComunidad: 0,
           totalVotosComunidad: 0

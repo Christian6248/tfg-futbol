@@ -394,6 +394,19 @@
   border-radius: 4px;
 }
 
+.suplente-minuto-tag {
+  font-size: 0.68rem;
+  font-weight: 700;
+  color: #2563eb;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  padding: 1px 5px;
+  border-radius: 4px;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
 .suplente-actions-col {
   display: flex;
   align-items: center;
