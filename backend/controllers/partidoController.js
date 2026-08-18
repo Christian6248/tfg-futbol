@@ -119,16 +119,19 @@ const obtenerDetallePartido = async (req, res) => {
             .eq('id_partido', id);
 
         const mapaEventosJugador = {};
+        const idsJugadoresConEventos = new Set();
         if (eventosPartido && eventosPartido.length > 0) {
             eventosPartido.forEach(ev => {
                 const idJ = ev.id_jugador;
                 if (!idJ) return;
+                idsJugadoresConEventos.add(idJ);
                 if (!mapaEventosJugador[idJ]) {
                     mapaEventosJugador[idJ] = {
                         goles: 0,
                         asistencias: 0,
                         amarillas: 0,
-                        rojas: 0
+                        rojas: 0,
+                        minuto: ev.minuto || null
                     };
                 }
                 if (ev.tipo_evento === 'GOL') {
@@ -145,13 +148,16 @@ const obtenerDetallePartido = async (req, res) => {
 
         const participacionesEnriquecidas = (data.participacion || []).map(p => {
             const idJ = p.jugador?.id_jugador || p.id_jugador;
-            const ev = mapaEventosJugador[idJ] || { goles: 0, asistencias: 0, amarillas: 0, rojas: 0 };
+            const ev = mapaEventosJugador[idJ] || { goles: 0, asistencias: 0, amarillas: 0, rojas: 0, minuto: null };
+            const haJugado = p.titular === true || idsJugadoresConEventos.has(idJ);
             return {
                 ...p,
+                ha_jugado: haJugado,
                 goles: ev.goles,
                 asistencias: ev.asistencias,
                 amarillas: ev.amarillas,
-                rojas: ev.rojas
+                rojas: ev.rojas,
+                minuto: ev.minuto
             };
         });
 
@@ -223,19 +229,18 @@ const obtenerEstadisticasMediasPartido = async (req, res) => {
       return res.status(404).json({ exito: false, mensaje: "No hay alineaciones registradas para este encuentro." });
     }
 
-    // 3. Recuperar los eventos del partido para buscar los cambios de jugadores (subst)
+    // 3. Recuperar los eventos del partido para identificar qué suplentes jugaron o tuvieron eventos
     const { data: eventos, error: errEventos } = await supabase
-      .from('evento')
-      .select('tipo, id_jugador, id_jugador_secundario')
+      .from('evento_partido')
+      .select('tipo_evento, id_jugador')
       .eq('id_partido', id_partido);
 
-    // Creamos un Set con los IDs de los suplentes que entraron al campo
+    // Creamos un Set con los IDs de los suplentes que participaron
     const idsSuplentesQueJugaron = new Set();
     if (!errEventos && eventos) {
       eventos.forEach(ev => {
-        if (ev.tipo === 'subst' || ev.tipo === 'Substitution') {
-          if (ev.id_jugador_secundario) idsSuplentesQueJugaron.add(ev.id_jugador_secundario);
-          if (ev.id_jugador) idsSuplentesQueJugaron.add(ev.id_jugador); 
+        if (ev.id_jugador) {
+          idsSuplentesQueJugaron.add(ev.id_jugador);
         }
       });
     }
@@ -243,7 +248,7 @@ const obtenerEstadisticasMediasPartido = async (req, res) => {
     // 4. Filtrar la plantilla: nos quedamos con titulares y con suplentes que saltaron al campo
     const participacionesAptas = participaciones.filter(p => {
       if (p.titular) return true; // Los titulares siempre juegan
-      return idsSuplentesQueJugaron.has(p.id_jugador); // Los suplentes solo si estan en los cambios
+      return idsSuplentesQueJugaron.has(p.id_jugador); // Los suplentes solo si tuvieron eventos/jugaron
     });
 
     if (participacionesAptas.length === 0) {

@@ -64,10 +64,10 @@
             
             <div class="jugador-ico" 
                  [class.jugador-ico--activo]="jugadorActivo === i"
-                 [style.background]="part.notaSeleccionada !== null && part.notaSeleccionada !== undefined ? obtenerColorNumero(part.notaSeleccionada) : '#ffffff'"
-                 [style.border-color]="part.notaSeleccionada !== null && part.notaSeleccionada !== undefined ? '#ffffff' : '#d1d5db'">
+                 [style.background]="part.notaSeleccionada ? obtenerColorNumero(part.notaSeleccionada) : 'rgba(255,255,255,0.18)'"
+                 [style.border-color]="part.notaSeleccionada ? '#ffffff' : 'rgba(255,255,255,0.55)'">
 
-              <span *ngIf="part.notaSeleccionada !== null && part.notaSeleccionada !== undefined" class="nota-propia-grande">
+              <span *ngIf="part.notaSeleccionada" class="nota-propia-grande">
                   {{ part.notaSeleccionada }}
               </span>
 
@@ -102,11 +102,9 @@
 
         <div class="nota-pop"
             *ngIf="jugadorActivo !== null && idUsuario"
-            [style.left.%]="participacionesFiltradas[jugadorActivo]?.posX"
             [style.top]="getPosPopup(jugadorActivo!)"
-            [style.transform]="getTransformPopup(jugadorActivo!)"
             (click)="$event.stopPropagation()">
-            <div *ngFor="let n of [10,9,8,7,6,5,4,3,2,1,0]"
+            <div *ngFor="let n of [10,9,8,7,6,5,4,3,2,1]"
                 class="nota-pop-num"
                 [class.nota-pop-num--activa]="participacionesFiltradas[jugadorActivo!]?.notaSeleccionada === n"
                 [style.background-color]="obtenerColorNumero(n)"
@@ -118,26 +116,79 @@
     </div>
   </div>
 
-  <!-- BANQUILLO / SUPLENTES CON INCIDENCIAS -->
-  <div class="suplentes-banner" *ngIf="suplentesFiltrados.length > 0">
-    <span class="suplentes-label"><i class="fa-solid fa-arrows-rotate"></i> Suplentes con incidencias en el partido:</span>
-    <div class="suplentes-chips">
-      <div class="suplente-chip" *ngFor="let s of suplentesFiltrados">
-        <span class="suplente-nombre">{{ s.jugador?.nombre || 'Suplente' }}</span>
-        <span class="badge-evento badge-gol" *ngIf="s.goles > 0" [title]="s.goles + (s.goles === 1 ? ' gol' : ' goles')">
-          <i class="fa-solid fa-futbol"></i>
-          <span *ngIf="s.goles > 1" class="qty-evento">{{ s.goles }}</span>
-        </span>
-        <span class="badge-evento badge-asistencia" *ngIf="s.asistencias > 0" [title]="s.asistencias + (s.asistencias === 1 ? ' asistencia' : ' asistencias')">
-          <i class="fa-solid fa-shoe-prints"></i>
-          <span *ngIf="s.asistencias > 1" class="qty-evento">{{ s.asistencias }}</span>
-        </span>
-        <span class="badge-evento badge-roja" *ngIf="s.rojas > 0" title="Tarjeta Roja / Expulsión">
-          <i class="fa-solid fa-square"></i>
-        </span>
-        <span class="badge-evento badge-amarilla" *ngIf="s.amarillas > 0 && !s.rojas" [title]="s.amarillas + ' Tarjeta(s) Amarilla(s)'">
-          <i class="fa-solid fa-square"></i>
-        </span>
+  <!-- BANQUILLO / SUPLENTES QUE HAN JUGADO -->
+  <div class="suplentes-seccion" *ngIf="suplentesFiltrados.length > 0">
+    <div class="suplentes-header">
+      <span class="suplentes-titulo">
+        <i class="fa-solid fa-arrows-rotate" style="color: #2563eb; margin-right: 6px;"></i>
+        Suplentes que han jugado
+      </span>
+      <span class="suplentes-badge-conteo">{{ suplentesFiltrados.length }} futbolistas</span>
+    </div>
+
+    <div class="suplentes-grid">
+      <div class="suplente-card" *ngFor="let s of suplentesFiltrados; let sIdx = index" (click)="cerrarSelector()">
+        <!-- Info del jugador -->
+        <div class="suplente-info-col">
+          <div class="suplente-avatar"><i class="fa-solid fa-user"></i></div>
+          <div class="suplente-meta">
+            <span class="suplente-nombre-principal">{{ s.jugador?.nombre || 'Suplente' }}</span>
+            <div class="suplente-subinfo">
+              <span class="suplente-pos-tag">{{ s.posicion_campo || s.jugador?.posicion || 'Suplente' }}</span>
+              <!-- Distintivos de eventos en el partido -->
+              <span class="badge-evento badge-gol" *ngIf="s.goles > 0" [title]="s.goles + (s.goles === 1 ? ' gol' : ' goles')">
+                <i class="fa-solid fa-futbol"></i>
+                <span *ngIf="s.goles > 1" class="qty-evento">{{ s.goles }}</span>
+              </span>
+              <span class="badge-evento badge-asistencia" *ngIf="s.asistencias > 0" [title]="s.asistencias + (s.asistencias === 1 ? ' asistencia' : ' asistencias')">
+                <i class="fa-solid fa-shoe-prints"></i>
+                <span *ngIf="s.asistencias > 1" class="qty-evento">{{ s.asistencias }}</span>
+              </span>
+              <span class="badge-evento badge-roja" *ngIf="s.rojas > 0" title="Tarjeta Roja / Expulsión">
+                <i class="fa-solid fa-square"></i>
+              </span>
+              <span class="badge-evento badge-amarilla" *ngIf="s.amarillas > 0 && !s.rojas" [title]="s.amarillas + ' Tarjeta(s) Amarilla(s)'">
+                <i class="fa-solid fa-square"></i>
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Acciones: Nota seleccionada y Nota Comunidad -->
+        <div class="suplente-actions-col">
+          <!-- Nota media comunidad -->
+          <div class="suplente-media-box" *ngIf="s.mediaNotaComunidad > 0" [title]="'Media comunidad: ' + s.mediaNotaComunidad">
+            <small class="media-tag">Media</small>
+            <span class="suplente-media-valor" [style.background-color]="obtenerColorNota(s.mediaNotaComunidad)">
+              {{ s.mediaNotaComunidad }}
+            </span>
+          </div>
+
+          <!-- Selector de nota interactivo con burbujas de colores -->
+          <div class="suplente-voto-wrap" *ngIf="idUsuario">
+            <div class="suplente-ico"
+                 [class.suplente-ico--activo]="suplenteActivo === sIdx"
+                 [style.background]="s.notaSeleccionada ? obtenerColorNumero(s.notaSeleccionada) : '#e2e8f0'"
+                 [style.color]="s.notaSeleccionada ? '#ffffff' : '#64748b'"
+                 (click)="$event.stopPropagation(); toggleSelectorSuplente(sIdx)"
+                 [title]="s.notaSeleccionada ? 'Tu nota: ' + s.notaSeleccionada : 'Toca para votar'">
+              <span>{{ s.notaSeleccionada || '-' }}</span>
+            </div>
+
+            <!-- Popup burbujas de notas (10, 9, 8, 7, 6, 5, 4, 3, 2, 1) -->
+            <div class="nota-pop-suplente"
+                 *ngIf="suplenteActivo === sIdx"
+                 (click)="$event.stopPropagation()">
+              <div *ngFor="let n of [10,9,8,7,6,5,4,3,2,1]"
+                   class="nota-pop-num"
+                   [class.nota-pop-num--activa]="s.notaSeleccionada === n"
+                   [style.background-color]="obtenerColorNumero(n)"
+                   (click)="seleccionarNotaSuplente(sIdx, n)">
+                {{ n }}
+              </div>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </div>

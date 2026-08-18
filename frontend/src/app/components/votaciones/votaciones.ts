@@ -32,6 +32,7 @@ export class Votaciones implements OnInit, OnDestroy {
   listaSuplentes: any[] = [];
   equipoSeleccionado: 'local' | 'visitante' = 'local';
   jugadorActivo: number | null = null;
+  suplenteActivo: number | null = null;
 
   mensajeServidor: string = '';
   errorServidor: boolean = false;
@@ -116,7 +117,10 @@ export class Votaciones implements OnInit, OnDestroy {
           goles: p.goles || 0,
           asistencias: p.asistencias || 0,
           amarillas: p.amarillas || 0,
-          rojas: p.rojas || 0
+          rojas: p.rojas || 0,
+          notaSeleccionada: null,
+          mediaNotaComunidad: 0,
+          totalVotosComunidad: 0
         }));
 
         const titularesCrudos = participaciones.filter((p: any) => p.titular === true);
@@ -174,7 +178,7 @@ export class Votaciones implements OnInit, OnDestroy {
             asistencias: p.asistencias || 0,
             amarillas: p.amarillas || 0,
             rojas: p.rojas || 0,
-            notaSeleccionada: 0, 
+            notaSeleccionada: null, 
             mediaNotaComunidad: 0,
             totalVotosComunidad: 0,
             posX: x,
@@ -254,7 +258,8 @@ export class Votaciones implements OnInit, OnDestroy {
           this.mediaArbitroComunidad = res.mediasGlobales?.mediaArbitro || 0;
 
           if (res.plantilla?.length > 0) {
-            this.listaParticipaciones.forEach(part => {
+            const todos = [...this.listaParticipaciones, ...this.listaSuplentes];
+            todos.forEach(part => {
               const datosMedia = res.plantilla.find(
                 (p: any) => p.id_participacion === part.id_participacion
               );
@@ -279,7 +284,8 @@ export class Votaciones implements OnInit, OnDestroy {
             this.notaArbitro = res.votoGlobal.nota_arbitro;
           }
           if (res.votosJugadores && Object.keys(res.votosJugadores).length > 0) {
-            this.listaParticipaciones.forEach(part => {
+            const todos = [...this.listaParticipaciones, ...this.listaSuplentes];
+            todos.forEach(part => {
               if (res.votosJugadores[part.id_participacion] !== undefined) {
                 part.notaSeleccionada = res.votosJugadores[part.id_participacion];
               }
@@ -294,8 +300,9 @@ export class Votaciones implements OnInit, OnDestroy {
   guardarTodoElFormulario(): void {
     if (!this.idUsuario) return;
 
-    const arrayVotosJugadores = this.listaParticipaciones
-      .filter(part => part.notaSeleccionada !== null && part.notaSeleccionada !== undefined)
+    const todos = [...this.listaParticipaciones, ...this.listaSuplentes];
+    const arrayVotosJugadores = todos
+      .filter(part => part.notaSeleccionada !== null && part.notaSeleccionada !== undefined && Number(part.notaSeleccionada) > 0)
       .map(part => ({
         id_participacion: Number(part.id_participacion),
         nota: Number(part.notaSeleccionada)
@@ -382,11 +389,18 @@ export class Votaciones implements OnInit, OnDestroy {
   }
 
   toggleSelector(idx: number): void {
+    this.suplenteActivo = null;
     this.jugadorActivo = this.jugadorActivo === idx ? null : idx;
+  }
+
+  toggleSelectorSuplente(idx: number): void {
+    this.jugadorActivo = null;
+    this.suplenteActivo = this.suplenteActivo === idx ? null : idx;
   }
 
   cerrarSelector(): void {
     this.jugadorActivo = null;
+    this.suplenteActivo = null;
   }
 
   seleccionarNota(idx: number, nota: number): void {
@@ -394,9 +408,14 @@ export class Votaciones implements OnInit, OnDestroy {
     this.jugadorActivo = null;
   }
 
+  seleccionarNotaSuplente(idx: number, nota: number): void {
+    this.suplentesFiltrados[idx].notaSeleccionada = nota;
+    this.suplenteActivo = null;
+  }
+
   getPosPopup(idx: number): string {
     const posY = this.participacionesFiltradas[idx]?.posY || 50;
-    return posY < 20 ? `calc(${posY}% + 46px)` : `calc(${posY}% - 54px)`;
+    return posY < 20 ? `calc(${posY}% + 52px)` : `calc(${posY}% - 68px)`;
   }
 
   getTransformPopup(idx: number): string {
