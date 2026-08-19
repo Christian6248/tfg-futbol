@@ -355,6 +355,284 @@
   font-size: 0.85rem;
 }
 
+/* --- SECCIÓN 11 IDEAL --- */
+.once-ideal-seccion {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.panel-filtros-once {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  background-color: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 10px 14px;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: 100%;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.04);
+}
+
+.panel-filtros-once label {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #475569;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.panel-filtros-once select {
+  flex: 1;
+  min-width: 0;
+  max-width: 100%;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid #cbd5e1;
+  background-color: #ffffff;
+  font-weight: 700;
+  color: #1e293b;
+  font-size: 0.9rem;
+  outline: none;
+  cursor: pointer;
+  box-sizing: border-box;
+}
+
+.panel-filtros-once select:focus {
+  border-color: #2563eb;
+  box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+}
+
+/* Banner MVP de la Jornada */
+.banner-mvp-jornada {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+  border: 1.5px solid #f59e0b;
+  border-radius: 14px;
+  padding: 10px 16px;
+  box-shadow: 0 4px 12px rgba(245, 158, 11, 0.18);
+  cursor: pointer;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+.banner-mvp-jornada:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 16px rgba(245, 158, 11, 0.28);
+}
+
+.corona-mvp-icon {
+  font-size: 1.5rem;
+  color: #d97706;
+  margin-right: 12px;
+  animation: floatCrown 2.2s ease-in-out infinite;
+}
+
+.info-mvp-jornada {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.sub-mvp-tag {
+  font-size: 0.68rem;
+  font-weight: 800;
+  color: #92400e;
+  letter-spacing: 0.5px;
+}
+
+.nombre-mvp-destacado {
+  font-size: 0.95rem;
+  font-weight: 800;
+  color: #78350f;
+}
+
+.nota-mvp-badge {
+  color: #ffffff;
+  font-weight: 800;
+  font-size: 0.9rem;
+  padding: 4px 10px;
+  border-radius: 8px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+}
+
+/* Campo de fútbol 11 Ideal */
+.campo-wrapper-once {
+  width: 100%;
+  border-radius: 16px;
+  overflow: hidden;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
+  border: 2px solid rgba(255, 255, 255, 0.8);
+}
+
+.campo-once {
+  position: relative;
+  width: 100%;
+  padding-top: 135%;
+  background: linear-gradient(180deg, #2d8a2d 0%, #3a9e3a 50%, #2d8a2d 100%);
+}
+
+.campo-once .linea {
+  position: absolute;
+  border: 1.5px solid rgba(255, 255, 255, 0.25);
+  pointer-events: none;
+}
+.campo-once .linea-medio      { top: 50%; left: 6%; right: 6%; height: 0; }
+.campo-once .circulo-centro   { top: 50%; left: 50%; width: 68px; height: 68px; border-radius: 50%; transform: translate(-50%, -50%); }
+.campo-once .area-grande-top  { top: 0; left: 18%; right: 18%; height: 16%; }
+.campo-once .area-chica-top   { top: 0; left: 32%; right: 32%; height: 7%; }
+.campo-once .area-grande-bot  { bottom: 0; left: 18%; right: 18%; height: 16%; }
+.campo-once .area-chica-bot   { bottom: 0; left: 32%; right: 32%; height: 7%; }
+
+/* Jugadores en el campo 11 Ideal */
+.jugador-wrap-once {
+  position: absolute;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  cursor: pointer;
+  transform: translate(-50%, -50%);
+  z-index: 5;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 0.15s ease;
+}
+
+.jugador-wrap-once:hover {
+  transform: translate(-50%, -50%) scale(1.1);
+  z-index: 10;
+}
+
+.mvp-corona-once {
+  position: absolute;
+  top: -18px;
+  left: 50%;
+  transform: translateX(-50%);
+  color: #fbbf24;
+  font-size: 14px;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.85));
+  z-index: 12;
+  pointer-events: none;
+  animation: floatCrown 2.2s ease-in-out infinite;
+}
+
+.jugador-ico-once {
+  position: relative;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2.5px solid #2563eb;
+  box-shadow: 0 3px 10px rgba(0, 0, 0, 0.3);
+}
+
+.escudo-mini-jugador {
+  width: 22px;
+  height: 22px;
+  object-fit: contain;
+}
+
+.icono-fallback {
+  color: #64748b;
+  font-size: 0.85rem;
+}
+
+.nota-badge-once {
+  position: absolute;
+  top: -7px;
+  right: -8px;
+  min-width: 18px;
+  height: 18px;
+  border-radius: 9px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 8.5px;
+  font-weight: 800;
+  color: #ffffff;
+  padding: 0 3px;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.35);
+  border: 1.5px solid #ffffff;
+}
+
+.jugador-nombre-once {
+  font-size: 9px;
+  color: #ffffff;
+  font-weight: 700;
+  white-space: nowrap;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
+  max-width: 65px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.jugador-pos-label {
+  font-size: 7.5px;
+  font-weight: 800;
+  color: #e2e8f0;
+  background: rgba(0, 0, 0, 0.45);
+  padding: 0 4px;
+  border-radius: 3px;
+  line-height: 1.2;
+}
+
+/* Detalle listado 11 */
+.once-detalle-lista {
+  margin-top: 4px;
+  padding: 12px;
+}
+
+.titulo-once-lista {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #1e293b;
+  margin: 0 0 10px 4px;
+}
+
+.pos-badge-linea {
+  font-size: 0.7rem;
+  font-weight: 800;
+  padding: 2px 6px;
+  border-radius: 4px;
+  color: #ffffff;
+  display: inline-block;
+  text-align: center;
+  min-width: 24px;
+}
+
+.pos-por { background-color: #eab308; color: #78350f; }
+.pos-def { background-color: #3b82f6; }
+.pos-med { background-color: #10b981; }
+.pos-del { background-color: #ef4444; }
+
+.nombre-con-mvp {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.icon-corona-mini {
+  color: #f59e0b;
+  font-size: 0.8rem;
+}
+
+@keyframes floatCrown {
+  0%, 100% {
+    transform: translateX(-50%) translateY(0);
+  }
+  50% {
+    transform: translateX(-50%) translateY(-3px);
+  }
+}
+
 /* --- ADAPTACIÓN RESPONSIVA (iPad / PC) --- */
 @media (min-width: 600px) {
   .ranking-container {

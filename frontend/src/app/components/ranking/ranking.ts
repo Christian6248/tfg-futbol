@@ -5,7 +5,7 @@ import { Router } from '@angular/router';
 import { Estadisticas } from '../../services/estadisticas';
 import { RankingsService } from '../../services/rankings';
 
-type PestanaRanking = 'goleadores' | 'asistencias' | 'tarjetas' | 'jugadores' | 'arbitros' | 'partidos' | 'equipos';
+type PestanaRanking = 'once-ideal' | 'goleadores' | 'asistencias' | 'tarjetas' | 'jugadores' | 'arbitros' | 'partidos' | 'equipos';
 
 @Component({
   selector: 'app-ranking',
@@ -15,6 +15,12 @@ type PestanaRanking = 'goleadores' | 'asistencias' | 'tarjetas' | 'jugadores' | 
   styleUrl: './ranking.css',
 })
 export class Ranking implements OnInit {
+  listadoOnceIdeal: any[] = [];
+  jornadaSeleccionadaOnce: number = 1;
+  jornadasDisponiblesOnce: number[] = [];
+  mvpOnceIdeal: any = null;
+  cargandoOnceIdeal: boolean = false;
+
   listadoGoleadores: any[] = [];
   listadoTarjetas: any[] = [];
   listadoAsistencias: any[] = [];
@@ -24,7 +30,7 @@ export class Ranking implements OnInit {
   listadoMejoresPartidos: any[] = [];
   listadoMejoresEquipos: any[] = [];
 
-  pestanaActiva: PestanaRanking = 'goleadores';
+  pestanaActiva: PestanaRanking = 'once-ideal';
   mensajeError: string = '';
   dropdownAbierto: boolean = false;
 
@@ -35,6 +41,7 @@ export class Ranking implements OnInit {
   opcionesEquipos: string[] = [];
 
   opcionesCategorias = [
+    { id: 'once-ideal', label: '11 Ideal', icon: 'fa-solid fa-shirt' },
     { id: 'goleadores', label: 'Goleadores', icon: 'fa-solid fa-futbol' },
     { id: 'asistencias', label: 'Asistentes', icon: 'fa-solid fa-shoe-prints' },
     { id: 'tarjetas', label: 'Tarjetas', icon: 'fa-solid fa-square' },
@@ -69,8 +76,32 @@ export class Ranking implements OnInit {
   }
 
   ngOnInit(): void {
+    this.cargarOnceIdeal();
     this.cargarEstadisticasTradicionales();
     this.cargarRankingsComunidad();
+  }
+
+  cargarOnceIdeal(jornada?: number): void {
+    this.cargandoOnceIdeal = true;
+    this.rankingsService.obtenerOnceIdeal(jornada).subscribe({
+      next: (res) => {
+        this.cargandoOnceIdeal = false;
+        if (res.exito) {
+          this.listadoOnceIdeal = res.onceIdeal || [];
+          this.jornadaSeleccionadaOnce = res.jornada || 1;
+          this.jornadasDisponiblesOnce = res.jornadasDisponibles || [1];
+          this.mvpOnceIdeal = res.mvp || null;
+        }
+      },
+      error: (err) => {
+        this.cargandoOnceIdeal = false;
+        this.manejarError(err);
+      }
+    });
+  }
+
+  cambiarJornadaOnce(): void {
+    this.cargarOnceIdeal(this.jornadaSeleccionadaOnce);
   }
 
   cargarEstadisticasTradicionales(): void {

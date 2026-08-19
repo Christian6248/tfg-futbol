@@ -28,6 +28,105 @@
     {{ mensajeError }}
   </div>
 
+  <!-- SECCIÓN 11 IDEAL DE LA JORNADA -->
+  <div class="once-ideal-seccion" *ngIf="pestanaActiva === 'once-ideal'">
+    
+    <!-- Filtro de jornada -->
+    <div class="panel-filtros-once">
+      <label for="select-jornada-once">Jornada:</label>
+      <select id="select-jornada-once" [(ngModel)]="jornadaSeleccionadaOnce" (change)="cambiarJornadaOnce()">
+        <option *ngFor="let jor of jornadasDisponiblesOnce" [value]="jor">
+          Jornada {{ jor }}
+        </option>
+      </select>
+    </div>
+
+    <!-- Indicador de carga -->
+    <div *ngIf="cargandoOnceIdeal" class="info-vacio">
+      <i class="fa-solid fa-spinner fa-spin"></i> Cargando el 11 Ideal de la Jornada {{ jornadaSeleccionadaOnce }}...
+    </div>
+
+    <!-- Banner MVP de la jornada -->
+    <div class="banner-mvp-jornada" *ngIf="!cargandoOnceIdeal && mvpOnceIdeal" (click)="irAJugador(mvpOnceIdeal.id_jugador)">
+      <div class="corona-mvp-icon"><i class="fa-solid fa-crown"></i></div>
+      <div class="info-mvp-jornada">
+        <span class="sub-mvp-tag">MVP DE LA JORNADA {{ jornadaSeleccionadaOnce }}</span>
+        <span class="nombre-mvp-destacado">{{ mvpOnceIdeal.nombre }} ({{ mvpOnceIdeal.equipo }})</span>
+      </div>
+      <div class="nota-mvp-badge" [style.background-color]="obtenerColorNota(mvpOnceIdeal.notaMedia)">
+        {{ mvpOnceIdeal.notaMedia }}
+      </div>
+    </div>
+
+    <!-- Terreno de juego con los 11 jugadores -->
+    <div class="campo-wrapper-once" *ngIf="!cargandoOnceIdeal && listadoOnceIdeal.length > 0">
+      <div class="campo-once">
+        <div class="linea linea-medio"></div>
+        <div class="linea circulo-centro"></div>
+        <div class="linea area-grande-top"></div>
+        <div class="linea area-chica-top"></div>
+        <div class="linea area-grande-bot"></div>
+        <div class="linea area-chica-bot"></div>
+
+        <div *ngFor="let j of listadoOnceIdeal"
+             class="jugador-wrap-once"
+             [style.left.%]="j.posX"
+             [style.top.%]="j.posY"
+             (click)="irAJugador(j.id_jugador)"
+             [title]="j.nombre + ' (' + j.equipo + ') - Nota: ' + j.notaMedia">
+          
+          <!-- Corona de MVP flotante -->
+          <div class="mvp-corona-once" *ngIf="j.esMvp">
+            <i class="fa-solid fa-crown"></i>
+          </div>
+
+          <div class="jugador-ico-once" [style.border-color]="obtenerColorNota(j.notaMedia)">
+            <img *ngIf="j.equipo_logo" [src]="j.equipo_logo" class="escudo-mini-jugador" alt="Club">
+            <span *ngIf="!j.equipo_logo" class="icono-fallback"><i class="fa-solid fa-user"></i></span>
+
+            <!-- Badge de nota media -->
+            <span class="nota-badge-once" [style.background-color]="obtenerColorNota(j.notaMedia)">
+              {{ j.notaMedia }}
+            </span>
+          </div>
+
+          <span class="jugador-nombre-once">{{ j.nombre }}</span>
+          <span class="jugador-pos-label">{{ j.posLabel }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Si no hay jugadores votados aún para esta jornada -->
+    <div *ngIf="!cargandoOnceIdeal && listadoOnceIdeal.length === 0" class="info-vacio">
+      <i class="fa-solid fa-circle-info"></i> Aún no hay suficientes valoraciones de la comunidad para formar el 11 Ideal de la Jornada {{ jornadaSeleccionadaOnce }}.
+    </div>
+
+    <!-- Listado detallado de los 11 jugadores -->
+    <div class="ranking-lista-bloque once-detalle-lista" *ngIf="!cargandoOnceIdeal && listadoOnceIdeal.length > 0">
+      <h3 class="titulo-once-lista">Los 11 Protagonistas de la Jornada</h3>
+      <div class="ranking-item-fila clickable-fila" *ngFor="let j of listadoOnceIdeal" (click)="irAJugador(j.id_jugador)">
+        <div class="col-pos posicion-destacada">
+          <span class="pos-badge-linea" [class.pos-por]="j.linea === 'POR'" [class.pos-def]="j.linea === 'DEF'" [class.pos-med]="j.linea === 'MED'" [class.pos-del]="j.linea === 'DEL'">{{ j.posLabel }}</span>
+        </div>
+        <div class="col-info-meta club-layout-col">
+          <img *ngIf="j.equipo_logo" [src]="j.equipo_logo" class="escudo-ranking-min" alt="">
+          <div class="flex-column-left">
+            <div class="nombre-con-mvp">
+              <span class="nombre-entidad">{{ j.nombre }}</span>
+              <i *ngIf="j.esMvp" class="fa-solid fa-crown icon-corona-mini" title="MVP de la jornada"></i>
+            </div>
+            <span class="subtexto-demarcacion">{{ j.equipo }}</span>
+          </div>
+        </div>
+        <div class="col-valor flex-end-row">
+          <span class="texto-votos-badge" *ngIf="j.votos > 0">{{ j.votos }} v</span>
+          <span class="ranking-nota-oval" [style.background-color]="obtenerColorNota(j.notaMedia)">{{ j.notaMedia }}</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
   <div class="ranking-lista-bloque" *ngIf="pestanaActiva === 'goleadores'">
     <div *ngIf="listadoGoleadores.length > 0; else sinDatosGoles">
       <div class="ranking-cabecera-fila">

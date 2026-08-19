@@ -7,5 +7,6 @@ router.get('/jugadores', estadisticasComunidadController.getMejoresJugadoresComu
 router.get('/arbitros', estadisticasComunidadController.getMejoresArbitrosComunidad);
 router.get('/partidos', estadisticasComunidadController.getMejoresPartidosComunidad);
 router.get('/equipos', estadisticasComunidadController.getMejoresEquiposComunidad);
+router.get('/once-ideal', estadisticasComunidadController.getOnceIdealJornada);
 
 module.exports = router;
