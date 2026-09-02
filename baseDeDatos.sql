@@ -1,4 +1,4 @@
--- Esquema de producción de FutVote (10 tablas) ordenado para su ejecución directa
+-- Esquema de producción de FutVote (9 tablas relacionales normalizadas) ordenado para su ejecución directa
 
 CREATE TABLE public.equipo (
   id_equipo integer NOT NULL,
@@ -80,17 +80,7 @@ CREATE TABLE public.votacion_jugador (
   CONSTRAINT votacion_jugador_id_usuario_fkey FOREIGN KEY (id_usuario) REFERENCES public.usuario(id_usuario)
 );
 
-CREATE TABLE public.evento (
-  id_evento bigint GENERATED ALWAYS AS IDENTITY NOT NULL,
-  id_partido integer,
-  id_jugador integer,
-  tipo character varying,
-  detalle character varying,
-  minuto smallint,
-  CONSTRAINT evento_pkey PRIMARY KEY (id_evento),
-  CONSTRAINT evento_id_partido_fkey FOREIGN KEY (id_partido) REFERENCES public.partido(id_partido),
-  CONSTRAINT evento_id_jugador_fkey FOREIGN KEY (id_jugador) REFERENCES public.jugador(id_jugador)
-);
+
 
 CREATE TABLE public.evento_partido (
   id_evento uuid NOT NULL DEFAULT gen_random_uuid(),

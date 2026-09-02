@@ -8,8 +8,77 @@
         
         <div class="user-info-block">
             <h3>¡Hola, {{ nombreUsuario }}!</h3>
-            <p class="user-badge-rol">{{ rangoUsuario }}</p>
             <p class="user-subtext" *ngIf="emailUsuario">{{ emailUsuario }}</p>
+        </div>
+
+        <!-- TARJETA DE RANGO Y PROGRESIÓN -->
+        <div class="seccion-rango-gamificacion">
+            <div class="rango-cabecera">
+                <div class="rango-icono-grande">{{ rangoActual.icono }}</div>
+                <div class="rango-meta">
+                    <span class="rango-nivel-tag">NIVEL {{ rangoActual.nivel }}</span>
+                    <h3 class="rango-nombre-titulo">{{ rangoActual.nombre }}</h3>
+                    <p class="rango-desc">{{ rangoActual.descripcion }}</p>
+                </div>
+            </div>
+
+            <!-- Progreso hacia el siguiente nivel -->
+            <div class="progreso-siguiente-nivel" *ngIf="siguienteRango">
+                <div class="progreso-header-fila">
+                    <span class="siguiente-rango-txt">
+                        Objetivo: <strong>{{ siguienteRango.icono }} {{ siguienteRango.nombre }} (Nivel {{ siguienteRango.nivel }})</strong>
+                    </span>
+                    <span class="porcentaje-total-txt">{{ porcentajeProgresoTotal }}%</span>
+                </div>
+
+                <div class="barra-progreso-track">
+                    <div class="barra-progreso-fill" [style.width.%]="porcentajeProgresoTotal"></div>
+                </div>
+
+                <!-- Los 3 Requisitos Desglosados -->
+                <div class="requisitos-rango-grid">
+                    <!-- 1. Partidos -->
+                    <div class="req-item" [class.req-completado]="cumplePartidos">
+                        <div class="req-icon-wrap">
+                            <i *ngIf="cumplePartidos" class="fa-solid fa-circle-check icon-check"></i>
+                            <i *ngIf="!cumplePartidos" class="fa-solid fa-futbol"></i>
+                        </div>
+                        <div class="req-info">
+                            <span class="req-label">Partidos</span>
+                            <span class="req-contador">{{ partidosVotados }} / {{ siguienteRango.minPartidos }}</span>
+                        </div>
+                    </div>
+
+                    <!-- 2. Jugadores -->
+                    <div class="req-item" [class.req-completado]="cumpleJugadores">
+                        <div class="req-icon-wrap">
+                            <i *ngIf="cumpleJugadores" class="fa-solid fa-circle-check icon-check"></i>
+                            <i *ngIf="!cumpleJugadores" class="fa-solid fa-users"></i>
+                        </div>
+                        <div class="req-info">
+                            <span class="req-label">Jugadores</span>
+                            <span class="req-contador">{{ jugadoresVotados }} / {{ siguienteRango.minJugadores }}</span>
+                        </div>
+                    </div>
+
+                    <!-- 3. Árbitros -->
+                    <div class="req-item" [class.req-completado]="cumpleArbitros">
+                        <div class="req-icon-wrap">
+                            <i *ngIf="cumpleArbitros" class="fa-solid fa-circle-check icon-check"></i>
+                            <i *ngIf="!cumpleArbitros" class="fa-solid fa-scale-balanced"></i>
+                        </div>
+                        <div class="req-info">
+                            <span class="req-label">Árbitros</span>
+                            <span class="req-contador">{{ arbitrosVotados }} / {{ siguienteRango.minArbitros }}</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="nivel-maximo-banner" *ngIf="!siguienteRango">
+                <i class="fa-solid fa-crown" style="color: #f59e0b; margin-right: 6px;"></i>
+                ¡Has alcanzado el rango máximo de la comunidad! Eres una auténtica Leyenda.
+            </div>
         </div>
 
         <hr class="divisor-perfil">
@@ -43,6 +112,10 @@
             <div class="stat-box">
                 <span class="stat-num">{{ jugadoresVotados }}</span>
                 <span class="stat-label">Notas a Jugadores</span>
+            </div>
+            <div class="stat-box">
+                <span class="stat-num">{{ arbitrosVotados }}</span>
+                <span class="stat-label">Notas a Árbitros</span>
             </div>
         </div>
 

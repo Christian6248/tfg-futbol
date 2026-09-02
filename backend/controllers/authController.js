@@ -135,7 +135,14 @@ const obtenerEstadisticasUsuario = async (req, res) => {
     const { count: totalPartidos } = await client
       .from('votacion_partido')
       .select('*', { count: 'exact', head: true })
-      .eq('id_usuario', id_usuario);
+      .eq('id_usuario', id_usuario)
+      .not('nota_partido', 'is', null);
+
+    const { count: totalArbitros } = await client
+      .from('votacion_partido')
+      .select('*', { count: 'exact', head: true })
+      .eq('id_usuario', id_usuario)
+      .not('nota_arbitro', 'is', null);
 
     const { count: totalJugadores } = await client
       .from('votacion_jugador')
@@ -224,7 +231,8 @@ const obtenerEstadisticasUsuario = async (req, res) => {
       usuario: usuarioDb,
       estadisticas: {
         partidosVotados: totalPartidos || 0,
-        jugadoresVotados: totalJugadores || 0
+        jugadoresVotados: totalJugadores || 0,
+        arbitrosVotados: totalArbitros || 0
       },
       rankings: {
         partidos: partidosVotados || [],

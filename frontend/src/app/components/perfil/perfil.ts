@@ -5,6 +5,24 @@ import { HttpClient } from '@angular/common/http';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../services/auth';
 
+export interface RangoDef {
+  nivel: number;
+  nombre: string;
+  icono: string;
+  descripcion: string;
+  minPartidos: number;
+  minJugadores: number;
+  minArbitros: number;
+}
+
+export const ESCALERA_RANGOS: RangoDef[] = [
+  { nivel: 1, nombre: 'Banquillo', icono: '🪑', descripcion: 'Recién llegado a la grada', minPartidos: 0, minJugadores: 0, minArbitros: 0 },
+  { nivel: 2, nombre: 'Suplente de Lujo', icono: '🏃‍♂️', descripcion: 'Sumando minutos de análisis', minPartidos: 3, minJugadores: 35, minArbitros: 3 },
+  { nivel: 3, nombre: 'Titular Indiscutible', icono: '⚽', descripcion: 'Voz respetada en la afición', minPartidos: 8, minJugadores: 100, minArbitros: 8 },
+  { nivel: 4, nombre: 'Capitán de Grada', icono: '🪙', descripcion: 'Experto táctico de la comunidad', minPartidos: 18, minJugadores: 250, minArbitros: 18 },
+  { nivel: 5, nombre: 'Míster de Oro', icono: '👑', descripcion: 'Máxima distinción comunitaria', minPartidos: 30, minJugadores: 450, minArbitros: 30 }
+];
+
 @Component({
   selector: 'app-perfil',
   standalone: true,
@@ -20,7 +38,19 @@ export class Perfil implements OnInit {
 
   partidosVotados: number = 0;
   jugadoresVotados: number = 0;
-  rangoUsuario: string = 'Banquillo';
+  arbitrosVotados: number = 0;
+
+  rangoActual: RangoDef = ESCALERA_RANGOS[0];
+  siguienteRango: RangoDef | null = ESCALERA_RANGOS[1];
+
+  progresoPartidos: number = 0;
+  progresoJugadores: number = 0;
+  progresoArbitros: number = 0;
+  porcentajeProgresoTotal: number = 0;
+
+  cumplePartidos: boolean = false;
+  cumpleJugadores: boolean = false;
+  cumpleArbitros: boolean = false;
 
   listaEquipos: any[] = []; 
   topPartidos: any[] = [];
@@ -72,8 +102,9 @@ export class Perfil implements OnInit {
     this.http.get(`${this.apiURL}/auth/stats/${this.idUsuario}`).subscribe({
       next: (res: any) => {
         if (res && res.exito) {
-          this.partidosVotados = res.estadisticas.partidosVotados;
-          this.jugadoresVotados = res.estadisticas.jugadoresVotados;
+          this.partidosVotados = res.estadisticas.partidosVotados || 0;
+          this.jugadoresVotados = res.estadisticas.jugadoresVotados || 0;
+          this.arbitrosVotados = res.estadisticas.arbitrosVotados || 0;
           
           if (res.usuario) {
             this.nombreUsuario = res.usuario.nickname || this.nombreUsuario;
@@ -101,12 +132,44 @@ export class Perfil implements OnInit {
   }
 
   calcularRango(): void {
-    if (this.partidosVotados > 15) {
-      this.rangoUsuario = 'Capitán 🪙';
-    } else if (this.partidosVotados > 5) {
-      this.rangoUsuario = 'Titular 🏃‍♂️';
+    // Buscamos el rango más alto que cumpla los 3 requisitos simultáneamente
+    let nivelAlcanzado = ESCALERA_RANGOS[0];
+    for (let i = ESCALERA_RANGOS.length - 1; i >= 0; i--) {
+      const r = ESCALERA_RANGOS[i];
+      if (
+        this.partidosVotados >= r.minPartidos &&
+        this.jugadoresVotados >= r.minJugadores &&
+        this.arbitrosVotados >= r.minArbitros
+      ) {
+        nivelAlcanzado = r;
+        break;
+      }
+    }
+
+    this.rangoActual = nivelAlcanzado;
+
+    const idxActual = ESCALERA_RANGOS.findIndex(r => r.nivel === this.rangoActual.nivel);
+    if (idxActual < ESCALERA_RANGOS.length - 1) {
+      this.siguienteRango = ESCALERA_RANGOS[idxActual + 1];
+
+      this.cumplePartidos = this.partidosVotados >= this.siguienteRango.minPartidos;
+      this.cumpleJugadores = this.jugadoresVotados >= this.siguienteRango.minJugadores;
+      this.cumpleArbitros = this.arbitrosVotados >= this.siguienteRango.minArbitros;
+
+      this.progresoPartidos = Math.min(100, Math.round((this.partidosVotados / this.siguienteRango.minPartidos) * 100));
+      this.progresoJugadores = Math.min(100, Math.round((this.jugadoresVotados / this.siguienteRango.minJugadores) * 100));
+      this.progresoArbitros = Math.min(100, Math.round((this.arbitrosVotados / this.siguienteRango.minArbitros) * 100));
+
+      this.porcentajeProgresoTotal = Math.round((this.progresoPartidos + this.progresoJugadores + this.progresoArbitros) / 3);
     } else {
-      this.rangoUsuario = 'Banquillo 🪑';
+      this.siguienteRango = null;
+      this.cumplePartidos = true;
+      this.cumpleJugadores = true;
+      this.cumpleArbitros = true;
+      this.progresoPartidos = 100;
+      this.progresoJugadores = 100;
+      this.progresoArbitros = 100;
+      this.porcentajeProgresoTotal = 100;
     }
   }
 
