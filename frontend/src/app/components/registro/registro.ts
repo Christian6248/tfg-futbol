@@ -65,8 +65,19 @@ export class Registro implements OnInit {
           this.errorServidor = false;
           this.mensajeServidor = res.mensaje || 'Registro completado con éxito';
           
+          // Limpiar por completo cualquier sesión previa
+          this.authService.logout();
+
           if (res && res.datos && res.datos.id) {
             localStorage.setItem('id_usuario', res.datos.id);
+            localStorage.setItem('nickname_usuario', res.datos.nickname || 'Aficionado');
+            localStorage.setItem('email_usuario', res.datos.email || '');
+            if (res.datos.id_equipo_favorito) {
+              localStorage.setItem('id_equipo_favorito', String(res.datos.id_equipo_favorito));
+            }
+            if (res.token) {
+              localStorage.setItem('token', res.token);
+            }
             localStorage.removeItem('invitado');
           }
 

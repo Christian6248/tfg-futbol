@@ -89,6 +89,7 @@
   min-height: 300px;
   box-shadow: 0 4px 12px rgba(0, 0, 0, 0.02);
   box-sizing: border-box;
+  overflow-x: hidden;
 }
 
 .titulo-seccion {
@@ -106,8 +107,14 @@
 
 .grid-jugadores-equipo {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
+  grid-template-columns: 1fr;
   gap: 12px;
+}
+
+@media (min-width: 440px) {
+  .grid-jugadores-equipo {
+    grid-template-columns: repeat(2, 1fr);
+  }
 }
 
 .tarjeta-jugador-mini {
@@ -121,6 +128,8 @@
   border: 1px solid #e2e8f0;
   cursor: pointer;
   transition: transform 0.2s ease, box-shadow 0.2s ease;
+  min-width: 0;
+  box-sizing: border-box;
 }
 
 .tarjeta-jugador-mini:hover {
@@ -148,6 +157,11 @@
   flex-shrink: 0;
 }
 
+.jugador-info {
+  min-width: 0;
+  overflow: hidden;
+}
+
 .jugador-nombre {
   font-weight: 600;
   font-size: 0.9rem;
@@ -162,6 +176,9 @@
   color: #64748b;
   text-transform: uppercase;
   font-weight: 700;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .badge-nota-plantilla {

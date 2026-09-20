@@ -68,6 +68,52 @@ const getMejoresJugadoresComunidad = async (req, res) => {
     const filtrarEquipo = equipo && equipo !== 'undefined' && equipo !== '' && equipo !== 'Todos';
     const filtrarPosicion = posicion && posicion !== 'undefined' && posicion !== '' && posicion !== 'Todas';
 
+    const coincidePosicion = (filtro, posReal) => {
+      if (!filtro || filtro === 'Todas' || filtro === 'undefined' || filtro === '') return true;
+      if (!posReal || posReal === 'Unknown') return false;
+
+      const f = filtro.toLowerCase().trim();
+      const r = posReal.toLowerCase().trim();
+
+      if (f === r) return true;
+
+      // Porteros
+      if ((f.includes('goal') || f === 'g' || f === 'gk' || f.includes('porter')) &&
+          (r.includes('goal') || r === 'g' || r === 'gk' || r.includes('porter'))) {
+        return true;
+      }
+
+      // Defensas
+      if ((f.includes('def') || f === 'd') &&
+          (r.includes('def') || r === 'd')) {
+        return true;
+      }
+
+      // Centrocampistas
+      if ((f.includes('mid') || f === 'm' || f.includes('medio') || f.includes('centro')) &&
+          (r.includes('mid') || r === 'm' || r.includes('medio') || r.includes('centro'))) {
+        return true;
+      }
+
+      // Delanteros
+      if ((f.includes('att') || f.includes('for') || f === 'f' || f === 'a' || f.includes('delant')) &&
+          (r.includes('att') || r.includes('for') || r === 'f' || r === 'a' || r.includes('delant'))) {
+        return true;
+      }
+
+      return false;
+    };
+
+    const formatearPosicionVisual = (pos) => {
+      if (!pos || pos === 'Unknown') return 'Futbolista';
+      const p = pos.toUpperCase();
+      if (p.includes('GOAL') || p === 'G' || p === 'GK') return 'Portero';
+      if (p.includes('DEF') || p === 'D') return 'Defensa';
+      if (p.includes('MID') || p === 'M') return 'Centrocampista';
+      if (p.includes('ATT') || p.includes('FOR') || p === 'F' || p === 'A') return 'Delantero';
+      return pos;
+    };
+
     // 5. Cruce manual basado en el id_equipo real de la participacion
     votos.forEach(v => {
       if (!v.nota || !v.id_participacion) return;
@@ -89,14 +135,14 @@ const getMejoresJugadoresComunidad = async (req, res) => {
       }
 
       if (filtrarPosicion) {
-        if (posicion.toLowerCase().trim() !== posJugador.toLowerCase().trim()) return;
+        if (!coincidePosicion(posicion, posJugador)) return;
       }
 
       if (!mapeoRanking[idJugador]) {
         mapeoRanking[idJugador] = {
           id_jugador: idJugador,
           nombre: jug.nombre,
-          posicion: posJugador,
+          posicion: formatearPosicionVisual(posJugador),
           equipo: nombreEquipoReal,
           sumaNotas: 0,
           totalVotos: 0

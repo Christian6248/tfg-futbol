@@ -36,6 +36,16 @@ const registrarUsuario = async (req, res) => {
 
     if (dbError) throw dbError;
 
+    // Obtener sesión con token JWT para el nuevo usuario
+    let token = authData.session?.access_token || null;
+    if (!token) {
+      const { data: loginData } = await supabase.auth.signInWithPassword({
+        email,
+        password
+      });
+      token = loginData?.session?.access_token || null;
+    }
+
     res.status(201).json({
       exito: true,
       mensaje: "Usuario registrado correctamente",
@@ -43,8 +53,9 @@ const registrarUsuario = async (req, res) => {
         id: uuidUsuario,
         email,
         nickname,
-        id_equipo_favorito
-      }
+        id_equipo_favorito: id_equipo_favorito ? Number(id_equipo_favorito) : null
+      },
+      token: token
     });
 
   } catch (error) {

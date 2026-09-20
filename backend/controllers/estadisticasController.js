@@ -4,7 +4,8 @@ const { sincronizarEventosPartido } = require('../services/eventoService');
 //Obtener el ranking de maximos goleadores
 const getRankingGoleadores = async (req, res) => {
     try {
-        console.log("-> Peticion recibida: GET /api/estadisticas/goleadores");
+        const limite = req.query.limite ? parseInt(req.query.limite) : 20;
+        console.log(`-> Peticion recibida: GET /api/estadisticas/goleadores | Limite: ${limite}`);
 
         //Hacemos la consulta a la tBL evento_partido filtrando por goles
         const { data, error } = await supabase
@@ -39,7 +40,8 @@ const getRankingGoleadores = async (req, res) => {
             });
 
             const rankingOrdenado = Object.values(conteoGoleadores)
-                .sort((a, b) => b.goles - a.goles);
+                .sort((a, b) => b.goles - a.goles)
+                .slice(0, limite);
 
             res.status(200).json({
                 exito: true,
@@ -58,7 +60,8 @@ const getRankingGoleadores = async (req, res) => {
 // Obtener el ranking de jugadores con más tarjetas
 const getRankingTarjetas = async (req, res) => {
     try {
-        console.log("-> Petición recibida: GET /api/estadisticas/tarjetas");
+        const limite = req.query.limite ? parseInt(req.query.limite) : 20;
+        console.log(`-> Petición recibida: GET /api/estadisticas/tarjetas | Limite: ${limite}`);
 
         // Traemos todos los eventos que sean de tipo TARJETA_AMARILLA o TARJETA_ROJA
         const { data, error } = await supabase
@@ -108,7 +111,8 @@ const getRankingTarjetas = async (req, res) => {
 
         // Convertimos a array y ordenamos de MÁS puntos de penalización a MENOS
         const rankingTarjetas = Object.values(conteoTarjetas)
-            .sort((a, b) => b.puntos_penalizacion - a.puntos_penalizacion);
+            .sort((a, b) => b.puntos_penalizacion - a.puntos_penalizacion)
+            .slice(0, limite);
 
         res.status(200).json({
             exito: true,
@@ -148,7 +152,8 @@ const sincronizarGolesYTarjetasExt = async (req, res) => {
 
 const getRankingAsistencias = async (req, res) => {
     try {
-        console.log("-> Peticion recibida: GET /api/estadisticas/asistencias");
+        const limite = req.query.limite ? parseInt(req.query.limite) : 20;
+        console.log(`-> Peticion recibida: GET /api/estadisticas/asistencias | Limite: ${limite}`);
 
         //Hacemos la consulta a la tabla filtrando por asistencias
         const { data, error } = await supabase
@@ -184,11 +189,12 @@ const getRankingAsistencias = async (req, res) => {
 
         //ordenamos de mayor a menor por asistencias
         const rankingOrdenado = Object.values(conteoAsistentes)
-            .sort((a, b) => b.asistencias -a.asistencias);
+            .sort((a, b) => b.asistencias - a.asistencias)
+            .slice(0, limite);
 
         res.status(200).json({
             exito: true,
-            datos:rankingOrdenado
+            datos: rankingOrdenado
         });
     } catch (error) {
         console.error("Error al obtener el ranking de asistencias:", error.message);

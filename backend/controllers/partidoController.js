@@ -305,8 +305,8 @@ const obtenerEstadisticasMediasPartido = async (req, res) => {
 const buscarPartidosFiltrados = async (req, res) => {
   try {
     // Capturamos los parámetros del cursor desde la query del cliente
-    const { jornada, equipo, tipo = 'todos', posicion, estadoPartido, ultimoId, limite = 15 } = req.query;
-    console.log(`-> GET /api/partidos/buscar | Filtros: tipo=${tipo} | Cursor: ultimoId=${ultimoId}, limite=${limite}`);
+    const { jornada, equipo, tipo = 'todos', posicion, estadoPartido, equipoId, ultimoId, limite = 15 } = req.query;
+    console.log(`-> GET /api/partidos/buscar | Filtros: tipo=${tipo}, equipoId=${equipoId || ''} | Cursor: ultimoId=${ultimoId}, limite=${limite}`);
 
     const sizeLimite = Number(limite);
     let resultado = {
@@ -342,8 +342,23 @@ const buscarPartidosFiltrados = async (req, res) => {
       if (estadoPartido && estadoPartido !== '') {
         consultaPartidos = consultaPartidos.eq('estado', Number(estadoPartido));
       }
+
+      // Filtrar directamente en la base de datos por equipo coincidente si se busca por texto
+      if (terminoBusqueda !== '') {
+        const idsEquiposCoincidentes = listaEquipos
+          .filter(eq => eq.nombre.toLowerCase().includes(terminoBusqueda))
+          .map(eq => eq.id_equipo);
+
+        if (idsEquiposCoincidentes.length > 0) {
+          consultaPartidos = consultaPartidos.or(
+            `id_equipo_local.in.(${idsEquiposCoincidentes.join(',')}),id_equipo_visitante.in.(${idsEquiposCoincidentes.join(',')})`
+          );
+        } else {
+          return res.status(200).json({ exito: true, datos: resultado });
+        }
+      }
       
-      // cursor para Partidos
+      // Cursor para Partidos
       if (ultimoId && ultimoId !== '') {
         consultaPartidos = consultaPartidos.gt('id_partido', Number(ultimoId));
       }
@@ -354,7 +369,7 @@ const buscarPartidosFiltrados = async (req, res) => {
         
       if (errP) throw errP;
       
-      let partidosEnriquecidos = partidos.map(p => {
+      let partidosEnriquecidos = (partidos || []).map(p => {
         const eqLocal = mapaEquipos[p.id_equipo_local] || { nombre: 'Local', logo: '' };
         const eqVisitante = mapaEquipos[p.id_equipo_visitante] || { nombre: 'Rival', logo: '' };
         return {
@@ -364,17 +379,12 @@ const buscarPartidosFiltrados = async (req, res) => {
           estado: p.estado,
           goles_local: p.goles_local,
           goles_visitante: p.goles_visitante,
+          id_equipo_local: p.id_equipo_local,
+          id_equipo_visitante: p.id_equipo_visitante,
           local: { nombre: eqLocal.nombre, logo: eqLocal.logo, logo_url: eqLocal.logo },
           visitante: { nombre: eqVisitante.nombre, logo: eqVisitante.logo, logo_url: eqVisitante.logo }
         };
       });
-
-      if (terminoBusqueda !== '') {
-        partidosEnriquecidos = partidosEnriquecidos.filter(p => 
-          p.local.nombre.toLowerCase().includes(terminoBusqueda) || 
-          p.visitante.nombre.toLowerCase().includes(terminoBusqueda)
-        );
-      }
 
       // Evaluamos si hay más registros
       if (partidosEnriquecidos.length > sizeLimite) {
@@ -403,7 +413,7 @@ const buscarPartidosFiltrados = async (req, res) => {
 
       if (errE) throw errE;
 
-      let equiposMapeados = equipos.map(e => ({
+      let equiposMapeados = (equipos || []).map(e => ({
         id_equipo: e.id_equipo,
         nombre: e.nombre,
         logo_url: `https://media.api-sports.io/football/teams/${e.id_equipo}.png`
@@ -424,7 +434,29 @@ const buscarPartidosFiltrados = async (req, res) => {
         consultaJugadores = consultaJugadores.ilike('nombre', `%${terminoBusqueda}%`);
       }
       if (posicion && posicion !== '') {
-        consultaJugadores = consultaJugadores.eq('posicion', posicion);
+        const mapaVariantes = {
+          'Goalkeeper': ['G', 'Goalkeeper', 'GK', 'goalkeeper', 'Portero'],
+          'Defender': ['D', 'Defender', 'defender', 'Defensa'],
+          'Midfielder': ['M', 'Midfielder', 'midfielder', 'Centrocampista'],
+          'Attacker': ['F', 'Attacker', 'Forward', 'attacker', 'forward', 'Delantero']
+        };
+        const variantes = mapaVariantes[posicion] || [posicion];
+        consultaJugadores = consultaJugadores.in('posicion', variantes);
+      }
+
+      // Si se filtra por Club específico
+      if (equipoId && equipoId !== '') {
+        const { data: participacionesClub } = await supabase
+          .from('participacion')
+          .select('id_jugador')
+          .eq('id_equipo', Number(equipoId));
+
+        if (participacionesClub && participacionesClub.length > 0) {
+          const idsUnicosClub = [...new Set(participacionesClub.map(p => p.id_jugador))];
+          consultaJugadores = consultaJugadores.in('id_jugador', idsUnicosClub);
+        } else {
+          return res.status(200).json({ exito: true, datos: resultado });
+        }
       }
       
       // Aplicar cursor para Jugadores
@@ -439,39 +471,54 @@ const buscarPartidosFiltrados = async (req, res) => {
       if (errJ) throw errJ;
 
       if (jugadores && jugadores.length > 0) {
-        const idsJugadoresFinales = jugadores.map(j => j.id_jugador);
+        let jugadoresMapeados = jugadores;
+        if (jugadoresMapeados.length > sizeLimite) {
+          resultado.hayMas = true;
+          jugadoresMapeados.pop();
+        }
+
+        const idsJugadoresFinales = jugadoresMapeados.map(j => j.id_jugador);
         let mapaJugadorEquipo = {};
+        let mapaJugadorPosicion = {};
 
         const { data: actas } = await supabase
           .from('participacion')
-          .select('id_jugador, id_equipo')
+          .select('id_jugador, id_equipo, posicion_campo')
           .in('id_jugador', idsJugadoresFinales);
         
         if (actas) {
           actas.forEach(a => {
             mapaJugadorEquipo[a.id_jugador] = a.id_equipo;
+            if (a.posicion_campo && a.posicion_campo !== 'Unknown') {
+              mapaJugadorPosicion[a.id_jugador] = a.posicion_campo;
+            }
           });
         }
 
-        let jugadoresMapeados = jugadores.map(j => {
-          const idClubAsociado = mapaJugadorEquipo[j.id_jugador];
+        const formatearPosicionVisual = (pos) => {
+          if (!pos || pos === 'Unknown') return 'Futbolista';
+          const p = pos.toUpperCase();
+          if (p.includes('GOAL') || p === 'G' || p === 'GK') return 'Portero';
+          if (p.includes('DEF') || p === 'D') return 'Defensa';
+          if (p.includes('MID') || p === 'M') return 'Centrocampista';
+          if (p.includes('ATT') || p.includes('FOR') || p === 'F' || p === 'A') return 'Delantero';
+          return pos;
+        };
+
+        resultado.jugadores = jugadoresMapeados.map(j => {
+          const idClubAsociado = equipoId ? Number(equipoId) : (mapaJugadorEquipo[j.id_jugador] || null);
           const datosClub = mapaEquipos[idClubAsociado] || null;
+          const posCruda = (j.posicion && j.posicion !== 'Unknown') ? j.posicion : (mapaJugadorPosicion[j.id_jugador] || 'Futbolista');
 
           return {
             id_jugador: j.id_jugador,
             nombre: j.nombre,
-            posicion: j.posicion,
+            posicion: formatearPosicionVisual(posCruda),
             id_equipo: idClubAsociado || null, 
             equipo: datosClub ? datosClub.nombre : 'Sin Club',
             equipo_logo: datosClub ? datosClub.logo : ''
           };
         });
-
-        if (jugadoresMapeados.length > sizeLimite) {
-          resultado.hayMas = true;
-          jugadoresMapeados.pop();
-        }
-        resultado.jugadores = jugadoresMapeados;
       }
     }
 

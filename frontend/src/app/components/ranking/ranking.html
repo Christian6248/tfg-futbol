@@ -194,7 +194,10 @@
         <label>Demarcación:</label>
         <select [(ngModel)]="posicionSeleccionada" (change)="filtrarJugadoresComunidad()">
           <option value="">Todas las posiciones</option>
-          <option *ngFor="let pos of opcionesPosiciones" [value]="pos">{{ pos }}</option>
+          <option value="Goalkeeper">Portero</option>
+          <option value="Defender">Defensa</option>
+          <option value="Midfielder">Centrocampista</option>
+          <option value="Attacker">Delantero</option>
         </select>
       </div>
 

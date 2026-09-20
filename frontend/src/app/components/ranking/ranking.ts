@@ -76,9 +76,7 @@ export class Ranking implements OnInit {
   }
 
   ngOnInit(): void {
-    this.cargarOnceIdeal();
-    this.cargarEstadisticasTradicionales();
-    this.cargarRankingsComunidad();
+    this.cargarDatosPestana(this.pestanaActiva);
   }
 
   cargarOnceIdeal(jornada?: number): void {
@@ -104,38 +102,44 @@ export class Ranking implements OnInit {
     this.cargarOnceIdeal(this.jornadaSeleccionadaOnce);
   }
 
-  cargarEstadisticasTradicionales(): void {
+  cargarGoleadores(): void {
     this.estadisticasService.obtenerRankingGoleadores().subscribe({
-      next: (res) => { if (res.exito) this.listadoGoleadores = res.datos; },
-      error: (err) => this.manejarError(err)
-    });
-
-    this.estadisticasService.obtenerRankingTarjetas().subscribe({
-      next: (res) => { if (res.exito) this.listadoTarjetas = res.datos; },
-      error: (err) => this.manejarError(err)
-    });
-
-    this.estadisticasService.obtenerRankingAsistencias().subscribe({
-      next: (res) => { if (res.exito) this.listadoAsistencias = res.datos; },
+      next: (res) => { if (res.exito) this.listadoGoleadores = res.datos || []; },
       error: (err) => this.manejarError(err)
     });
   }
 
-  cargarRankingsComunidad(): void {
-    this.filtrarJugadoresComunidad(); 
+  cargarTarjetas(): void {
+    this.estadisticasService.obtenerRankingTarjetas().subscribe({
+      next: (res) => { if (res.exito) this.listadoTarjetas = res.datos || []; },
+      error: (err) => this.manejarError(err)
+    });
+  }
 
+  cargarAsistencias(): void {
+    this.estadisticasService.obtenerRankingAsistencias().subscribe({
+      next: (res) => { if (res.exito) this.listadoAsistencias = res.datos || []; },
+      error: (err) => this.manejarError(err)
+    });
+  }
+
+  cargarArbitros(): void {
     this.rankingsService.obtenerMejoresArbitros().subscribe({
-      next: (res) => { if (res.exito) this.listadoMejoresArbitros = res.datos; },
+      next: (res) => { if (res.exito) this.listadoMejoresArbitros = res.datos || []; },
       error: (err) => this.manejarError(err)
     });
+  }
 
+  cargarPartidos(): void {
     this.rankingsService.obtenerMejoresPartidos().subscribe({
-      next: (res) => { if (res.exito) this.listadoMejoresPartidos = res.datos; },
+      next: (res) => { if (res.exito) this.listadoMejoresPartidos = res.datos || []; },
       error: (err) => this.manejarError(err)
     });
+  }
 
+  cargarEquipos(): void {
     this.rankingsService.obtenerMejoresEquipos().subscribe({
-      next: (res) => { if (res.exito) this.listadoMejoresEquipos = res.datos; },
+      next: (res) => { if (res.exito) this.listadoMejoresEquipos = res.datos || []; },
       error: (err) => this.manejarError(err)
     });
   }
@@ -144,7 +148,7 @@ export class Ranking implements OnInit {
     this.rankingsService.obtenerMejoresJugadores(this.posicionSeleccionada, this.equipoSeleccionado).subscribe({
       next: (res) => {
         if (res.exito) {
-          this.listadoMejoresJugadores = res.datos;
+          this.listadoMejoresJugadores = res.datos || [];
           if (res.equipos) {
             this.opcionesEquipos = res.equipos;
           }
@@ -163,6 +167,36 @@ export class Ranking implements OnInit {
   cambiarPestana(pestana: string): void {
     this.pestanaActiva = pestana as PestanaRanking;
     this.dropdownAbierto = false;
+    this.cargarDatosPestana(this.pestanaActiva);
+  }
+
+  cargarDatosPestana(pestana: PestanaRanking): void {
+    switch (pestana) {
+      case 'once-ideal':
+        if (this.listadoOnceIdeal.length === 0) this.cargarOnceIdeal();
+        break;
+      case 'goleadores':
+        if (this.listadoGoleadores.length === 0) this.cargarGoleadores();
+        break;
+      case 'asistencias':
+        if (this.listadoAsistencias.length === 0) this.cargarAsistencias();
+        break;
+      case 'tarjetas':
+        if (this.listadoTarjetas.length === 0) this.cargarTarjetas();
+        break;
+      case 'jugadores':
+        if (this.listadoMejoresJugadores.length === 0) this.filtrarJugadoresComunidad();
+        break;
+      case 'arbitros':
+        if (this.listadoMejoresArbitros.length === 0) this.cargarArbitros();
+        break;
+      case 'partidos':
+        if (this.listadoMejoresPartidos.length === 0) this.cargarPartidos();
+        break;
+      case 'equipos':
+        if (this.listadoMejoresEquipos.length === 0) this.cargarEquipos();
+        break;
+    }
   }
 
   toggleDropdown(): void {

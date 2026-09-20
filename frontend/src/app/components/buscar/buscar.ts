@@ -31,6 +31,7 @@ export class Buscar implements OnInit {
   listaClubesDesplegable: any[] = []; 
   opcionesJornadas: number[] = Array.from({ length: 38 }, (_, i) => i + 1);
   limitePorPagina: number = 15;
+  private timerBusqueda: any = null;
 
   constructor(
     private estadisticasService: Estadisticas,
@@ -75,6 +76,15 @@ export class Buscar implements OnInit {
   cambiarPestana(pestana: 'partidos' | 'equipos' | 'jugadores'): void {
     this.pestanaActiva = pestana;
     this.ejecutarBusqueda(false);
+  }
+
+  onInputTexto(): void {
+    if (this.timerBusqueda) {
+      clearTimeout(this.timerBusqueda);
+    }
+    this.timerBusqueda = setTimeout(() => {
+      this.ejecutarBusqueda(false);
+    }, 300);
   }
 
   // El parámetro 'cargarMas' define si añadimos datos a la lista existente o si empezamos una nueva búsqueda de cero
