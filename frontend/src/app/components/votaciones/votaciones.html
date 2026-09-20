@@ -12,7 +12,7 @@
 
   <div class="match-header">
     <div class="equipo-info clickable-header-team" (click)="irAEquipo(idEquipoLocal)" style="cursor: pointer;" title="Ver perfil de {{ nombreEquipoLocal }}">
-      <img *ngIf="logoLocal" [src]="logoLocal" class="equipo-logo" alt="">
+      <img *ngIf="logoLocal" [src]="logoLocal" class="equipo-logo" alt="Escudo Local" width="36" height="36" loading="lazy" decoding="async">
       <span class="equipo-nombre">{{ nombreEquipoLocal }}</span>
     </div>
     <div class="marcador-wrap">
@@ -24,7 +24,7 @@
       </span>
     </div>
     <div class="equipo-info equipo-info--visitante clickable-header-team" (click)="irAEquipo(idEquipoVisitante)" style="cursor: pointer;" title="Ver perfil de {{ nombreEquipoVisitante }}">
-      <img *ngIf="logoVisitante" [src]="logoVisitante" class="equipo-logo" alt="">
+      <img *ngIf="logoVisitante" [src]="logoVisitante" class="equipo-logo" alt="Escudo Visitante" width="36" height="36" loading="lazy" decoding="async">
       <span class="equipo-nombre">{{ nombreEquipoVisitante }}</span>
     </div>
   </div>

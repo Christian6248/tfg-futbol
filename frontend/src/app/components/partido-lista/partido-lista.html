@@ -55,7 +55,7 @@
              (click)="$event.stopPropagation(); irAEquipo(partido.id_equipo_local)"
              title="Ver perfil de {{ partido.local?.nombre }}">
           <span class="nombre-club-tarjeta link-equipo">{{ partido.local?.nombre }}</span>
-          <img *ngIf="partido.local?.logo_url || partido.local?.logo" [src]="partido.local?.logo_url || partido.local?.logo" alt="Local" class="escudo-partido-tarjeta">
+          <img *ngIf="partido.local?.logo_url || partido.local?.logo" [src]="partido.local?.logo_url || partido.local?.logo" alt="Local" class="escudo-partido-tarjeta" width="32" height="32" loading="lazy" decoding="async">
         </div>
 
         <div class="marcador-contenedor-tarjeta">
@@ -67,7 +67,7 @@
         <div class="bloque-equipo alignment-left clickable-equipo" 
              (click)="$event.stopPropagation(); irAEquipo(partido.id_equipo_visitante)"
              title="Ver perfil de {{ partido.visitante?.nombre }}">
-          <img *ngIf="partido.visitante?.logo_url || partido.visitante?.logo" [src]="partido.visitante?.logo_url || partido.visitante?.logo" alt="Visitante" class="escudo-partido-tarjeta">
+          <img *ngIf="partido.visitante?.logo_url || partido.visitante?.logo" [src]="partido.visitante?.logo_url || partido.visitante?.logo" alt="Visitante" class="escudo-partido-tarjeta" width="32" height="32" loading="lazy" decoding="async">
           <span class="nombre-club-tarjeta link-equipo">{{ partido.visitante?.nombre }}</span>
         </div>
       </div>

@@ -11,4 +11,19 @@ dist/
 
 # Documentación y Memorias
 *.md
-*.pdf
+*.pdf
+
+# Imágenes y archivos multimedia
+*.png
+*.jpg
+*.jpeg
+*.webp
+*.gif
+*.ico
+*.svg
+
+# Carpetas temporales y notas locales
+scratch/
+defensa_preguntas/
+.obsidian/
+

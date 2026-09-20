@@ -85,7 +85,7 @@
             <div class="bloque-club-buscar clickable-sub" 
                  (click)="$event.stopPropagation(); irAEquipo(partido.id_equipo_local)"
                  title="Ver perfil de {{ partido.local?.nombre }}">
-              <img *ngIf="partido.local?.logo_url" [src]="partido.local.logo_url" alt="Escudo Local" class="escudo-buscar">
+              <img *ngIf="partido.local?.logo_url" [src]="partido.local.logo_url" alt="Escudo Local" class="escudo-buscar" width="45" height="45" loading="lazy" decoding="async">
               <span class="nombre-club-buscar">{{ partido.local?.nombre }}</span>
             </div>
             <div class="marcador-buscar">
@@ -95,7 +95,7 @@
             <div class="bloque-club-buscar clickable-sub" 
                  (click)="$event.stopPropagation(); irAEquipo(partido.id_equipo_visitante)"
                  title="Ver perfil de {{ partido.visitante?.nombre }}">
-              <img *ngIf="partido.visitante?.logo_url" [src]="partido.visitante.logo_url" alt="Escudo Visitante" class="escudo-buscar">
+              <img *ngIf="partido.visitante?.logo_url" [src]="partido.visitante.logo_url" alt="Escudo Visitante" class="escudo-buscar" width="45" height="45" loading="lazy" decoding="async">
               <span class="nombre-club-buscar">{{ partido.visitante?.nombre }}</span>
             </div>
           </div>
@@ -108,7 +108,7 @@
         <div class="tarjeta-entidad-buscar clickable" 
              *ngFor="let eq of resultados.equipos"
              [routerLink]="['/equipo', eq.id_equipo]">
-          <img [src]="eq.logo_url" alt="Escudo Club" class="escudo-club-listado">
+          <img [src]="eq.logo_url" alt="Escudo Club" class="escudo-club-listado" width="65" height="65" loading="lazy" decoding="async">
           <div class="nombre-entidad">{{ eq.nombre }}</div>
           <small class="tag-entidad">Club de LaLiga</small>
         </div>
@@ -130,7 +130,11 @@
                  [src]="jug.equipo_logo" 
                  alt="Club" 
                  class="escudo-club-miniatura-jugador" 
-                 [title]="jug.equipo">
+                 [title]="jug.equipo"
+                 width="24"
+                 height="24"
+                 loading="lazy"
+                 decoding="async">
             
             <div class="nombre-entidad-jugador">{{ jug.nombre }}</div>
             <div class="detalle-jugador-sub">

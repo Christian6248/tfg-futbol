@@ -343,18 +343,17 @@ const buscarPartidosFiltrados = async (req, res) => {
         consultaPartidos = consultaPartidos.eq('estado', Number(estadoPartido));
       }
       
-      // Aplicar cursor para Partidos (Paginamos basándonos en id_partido)
+      // cursor para Partidos
       if (ultimoId && ultimoId !== '') {
         consultaPartidos = consultaPartidos.gt('id_partido', Number(ultimoId));
       }
 
-      // Pedimos un registro extra (sizeLimite + 1) para comprobar si quedan más páginas sin contar la tabla entera
       const { data: partidos, error: errP } = await consultaPartidos
         .order('id_partido', { ascending: true })
         .limit(sizeLimite + 1);
         
       if (errP) throw errP;
-
+      
       let partidosEnriquecidos = partidos.map(p => {
         const eqLocal = mapaEquipos[p.id_equipo_local] || { nombre: 'Local', logo: '' };
         const eqVisitante = mapaEquipos[p.id_equipo_visitante] || { nombre: 'Rival', logo: '' };

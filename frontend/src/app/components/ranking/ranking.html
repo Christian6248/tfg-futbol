@@ -81,7 +81,7 @@
           </div>
 
           <div class="jugador-ico-once" [style.border-color]="obtenerColorNota(j.notaMedia)">
-            <img *ngIf="j.equipo_logo" [src]="j.equipo_logo" class="escudo-mini-jugador" alt="Club">
+            <img *ngIf="j.equipo_logo" [src]="j.equipo_logo" class="escudo-mini-jugador" alt="Club" width="22" height="22" loading="lazy" decoding="async">
             <span *ngIf="!j.equipo_logo" class="icono-fallback"><i class="fa-solid fa-user"></i></span>
 
             <!-- Badge de nota media -->
@@ -109,7 +109,7 @@
           <span class="pos-badge-linea" [class.pos-por]="j.linea === 'POR'" [class.pos-def]="j.linea === 'DEF'" [class.pos-med]="j.linea === 'MED'" [class.pos-del]="j.linea === 'DEL'">{{ j.posLabel }}</span>
         </div>
         <div class="col-info-meta club-layout-col">
-          <img *ngIf="j.equipo_logo" [src]="j.equipo_logo" class="escudo-ranking-min" alt="">
+          <img *ngIf="j.equipo_logo" [src]="j.equipo_logo" class="escudo-ranking-min" alt="Club" width="26" height="26" loading="lazy" decoding="async">
           <div class="flex-column-left">
             <div class="nombre-con-mvp">
               <span class="nombre-entidad">{{ j.nombre }}</span>
@@ -242,7 +242,7 @@
       <div class="ranking-item-fila clickable-fila" *ngFor="let e of listadoMejoresEquipos; let i = index" (click)="irAEquipo(e.id_equipo)">
         <div class="col-pos posicion-destacada">#{{ i + 1 }}</div>
         <div class="col-info-meta club-layout-col">
-          <img *ngIf="e.logo_url" [src]="e.logo_url" class="escudo-ranking-min" alt="Escudo">
+          <img *ngIf="e.logo_url" [src]="e.logo_url" class="escudo-ranking-min" alt="Escudo" width="26" height="26" loading="lazy" decoding="async">
           <div class="flex-column-left">
             <span class="nombre-entidad">{{ e.nombre }}</span>
           </div>

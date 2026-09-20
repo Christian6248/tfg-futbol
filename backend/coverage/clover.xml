@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="UTF-8"?>
-<coverage generated="1781598064816" clover="3.2.0">
-  <project timestamp="1781598064816" name="All files">
+<coverage generated="1788427917829" clover="3.2.0">
+  <project timestamp="1788427917829" name="All files">
     <metrics statements="33" coveredstatements="31" conditionals="35" coveredconditionals="33" methods="4" coveredmethods="4" elements="72" coveredelements="68" complexity="0" loc="33" ncloc="33" packages="1" files="4" classes="4"/>
     <file name="calculos.js" path="C:\Users\Christian\tfg-futbol\backend\utils\calculos.js">
       <metrics statements="10" coveredstatements="9" conditionals="6" coveredconditionals="5" methods="1" coveredmethods="1"/>
