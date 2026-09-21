@@ -3,11 +3,12 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Estadisticas } from '../../services/estadisticas';
 import { Router, RouterLink } from '@angular/router';
+import { CustomSelect, OpcionSelect } from '../custom-select/custom-select';
 
 @Component({
   selector: 'app-buscar',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [CommonModule, FormsModule, RouterLink, CustomSelect],
   templateUrl: './buscar.html',
   styleUrl: './buscar.css',
 })
@@ -29,7 +30,34 @@ export class Buscar implements OnInit {
   };
 
   listaClubesDesplegable: any[] = []; 
-  opcionesJornadas: number[] = Array.from({ length: 38 }, (_, i) => i + 1);
+  
+  opcionesJornadas: OpcionSelect[] = [
+    { valor: '', etiqueta: 'Todas las jornadas' },
+    ...Array.from({ length: 38 }, (_, i) => ({ valor: String(i + 1), etiqueta: `Jornada ${i + 1}` }))
+  ];
+
+  opcionesEstados: OpcionSelect[] = [
+    { valor: '', etiqueta: 'Todos los estados' },
+    { valor: '2', etiqueta: 'Finalizados' },
+    { valor: '1', etiqueta: 'En juego' },
+    { valor: '0', etiqueta: 'Próximamente' }
+  ];
+
+  opcionesPosiciones: OpcionSelect[] = [
+    { valor: '', etiqueta: 'Cualquier posición' },
+    { valor: 'Goalkeeper', etiqueta: 'Portero' },
+    { valor: 'Defender', etiqueta: 'Defensa' },
+    { valor: 'Midfielder', etiqueta: 'Centrocampista' },
+    { valor: 'Attacker', etiqueta: 'Delantero' }
+  ];
+
+  get opcionesClubes(): OpcionSelect[] {
+    return [
+      { valor: '', etiqueta: 'Todos los clubes' },
+      ...this.listaClubesDesplegable.map(c => ({ valor: String(c.id_equipo), etiqueta: c.nombre }))
+    ];
+  }
+
   limitePorPagina: number = 15;
   private timerBusqueda: any = null;
 

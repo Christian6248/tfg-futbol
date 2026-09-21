@@ -40,13 +40,13 @@
     </div>
 
     <div class="form-group">
-      <label for="id_equipo_favorito">Tu Equipo Favorito</label>
-      <select id="id_equipo_favorito" formControlName="id_equipo_favorito">
-        <option value="" disabled selected>Selecciona tu club...</option>
-        <option *ngFor="let eq of listaEquipos" [value]="eq.id_equipo">
-          {{ eq.nombre }}
-        </option>
-      </select>
+      <label>Tu Equipo Favorito</label>
+      <app-custom-select 
+        [opciones]="opcionesClubes" 
+        formControlName="id_equipo_favorito"
+        placeholder="Selecciona tu club..."
+        ariaLabel="Seleccionar equipo favorito">
+      </app-custom-select>
       <small *ngIf="formRegistro.get('id_equipo_favorito')?.touched && formRegistro.get('id_equipo_favorito')?.errors?.['required']" class="error">
         Debes seleccionar un equipo favorito.
       </small>

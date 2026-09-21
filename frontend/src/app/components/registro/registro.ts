@@ -4,6 +4,7 @@ import { AuthService } from '../../services/auth';
 import { EquiposService } from '../../services/equipos';
 import { CommonModule } from '@angular/common';
 import { Router, RouterLink } from '@angular/router';
+import { CustomSelect, OpcionSelect } from '../custom-select/custom-select';
 
 @Component({
   selector: 'app-registro',
@@ -11,7 +12,8 @@ import { Router, RouterLink } from '@angular/router';
   imports: [
     ReactiveFormsModule, 
     CommonModule, 
-    RouterLink
+    RouterLink,
+    CustomSelect
   ],
   templateUrl: './registro.html',
   styleUrl: './registro.css',
@@ -21,6 +23,10 @@ export class Registro implements OnInit {
   mensajeServidor: string = '';
   errorServidor: boolean = false;
   listaEquipos: any[] = [];
+
+  get opcionesClubes(): OpcionSelect[] {
+    return this.listaEquipos.map(eq => ({ valor: eq.id_equipo, etiqueta: eq.nombre }));
+  }
 
   constructor(
     private fb: FormBuilder,

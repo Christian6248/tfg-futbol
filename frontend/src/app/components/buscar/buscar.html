@@ -20,42 +20,43 @@
     </div>
 
     <div class="grupo-filtro" *ngIf="pestanaActiva === 'partidos'">
-      <label for="filtro-jornada">Jornada:</label>
-      <select id="filtro-jornada" [(ngModel)]="jornadaSeleccionada" (change)="ejecutarBusqueda(false)">
-        <option value="">Todas</option>
-        <option *ngFor="let jor of opcionesJornadas" [value]="jor">Jornada {{ jor }}</option>
-      </select>
+      <label>Jornada:</label>
+      <app-custom-select 
+        [opciones]="opcionesJornadas" 
+        [(valor)]="jornadaSeleccionada" 
+        (cambio)="ejecutarBusqueda(false)"
+        ariaLabel="Filtrar por jornada">
+      </app-custom-select>
     </div>
 
     <div class="grupo-filtro" *ngIf="pestanaActiva === 'partidos'">
-      <label for="filtro-estado">Estado:</label>
-      <select id="filtro-estado" [(ngModel)]="estadoPartidoSeleccionado" (change)="ejecutarBusqueda(false)">
-        <option value="">Todos</option>
-        <option value="2">Finalizados</option>
-        <option value="1">En juego</option>
-        <option value="0">Próximamente</option>
-      </select>
+      <label>Estado:</label>
+      <app-custom-select 
+        [opciones]="opcionesEstados" 
+        [(valor)]="estadoPartidoSeleccionado" 
+        (cambio)="ejecutarBusqueda(false)"
+        ariaLabel="Filtrar por estado del partido">
+      </app-custom-select>
     </div>
 
     <div class="grupo-filtro" *ngIf="pestanaActiva === 'jugadores'">
-      <label for="filtro-posicion">Demarcación:</label>
-      <select id="filtro-posicion" [(ngModel)]="posicionSeleccionada" (change)="ejecutarBusqueda(false)">
-        <option value="">Cualquier posición</option>
-        <option value="Goalkeeper">Portero</option>
-        <option value="Defender">Defensa</option>
-        <option value="Midfielder">Centrocampista</option>
-        <option value="Attacker">Delantero</option>
-      </select>
+      <label>Demarcación:</label>
+      <app-custom-select 
+        [opciones]="opcionesPosiciones" 
+        [(valor)]="posicionSeleccionada" 
+        (cambio)="ejecutarBusqueda(false)"
+        ariaLabel="Filtrar por demarcación del jugador">
+      </app-custom-select>
     </div>
 
     <div class="grupo-filtro" *ngIf="pestanaActiva === 'jugadores'">
-      <label for="filtro-club">Club:</label>
-      <select id="filtro-club" [(ngModel)]="equipoJugadorSeleccionado" (change)="ejecutarBusqueda(false)">
-        <option value="">Todos los clubes</option>
-        <option *ngFor="let club of listaClubesDesplegable" [value]="club.id_equipo">
-          {{ club.nombre }}
-        </option>
-      </select>
+      <label>Club:</label>
+      <app-custom-select 
+        [opciones]="opcionesClubes" 
+        [(valor)]="equipoJugadorSeleccionado" 
+        (cambio)="ejecutarBusqueda(false)"
+        ariaLabel="Filtrar por club o equipo">
+      </app-custom-select>
     </div>
 
     <button class="btn-reset-filtros" (click)="limpiarBuscador()"> Limpiar</button>

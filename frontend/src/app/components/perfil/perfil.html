@@ -97,12 +97,13 @@
             </div>
 
             <div class="selector-club-block">
-                <select [(ngModel)]="idEquipoFavorito" (change)="guardarEquipoFavorito()">
-                    <option [ngValue]="null">Ninguno - Seleccionar club</option>
-                    <option *ngFor="let eq of listaEquipos" [ngValue]="eq.id_equipo">
-                        {{ eq.nombre }}
-                    </option>
-                </select>
+                <app-custom-select 
+                  [opciones]="opcionesClubes" 
+                  [(valor)]="idEquipoFavorito" 
+                  (cambio)="guardarEquipoFavorito()"
+                  placeholder="Ninguno - Seleccionar club"
+                  ariaLabel="Seleccionar equipo favorito">
+                </app-custom-select>
             </div>
         </div>
 

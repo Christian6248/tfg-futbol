@@ -1,0 +1,24 @@
+<div class="custom-select-container" [class.abierto]="abierto" [class.deshabilitado]="deshabilitado">
+  <button 
+    type="button" 
+    class="custom-select-trigger" 
+    (click)="toggle($event)"
+    [attr.aria-expanded]="abierto"
+    [attr.aria-label]="ariaLabel">
+    <span class="custom-select-label" [class.placeholder]="!valor && valor !== 0">
+      {{ obtenerEtiquetaActual() }}
+    </span>
+    <span class="custom-select-arrow" [class.rotada]="abierto">▼</span>
+  </button>
+
+  <div class="custom-select-menu" *ngIf="abierto">
+    <div 
+      *ngFor="let op of opcionesNormalizadas" 
+      class="custom-select-option"
+      [class.seleccionada]="esSeleccionada(op)"
+      (click)="seleccionar(op, $event)">
+      <span class="opcion-texto">{{ op.etiqueta }}</span>
+      <span class="opcion-check" *ngIf="esSeleccionada(op)">✓</span>
+    </div>
+  </div>
+</div>

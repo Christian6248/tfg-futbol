@@ -70,21 +70,28 @@
   top: calc(100% + 6px);
   left: 0;
   width: 100%;
+  max-height: 260px;
+  overflow-y: auto;
   background-color: #ffffff;
   border: 1px solid #e2e8f0;
   border-radius: 12px;
   box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.08), 0 4px 6px -4px rgba(0, 0, 0, 0.08);
-  overflow: hidden;
+  padding: 4px;
   box-sizing: border-box;
+  scrollbar-width: thin;
+  scrollbar-color: #cbd5e1 transparent;
+  z-index: 1000;
 }
 
 .dropdown-item {
-  padding: 12px 16px;
-  font-size: 0.95rem;
+  padding: 10px 14px;
+  font-size: 0.92rem;
   font-weight: 500;
   color: #334155;
+  border-radius: 8px;
+  margin: 2px 0;
   cursor: pointer;
-  transition: background-color 0.15s ease;
+  transition: background-color 0.15s ease, color 0.15s ease;
   text-align: left;
 }
 
@@ -385,10 +392,18 @@
   flex-shrink: 0;
 }
 
-.panel-filtros-once select {
+.panel-filtros-once select,
+.panel-filtros-once app-custom-select {
   flex: 1;
   min-width: 0;
   max-width: 100%;
+}
+
+.grupo-filtro app-custom-select {
+  width: 100%;
+}
+
+.panel-filtros-once select {
   padding: 8px 12px;
   border-radius: 8px;
   border: 1px solid #cbd5e1;

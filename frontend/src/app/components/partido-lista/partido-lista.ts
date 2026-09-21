@@ -5,11 +5,12 @@ import { Router } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
 import { Partidos } from '../../services/partidos';
 import { AuthService } from '../../services/auth';
+import { CustomSelect, OpcionSelect } from '../custom-select/custom-select';
 
 @Component({
   selector: 'app-partido-lista',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, FormsModule, CustomSelect],
   templateUrl: './partido-lista.html',
   styleUrl: './partido-lista.css',
 })
@@ -18,6 +19,11 @@ export class PartidoLista {
   listaPartidosFiltrada: any[] = [];
   jornadaSeleccionada: number = 38;
   jornadasPosibles: number[] = Array.from({ length: 38 }, (_, i) => i + 1);
+
+  get opcionesJornadas(): OpcionSelect[] {
+    return this.jornadasPosibles.map(j => ({ valor: j, etiqueta: `Jornada ${j}` }));
+  }
+
   mensajeServidor: string = '';
   errorServidor: boolean = false;
 

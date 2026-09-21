@@ -33,12 +33,13 @@
     
     <!-- Filtro de jornada -->
     <div class="panel-filtros-once">
-      <label for="select-jornada-once">Jornada:</label>
-      <select id="select-jornada-once" [(ngModel)]="jornadaSeleccionadaOnce" (change)="cambiarJornadaOnce()">
-        <option *ngFor="let jor of jornadasDisponiblesOnce" [value]="jor">
-          Jornada {{ jor }}
-        </option>
-      </select>
+      <label>Jornada:</label>
+      <app-custom-select 
+        [opciones]="opcionesJornadasOnce" 
+        [(valor)]="jornadaSeleccionadaOnce" 
+        (cambio)="cambiarJornadaOnce()"
+        ariaLabel="Seleccionar jornada para el 11 ideal">
+      </app-custom-select>
     </div>
 
     <!-- Indicador de carga -->
@@ -192,21 +193,22 @@
     <div class="panel-filtros">
       <div class="grupo-filtro">
         <label>Demarcación:</label>
-        <select [(ngModel)]="posicionSeleccionada" (change)="filtrarJugadoresComunidad()">
-          <option value="">Todas las posiciones</option>
-          <option value="Goalkeeper">Portero</option>
-          <option value="Defender">Defensa</option>
-          <option value="Midfielder">Centrocampista</option>
-          <option value="Attacker">Delantero</option>
-        </select>
+        <app-custom-select 
+          [opciones]="opcionesPosicionesRanking" 
+          [(valor)]="posicionSeleccionada" 
+          (cambio)="filtrarJugadoresComunidad()"
+          ariaLabel="Filtrar por demarcación">
+        </app-custom-select>
       </div>
 
       <div class="grupo-filtro">
         <label>Club / Equipo:</label>
-        <select [(ngModel)]="equipoSeleccionado" (change)="filtrarJugadoresComunidad()">
-          <option value="">Todos los equipos</option>
-          <option *ngFor="let eq of opcionesEquipos" [value]="eq">{{ eq }}</option>
-        </select>
+        <app-custom-select 
+          [opciones]="opcionesEquiposRanking" 
+          [(valor)]="equipoSeleccionado" 
+          (cambio)="filtrarJugadoresComunidad()"
+          ariaLabel="Filtrar por club o equipo">
+        </app-custom-select>
       </div>
 
       <button class="btn-reset-filtros" (click)="limpiarFiltrosJugadores()"> Limpiar</button>

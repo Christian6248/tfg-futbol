@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { HttpClient } from '@angular/common/http'; 
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../services/auth';
+import { CustomSelect, OpcionSelect } from '../custom-select/custom-select';
 
 export interface RangoDef {
   nivel: number;
@@ -26,7 +27,7 @@ export const ESCALERA_RANGOS: RangoDef[] = [
 @Component({
   selector: 'app-perfil',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink],
+  imports: [CommonModule, FormsModule, RouterLink, CustomSelect],
   templateUrl: './perfil.html',
   styleUrl: './perfil.css'
 })
@@ -35,6 +36,13 @@ export class Perfil implements OnInit {
   emailUsuario: string = ''; 
   nombreUsuario: string = 'Aficionado';
   idEquipoFavorito: number | null = null; 
+
+  get opcionesClubes(): OpcionSelect[] {
+    return [
+      { valor: null, etiqueta: 'Ninguno - Seleccionar club' },
+      ...this.listaEquipos.map(eq => ({ valor: eq.id_equipo, etiqueta: eq.nombre }))
+    ];
+  }
 
   partidosVotados: number = 0;
   jugadoresVotados: number = 0;

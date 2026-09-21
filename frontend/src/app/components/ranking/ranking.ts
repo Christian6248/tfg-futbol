@@ -4,13 +4,14 @@ import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { Estadisticas } from '../../services/estadisticas';
 import { RankingsService } from '../../services/rankings';
+import { CustomSelect, OpcionSelect } from '../custom-select/custom-select';
 
 type PestanaRanking = 'once-ideal' | 'goleadores' | 'asistencias' | 'tarjetas' | 'jugadores' | 'arbitros' | 'partidos' | 'equipos';
 
 @Component({
   selector: 'app-ranking',
   standalone: true,
-  imports: [CommonModule, FormsModule], 
+  imports: [CommonModule, FormsModule, CustomSelect], 
   templateUrl: './ranking.html',
   styleUrl: './ranking.css',
 })
@@ -37,8 +38,26 @@ export class Ranking implements OnInit {
   posicionSeleccionada: string = '';
   equipoSeleccionado: string = '';
 
-  opcionesPosiciones: string[] = ['Goalkeeper', 'Defender', 'Midfielder', 'Attacker'];
+  opcionesPosicionesRanking: OpcionSelect[] = [
+    { valor: '', etiqueta: 'Todas las posiciones' },
+    { valor: 'Goalkeeper', etiqueta: 'Portero' },
+    { valor: 'Defender', etiqueta: 'Defensa' },
+    { valor: 'Midfielder', etiqueta: 'Centrocampista' },
+    { valor: 'Attacker', etiqueta: 'Delantero' }
+  ];
+
   opcionesEquipos: string[] = [];
+
+  get opcionesJornadasOnce(): OpcionSelect[] {
+    return this.jornadasDisponiblesOnce.map(j => ({ valor: j, etiqueta: `Jornada ${j}` }));
+  }
+
+  get opcionesEquiposRanking(): OpcionSelect[] {
+    return [
+      { valor: '', etiqueta: 'Todos los equipos' },
+      ...this.opcionesEquipos.map(eq => ({ valor: eq, etiqueta: eq }))
+    ];
+  }
 
   opcionesCategorias = [
     { id: 'once-ideal', label: '11 Ideal', icon: 'fa-solid fa-shirt' },

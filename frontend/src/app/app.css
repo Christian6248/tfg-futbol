@@ -3,3 +3,7 @@
   padding-bottom: calc(85px + env(safe-area-inset-bottom, 0px));
   box-sizing: border-box;
 }
+
+.app-main-layout.sin-navbar {
+  padding-bottom: 20px;
+}

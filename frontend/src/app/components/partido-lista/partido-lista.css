@@ -38,6 +38,11 @@
   font-size: 0.95rem;
 }
 
+.filtro-jornada-container app-custom-select {
+  min-width: 170px;
+  max-width: 230px;
+}
+
 .filtro-jornada-container select {
   padding: 8px 14px;
   font-size: 0.9rem;

@@ -1,5 +1,5 @@
-<div class="app-main-layout">
+<div class="app-main-layout" [class.sin-navbar]="!mostrarNavbar()">
   <router-outlet></router-outlet>
 </div>
 
-<app-navbar></app-navbar>
+<app-navbar *ngIf="mostrarNavbar()"></app-navbar>

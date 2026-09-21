@@ -3,15 +3,13 @@
 
   <!-- Contenedor de filtro de jornada unificado con el estilo del buscador -->
   <div class="filtro-jornada-container">
-    <label for="selector-jornada">Filtrar por Jornada:</label>
-    <select 
-      id="selector-jornada" 
-      [(ngModel)]="jornadaSeleccionada" 
-      (change)="filtrarPartidosPorJornada()">
-      <option *ngFor="let jor of jornadasPosibles" [value]="jor">
-        Jornada {{ jor }}
-      </option>
-    </select>
+    <label>Filtrar por Jornada:</label>
+    <app-custom-select 
+      [opciones]="opcionesJornadas" 
+      [(valor)]="jornadaSeleccionada" 
+      (cambio)="filtrarPartidosPorJornada()"
+      ariaLabel="Filtrar partidos por jornada">
+    </app-custom-select>
   </div>
 
   <!-- Alertas de estado optimizadas -->
