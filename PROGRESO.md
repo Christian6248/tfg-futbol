@@ -23,10 +23,21 @@ La aplicación y su backend permanecen en `C:\Users\Christian\tfg-futbol`. La la
 - [x] Superar 30 pruebas del backend y 55 pruebas del frontend de la aplicación.
 - [x] Compilar la landing independiente, superar 20 pruebas en Chrome Headless y crear el primer commit.
 - [x] Crear y cargar el [repositorio privado de la landing](https://github.com/Christian6248/futvote-landing).
-- [ ] Crear los commits locales de aplicación, backend y organización del repositorio.
+- [x] Crear los commits locales de aplicación, backend y organización del repositorio en `codex/preparacion-repos`.
 - [ ] Elegir los dominios definitivos y sustituir las URLs locales antes del despliegue.
 
 La app utiliza el puerto 4200 y la landing el 4300 durante el desarrollo. Los originales de la landing se conservan en `scratch/repo-preparacion/landing-original` y sus fuentes en `scratch/repo-preparacion/fonts-original`. Esa carpeta es local y no se versiona. La preparación de repositorios no aplica migraciones a Supabase ni despliega la aplicación.
+
+### Resultado de esta preparación
+
+- `83a8723` organiza documentación y exclusiones y retira la cobertura del índice sin borrar los informes locales.
+- `c3a7fc9` incorpora el trabajo acumulado del backend, sus migraciones y herramientas locales.
+- `c248e50` incorpora la interfaz, servicios y pruebas de la aplicación y la separación de la web pública.
+- La rama de preparación de la aplicación permanece local. `main` conserva el commit de partida `26a03e5`.
+- La landing tiene dos commits subidos a su propio remoto privado, `36172b5` y `17c1986`.
+- Se comprobaron las compilaciones de producción de ambos proyectos, 30 pruebas del backend, 55 de la aplicación y 20 de la landing.
+- La revisión de archivos candidatos no detectó los patrones comprobados de claves privadas, tokens de GitHub, claves secretas de Supabase ni JWT literales. Esta revisión no equivale a una auditoría completa de seguridad.
+- Las URL de producción y la comprobación visual en el complemento siguen pendientes. El error de política de red del complemento se conserva documentado en el historial.
 
 ## Histórico — Landing pública integrada
 
