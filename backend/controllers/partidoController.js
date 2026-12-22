@@ -192,23 +192,32 @@ const obtenerEstadisticasMediasPartido = async (req, res) => {
     console.log(`Calculando medias para el partido: ${id_partido}`);
 
     // 1. Recuperar votos globales del partido y arbitro
-    const { data: votacionesPartido, error: errGlobal } = await supabase
-      .from('votacion_partido')
-      .select('nota_partido, nota_arbitro')
-      .eq('id_partido', id_partido);
+    let consultaVotos = await supabase.from('votacion_partido')
+      .select('id_partido, nota_partido, nota_arbitro, id_participacion_mvp').eq('id_partido', id_partido);
+    if (consultaVotos.error && String(consultaVotos.error.message).includes('id_participacion_mvp')) {
+      consultaVotos = await supabase.from('votacion_partido')
+        .select('id_partido, nota_partido, nota_arbitro').eq('id_partido', id_partido);
+    }
+    const { data: votacionesPartido, error: errGlobal } = consultaVotos;
 
     if (errGlobal) throw errGlobal;
 
-    let mediaPartidoCalculada = 0;
-    let mediaArbitroCalculada = 0;
-
-    if (votacionesPartido && votacionesPartido.length > 0) {
-      const sumaPartido = votacionesPartido.reduce((acc, curr) => acc + (curr.nota_partido || 0), 0);
-      const sumaArbitro = votacionesPartido.reduce((acc, curr) => acc + (curr.nota_arbitro || 0), 0);
-      
-      mediaPartidoCalculada = parseFloat((sumaPartido / votacionesPartido.length).toFixed(2));
-      mediaArbitroCalculada = parseFloat((sumaArbitro / votacionesPartido.length).toFixed(2));
+    const votosMvp = new Map();
+    for (const voto of votacionesPartido || []) {
+      if (voto.id_participacion_mvp != null) {
+        votosMvp.set(voto.id_participacion_mvp, (votosMvp.get(voto.id_participacion_mvp) || 0) + 1);
+      }
     }
+    const maxMvp = Math.max(0, ...votosMvp.values());
+    const candidatosMvp = [...votosMvp.entries()].filter(([, votos]) => votos === maxMvp).map(([id]) => id);
+    const mvpComunidad = { id_participacion: candidatosMvp.length === 1 ? candidatosMvp[0] : null,
+      votos: maxMvp, empate: candidatosMvp.length > 1 };
+
+    const notasPartido = (votacionesPartido || []).filter(v => v.nota_partido != null).map(v => Number(v.nota_partido));
+    const notasArbitro = (votacionesPartido || []).filter(v => v.nota_arbitro != null).map(v => Number(v.nota_arbitro));
+    const media = notas => notas.length ? Number((notas.reduce((a, b) => a + b, 0) / notas.length).toFixed(2)) : 0;
+    const mediaPartidoCalculada = media(notasPartido);
+    const mediaArbitroCalculada = media(notasArbitro);
 
     // 2. Recuperar todos los jugadores que constan en el acta (participacion)
     const { data: participaciones, error: errPart } = await supabase
@@ -289,7 +298,11 @@ const obtenerEstadisticasMediasPartido = async (req, res) => {
       id_partido: Number(id_partido),
       mediasGlobales: {
         mediaPartido: mediaPartidoCalculada,
-        mediaArbitro: mediaArbitroCalculada
+        mediaArbitro: mediaArbitroCalculada,
+        totalVotos: votacionesPartido?.length || 0,
+        totalVotosPartido: notasPartido.length,
+        totalVotosArbitro: notasArbitro.length,
+        mvpComunidad
       },
       plantilla: estadisticasPlantilla
     });

@@ -17,6 +17,8 @@ const authRoutes = require('./routes/authRoutes');
 const votacionRoutes = require('./routes/votacionRoutes');
 const estadisticasRoutes = require('./routes/estadisticasRoutes');
 const estadisticasComunidadRoutes = require('./routes/estadisticasComunidadRoutes');
+const socialRoutes = require('./routes/socialRoutes');
+const analiticaRoutes = require('./routes/analiticaRoutes');
 
 app.use('/api/partidos', partidoRoutes);
 app.use('/api/equipos', equipoRoutes);
@@ -25,6 +27,8 @@ app.use('/api/votaciones', votacionRoutes);
 app.use('/api/auth', authRoutes);
 app.use('/api/estadisticas', estadisticasRoutes);
 app.use('/api/estadisticas-comunidad', estadisticasComunidadRoutes);
+app.use('/api/social', socialRoutes);
+app.use('/api/analitica', analiticaRoutes);
 
 //Ruta base de prueba 
 app.get('/', (req, res) =>{

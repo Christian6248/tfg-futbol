@@ -4,7 +4,8 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "jest"
+    "test": "jest",
+    "test:seguridad-db": "node tests/seguridad-db.integration.cjs"
   },
   "keywords": [],
   "author": "",
@@ -17,6 +18,7 @@
     "express": "^5.2.1"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "0.6.3",
     "jest": "^30.4.2"
   }
 }

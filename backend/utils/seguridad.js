@@ -1,8 +1,8 @@
 function validarCredencialesLogin(email, password) {
-  if (!email || email.trim() === '') {
+  if (typeof email !== 'string' || email.trim() === '') {
     return { valido: false, mensaje: "El correo electrónico es obligatorio." };
   }
-  if (!password || password.trim() === '') {
+  if (typeof password !== 'string' || password.trim() === '') {
     return { valido: false, mensaje: "La contraseña es obligatoria." };
   }
   

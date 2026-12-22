@@ -108,6 +108,7 @@ const obtenerDetalleJugador = async (req, res) => {
                 id_jugador: jugador.id_jugador,
                 nombre: jugador.nombre,
                 posicion: jugador.posicion,
+                foto_url: jugador.foto_url || jugador.foto || null,
                 club: clubActual,
                 nota_general: notaGeneralJugador,
                 total_votos: totalVotosJugador,

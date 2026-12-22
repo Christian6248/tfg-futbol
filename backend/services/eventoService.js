@@ -1,8 +1,8 @@
 const axios = require('axios');
-const supabase = require('../config/supabaseClient');
+const { obtenerClienteSincronizacion } = require('../config/supabaseSyncClient');
 const apiFootballConfig = require('../config/apiFootball');
 
-async function obtenerPartidosConAlineacion() {
+async function obtenerPartidosConAlineacion(supabase) {
     const setPartidos = new Set();
     let desde = 0;
     const PASO = 1000;
@@ -22,7 +22,7 @@ async function obtenerPartidosConAlineacion() {
     return setPartidos;
 }
 
-async function obtenerPartidosConEventos() {
+async function obtenerPartidosConEventos(supabase) {
     const setEventos = new Set();
     let desde = 0;
     const PASO = 1000;
@@ -43,11 +43,12 @@ async function obtenerPartidosConEventos() {
 }
 
 async function sincronizarEventos() {
+    const supabase = obtenerClienteSincronizacion();
     try {
         console.log("--- Iniciando Sincronización de Eventos Reales ---");
 
         // 1. Buscamos partidos que YA tengan alineación registrada (participacion)
-        const setPartidosConAlineacion = await obtenerPartidosConAlineacion();
+        const setPartidosConAlineacion = await obtenerPartidosConAlineacion(supabase);
             
         if (setPartidosConAlineacion.size === 0) {
             console.log(" Aún no hay partidos con alineaciones cargadas. Esperando...");
@@ -55,7 +56,7 @@ async function sincronizarEventos() {
         }
 
         // 2. Buscamos partidos que ya tengan eventos registrados
-        const setSincro = await obtenerPartidosConEventos();
+        const setSincro = await obtenerPartidosConEventos(supabase);
 
         // 3. Filtramos: Tiene alineación && NO tiene eventos
         const pendientesIds = Array.from(setPartidosConAlineacion).filter(id => !setSincro.has(id));

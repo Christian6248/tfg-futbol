@@ -2,105 +2,78 @@ const supabase = require('../config/supabaseClient');
 const { calcularSesgo } = require('../utils/calculos');
 const { validarRegistro } = require('../utils/validaciones');
 const { validarCredencialesLogin } = require('../utils/seguridad');
+const { crearClienteAuth } = require('../config/supabaseAuthClient');
 
 const registrarUsuario = async (req, res) => {
   try {
-    const { email, password, nickname, id_equipo_favorito } = req.body; 
-
+    const { email, password, nickname, id_equipo_favorito } = req.body;
     const validacion = validarRegistro({ email, password, nickname });
-    if (!validacion.valido) {
-      return res.status(400).json({ exito: false, mensaje: validacion.mensaje });
+    if (!validacion.valido) return res.status(400).json({ exito: false, mensaje: validacion.mensaje });
+
+    const { data: version, error: errorSeguridad } = await supabase.rpc('seguridad_accesos_version');
+    if (errorSeguridad || version !== 1) {
+      return res.status(503).json({ exito: false, mensaje: 'El registro está pendiente de actualizarse. Inténtalo más tarde.' });
     }
 
-    const { data: authData, error: authError } = await supabase.auth.signUp({
-      email,
+    const correo = email.trim().toLowerCase();
+    const apodo = nickname.trim();
+    const favorito = id_equipo_favorito == null || id_equipo_favorito === '' ? null : Number(id_equipo_favorito);
+    if (apodo.length > 50 || (favorito != null && (!Number.isSafeInteger(favorito) || favorito < 1))) {
+      return res.status(400).json({ exito: false, mensaje: 'Datos del perfil no válidos.' });
+    }
+    if (favorito != null) {
+      const { data: equipo, error } = await supabase.from('equipo').select('id_equipo').eq('id_equipo', favorito).maybeSingle();
+      if (error) throw error;
+      if (!equipo) return res.status(400).json({ exito: false, mensaje: 'El equipo favorito no existe.' });
+    }
+
+    const cliente = crearClienteAuth();
+    const { data: authData, error: authError } = await cliente.auth.signUp({
+      email: correo,
       password,
+      options: { data: { nickname: apodo, id_equipo_favorito: favorito } }
     });
-
     if (authError) throw authError;
+    if (!authData.user?.id) throw new Error('No se pudo obtener el ID del usuario registrado.');
 
-    const uuidUsuario = authData.user?.id; 
-
-    if (!uuidUsuario) {
-      throw new Error("No se pudo obtener el ID del usuario registrado.");
-    }
-
-    const { error: dbError } = await supabase
-      .from('usuario')
-      .insert({
-        id_usuario: uuidUsuario,
-        email: email,
-        nickname: nickname,
-        id_equipo_favorito: id_equipo_favorito ? Number(id_equipo_favorito) : null 
-      });
-
-    if (dbError) throw dbError;
-
-    // Obtener sesión con token JWT para el nuevo usuario
-    let token = authData.session?.access_token || null;
-    if (!token) {
-      const { data: loginData } = await supabase.auth.signInWithPassword({
-        email,
-        password
-      });
-      token = loginData?.session?.access_token || null;
-    }
-
-    res.status(201).json({
+    // El perfil se crea mediante el disparador de Auth, incluso si hay confirmación de correo.
+    return res.status(201).json({
       exito: true,
-      mensaje: "Usuario registrado correctamente",
-      datos: {
-        id: uuidUsuario,
-        email,
-        nickname,
-        id_equipo_favorito: id_equipo_favorito ? Number(id_equipo_favorito) : null
-      },
-      token: token
+      mensaje: 'Usuario registrado correctamente',
+      datos: { id: authData.user.id, email: correo, nickname: apodo, id_equipo_favorito: favorito },
+      token: authData.session?.access_token || null
     });
-
   } catch (error) {
-    res.status(500).json({ exito: false, mensaje: error.message });
+    return res.status(500).json({ exito: false, mensaje: error.message });
   }
 };
 
 const loginUsuario = async (req, res) => {
   try {
-    const { email, password } = req.body; 
-
-    // Aplicamos la validación de seguridad aislada que hemos testeado con Jest
+    const { email, password } = req.body;
     const validacion = validarCredencialesLogin(email, password);
-    if (!validacion.valido) {
-      return res.status(400).json({ exito: false, mensaje: validacion.mensaje });
-    }
+    if (!validacion.valido) return res.status(400).json({ exito: false, mensaje: validacion.mensaje });
 
-    // Usamos los datos limpios y sanitizados devueltos por la función (email en minúsculas y sin espacios)
-    const { data, error } = await supabase.auth.signInWithPassword({
-      email: validacion.datos.email,
-      password: validacion.datos.password,
-    });
-
+    const cliente = crearClienteAuth();
+    const { data, error } = await cliente.auth.signInWithPassword(validacion.datos);
     if (error) throw error;
 
-    const { data: datosPerfil, error: errorPerfil } = await supabase
-      .from('usuario')
-      .select('nickname, id_equipo_favorito')
-      .eq('id_usuario', data.user.id)
-      .single();
+    const { data: datosPerfil, error: errorPerfil } = await crearClienteAuth(data.session.access_token)
+      .from('usuario').select('nickname, id_equipo_favorito')
+      .eq('id_usuario', data.user.id).single();
+    if (errorPerfil) throw errorPerfil;
 
-    res.status(200).json({
+    return res.status(200).json({
       exito: true,
-      mensaje: "Login exitoso",
+      mensaje: 'Login exitoso',
       datos: {
-        id: data.user.id,
-        email: data.user.email,
-        nickname: datosPerfil?.nickname || 'Aficionado',
-        id_equipo_favorito: datosPerfil?.id_equipo_favorito || null
+        id: data.user.id, email: data.user.email, nickname: datosPerfil.nickname,
+        id_equipo_favorito: datosPerfil.id_equipo_favorito || null
       },
-      token: data.session.access_token 
+      token: data.session.access_token
     });
-
   } catch (error) {
-    res.status(401).json({ exito: false, mensaje: "Credenciales incorrectas o error en el login" });
+    return res.status(401).json({ exito: false, mensaje: 'Credenciales incorrectas o error en el login' });
   }
 };
 
@@ -117,7 +90,7 @@ const actualizarEquipoFavorito = async (req, res) => {
       .from('usuario')
       .update({ id_equipo_favorito: id_equipo_favorito ? Number(id_equipo_favorito) : null })
       .eq('id_usuario', id_usuario)
-      .select()
+      .select('id_usuario, nickname, id_equipo_favorito')
       .single();
 
     if (error) throw error;
@@ -162,7 +135,7 @@ const obtenerEstadisticasUsuario = async (req, res) => {
 
     const { data: usuarioDb } = await client
       .from('usuario')
-      .select('nickname, email, id_equipo_favorito')
+      .select('nickname, id_equipo_favorito')
       .eq('id_usuario', id_usuario)
       .single();
 
@@ -239,7 +212,7 @@ const obtenerEstadisticasUsuario = async (req, res) => {
 
     return res.status(200).json({
       exito: true,
-      usuario: usuarioDb,
+      usuario: usuarioDb ? { ...usuarioDb, email: req.usuario?.email } : null,
       estadisticas: {
         partidosVotados: totalPartidos || 0,
         jugadoresVotados: totalJugadores || 0,

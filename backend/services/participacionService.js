@@ -1,9 +1,9 @@
 const axios = require('axios');
-const supabase = require('../config/supabaseClient');
+const { obtenerClienteSincronizacion } = require('../config/supabaseSyncClient');
 const apiFootballConfig = require('../config/apiFootball');
 
 // Función auxiliar para obtener todos los id_partido sin sufrir el límite de 1000 filas de PostgREST
-async function obtenerPartidosConAlineacion() {
+async function obtenerPartidosConAlineacion(supabase) {
   const setPartidos = new Set();
   let desde = 0;
   const PASO = 1000;
@@ -24,6 +24,7 @@ async function obtenerPartidosConAlineacion() {
 }
 
 async function sincronizarParticipacionesReales() {
+    const supabase = obtenerClienteSincronizacion();
   try {
     console.log("--- Iniciando Sincronización de Alineaciones Reales ---");
 
@@ -35,7 +36,7 @@ async function sincronizarParticipacionesReales() {
     if (errP) throw errP;
 
     // Obtenemos todos los partidos ya cargados paginando adecuadamente
-    const setCargados = await obtenerPartidosConAlineacion();
+    const setCargados = await obtenerPartidosConAlineacion(supabase);
     const pendientes = todosPartidos.filter(p => !setCargados.has(p.id_partido));
 
     console.log(` Partidos totales: ${todosPartidos.length} | Ya sincronizados: ${setCargados.size} | Pendientes: ${pendientes.length}`);

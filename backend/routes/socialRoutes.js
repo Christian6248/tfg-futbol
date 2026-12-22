@@ -1,0 +1,11 @@
+const router = require('express').Router();
+const social = require('../controllers/socialController');
+const verificarToken = require('../middleware/authMiddleware');
+router.use(verificarToken);
+router.get('/feed', social.feed);
+router.get('/valoracion/:id', social.detalle);
+router.get('/perfiles', social.buscar);
+router.get('/perfil/:id', social.perfil);
+router.post('/seguir/:id', social.seguir);
+router.delete('/seguir/:id', social.dejarDeSeguir);
+module.exports = router;

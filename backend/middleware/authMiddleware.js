@@ -1,8 +1,5 @@
-const { createClient } = require('@supabase/supabase-js');
 const supabase = require('../config/supabaseClient');
-
-const supabaseUrl = process.env.SUPABASE_URL;
-const supabaseKey = process.env.SUPABASE_KEY;
+const { crearClienteAuth } = require('../config/supabaseAuthClient');
 
 const verificarToken = async (req, res, next) => {
   try {
@@ -24,13 +21,7 @@ const verificarToken = async (req, res, next) => {
       return res.status(403).json({ exito: false, mensaje: 'Operación no autorizada para este usuario.' });
     }
 
-    req.supabase = createClient(supabaseUrl, supabaseKey, {
-      global: {
-        headers: {
-          Authorization: `Bearer ${token}`
-        }
-      }
-    });
+    req.supabase = crearClienteAuth(token);
 
     req.usuario = user;
     next();

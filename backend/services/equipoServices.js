@@ -1,8 +1,9 @@
 const axios = require('axios');
-const supabase = require('../config/supabaseClient');
+const { obtenerClienteSincronizacion } = require('../config/supabaseSyncClient');
 const apiFootballConfig = require('../config/apiFootball');
 
 async function sincronizarEquipos() {
+    const supabase = obtenerClienteSincronizacion();
     try {
         console.log(" Conectando con API-Football...");
         const url = 'https://v3.football.api-sports.io/teams?league=140&season=2022';
