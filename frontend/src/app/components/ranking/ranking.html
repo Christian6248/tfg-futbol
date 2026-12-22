@@ -1,5 +1,5 @@
 <div class="ranking-container">
-  <h2>Clasificaciones y Estadísticas</h2>
+  <div class="page-heading"><span class="eyebrow">Estadísticas</span><h1>Rankings</h1><p>Consulta las mejores valoraciones y el once ideal de cada jornada.</p></div>
 
   <!-- CONTROL DESPLEGABLE PERSONALIZADO PARA MÓVILES -->
   <div class="custom-dropdown mobile-only">
@@ -8,8 +8,8 @@
       <span class="dropdown-flecha" [class.rotada]="dropdownAbierto">▼</span>
     </button>
     <div class="dropdown-menu" *ngIf="dropdownAbierto">
-      <div class="dropdown-item" 
-           *ngFor="let cat of opcionesCategorias" 
+      <div class="dropdown-item"
+           *ngFor="let cat of opcionesCategorias"
            [class.active]="pestanaActiva === cat.id"
            (click)="seleccionarCategoria(cat.id)">
         <i [class]="cat.icon" style="margin-right: 6px;"></i>{{ cat.label }}
@@ -30,13 +30,13 @@
 
   <!-- SECCIÓN 11 IDEAL DE LA JORNADA -->
   <div class="once-ideal-seccion" *ngIf="pestanaActiva === 'once-ideal'">
-    
+
     <!-- Filtro de jornada -->
     <div class="panel-filtros-once">
       <label>Jornada:</label>
-      <app-custom-select 
-        [opciones]="opcionesJornadasOnce" 
-        [(valor)]="jornadaSeleccionadaOnce" 
+      <app-custom-select
+        [opciones]="opcionesJornadasOnce"
+        [(valor)]="jornadaSeleccionadaOnce"
         (cambio)="cambiarJornadaOnce()"
         ariaLabel="Seleccionar jornada para el 11 ideal">
       </app-custom-select>
@@ -48,52 +48,43 @@
     </div>
 
     <!-- Banner MVP de la jornada -->
-    <div class="banner-mvp-jornada" *ngIf="!cargandoOnceIdeal && mvpOnceIdeal" (click)="irAJugador(mvpOnceIdeal.id_jugador)">
-      <div class="corona-mvp-icon"><i class="fa-solid fa-crown"></i></div>
-      <div class="info-mvp-jornada">
-        <span class="sub-mvp-tag">MVP DE LA JORNADA {{ jornadaSeleccionadaOnce }}</span>
-        <span class="nombre-mvp-destacado">{{ mvpOnceIdeal.nombre }} ({{ mvpOnceIdeal.equipo }})</span>
-      </div>
-      <div class="nota-mvp-badge" [style.background-color]="obtenerColorNota(mvpOnceIdeal.notaMedia)">
+    <button type="button" class="banner-mvp-jornada" *ngIf="!cargandoOnceIdeal && mvpOnceIdeal" (click)="irAJugador(mvpOnceIdeal.id_jugador)">
+      <span class="info-mvp-jornada">
+        <span class="sub-mvp-tag">
+          <span class="corona-mvp-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 20" fill="none">
+              <path d="M3 6.5 8 10l4-7 4 7 5-3.5-2 9H5L3 6.5Z" fill="currentColor" stroke="currentColor" stroke-linejoin="round"/>
+              <path d="M5.5 17.5h13" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+              <circle cx="3" cy="5.5" r="1.5" fill="currentColor"/><circle cx="12" cy="2.5" r="1.5" fill="currentColor"/><circle cx="21" cy="5.5" r="1.5" fill="currentColor"/>
+            </svg>
+          </span>
+          MVP de la jornada {{ jornadaSeleccionadaOnce }}
+        </span>
+        <span class="nombre-mvp-destacado">{{ mvpOnceIdeal.nombre }} · {{ mvpOnceIdeal.equipo }}</span>
+      </span>
+      <span class="nota-mvp-badge" [style.background-color]="obtenerColorNota(mvpOnceIdeal.notaMedia)" [style.color]="textoNota(mvpOnceIdeal.notaMedia)">
         {{ mvpOnceIdeal.notaMedia }}
-      </div>
-    </div>
+      </span>
+    </button>
 
     <!-- Terreno de juego con los 11 jugadores -->
     <div class="campo-wrapper-once" *ngIf="!cargandoOnceIdeal && listadoOnceIdeal.length > 0">
-      <div class="campo-once">
-        <div class="linea linea-medio"></div>
-        <div class="linea circulo-centro"></div>
-        <div class="linea area-grande-top"></div>
-        <div class="linea area-chica-top"></div>
-        <div class="linea area-grande-bot"></div>
-        <div class="linea area-chica-bot"></div>
-
-        <div *ngFor="let j of listadoOnceIdeal"
-             class="jugador-wrap-once"
-             [style.left.%]="j.posX"
-             [style.top.%]="j.posY"
-             (click)="irAJugador(j.id_jugador)"
-             [title]="j.nombre + ' (' + j.equipo + ') - Nota: ' + j.notaMedia">
-          
-          <!-- Corona de MVP flotante -->
-          <div class="mvp-corona-once" *ngIf="j.esMvp">
-            <i class="fa-solid fa-crown"></i>
-          </div>
-
-          <div class="jugador-ico-once" [style.border-color]="obtenerColorNota(j.notaMedia)">
-            <img *ngIf="j.equipo_logo" [src]="j.equipo_logo" class="escudo-mini-jugador" alt="Club" width="22" height="22" loading="lazy" decoding="async">
-            <span *ngIf="!j.equipo_logo" class="icono-fallback"><i class="fa-solid fa-user"></i></span>
-
-            <!-- Badge de nota media -->
-            <span class="nota-badge-once" [style.background-color]="obtenerColorNota(j.notaMedia)">
-              {{ j.notaMedia }}
-            </span>
-          </div>
-
-          <span class="jugador-nombre-once">{{ j.nombre }}</span>
-          <span class="jugador-pos-label">{{ j.posLabel }}</span>
+      <div class="campo-once" aria-label="Once ideal de la jornada">
+        <div class="lineas-campo" aria-hidden="true">
+          <span class="medio"></span><span class="circulo"></span>
+          <span class="area superior"></span><span class="area inferior"></span>
+          <span class="area-pequena superior"></span><span class="area-pequena inferior"></span>
         </div>
+        <button type="button" class="jugador-once" *ngFor="let j of listadoOnceIdeal"
+          [style.left.%]="j.posX" [style.top.%]="j.posY" (click)="irAJugador(j.id_jugador)"
+          [attr.aria-label]="j.nombre + ', ' + j.posLabel + ', nota ' + j.notaMedia + (j.esMvp ? ', MVP' : '')">
+          <span class="nota-once" [class.es-mvp]="j.esMvp" [style.background-color]="obtenerColorNota(j.notaMedia)">
+            {{ j.notaMedia }}
+            <img *ngIf="j.equipo_logo" class="escudo-once" [src]="j.equipo_logo" alt="" loading="lazy" decoding="async">
+            <span *ngIf="j.esMvp" class="moneda-once" aria-hidden="true">MVP</span>
+          </span>
+          <span class="nombre-once">{{ j.nombre }}</span>
+        </button>
       </div>
     </div>
 
@@ -114,14 +105,19 @@
           <div class="flex-column-left">
             <div class="nombre-con-mvp">
               <span class="nombre-entidad">{{ j.nombre }}</span>
-              <i *ngIf="j.esMvp" class="fa-solid fa-crown icon-corona-mini" title="MVP de la jornada"></i>
+              <span *ngIf="j.esMvp" class="corona-mvp-icon corona-lista" title="MVP de la jornada" aria-label="MVP de la jornada">
+                <svg viewBox="0 0 24 20" fill="none" aria-hidden="true">
+                  <path d="M3 6.5 8 10l4-7 4 7 5-3.5-2 9H5L3 6.5Z" fill="currentColor" stroke="currentColor" stroke-linejoin="round"/>
+                  <path d="M5.5 17.5h13" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                </svg>
+              </span>
             </div>
             <span class="subtexto-demarcacion">{{ j.equipo }}</span>
           </div>
         </div>
         <div class="col-valor flex-end-row">
           <span class="texto-votos-badge" *ngIf="j.votos > 0">{{ j.votos }} v</span>
-          <span class="ranking-nota-oval" [style.background-color]="obtenerColorNota(j.notaMedia)">{{ j.notaMedia }}</span>
+          <span class="ranking-nota-oval" [style.background-color]="obtenerColorNota(j.notaMedia)" [style.color]="textoNota(j.notaMedia)">{{ j.notaMedia }}</span>
         </div>
       </div>
     </div>
@@ -193,9 +189,9 @@
     <div class="panel-filtros">
       <div class="grupo-filtro">
         <label>Demarcación:</label>
-        <app-custom-select 
-          [opciones]="opcionesPosicionesRanking" 
-          [(valor)]="posicionSeleccionada" 
+        <app-custom-select
+          [opciones]="opcionesPosicionesRanking"
+          [(valor)]="posicionSeleccionada"
           (cambio)="filtrarJugadoresComunidad()"
           ariaLabel="Filtrar por demarcación">
         </app-custom-select>
@@ -203,9 +199,9 @@
 
       <div class="grupo-filtro">
         <label>Club / Equipo:</label>
-        <app-custom-select 
-          [opciones]="opcionesEquiposRanking" 
-          [(valor)]="equipoSeleccionado" 
+        <app-custom-select
+          [opciones]="opcionesEquiposRanking"
+          [(valor)]="equipoSeleccionado"
           (cambio)="filtrarJugadoresComunidad()"
           ariaLabel="Filtrar por club o equipo">
         </app-custom-select>
@@ -229,7 +225,7 @@
           </div>
           <div class="col-valor flex-end-row">
             <span class="texto-votos-badge">{{ j.votosEmitidos }} v</span>
-            <span class="ranking-nota-oval" [style.background-color]="obtenerColorNota(j.notaMedia)">{{ j.notaMedia }}</span>
+            <span class="ranking-nota-oval" [style.background-color]="obtenerColorNota(j.notaMedia)" [style.color]="textoNota(j.notaMedia)">{{ j.notaMedia }}</span>
           </div>
         </div>
       </div>
@@ -253,7 +249,7 @@
           </div>
         </div>
         <div class="col-valor flex-end-row">
-          <span class="ranking-nota-oval" [style.background-color]="obtenerColorNota(e.notaMedia)">{{ e.notaMedia }}</span>
+          <span class="ranking-nota-oval" [style.background-color]="obtenerColorNota(e.notaMedia)" [style.color]="textoNota(e.notaMedia)">{{ e.notaMedia }}</span>
         </div>
       </div>
     </div>
@@ -274,7 +270,7 @@
           <span class="subtexto-demarcacion">{{ a.votosEmitidos }} partidos evaluados</span>
         </div>
         <div class="col-valor flex-end-row">
-          <span class="ranking-nota-oval" [style.background-color]="obtenerColorNota(a.notaMedia)">{{ a.notaMedia }}</span>
+          <span class="ranking-nota-oval" [style.background-color]="obtenerColorNota(a.notaMedia)" [style.color]="textoNota(a.notaMedia)">{{ a.notaMedia }}</span>
         </div>
       </div>
     </div>
@@ -296,10 +292,11 @@
         </div>
         <div class="col-valor flex-end-row">
           <span class="badge-resultado">{{ p.resultado }}</span>
-          <span class="ranking-nota-oval" [style.background-color]="obtenerColorNota(p.notaMedia)">{{ p.notaMedia }}</span>
+          <span class="ranking-nota-oval" [style.background-color]="obtenerColorNota(p.notaMedia)" [style.color]="textoNota(p.notaMedia)">{{ p.notaMedia }}</span>
         </div>
       </div>
     </div>
     <ng-template #sinPartidos><p class="sin-datos-msg">No hay histórico de partidos valorados.</p></ng-template>
   </div>
+  <app-analitica tipo="comunidad"></app-analitica>
 </div>

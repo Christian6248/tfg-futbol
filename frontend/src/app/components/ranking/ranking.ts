@@ -1,3 +1,4 @@
+import { fondoNota, textoNota } from '../../utils/color-nota';
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -5,13 +6,14 @@ import { Router } from '@angular/router';
 import { Estadisticas } from '../../services/estadisticas';
 import { RankingsService } from '../../services/rankings';
 import { CustomSelect, OpcionSelect } from '../custom-select/custom-select';
+import { Analitica } from '../analitica/analitica';
 
 type PestanaRanking = 'once-ideal' | 'goleadores' | 'asistencias' | 'tarjetas' | 'jugadores' | 'arbitros' | 'partidos' | 'equipos';
 
 @Component({
   selector: 'app-ranking',
   standalone: true,
-  imports: [CommonModule, FormsModule, CustomSelect], 
+  imports: [CommonModule, FormsModule, CustomSelect, Analitica],
   templateUrl: './ranking.html',
   styleUrl: './ranking.css',
 })
@@ -78,19 +80,19 @@ export class Ranking implements OnInit {
 
   irAJugador(idJugador: number): void {
     if (idJugador) {
-      this.router.navigate(['/jugador', idJugador]);
+      this.router.navigate(['/app/jugador', idJugador]);
     }
   }
 
   irAEquipo(idEquipo: number): void {
     if (idEquipo) {
-      this.router.navigate(['/equipo', idEquipo]);
+      this.router.navigate(['/app/equipo', idEquipo]);
     }
   }
 
   irAPartido(idPartido: number): void {
     if (idPartido) {
-      this.router.navigate(['/votaciones', idPartido]);
+      this.router.navigate(['/app/votaciones', idPartido]);
     }
   }
 
@@ -231,13 +233,8 @@ export class Ranking implements OnInit {
     return categoria ? categoria.label : 'Seleccionar categoría';
   }
 
-  obtenerColorNota(nota: number): string {
-    if (!nota || nota === 0) return '#cbd5e0';
-    if (nota >= 7.5) return '#2e7d32'; 
-    if (nota >= 6.0) return '#4caf50'; 
-    if (nota >= 5.0) return '#ff9800'; 
-    return '#e53935'; 
-  }
+  readonly textoNota = textoNota;
+  obtenerColorNota(nota: number | null | undefined): string { return fondoNota(nota); }
 
   private manejarError(err: any): void {
     console.error('Error al cargar clasificaciones de la comunidad:', err);

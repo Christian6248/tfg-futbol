@@ -1,0 +1,14 @@
+<svg *ngIf="puntos.length" viewBox="0 0 340 164" role="img" [attr.aria-label]="descripcion">
+  <g *ngFor="let nivel of niveles">
+    <line x1="30" x2="330" [attr.y1]="y(nivel)" [attr.y2]="y(nivel)" class="guia"/>
+    <text x="23" [attr.y]="y(nivel) + 4" text-anchor="end" class="eje">{{ nivel | number:'1.0-1' }}</text>
+  </g>
+  <polygon [attr.points]="area" class="area"/>
+  <polyline [attr.points]="linea" class="linea"/>
+  <g *ngFor="let p of puntos; let i = index">
+    <circle [attr.cx]="x(i)" [attr.cy]="y(p.valor)" r="4" class="punto" tabindex="0">
+      <title>{{ p.etiqueta }} · {{ p.valor | number:'1.0-2' }}</title>
+    </circle>
+    <text *ngIf="mostrarEtiqueta(i)" [attr.x]="x(i)" y="155" text-anchor="middle" class="eje">{{ p.etiqueta }}</text>
+  </g>
+</svg>

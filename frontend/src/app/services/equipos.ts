@@ -11,7 +11,7 @@ export class EquiposService {
   constructor(private http: HttpClient) {}
 
   obtenerTodos(): Observable<any> {
-    return this.http.get(`${this.apiUrl}/estadisticas-comunidad/equipos`);
+    return this.http.get(`${this.apiUrl}/equipos`);
   }
 
   obtenerDetalle(idEquipo: number): Observable<any> {

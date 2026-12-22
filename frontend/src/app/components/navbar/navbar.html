@@ -1,21 +1,23 @@
-<nav class="bottom-nav">
-  <a routerLink="/partidos" class="nav-item" [class.active]="isActivo('/partidos')">
-    <span class="nav-icon"><i class="fa-solid fa-futbol"></i></span>
-    <span class="nav-label">Partidos</span>
+<nav class="app-nav" aria-label="Navegación principal">
+  <a class="nav-brand" [href]="urlWeb" aria-label="FutVote, ir a la web">
+    <span class="brand-mark"><img src="logo.png" alt=""></span>
+    <span class="brand-text">Fut<span>Vote</span><small>COMUNIDAD DE FÚTBOL</small></span>
   </a>
-
-  <a routerLink="/buscar" class="nav-item" [class.active]="isActivo('/buscar')">
-    <span class="nav-icon"><i class="fa-solid fa-magnifying-glass"></i></span>
-    <span class="nav-label">Buscar</span>
-  </a>
-
-  <a routerLink="/ranking" class="nav-item" [class.active]="isActivo('/ranking')">
-    <span class="nav-icon"><i class="fa-solid fa-chart-column"></i></span>
-    <span class="nav-label">Rankings</span>
-  </a>
-
-  <a routerLink="/perfil" class="nav-item" [class.active]="isActivo('/perfil')">
-    <span class="nav-icon"><i class="fa-solid fa-user"></i></span>
-    <span class="nav-label">Perfil</span>
+  <div class="nav-section-label">Explorar</div>
+  <div class="nav-links" [style.--nav-indice]="indiceActivo()" [style.--nav-total]="items.length">
+    <span *ngIf="indiceActivo() >= 0" class="nav-seleccion" aria-hidden="true"></span>
+    <a *ngFor="let item of items" [routerLink]="item.url" class="nav-item"
+       [class.active]="isActivo(item.url)" [attr.aria-current]="isActivo(item.url) ? 'page' : null">
+      <span class="nav-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+          <path [attr.d]="item.icon"></path>
+        </svg>
+      </span>
+      <span class="nav-label">{{ item.label }}</span>
+    </a>
+  </div>
+  <a class="nav-web" [href]="urlWeb">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM3 12h18M12 3c-5 5-5 13 0 18m0-18c5 5 5 13 0 18"/></svg>
+    Sitio web
   </a>
 </nav>

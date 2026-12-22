@@ -1,3 +1,4 @@
+import { proveedoresPruebas } from '../../testing/proveedores-pruebas';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { JugadorDetalle } from './jugador-detalle';
@@ -8,6 +9,7 @@ describe('JugadorDetalle', () => {
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
+      providers: proveedoresPruebas,
       imports: [JugadorDetalle]
     })
     .compileComponents();

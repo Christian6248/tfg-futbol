@@ -4,15 +4,17 @@ import { FormsModule } from '@angular/forms';
 import { Estadisticas } from '../../services/estadisticas';
 import { Router, RouterLink } from '@angular/router';
 import { CustomSelect, OpcionSelect } from '../custom-select/custom-select';
+import { EstadoPartidoComponent, estadoPartido } from '../estado-partido/estado-partido';
 
 @Component({
   selector: 'app-buscar',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, CustomSelect],
+  imports: [CommonModule, FormsModule, RouterLink, CustomSelect, EstadoPartidoComponent],
   templateUrl: './buscar.html',
   styleUrl: './buscar.css',
 })
 export class Buscar implements OnInit {
+  readonly estadoPartido = estadoPartido;
   textoBusqueda: string = '';
   jornadaSeleccionada: string = '';
   posicionSeleccionada: string = '';
@@ -40,7 +42,8 @@ export class Buscar implements OnInit {
     { valor: '', etiqueta: 'Todos los estados' },
     { valor: '2', etiqueta: 'Finalizados' },
     { valor: '1', etiqueta: 'En juego' },
-    { valor: '0', etiqueta: 'Próximamente' }
+    { valor: '0', etiqueta: 'Por jugar' },
+    { valor: '3', etiqueta: 'Con incidencias' }
   ];
 
   opcionesPosiciones: OpcionSelect[] = [
@@ -68,19 +71,19 @@ export class Buscar implements OnInit {
 
   irAEquipo(idEquipo: number): void {
     if (idEquipo) {
-      this.router.navigate(['/equipo', idEquipo]);
+      this.router.navigate(['/app/equipo', idEquipo]);
     }
   }
 
   irAJugador(idJugador: number): void {
     if (idJugador) {
-      this.router.navigate(['/jugador', idJugador]);
+      this.router.navigate(['/app/jugador', idJugador]);
     }
   }
 
   irAPartido(idPartido: number): void {
     if (idPartido) {
-      this.router.navigate(['/votaciones', idPartido]);
+      this.router.navigate(['/app/votaciones', idPartido]);
     }
   }
 

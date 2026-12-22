@@ -151,7 +151,7 @@
 
 .barra-progreso-fill {
   height: 100%;
-  background: linear-gradient(90deg, #3b82f6 0%, #2563eb 100%);
+  background: var(--fv-brand-gradient);
   border-radius: 4px;
   transition: width 0.4s ease;
 }
@@ -578,4 +578,61 @@
     flex-direction: column;
     gap: 16px;
   }
+}
+.perfil-hero {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 22px 16px;
+  border-radius: 16px;
+  background: var(--fv-brand-gradient);
+  color: white;
+  overflow-wrap: anywhere;
+}
+.perfil-hero .avatar-gran-placeholder {
+  margin: 0;
+  flex: none;
+  background: #ffffff25;
+  border: 2px solid #ffffff8a;
+  box-shadow: none;
+}
+.perfil-hero .user-info-block h3, .perfil-hero .user-subtext { color: white; }
+.perfil-hero .user-info-block { min-width: 0; text-align: left; }
+.perfil-hero .user-subtext { margin-bottom: 0; }
+/* Perfil */
+.perfil-container .tarjeta-perfil-activa {
+  display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(245px, .8fr);
+  align-items: start; gap: 18px; padding: 0; border: 0; background: transparent;
+  box-shadow: none; text-align: left;
+}
+.perfil-hero { grid-column: 1 / -1; justify-content: flex-start; min-height: 145px; padding: clamp(20px, 4vw, 36px); border-radius: 22px; background: radial-gradient(ellipse at 95% 100%, #72b34e 0%, transparent 42%), linear-gradient(120deg, #173f78, #147fa1 66%, #268872); }
+.perfil-kicker { color: #e3f6cc; text-transform: uppercase; letter-spacing: 1.5px; font-size: 11px; font-weight: 800; }
+.perfil-hero .user-info-block h3 { font-size: clamp(22px, 3vw, 32px); margin: 5px 0; letter-spacing: -1px; }
+.perfil-hero .user-subtext { color: #e2efff; }
+.divisor-perfil { display: none; }
+.seccion-rango-gamificacion, .seccion-club-favorito, .actividad-perfil, .seccion-sesgo, .rankings-usuario-section {
+  background: #fff; border: 1px solid #dce5ef; border-radius: 20px; padding: 20px; margin: 0; box-shadow: 0 3px 12px #203b5710;
+}
+.seccion-rango-gamificacion { height: 100%; }
+.seccion-club-favorito { text-align: left; }
+.seccion-club-favorito h4, .actividad-perfil h4 { color: #172e47; font-size: 18px; margin: 0 0 5px; }
+.club-ayuda, .club-feedback { color: #52677e; font-size: 14px; margin: 0 0 12px; line-height: 1.45; }
+.club-feedback { margin: 10px 0 0; font-weight: 650; }
+.escudo-favorito-container { justify-content: flex-start; }
+.escudo-perfil-gigante { width: 48px; height: 48px; }
+.actividad-perfil, .seccion-sesgo, .rankings-usuario-section { grid-column: 1 / -1; }
+.stats-grid-perfil { margin: 12px 0 0; }
+.stat-box { align-items: flex-start; background: #f3f7fc; border: 1px solid #dfebf7; border-radius: 14px; }
+.stat-num { color: #1b5794; font-weight: 800; font-size: 26px; }
+.stat-label { color: #52677e; font-weight: 650; }
+.btn-cerrar-sesion { grid-column: 1 / -1; justify-self: start; width: auto; margin: 0; padding: 11px 16px; color: #9c3434; background: #fff; border: 1px solid #edcdcd; }
+@media (max-width: 700px) {
+  .perfil-container .tarjeta-perfil-activa { grid-template-columns: minmax(0, 1fr); gap: 12px; }
+  .seccion-rango-gamificacion, .seccion-club-favorito, .actividad-perfil, .seccion-sesgo, .rankings-usuario-section { padding: 15px; }
+  .stat-box { padding: 10px 7px; }
+  .stat-label { font-size: 11px; }
+  .requisitos-rango-grid { gap: 5px; }
+  .req-item { padding: 7px 5px; gap: 4px; }
 }

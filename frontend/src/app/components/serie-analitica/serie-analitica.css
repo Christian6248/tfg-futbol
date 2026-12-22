@@ -1,0 +1,8 @@
+:host { display:block; min-width:0 }
+svg { width:100%; display:block; overflow:visible }
+.guia { stroke:currentColor; opacity:.15; stroke-dasharray:3 4 }
+.eje { fill:currentColor; font-size:10px; opacity:.75 }
+.area { fill:#3987e3; opacity:.14 }
+.linea { fill:none; stroke:#3987e3; stroke-width:2.5; stroke-linejoin:round; stroke-linecap:round }
+.punto { fill:#3987e3; stroke:var(--fv-panel-bg, #263c50); stroke-width:1.5 }
+.punto:focus { outline:none; stroke:#80c8ff; stroke-width:3 }

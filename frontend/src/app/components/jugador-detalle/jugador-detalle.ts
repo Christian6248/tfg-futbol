@@ -1,14 +1,16 @@
+import { fondoNota, fondoNotaSuave, textoNota } from '../../utils/color-nota';
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule, Location } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
 import { Chart } from 'chart.js/auto';
 import { Subscription } from 'rxjs';
+import { Analitica } from '../analitica/analitica';
 
 @Component({
   selector: 'app-jugador-detalle',
   standalone: true,
-  imports: [CommonModule, RouterLink],
+  imports: [CommonModule, RouterLink, Analitica],
   templateUrl: './jugador-detalle.html',
   styleUrl: './jugador-detalle.css',
 })
@@ -18,6 +20,8 @@ export class JugadorDetalle implements OnInit, OnDestroy {
   jugadorData: any = null;
   mensajeError: string = '';
   chart: any = null;
+  temporadaCompleta = false;
+  fotoFallida = false;
   private routeSub!: Subscription;
   private apiUrl = 'http://localhost:4000/api/jugadores';
 
@@ -31,6 +35,43 @@ export class JugadorDetalle implements OnInit, OnDestroy {
     this.location.back();
   }
 
+  get iniciales(): string {
+    return (this.jugadorData?.nombre || '?').trim().split(/\s+/).slice(0, 2)
+      .map((parte: string) => parte[0]).join('').toUpperCase();
+  }
+
+  get fotoDisponible(): string {
+    return this.fotoFallida ? '' : (this.jugadorData?.foto_url || this.jugadorData?.foto || '');
+  }
+
+  get notasDisponibles(): { jornada: number; valor: number }[] {
+    return (this.jugadorData?.rendimiento || []).flatMap((valor: number | null, i: number) =>
+      valor != null && Number.isFinite(Number(valor)) ? [{ jornada: i + 1, valor: Number(valor) }] : []);
+  }
+
+  get notasPeriodo(): { jornada: number; valor: number }[] {
+    return this.notasDisponibles.filter(n => this.temporadaCompleta || n.jornada > 28);
+  }
+
+  get mediaPeriodo(): number {
+    const notas = this.notasPeriodo;
+    return notas.length ? notas.reduce((suma, n) => suma + n.valor, 0) / notas.length : 0;
+  }
+
+  get maximaPeriodo(): number {
+    return Math.max(0, ...this.notasPeriodo.map(n => n.valor));
+  }
+
+  get notasRecientes(): { jornada: number; valor: number }[] {
+    return this.notasDisponibles.slice(-5).reverse();
+  }
+
+  cambiarRango(completa: boolean): void {
+    if (this.temporadaCompleta === completa) return;
+    this.temporadaCompleta = completa;
+    setTimeout(() => this.renderizarGrafica(), 0);
+  }
+
   formatearPosicion(pos: string): string {
     if (!pos || pos === 'Unknown') return '';
     const mapa: Record<string, string> = {
@@ -42,25 +83,16 @@ export class JugadorDetalle implements OnInit, OnDestroy {
     return mapa[pos] || pos;
   }
 
-  obtenerColorNota(nota: number): string {
-    if (!nota || nota === 0) return '#cbd5e0';
-    if (nota >= 7.5) return '#2e7d32'; 
-    if (nota >= 6.0) return '#4caf50'; 
-    if (nota >= 5.0) return '#ff9800'; 
-    return '#e53935'; 
-  }
+  readonly textoNota = textoNota;
+  obtenerColorNota(nota: number | null | undefined): string { return fondoNota(nota); }
 
-  obtenerColorNotaRgba(nota: number, alpha: number = 0.12): string {
-    if (!nota || nota === 0) return '#ffffff';
-    if (nota >= 7.5) return `rgba(46, 125, 50, ${alpha})`; 
-    if (nota >= 6.0) return `rgba(76, 175, 80, ${alpha})`; 
-    if (nota >= 5.0) return `rgba(255, 152, 0, ${alpha})`; 
-    return `rgba(229, 57, 53, ${alpha})`; 
-  }
+  obtenerColorNotaRgba(nota: number | null | undefined, alpha: number = 0.12): string { return fondoNotaSuave(nota, alpha); }
 
   ngOnInit(): void {
     this.routeSub = this.route.paramMap.subscribe(params => {
       this.idJugador = Number(params.get('idJugador'));
+      this.fotoFallida = false;
+      this.temporadaCompleta = false;
       this.cargarDetalleJugador();
     });
   }
@@ -97,7 +129,10 @@ export class JugadorDetalle implements OnInit, OnDestroy {
     gradient.addColorStop(0, 'rgba(59, 130, 246, 0.25)');
     gradient.addColorStop(1, 'rgba(59, 130, 246, 0.00)');
 
-    const labelsJornadas = Array.from({ length: 38 }, (_, i) => `J${i + 1}`);
+    const rendimiento: (number | null)[] = this.jugadorData.rendimiento;
+    const inicio = this.temporadaCompleta ? 0 : Math.max(0, rendimiento.length - 10);
+    const datos = rendimiento.slice(inicio);
+    const labelsJornadas = datos.map((_, i) => `J${inicio + i + 1}`);
 
     this.chart = new Chart(canvas, {
       type: 'line',
@@ -105,15 +140,15 @@ export class JugadorDetalle implements OnInit, OnDestroy {
         labels: labelsJornadas,
         datasets: [{
           label: 'Nota media',
-          data: this.jugadorData.rendimiento,
+          data: datos,
           borderColor: '#3b82f6',
           backgroundColor: gradient,
           fill: true,
           borderWidth: 3,
           tension: 0.4,
-          spanGaps: true,
-          pointRadius: 2,
-          pointBackgroundColor: '#3b82f6',
+          spanGaps: false,
+          pointRadius: 4,
+          pointBackgroundColor: datos.map(n => fondoNota(n)),
           pointBorderColor: '#ffffff',
           pointBorderWidth: 1,
           pointHoverRadius: 6
@@ -129,7 +164,7 @@ export class JugadorDetalle implements OnInit, OnDestroy {
             max: 10,
             border: { display: false },
             ticks: { stepSize: 2, color: '#94a3b8', font: { family: 'Segoe UI', size: 11 } },
-            grid: { color: '#f1f5f9' }
+            grid: { color: 'rgba(148, 163, 184, 0.16)' }
           },
           x: {
             border: { display: false },

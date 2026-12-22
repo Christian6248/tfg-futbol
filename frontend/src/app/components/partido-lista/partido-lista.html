@@ -1,12 +1,12 @@
 <div class="partidos-container">
-  <h2>Historial de Partidos</h2>
+  <div class="page-heading"><span class="eyebrow">Competición</span><h1>Partidos</h1><p>Explora las jornadas y valora cada encuentro.</p></div>
 
   <!-- Contenedor de filtro de jornada unificado con el estilo del buscador -->
   <div class="filtro-jornada-container">
-    <label>Filtrar por Jornada:</label>
-    <app-custom-select 
-      [opciones]="opcionesJornadas" 
-      [(valor)]="jornadaSeleccionada" 
+    <label>Jornada</label>
+    <app-custom-select
+      [opciones]="opcionesJornadas"
+      [(valor)]="jornadaSeleccionada"
       (cambio)="filtrarPartidosPorJornada()"
       ariaLabel="Filtrar partidos por jornada">
     </app-custom-select>
@@ -23,59 +23,7 @@
 
   <!-- Listado de enfrentamientos -->
   <div class="lista-partidos-principal" *ngIf="listaPartidosFiltrada.length > 0">
-    
-    <div 
-      *ngFor="let partido of listaPartidosFiltrada" 
-      class="tarjeta-partido-principal" 
-      [style.background]="partido.nota_media ? obtenerColorNotaRgba(partido.nota_media, 0.08) : '#ffffff'"
-      [style.border-color]="partido.nota_media ? obtenerColorNota(partido.nota_media) : '#e2e8f0'"
-      (click)="irAVotaciones(partido.id_partido)">
-      
-      <div class="header-partido-tarjeta">
-        <div class="header-izquierda-partido">
-          <span class="fecha-partido">{{ partido.fecha | date:'dd/MM/yyyy' }}</span>
-          <span *ngIf="esPartidoFavorito(partido)" class="badge-favorito">
-            <i class="fa-solid fa-star"></i> Tu Club
-          </span>
-        </div>
-        <div class="header-derecha-partido">
-          <span class="badge-jornada">JORNADA {{ partido.jornada }}</span>
-          <span *ngIf="partido.nota_media !== null && partido.nota_media !== undefined" 
-                class="badge-nota-partido" 
-                [style.background-color]="obtenerColorNota(partido.nota_media)">
-            {{ partido.nota_media }}
-          </span>
-        </div>
-      </div>
-
-      <div class="cuerpo-partido-tarjeta">
-        <div class="bloque-equipo alignment-right clickable-equipo" 
-             (click)="$event.stopPropagation(); irAEquipo(partido.id_equipo_local)"
-             title="Ver perfil de {{ partido.local?.nombre }}">
-          <span class="nombre-club-tarjeta link-equipo">{{ partido.local?.nombre }}</span>
-          <img *ngIf="partido.local?.logo_url || partido.local?.logo" [src]="partido.local?.logo_url || partido.local?.logo" alt="Local" class="escudo-partido-tarjeta" width="32" height="32" loading="lazy" decoding="async">
-        </div>
-
-        <div class="marcador-contenedor-tarjeta">
-          <span class="marcador-texto-tarjeta">
-            {{ partido.goles_local ?? '-' }} - {{ partido.goles_visitante ?? '-' }}
-          </span>
-        </div>
-
-        <div class="bloque-equipo alignment-left clickable-equipo" 
-             (click)="$event.stopPropagation(); irAEquipo(partido.id_equipo_visitante)"
-             title="Ver perfil de {{ partido.visitante?.nombre }}">
-          <img *ngIf="partido.visitante?.logo_url || partido.visitante?.logo" [src]="partido.visitante?.logo_url || partido.visitante?.logo" alt="Visitante" class="escudo-partido-tarjeta" width="32" height="32" loading="lazy" decoding="async">
-          <span class="nombre-club-tarjeta link-equipo">{{ partido.visitante?.nombre }}</span>
-        </div>
-      </div>
-
-      <div class="divisor-tarjeta"></div>
-      <div class="footer-partido-tarjeta">
-        Haga clic para votar →
-      </div>
-
-    </div>
-
+    <app-tarjeta-partido *ngFor="let partido of listaPartidosFiltrada" [partido]="partido"
+      [favorito]="esPartidoFavorito(partido)"></app-tarjeta-partido>
   </div>
 </div>

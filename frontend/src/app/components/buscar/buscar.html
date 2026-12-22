@@ -1,10 +1,10 @@
 <div class="buscar-partidos-container">
-  <h2>Buscador</h2>
+  <div class="page-heading"><span class="eyebrow">Explorar</span><h1>Buscar</h1><p>Encuentra partidos, clubes y jugadores de la comunidad.</p></div>
 
-  <div class="buscador-tabs">
-    <button [class.active]="pestanaActiva === 'partidos'" (click)="cambiarPestana('partidos')"><i class="fa-solid fa-futbol"></i> Partidos</button>
-    <button [class.active]="pestanaActiva === 'equipos'" (click)="cambiarPestana('equipos')"><i class="fa-solid fa-shield-halved"></i> Equipos</button>
-    <button [class.active]="pestanaActiva === 'jugadores'" (click)="cambiarPestana('jugadores')"><i class="fa-solid fa-person-running"></i> Jugadores</button>
+  <div class="section-tabs" role="group" aria-label="Tipo de búsqueda">
+    <button type="button" [class.active]="pestanaActiva === 'partidos'" [attr.aria-pressed]="pestanaActiva === 'partidos'" (click)="cambiarPestana('partidos')">Partidos</button>
+    <button type="button" [class.active]="pestanaActiva === 'equipos'" [attr.aria-pressed]="pestanaActiva === 'equipos'" (click)="cambiarPestana('equipos')">Equipos</button>
+    <button type="button" [class.active]="pestanaActiva === 'jugadores'" [attr.aria-pressed]="pestanaActiva === 'jugadores'" (click)="cambiarPestana('jugadores')">Jugadores</button>
   </div>
 
   <div class="panel-filtros">
@@ -73,14 +73,7 @@
         <div class="tarjeta-partido-buscar clickable" *ngFor="let partido of resultados.partidos" (click)="irAPartido(partido.id_partido)">
           <div class="header-tarjeta-jornada-unica">
             <div class="texto-jornada-buscar">Jornada {{ partido.jornada }}</div>
-            <div class="badge-estado-limpio" 
-                 [ngClass]="{
-                   'finalizado': partido.estado == 2,
-                   'en-directo': partido.estado == 1,
-                   'proximamente': partido.estado == 0 || partido.estado == 3
-                 }">
-              <ng-container *ngIf="partido.estado == 1"><i class="fa-solid fa-circle" style="color: #ef4444; font-size: 0.6em; margin-right: 4px;"></i></ng-container>{{ partido.estado == 2 ? 'Finalizado' : (partido.estado == 1 ? 'En Directo' : 'Próximamente') }}
-            </div>
+            <app-estado-partido [valor]="partido.estado"></app-estado-partido>
           </div>
           <div class="cuerpo-enfrentamiento">
             <div class="bloque-club-buscar clickable-sub" 
@@ -90,8 +83,8 @@
               <span class="nombre-club-buscar">{{ partido.local?.nombre }}</span>
             </div>
             <div class="marcador-buscar">
-              <strong *ngIf="partido.estado == 1 || partido.estado == 2">{{ partido.goles_local }} - {{ partido.goles_visitante }}</strong>
-              <strong *ngIf="partido.estado == 0 || partido.estado == 3">vs</strong>
+              <strong *ngIf="estadoPartido(partido.estado) !== 'pendiente' && partido.goles_local != null && partido.goles_visitante != null; else sinResultado">{{ partido.goles_local }} - {{ partido.goles_visitante }}</strong>
+              <ng-template #sinResultado><strong>vs</strong></ng-template>
             </div>
             <div class="bloque-club-buscar clickable-sub" 
                  (click)="$event.stopPropagation(); irAEquipo(partido.id_equipo_visitante)"
@@ -108,7 +101,7 @@
       <div class="grid-generico-buscar">
         <div class="tarjeta-entidad-buscar clickable" 
              *ngFor="let eq of resultados.equipos"
-             [routerLink]="['/equipo', eq.id_equipo]">
+             [routerLink]="['/app/equipo', eq.id_equipo]">
           <img [src]="eq.logo_url" alt="Escudo Club" class="escudo-club-listado" width="65" height="65" loading="lazy" decoding="async">
           <div class="nombre-entidad">{{ eq.nombre }}</div>
           <small class="tag-entidad">Club de LaLiga</small>
@@ -121,7 +114,7 @@
         <ng-container *ngFor="let jug of resultados.jugadores">
           <div class="tarjeta-entidad-buscar tarjeta-jugador-posicionamiento clickable" 
                *ngIf="equipoJugadorSeleccionado === '' || jug.id_equipo == equipoJugadorSeleccionado"
-               [routerLink]="['/jugador', jug.id_jugador]">
+               [routerLink]="['/app/jugador', jug.id_jugador]">
             
             <div class="avatar-jugador-vacio">
               <span class="emoji-persona-texto"><i class="fa-solid fa-user"></i></span>

@@ -1,0 +1,38 @@
+<a class="tarjeta-partido-principal"
+   [class.con-nota]="partido.nota_media != null"
+   [style.--nota-rgb]="colorNota(partido.nota_media)"
+   [style.--nota-degradado]="degradadoNota(partido.nota_media)"
+   [routerLink]="['/app/votaciones', partido.id_partido]"
+   [attr.aria-label]="'Abrir partido: ' + partido.local?.nombre + ' contra ' + partido.visitante?.nombre + (partido.estado != null ? '. ' + etiquetasEstado[estadoPartido(partido.estado)] : '')">
+  <span class="fondo-tarjeta" [class.tarjeta-ondas]="partido.nota_media != null" aria-hidden="true"></span>
+  <div class="header-partido-tarjeta">
+    <div class="header-izquierda-partido">
+      <span class="fecha-partido">{{ partido.fecha | date:'dd/MM/yyyy' }}</span>
+      <app-estado-partido [valor]="partido.estado"></app-estado-partido>
+      <span *ngIf="favorito" class="badge-favorito"><i class="fa-solid fa-star" aria-hidden="true"></i> Tu club</span>
+    </div>
+    <div class="header-derecha-partido">
+      <span class="badge-jornada">Jornada {{ partido.jornada }}</span>
+      <span *ngIf="partido.nota_media != null" class="badge-nota-partido"
+        [style.background-color]="fondoNota(partido.nota_media)" [style.color]="textoNota(partido.nota_media)">
+        {{ partido.nota_media }}
+      </span>
+    </div>
+  </div>
+  <div class="cuerpo-partido-tarjeta">
+    <div class="bloque-equipo">
+      <img *ngIf="partido.local?.logo_url || partido.local?.logo" [src]="partido.local?.logo_url || partido.local?.logo"
+        alt="" class="escudo-partido-tarjeta" loading="lazy" decoding="async">
+      <span class="nombre-club-tarjeta">{{ partido.local?.nombre }}</span>
+    </div>
+    <div class="marcador-contenedor-tarjeta">
+      <span class="marcador-texto-tarjeta"><ng-container *ngIf="estadoPartido(partido.estado) !== 'pendiente' && partido.goles_local != null && partido.goles_visitante != null; else sinMarcador">{{ partido.goles_local }} - {{ partido.goles_visitante }}</ng-container>
+      <ng-template #sinMarcador>vs</ng-template></span>
+    </div>
+    <div class="bloque-equipo">
+      <img *ngIf="partido.visitante?.logo_url || partido.visitante?.logo" [src]="partido.visitante?.logo_url || partido.visitante?.logo"
+        alt="" class="escudo-partido-tarjeta" loading="lazy" decoding="async">
+      <span class="nombre-club-tarjeta">{{ partido.visitante?.nombre }}</span>
+    </div>
+  </div>
+</a>

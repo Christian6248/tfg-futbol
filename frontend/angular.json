@@ -25,7 +25,10 @@
               }
             ],
             "styles": [
-              "src/styles.css"
+              "src/styles.css",
+              "src/theme-dark.generated.css",
+              "src/theme-dark.css",
+              "src/movimiento.css"
             ]
           },
           "configurations": {
@@ -80,10 +83,18 @@
               {
                 "glob": "**/*",
                 "input": "public"
+              },
+              {
+                "glob": "textura-fondo.svg",
+                "input": "src",
+                "output": "base/media"
               }
             ],
             "styles": [
-              "src/styles.css"
+              "src/styles.css",
+              "src/theme-dark.generated.css",
+              "src/theme-dark.css",
+              "src/movimiento.css"
             ]
           }
         }

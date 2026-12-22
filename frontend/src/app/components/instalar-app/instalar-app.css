@@ -1,0 +1,23 @@
+:host { display: block; }
+* { box-sizing: border-box; }
+.install-page { min-height: 100svh; padding: 28px 20px 60px; background: radial-gradient(ellipse at 82% 25%, #cbdfea, transparent 65%), radial-gradient(ellipse at 20% 85%, #d7e8d9, transparent 65%), #e8eef4; color: #172e47; }
+.install-brand { display: flex; align-items: center; justify-content: center; gap: 8px; width: fit-content; margin: 0 auto 30px; text-decoration: none; color: #195994; font-size: 27px; font-weight: 700; }
+.install-logo { position: relative; display: block; width: 43px; height: 43px; overflow: hidden; }
+.install-logo img { position: absolute; width: 250%; height: 250%; max-width: none; left: -75%; top: -56.5%; }
+.install-card { max-width: 700px; margin-inline: auto; padding: clamp(24px, 5vw, 48px); border: 1px solid #bacfdd; border-radius: 26px; background: #e8f0f5a6; box-shadow: 0 15px 50px #315a7612; }
+.install-kicker { color: #397443; font-size: 11px; font-weight: 700; letter-spacing: .13em; }
+h1 { margin: 17px 0; font-size: clamp(32px, 6vw, 46px); line-height: 1.07; letter-spacing: -.04em; }
+p { color: #52677e; line-height: 1.65; }
+.install-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 12px; margin-block: 25px; }
+.install-actions button, .install-actions a { display: inline-flex; align-items: center; justify-content: center; gap: 12px; min-height: 48px; padding: 12px 19px; border: 1px solid #9db8ce; border-radius: 11px; background: #d7e5ef; color: #195994; text-decoration: none; font: inherit; font-weight: 600; cursor: pointer; }
+.install-actions button { background: #195994; border-color: #195994; color: #fff; }
+.install-actions :is(a, button):hover { filter: brightness(1.05); }
+.install-actions :is(a, button):focus-visible { outline: 3px solid #438bd1; outline-offset: 3px; }
+.install-guides { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-block: 30px 20px; }
+.install-guides article { padding: 19px; border: 1px solid #bdcfdc; border-radius: 16px; background: linear-gradient(130deg, #dce8f1, #dceade); }
+.install-guides article > span { color: #397443; font-size: 12px; font-weight: 700; }
+h2 { font-size: 17px; margin: 13px 0 7px; }
+.install-guides p { font-size: 14px; margin: 0; }
+.install-card > small { display: block; color: #61798b; line-height: 1.6; font-size: 12px; }
+.install-status { padding: 12px; border-radius: 10px; background: #d1e4d4; color: #315d3d; }
+@media (max-width: 540px) { .install-guides { grid-template-columns: 1fr; } }

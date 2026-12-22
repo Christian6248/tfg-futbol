@@ -20,6 +20,7 @@ export class AuthService {
   login(credenciales: any): Observable<any> {
     return this.http.post<any>(`${this.apiUrl}/login`, credenciales).pipe(
       tap(res => {
+        if (this.esDemo()) this.logout();
         if (res && res.datos && res.datos.id) {
           localStorage.setItem('id_usuario', res.datos.id);
           localStorage.setItem('nickname_usuario', res.datos.nickname || 'Aficionado');
@@ -40,10 +41,23 @@ export class AuthService {
 
   // Activar el estado de invitado de forma local
   loginComoInvitado(): void {
+    this.logout();
     localStorage.setItem('invitado', 'true');
     localStorage.removeItem('id_usuario');
     localStorage.removeItem('id_equipo_favorito');
     localStorage.removeItem('token');
+  }
+
+  entrarEnDemo(): void {
+    this.logout();
+    localStorage.setItem('futvote_demo', 'true');
+    localStorage.setItem('id_usuario', 'demo-local');
+    localStorage.setItem('nickname_usuario', 'Aficionado de prueba');
+    localStorage.setItem('email_usuario', 'demo@futvote.local');
+  }
+
+  esDemo(): boolean {
+    return localStorage.getItem('futvote_demo') === 'true';
   }
 
   // Comprobar si el usuario actual está navegando como invitado
@@ -68,6 +82,7 @@ export class AuthService {
 
   // Método para cerrar sesión y limpiar todo el rastro
   logout(): void {
+    localStorage.removeItem('futvote_demo');
     localStorage.removeItem('id_usuario');
     localStorage.removeItem('id_equipo_favorito');
     localStorage.removeItem('nickname_usuario');

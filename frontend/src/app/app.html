@@ -1,5 +1,31 @@
-<div class="app-main-layout" [class.sin-navbar]="!mostrarNavbar()">
-  <router-outlet></router-outlet>
+<app-navbar *ngIf="mostrarNavbar()" [class.feed-light-nav]="enFeed()"></app-navbar>
+<div [class.app-workspace]="mostrarNavbar()" [class.feed-light-workspace]="enFeed()">
+  <header class="workspace-header" *ngIf="mostrarNavbar()">
+    <div class="workspace-location">
+      <a class="mobile-brand" [href]="urlWeb" aria-label="FutVote, ir a la web"><img src="logo.png" alt=""></a>
+      <span class="location-parent">Comunidad</span>
+      <svg class="location-divider" viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5" fill="none" stroke="currentColor" stroke-width="1.6"/></svg>
+      <strong>{{ seccionActual() }}</strong>
+    </div>
+    <div class="workspace-actions">
+      <span class="demo-indicator" *ngIf="auth.esDemo()"><span></span> Modo prueba</span>
+      <button type="button" class="theme-toggle" (click)="tema.alternar()"
+              [attr.aria-label]="tema.tema() === 'oscuro' ? 'Activar tema claro' : 'Activar tema oscuro'"
+              [attr.title]="tema.tema() === 'oscuro' ? 'Activar tema claro' : 'Activar tema oscuro'">
+        <svg *ngIf="tema.tema() === 'claro'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg>
+        <svg *ngIf="tema.tema() === 'oscuro'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M19 5l-1.5 1.5m-11 11L5 19"/></svg>
+        <span>{{ tema.tema() === 'oscuro' ? 'Tema claro' : 'Tema oscuro' }}</span>
+      </button>
+      <a class="workspace-user" routerLink="/app/perfil" aria-label="Abrir mi perfil">
+        <span class="user-initial">{{ inicialUsuario() }}</span><span class="user-name">{{ nombreUsuario() }}</span>
+      </a>
+    </div>
+  </header>
+  <div class="demo-banner" *ngIf="mostrarNavbar() && auth.esDemo()">
+    <span>Estás explorando con datos de ejemplo.</span>
+    <button type="button" (click)="salirDemo()">Salir de la demo</button>
+  </div>
+  <div class="app-main-layout" [class.sin-navbar]="!mostrarNavbar()">
+    <router-outlet></router-outlet>
+  </div>
 </div>
-
-<app-navbar *ngIf="mostrarNavbar()"></app-navbar>

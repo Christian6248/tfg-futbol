@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, Subject } from 'rxjs';
+import { Observable, Subject, filter } from 'rxjs';
+import { NavigationEnd, Router } from '@angular/router';
 
 @Injectable({
   providedIn: 'root',
@@ -11,8 +12,12 @@ export class VotacionesService {
 
   public syncSuccess$ = new Subject<number>();
 
-  constructor(private http: HttpClient) {
+  constructor(private http: HttpClient, private router: Router) {
     if (typeof window !== 'undefined') {
+      if (window.location.pathname === '/probar-puntuacion') {
+        const salida = this.router.events.pipe(filter((e): e is NavigationEnd => e instanceof NavigationEnd && !e.urlAfterRedirects.startsWith('/probar-puntuacion')))
+          .subscribe(() => { salida.unsubscribe(); if (navigator.onLine) this.sincronizarVotosPendientes(); });
+      }
       window.addEventListener('online', () => {
         this.sincronizarVotosPendientes();
       });
@@ -24,6 +29,7 @@ export class VotacionesService {
 
   sincronizarVotosPendientes(): void {
     if (typeof window === 'undefined') return;
+    if (window.location.pathname === '/probar-puntuacion') return;
     try {
       const queue = JSON.parse(localStorage.getItem('votos_offline') || '[]');
       if (queue.length === 0) return;
@@ -47,6 +53,12 @@ export class VotacionesService {
     const { payloadJugadores, datosVoto } = item;
 
     const guardarGlobal = () => {
+      if (datosVoto.omitir_global) {
+        this.syncSuccess$.next(datosVoto.id_partido);
+        queue.shift();
+        this.procesarColaSecuencial(queue);
+        return;
+      }
       this.votarPartidoGlobal(datosVoto).subscribe({
         next: () => {
           this.syncSuccess$.next(datosVoto.id_partido);
@@ -97,7 +109,7 @@ export class VotacionesService {
     return this.http.post<any>(this.apiUrl, voto);
   }
 
-  votarPartidoGlobal(datosVoto: { id_partido: number; id_usuario: string; nota_partido: number; nota_arbitro: number }): Observable<any> {
+  votarPartidoGlobal(datosVoto: { id_partido: number; id_usuario: string; nota_partido: number | null; nota_arbitro: number | null; id_participacion_mvp?: number | null }): Observable<any> {
     return this.http.post<any>(`${this.apiUrl}/partido`, datosVoto);
   }
 

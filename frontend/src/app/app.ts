@@ -1,32 +1,48 @@
 import { Component, signal } from '@angular/core';
-import { RouterOutlet, Router, NavigationEnd } from '@angular/router';
+import { RouterOutlet, Router, NavigationEnd, RouterLink } from '@angular/router';
 import { Navbar } from './components/navbar/navbar';
 import { CommonModule } from '@angular/common';
 import { filter } from 'rxjs';
+import { AuthService } from './services/auth';
+import { TemaService } from './services/tema';
+import { LANDING_URL } from './enlaces-publicos';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, Navbar, CommonModule],
+  imports: [RouterOutlet, RouterLink, Navbar, CommonModule],
   templateUrl: './app.html',
   styleUrl: './app.css'
 })
 export class App {
-  protected readonly title = signal('frontend');
-  mostrarNavbar = signal(true);
+  readonly urlWeb = LANDING_URL;
+  mostrarNavbar = signal(false);
+  enFeed = signal(false);
+  seccionActual = signal('Partidos');
 
-  constructor(private router: Router) {
+  constructor(private router: Router, public auth: AuthService, public tema: TemaService) {
     this.actualizarVisibilidad(window.location.pathname || this.router.url);
+    this.router.events.pipe(filter(event => event instanceof NavigationEnd))
+      .subscribe((event: NavigationEnd) => this.actualizarVisibilidad(event.urlAfterRedirects || event.url));
+  }
 
-    this.router.events
-      .pipe(filter(event => event instanceof NavigationEnd))
-      .subscribe((event: NavigationEnd) => {
-        this.actualizarVisibilidad(event.urlAfterRedirects || event.url);
-      });
+  nombreUsuario(): string { return localStorage.getItem('nickname_usuario') || 'Mi perfil'; }
+  inicialUsuario(): string { return this.nombreUsuario().charAt(0).toUpperCase(); }
+
+  salirDemo(): void {
+    this.auth.logout();
+    void this.router.navigate(['/']);
   }
 
   private actualizarVisibilidad(url: string): void {
-    const limpia = (url || '').split('?')[0].toLowerCase();
-    const esAuth = limpia === '/login' || limpia === '/registro' || limpia === '' || limpia === '/';
-    this.mostrarNavbar.set(!esAuth);
+    const limpia = (url || '').split(/[?#]/)[0].toLowerCase();
+    const enAplicacion = limpia === '/app' || limpia.startsWith('/app/');
+    this.mostrarNavbar.set(enAplicacion);
+    this.enFeed.set(limpia === '/app/feed' || limpia.startsWith('/app/feed/'));
+    this.tema.actualizarRuta(enAplicacion);
+    const secciones: Record<string, string> = {
+      partidos: 'Partidos', buscar: 'Buscar', ranking: 'Rankings', perfil: 'Mi perfil', feed: 'Feed social',
+      votaciones: 'Valorar partido', equipo: 'Ficha de club', jugador: 'Ficha de jugador'
+    };
+    this.seccionActual.set(secciones[limpia.split('/')[2]] || 'Partidos');
   }
 }

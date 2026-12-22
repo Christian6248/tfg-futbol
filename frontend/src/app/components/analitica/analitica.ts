@@ -1,0 +1,156 @@
+import { CommonModule } from '@angular/common';
+import { HttpClient } from '@angular/common/http';
+import { Component, Input, OnChanges, OnDestroy, OnInit } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { Subject, Subscription, debounceTime, distinctUntilChanged, of, switchMap, catchError } from 'rxjs';
+import { fondoNota } from '../../utils/color-nota';
+import { PuntoSerie, SerieAnalitica } from '../serie-analitica/serie-analitica';
+import { buscarJugadoresDemo, datosAnaliticaDemo } from '../../demo/analitica-demo';
+
+type TipoAnalitica = 'equipo' | 'jugador' | 'partido' | 'comunidad' | 'perfil';
+
+@Component({
+  selector: 'app-analitica',
+  standalone: true,
+  imports: [CommonModule, RouterLink, SerieAnalitica],
+  templateUrl: './analitica.html',
+  styleUrl: './analitica.css'
+})
+export class Analitica implements OnInit, OnChanges, OnDestroy {
+  @Input() tipo: TipoAnalitica = 'equipo';
+  @Input() id = 0;
+  @Input() ejemplo = false;
+  datos: any = null;
+  estado: 'inicial' | 'cargando' | 'listo' | 'error' = 'inicial';
+  abierto = false;
+  completo = false;
+  equipoCampo: 'local' | 'visitante' = 'local';
+  busqueda = '';
+  resultados: any[] = [];
+  elegido: any = null;
+  comparacion: any[] = [];
+  comparando = false;
+  errorComparacion = '';
+  private readonly base = 'http://localhost:4000/api/analitica';
+  private readonly consultas = new Subject<string>();
+  private carga?: Subscription;
+  private busquedaSub?: Subscription;
+  private comparacionSub?: Subscription;
+  readonly fondoNota = fondoNota;
+  readonly posiciones = [
+    { codigo: 'F', nombre: 'Delanteros' }, { codigo: 'M', nombre: 'Centrocampistas' },
+    { codigo: 'D', nombre: 'Defensas' }, { codigo: 'G', nombre: 'Portero' }
+  ];
+  readonly tiposEvento: Record<string, string> = {
+    GOL: 'Gol', ASISTENCIA: 'Asistencia', TARJETA_AMARILLA: 'Amarilla', TARJETA_ROJA: 'Roja'
+  };
+  constructor(private http: HttpClient) {}
+
+  ngOnInit(): void {
+    this.busquedaSub = this.consultas.pipe(debounceTime(300), distinctUntilChanged(),
+      switchMap(q => q.length < 2 ? of({ datos: [] }) :
+        this.http.get<any>(this.base + '/buscar-jugadores', { params: { q } }).pipe(catchError(() => of({ datos: [] })))))
+      .subscribe(r => this.resultados = r.datos || []);
+  }
+  ngOnChanges(): void {
+    this.carga?.unsubscribe();
+    this.comparacionSub?.unsubscribe();
+    this.datos = null; this.estado = 'inicial'; this.completo = false;
+    this.elegido = null; this.comparacion = []; this.busqueda = ''; this.resultados = [];
+    this.comparando = false; this.errorComparacion = ''; this.equipoCampo = 'local';
+    if (this.abierto) this.cargar();
+  }
+  ngOnDestroy(): void {
+    this.carga?.unsubscribe(); this.busquedaSub?.unsubscribe(); this.comparacionSub?.unsubscribe();
+    this.consultas.complete();
+  }
+  alternar(event: Event): void {
+    this.abierto = (event.target as HTMLDetailsElement).open;
+    if (this.abierto && this.estado === 'inicial') this.cargar();
+  }
+  get simulado(): boolean { return this.ejemplo || localStorage.getItem('futvote_demo') === 'true'; }
+  cargar(): void {
+    if (this.simulado) {
+      this.datos = datosAnaliticaDemo(this.tipo, this.id);
+      this.estado = this.datos ? 'listo' : 'error';
+      return;
+    }
+    const rutas: Record<TipoAnalitica, string> = {
+      equipo: '/equipos/' + this.id, jugador: '/jugadores/' + this.id, partido: '/partidos/' + this.id,
+      comunidad: '/comunidad', perfil: '/mi-perfil'
+    };
+    this.estado = 'cargando';
+    this.carga = this.http.get<any>(this.base + rutas[this.tipo]).subscribe({
+      next: r => { this.datos = r.datos; this.estado = 'listo'; },
+      error: () => { this.estado = 'error'; }
+    });
+  }
+  get titulo(): string {
+    return { equipo: 'Análisis del equipo', jugador: 'Análisis del jugador', partido: 'Datos del partido',
+      comunidad: 'Análisis de la comunidad', perfil: 'Tu opinión y la comunidad' }[this.tipo];
+  }
+  get forma(): PuntoSerie[] {
+    const a = this.datos?.forma || [];
+    return (this.completo ? a : a.slice(-10)).map((p: any) => ({ etiqueta: 'J' + p.jornada, valor: p.puntos }));
+  }
+  get tabla(): PuntoSerie[] {
+    return (this.datos?.clasificacion || []).map((p: any) => ({ etiqueta: 'J' + p.jornada, valor: p.posicion }));
+  }
+  get maxPosicion(): number { return Math.max(2, this.datos?.clasificacion?.[0]?.totalEquipos || 2); }
+  altura(cantidad: number, distribucion: number[]): number {
+    return 100 * cantidad / Math.max(1, ...distribucion);
+  }
+  buscar(texto: string): void {
+    this.busqueda = texto; this.elegido = null; this.comparacion = []; this.errorComparacion = '';
+    this.comparacionSub?.unsubscribe(); this.comparando = false;
+    if (this.simulado) { this.resultados = buscarJugadoresDemo(texto.trim()); return; }
+    this.resultados = []; this.consultas.next(texto.trim());
+  }
+  elegir(j: any): void {
+    this.elegido = j; this.busqueda = j.nombre; this.resultados = [];
+    this.comparacion = []; this.errorComparacion = '';
+  }
+  comparar(): void {
+    if (!this.elegido || this.elegido.id_jugador === this.id) return;
+    if (this.simulado) {
+      this.comparacion = [datosAnaliticaDemo('jugador', this.id), datosAnaliticaDemo('jugador', this.elegido.id_jugador)].filter(Boolean);
+      return;
+    }
+    this.comparacionSub?.unsubscribe(); this.comparando = true; this.errorComparacion = '';
+    this.comparacionSub = this.http.get<any>(this.base + '/comparar', {
+      params: { ids: this.id + ',' + this.elegido.id_jugador }
+    }).subscribe({
+      next: r => { this.comparacion = r.datos; this.comparando = false; },
+      error: () => { this.errorComparacion = 'No se pudo cargar la comparación.'; this.comparando = false; }
+    });
+  }
+  // Los ejes de aportación se limitan a un evento por participación.
+  valoresRadar(j: any): (number | null)[] {
+    const n = j?.eventos?.partidosVerificados || 0;
+    const e = j?.eventosVerificados;
+    return [j?.notas?.media == null ? null : j.notas.media / 10,
+      n && e ? Math.min(1, e.goles / n) : null, n && e ? Math.min(1, e.asistencias / n) : null,
+      n && e ? Math.max(0, 1 - e.tarjetas / n) : null];
+  }
+  radar(j: any): string {
+    const v = this.valoresRadar(j);
+    if (v.some(x => x == null)) return '';
+    return v.map((x, i) => {
+      const a = -Math.PI / 2 + i * Math.PI / 2;
+      return (120 + 78 * Number(x) * Math.cos(a)) + ',' + (110 + 78 * Number(x) * Math.sin(a));
+    }).join(' ');
+  }
+  jugadoresPosicion(codigo: string): any[] {
+    if (!this.datos) return [];
+    return this.datos.jugadores.filter((j: any) => j.id_equipo === this.datos[this.equipoCampo] && j.posicion_campo === codigo)
+      .sort((a: any, b: any) => String(a.grid || '').localeCompare(String(b.grid || '')));
+  }
+  porcentaje(valor: number | null): number { return Math.max(0, Math.min(100, Math.abs(valor || 0) * 10)); }
+  get maxMinuto(): number { return Math.max(90, ...(this.datos?.eventos || []).map((e: any) => Number(e.minuto) || 0)); }
+  minutoPorcentaje(minuto: number): number { return Math.min(100, Math.max(0, 100 * minuto / this.maxMinuto)); }
+  get maxTarjetas(): number {
+    return Math.max(1, Math.ceil(Math.max(0, ...(this.datos?.arbitros || []).map((a: any) => a.tarjetasPorPartido || 0))));
+  }
+  xArbitro(nota: number): number { return 42 + 292 * nota / 10; }
+  yArbitro(tarjetas: number): number { return 151 - 133 * tarjetas / this.maxTarjetas; }
+}

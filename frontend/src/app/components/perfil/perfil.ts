@@ -1,3 +1,4 @@
+import { fondoNota, textoNota } from '../../utils/color-nota';
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms'; 
@@ -5,6 +6,7 @@ import { HttpClient } from '@angular/common/http';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../services/auth';
 import { CustomSelect, OpcionSelect } from '../custom-select/custom-select';
+import { Analitica } from '../analitica/analitica';
 
 export interface RangoDef {
   nivel: number;
@@ -27,15 +29,18 @@ export const ESCALERA_RANGOS: RangoDef[] = [
 @Component({
   selector: 'app-perfil',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, CustomSelect],
+  imports: [CommonModule, FormsModule, RouterLink, CustomSelect, Analitica],
   templateUrl: './perfil.html',
   styleUrl: './perfil.css'
 })
 export class Perfil implements OnInit {
+  readonly fondoNota = fondoNota;
+  readonly textoNota = textoNota;
   idUsuario: string | null = null;
   emailUsuario: string = ''; 
   nombreUsuario: string = 'Aficionado';
   idEquipoFavorito: number | null = null; 
+  mensajeClub = '';
 
   get opcionesClubes(): OpcionSelect[] {
     return [
@@ -102,6 +107,11 @@ export class Perfil implements OnInit {
   obtenerNombreEquipo(id: number): string {
     const eq = this.listaEquipos.find(e => e.id_equipo === Number(id));
     return eq ? eq.nombre : 'Club LALIGA';
+  }
+
+  logoFavorito(): string {
+    const equipo = this.listaEquipos.find(e => Number(e.id_equipo) === Number(this.idEquipoFavorito));
+    return equipo?.logo_url || 'https://media.api-sports.io/football/teams/' + this.idEquipoFavorito + '.png';
   }
 
   obtenerEstadisticas(): void {
@@ -186,14 +196,21 @@ export class Perfil implements OnInit {
 
     const idFavoritoProcesado = this.idEquipoFavorito ? Number(this.idEquipoFavorito) : null;
     const payload = { id_usuario: this.idUsuario, id_equipo_favorito: idFavoritoProcesado };
+    const anterior = localStorage.getItem('id_equipo_favorito');
+    this.mensajeClub = 'Guardando…';
 
     this.http.post(`${this.apiURL}/auth/equipo-favorito`, payload).subscribe({
       next: (res: any) => {
-        if (res.exito && idFavoritoProcesado) {
-          localStorage.setItem('id_equipo_favorito', idFavoritoProcesado.toString());
-        } else {
-          localStorage.removeItem('id_equipo_favorito');
+        if (res.exito) {
+          if (idFavoritoProcesado) localStorage.setItem('id_equipo_favorito', idFavoritoProcesado.toString());
+          else localStorage.removeItem('id_equipo_favorito');
         }
+        this.mensajeClub = res.exito ? 'Club favorito actualizado.' : 'No se pudo guardar el club.';
+        if (!res.exito) this.idEquipoFavorito = anterior ? Number(anterior) : null;
+      },
+      error: () => {
+        this.idEquipoFavorito = anterior ? Number(anterior) : null;
+        this.mensajeClub = 'No se pudo guardar el club. Inténtalo de nuevo.';
       }
     });
   }

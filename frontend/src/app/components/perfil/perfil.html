@@ -1,14 +1,16 @@
 <div class="perfil-container">
-    <h1>Mi Perfil</h1>
+    <div class="page-heading"><span class="eyebrow">Tu cuenta</span><h1>Mi perfil</h1><p>Tu actividad, tu rango y tu club favorito.</p></div>
 
     <div *ngIf="idUsuario" class="tarjeta-perfil-activa">
-        <div class="avatar-gran-placeholder" *ngIf="nombreUsuario">
-            {{ nombreUsuario.charAt(0).toUpperCase() }}
-        </div>
-        
-        <div class="user-info-block">
-            <h3>¡Hola, {{ nombreUsuario }}!</h3>
-            <p class="user-subtext" *ngIf="emailUsuario">{{ emailUsuario }}</p>
+        <div class="perfil-hero">
+            <div class="avatar-gran-placeholder" *ngIf="nombreUsuario">
+                {{ nombreUsuario.charAt(0).toUpperCase() }}
+            </div>
+            <div class="user-info-block">
+                <span class="perfil-kicker">Perfil de comunidad</span>
+                <h3>¡Hola, {{ nombreUsuario }}!</h3>
+                <p class="user-subtext" *ngIf="emailUsuario">{{ emailUsuario }}</p>
+            </div>
         </div>
 
         <!-- TARJETA DE RANGO Y PROGRESIÓN -->
@@ -84,10 +86,11 @@
         <hr class="divisor-perfil">
 
         <div class="seccion-club-favorito">
-            <h4>Tu Club Favorito</h4>
+            <h4>Tu club favorito</h4>
+            <p class="club-ayuda">Elige un club para priorizar sus partidos.</p>
             
-            <div class="escudo-favorito-container clickable" *ngIf="idEquipoFavorito" [routerLink]="['/equipo', idEquipoFavorito]" style="cursor: pointer;" title="Ver perfil de tu club">
-                <img [src]="'https://media.api-sports.io/football/teams/' + idEquipoFavorito + '.png'" 
+            <div class="escudo-favorito-container clickable" *ngIf="idEquipoFavorito" [routerLink]="['/app/equipo', idEquipoFavorito]" style="cursor: pointer;" title="Ver perfil de tu club">
+                <img [src]="logoFavorito()"
                      alt="Escudo de tu club" 
                      class="escudo-perfil-gigante"
                      width="75"
@@ -105,11 +108,12 @@
                   ariaLabel="Seleccionar equipo favorito">
                 </app-custom-select>
             </div>
+            <p class="club-feedback" role="status" *ngIf="mensajeClub">{{ mensajeClub }}</p>
         </div>
 
         <hr class="divisor-perfil">
 
-        <div class="stats-grid-perfil">
+        <div class="actividad-perfil"><h4>Tu actividad</h4><div class="stats-grid-perfil">
             <div class="stat-box">
                 <span class="stat-num">{{ partidosVotados }}</span>
                 <span class="stat-label">Partidos Votados</span>
@@ -122,7 +126,7 @@
                 <span class="stat-num">{{ arbitrosVotados }}</span>
                 <span class="stat-label">Notas a Árbitros</span>
             </div>
-        </div>
+        </div></div>
 
         <hr class="divisor-perfil" *ngIf="sesgoUsuario && sesgoUsuario.mediaFavorito > 0">
 
@@ -162,11 +166,11 @@
             <div class="rankings-grid">
                 <div class="ranking-col" *ngIf="topEquipos.length > 0">
                   <h5><i class="fa-solid fa-shield-halved" style="margin-right: 6px;"></i> Clubes mejor valorados</h5>
-                  <div class="ranking-item clickable" *ngFor="let eq of topEquipos; let idx = index" [routerLink]="['/equipo', eq.id_equipo]" style="cursor: pointer;" title="Ver perfil del club">
+                  <div class="ranking-item clickable" *ngFor="let eq of topEquipos; let idx = index" [routerLink]="['/app/equipo', eq.id_equipo]" style="cursor: pointer;" title="Ver perfil del club">
                     <span class="podio-num">#{{idx + 1}}</span>
                     <img [src]="'https://media.api-sports.io/football/teams/' + eq.id_equipo + '.png'" alt="Escudo" class="mini-escudo-rank" width="20" height="20" loading="lazy" decoding="async">
                     <span class="rank-name">{{ obtenerNombreEquipo(eq.id_equipo) }}</span>
-                    <span class="rank-score">{{ eq.media }}</span>
+                    <span class="rank-score" [style.background]="fondoNota(eq.media)" [style.color]="textoNota(eq.media)">{{ eq.media }}</span>
                   </div>
                 </div>
 
@@ -174,11 +178,11 @@
                   <h5><i class="fa-solid fa-person-running" style="margin-right: 6px;"></i> Jugadores predilectos</h5>
                   
                   <div *ngIf="topJugadores.length > 0">
-                    <div class="ranking-item clickable" *ngFor="let jug of topJugadores; let idx = index" [routerLink]="['/jugador', jug.id_jugador]" style="cursor: pointer;" title="Ver ficha del jugador">
+                    <div class="ranking-item clickable" *ngFor="let jug of topJugadores; let idx = index" [routerLink]="['/app/jugador', jug.id_jugador]" style="cursor: pointer;" title="Ver ficha del jugador">
                       <span class="podio-num">#{{idx + 1}}</span>
                       <img [src]="'https://media.api-sports.io/football/teams/' + jug.id_equipo + '.png'" alt="Escudo" class="mini-escudo-rank" *ngIf="jug.id_equipo" width="20" height="20" loading="lazy" decoding="async">
                       <span class="rank-name">{{ jug.nombre }}</span>
-                      <span class="rank-score-azul">{{ jug.nota }}</span>
+                      <span class="rank-score-azul" [style.background]="fondoNota(jug.nota)" [style.color]="textoNota(jug.nota)">{{ jug.nota }}</span>
                     </div>
                   </div>
 
@@ -189,6 +193,8 @@
                 </div>
             </div>
         </div>
+
+        <app-analitica tipo="perfil"></app-analitica>
 
         <button class="btn-cerrar-sesion" (click)="cerrarSesion()">
             Cerrar Sesión Segura

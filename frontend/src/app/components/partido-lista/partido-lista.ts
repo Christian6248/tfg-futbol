@@ -1,3 +1,5 @@
+import { colorNota, degradadoTarjetaNota, fondoNota, fondoNotaSuave, textoNota } from '../../utils/color-nota';
+import { TarjetaPartido } from '../tarjeta-partido/tarjeta-partido';
 import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -10,7 +12,7 @@ import { CustomSelect, OpcionSelect } from '../custom-select/custom-select';
 @Component({
   selector: 'app-partido-lista',
   standalone: true,
-  imports: [CommonModule, FormsModule, CustomSelect],
+  imports: [TarjetaPartido, CommonModule, FormsModule, CustomSelect],
   templateUrl: './partido-lista.html',
   styleUrl: './partido-lista.css',
 })
@@ -93,28 +95,19 @@ export class PartidoLista {
   }
 
   irAVotaciones(idPartido: number): void {
-    this.router.navigate(['/votaciones', idPartido]);
+    this.router.navigate(['/app/votaciones', idPartido]);
   }
 
   irAEquipo(idEquipo: number): void {
     if (idEquipo) {
-      this.router.navigate(['/equipo', idEquipo]);
+      this.router.navigate(['/app/equipo', idEquipo]);
     }
   }
 
-  obtenerColorNota(nota: number): string {
-    if (!nota || nota === 0) return '#cbd5e0';
-    if (nota >= 7.5) return '#2e7d32'; 
-    if (nota >= 6.0) return '#4caf50'; 
-    if (nota >= 5.0) return '#ff9800'; 
-    return '#e53935'; 
-  }
+  readonly textoNota = textoNota;
+  readonly colorNota = colorNota;
+  readonly degradadoNota = degradadoTarjetaNota;
+  obtenerColorNota(nota: number | null | undefined): string { return fondoNota(nota); }
 
-  obtenerColorNotaRgba(nota: number, alpha: number = 0.08): string {
-    if (!nota || nota === 0) return '#ffffff';
-    if (nota >= 7.5) return `rgba(46, 125, 50, ${alpha})`; 
-    if (nota >= 6.0) return `rgba(76, 175, 80, ${alpha})`; 
-    if (nota >= 5.0) return `rgba(255, 152, 0, ${alpha})`; 
-    return `rgba(229, 57, 53, ${alpha})`; 
-  }
+  obtenerColorNotaRgba(nota: number | null | undefined, alpha: number = 0.08): string { return fondoNotaSuave(nota, alpha); }
 }

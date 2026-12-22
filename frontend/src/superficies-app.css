@@ -1,0 +1,259 @@
+/* Superficies compartidas por las pantallas de la aplicación. */
+:root {
+  --fv-brand-soft: var(--fv-panel-feature);
+  --fv-brand-gradient: linear-gradient(120deg, #195994, #26778b, #287357);
+  --fv-panel-bg: linear-gradient(135deg, #f1f5fa 0%, #e8f0f5 55%, #e6efe8 100%);
+  --fv-panel-feature: linear-gradient(125deg, #dce9f7 0%, #e0edf3 52%, #dcece1 100%);
+  --fv-control-bg: linear-gradient(135deg, #dce7f1, #dce9e7);
+  --fv-input-bg: #edf3f8;
+  --fv-panel-line: #c5d5e3;
+  --fv-nav-bg: linear-gradient(155deg, #e8eff6, #e1ecea);
+  --fv-nav-mobile: linear-gradient(125deg, #e8eff6f2, #dfebe8f2);
+  --fv-hover-bg: linear-gradient(125deg, #d5e5f4, #d7e9e1);
+  --fv-active-bg: linear-gradient(115deg, #195994, #246c85);
+  --fv-follow-bg: linear-gradient(115deg, #246b46, #287357);
+  --fv-hero-bg: linear-gradient(120deg, #173f78, #1d6284 60%, #28664d);
+  --fv-bar-bg: #dce8f1;
+  --fv-text-main: #172e47;
+  --fv-text-muted: #52677e;
+  --fv-text-accent: #195994;
+  --fv-success-bg: linear-gradient(125deg, #dceee4, #e1efdf);
+  --fv-success-text: #24633d;
+}
+html[data-app-theme="dark"] {
+  --fv-panel-bg: linear-gradient(135deg, #182430 0%, #192830 55%, #1a2a25 100%);
+  --fv-panel-feature: linear-gradient(125deg, #1a3047 0%, #1b303a 52%, #20372d 100%);
+  --fv-control-bg: linear-gradient(135deg, #203143, #21352f);
+  --fv-input-bg: #1b2934;
+  --fv-panel-line: #304451;
+  --fv-nav-bg: linear-gradient(155deg, #111b26, #14221e);
+  --fv-nav-mobile: linear-gradient(125deg, #152230f5, #172820f5);
+  --fv-hover-bg: linear-gradient(125deg, #253d53, #294337);
+  --fv-active-bg: linear-gradient(115deg, #195994, #246c85);
+  --fv-follow-bg: linear-gradient(115deg, #246b46, #287357);
+  --fv-hero-bg: linear-gradient(120deg, #173452, #1c4558 60%, #244637);
+  --fv-bar-bg: #14222b;
+  --fv-text-main: #e4edf5;
+  --fv-text-muted: #b1c2d0;
+  --fv-text-accent: #9acaff;
+  --fv-success-bg: linear-gradient(125deg, #1d382e, #233b30);
+  --fv-success-text: #a4dcb3;
+}
+html:root:root:root:root:root app-root .app-workspace {
+  --sheet-bg: var(--fv-panel-bg);
+  --sheet-soft: var(--fv-control-bg);
+  --sheet-line: var(--fv-panel-line);
+  --fv-brand-soft: var(--fv-panel-feature);
+  --fv-brand-gradient: linear-gradient(120deg, #195994, #26778b, #287357);
+}
+
+/* Paneles sin puntuación. Las tarjetas con nota conservan su escala de color. */
+html:root:root:root:root:root app-root .app-workspace :is(
+  .feed-card, .people-panel, .feed-empty, .panel-filtros, .filtro-jornada-container,
+  .panel-filtros-once, .tarjeta-entidad-buscar,
+  .tarjeta-partido-principal:not(.con-nota):not(.tarjeta-ondas),
+  .contenido-tab, .resumen-temporada, .podio-seccion, .grafica-seccion,
+  .panel-rendimiento, .rendimiento-bloque, .ultimas-notas, .card-stat,
+  .seccion-rango-gamificacion, .seccion-club-favorito, .actividad-perfil,
+  .seccion-sesgo, .rankings-usuario-section, .global-card, .suplentes-seccion,
+  .subs, .tarjeta-jugador-mini:not(.con-nota)
+) {
+  background: var(--fv-panel-bg);
+  border-color: var(--fv-panel-line);
+}
+html:root:root:root:root:root app-root .app-workspace :is(
+  .equipo-header, .jugador-header, .match-header
+) {
+  background: var(--fv-panel-feature);
+  border-color: var(--fv-panel-line);
+}
+html:root:root:root:root:root app-root .app-workspace .perfil-hero {
+  background: var(--fv-hero-bg);
+}
+html:root:root:root:root:root app-root .app-workspace :is(.persona header, .banner-mvp-jornada) {
+  background: var(--fv-panel-feature);
+  border: 1px solid var(--fv-panel-line);
+}
+html:root:root:root:root:root app-root .app-workspace .persona header {
+  padding: 14px;
+  border-radius: 18px;
+}
+html:root:root:root:root:root app-root .app-workspace .floating-bar {
+  background: linear-gradient(to top, var(--fv-bar-bg) 65%, transparent);
+}
+html:root:root:root:root:root app-root .app-workspace :is(.stat-box, .resumen-notas > div, .lista-notas > div) {
+  background: var(--fv-control-bg);
+  border-color: var(--fv-panel-line);
+}
+html:root:root:root:root:root app-root .app-workspace :is(.ranking-cabecera-fila, .ranking-item-fila) {
+  background: var(--fv-panel-bg);
+  border-color: var(--fv-panel-line);
+}
+html:root:root:root:root:root app-root .app-workspace :is(.ranking-item-fila, .tarjeta-entidad-buscar):hover {
+  background: var(--fv-hover-bg);
+}
+
+/* Filtros, pestañas y campos. */
+html:root:root:root:root:root app-root .app-workspace :is(
+  .section-tabs, .feed-navigation, .tabs, .tabs-container, .team-switch, .team-tabs,
+  .rango-grafica, .custom-select-trigger, .dropdown-trigger, .custom-select-menu, .dropdown-menu,
+  .btn-volver, .sheet-back, .btn-reset-filtros
+) {
+  background: var(--fv-control-bg);
+  border-color: var(--fv-panel-line);
+}
+html:root:root:root:root:root app-root .app-workspace :is(input:not([type="checkbox"]):not([type="range"]), select, textarea) {
+  background: var(--fv-input-bg);
+  border-color: var(--fv-panel-line);
+}
+html:root:root:root:root:root app-root .app-workspace :is(.custom-select-option, .dropdown-item):hover {
+  background: var(--fv-hover-bg);
+}
+html:root:root:root:root:root app-root .app-workspace :is(.custom-select-option.seleccionada, .dropdown-item.active) {
+  background: var(--fv-hover-bg);
+}
+html:root:root:root:root:root app-root .app-workspace :is(
+  .section-tabs > button.active, .feed-navigation button.active, .tabs button.active,
+  .tabs-container .tab-btn.active, .team-switch button.active, .team-tabs .tab-btn.active,
+  .rango-grafica button.active, .primary-action, .btn-cargar-mas, .sheet-next, .rate-sub, .rate-button
+) {
+  background: var(--fv-active-bg);
+  color: #fff;
+  border-color: transparent;
+}
+html:root:root:root:root:root app-root .app-workspace :is(.person-row button:not(.following), .btn-guardar) {
+  background: var(--fv-follow-bg);
+  color: #fff;
+}
+html:root:root:root:root:root app-root .app-workspace .workspace-header {
+  background: var(--fv-nav-mobile);
+  border-color: var(--fv-panel-line);
+}
+html:root:root:root:root:root app-root .app-workspace .theme-toggle {
+  background: var(--fv-control-bg);
+  border-color: var(--fv-panel-line);
+}
+
+/* Navegación lateral y barra flotante móvil. */
+html:root:root:root:root:root app-root app-navbar .app-nav {
+  background: transparent;
+  border-color: var(--fv-nav-glass-line);
+}
+html:root:root:root:root:root app-root app-navbar .nav-item:hover,
+html:root:root:root:root:root app-root app-navbar .nav-web:hover {
+  background: transparent;
+}
+html:root:root:root:root:root app-root app-navbar .nav-item.active {
+  background: transparent;
+  box-shadow: none;
+}
+@media (max-width: 900px) {
+  html:root:root:root:root:root app-root app-navbar .app-nav {
+    background: transparent;
+    border-color: var(--fv-nav-glass-line);
+  }
+}
+@media (forced-colors: active) {
+  html:root:root:root:root:root app-root .app-workspace button.active,
+  html:root:root:root:root:root app-root app-navbar .nav-item.active { outline: 1px solid Highlight; }
+}
+
+/* Estados vacíos, listas y superficies interiores. */
+html:root:root:root:root:root app-root .app-workspace :is(
+  .tarjeta-perfil-invitado, .ranking-lista-bloque, .tarjeta-sesgo,
+  .ranking-vacio, .sin-datos-msg, .info-vacio, .feed-empty,
+  .suplente-card, .suplente-card:not(.con-nota)
+) {
+  background: var(--fv-panel-bg);
+  border-color: var(--fv-panel-line);
+  color: var(--fv-text-main);
+}
+html:root:root:root:root:root app-root .app-workspace :is(
+  .req-item, .rango-icono-grande, .lock-icon-container, .ranking-item,
+  .avatar-jugador-vacio, .suplente-avatar, .suplentes-badge-conteo,
+  .tag-entidad, .badge-demarcacion, .porcentaje-total-txt,
+  .grafica-resumen > div, .barra-progreso-track
+) {
+  background: var(--fv-control-bg);
+  border-color: var(--fv-panel-line);
+}
+html:root:root:root:root:root app-root .app-workspace .req-item.req-completado {
+  background: var(--fv-success-bg);
+  border-color: var(--fv-panel-line);
+}
+html:root:root:root:root:root app-root .app-workspace .req-completado :is(.icon-check, .req-contador) {
+  color: var(--fv-success-text);
+}
+html:root:root:root:root:root app-root .app-workspace .ranking-cabecera-fila {
+  background: var(--fv-control-bg);
+  border-color: var(--fv-panel-line);
+}
+html:root:root:root:root:root app-root .app-workspace .ranking-item-fila {
+  background: transparent;
+  border-color: var(--fv-panel-line);
+}
+html:root:root:root:root:root app-root .app-workspace :is(
+  .ranking-item-fila, .ranking-item, .suplente-card
+):hover {
+  background: var(--fv-hover-bg);
+}
+html:root:root:root:root:root app-root .app-workspace :is(
+  .rango-nombre-titulo, .siguiente-rango-txt strong, .req-contador,
+  .rankings-usuario-section h4, .rank-name, .metrica-valor:not(.color-fav):not(.color-positivo):not(.color-negativo),
+  .seccion-sesgo h3, .suplentes-titulo, .suplente-nombre-principal,
+  .nombre-club-buscar, .marcador-buscar, .tarjeta-perfil-invitado h3
+) { color: var(--fv-text-main); }
+html:root:root:root:root:root app-root .app-workspace :is(
+  .rango-desc, .siguiente-rango-txt, .req-label, .ranking-col h5,
+  .metrica-titulo, .ranking-vacio p, .invitado-p, .stat-label,
+  .texto-jornada-buscar, .ranking-cabecera-fila, .rango-posicion
+) { color: var(--fv-text-muted); }
+html:root:root:root:root:root app-root .app-workspace :is(
+  .rango-nivel-tag, .porcentaje-total-txt, .stat-num, .posicion-destacada
+) { color: var(--fv-text-accent); }
+html:root:root:root:root:root app-root .app-workspace :is(
+  .btn-perfil-login, .more-button, .expand-button, .tab-btn.active
+) {
+  background: var(--fv-active-bg);
+  color: #fff;
+  border-color: transparent;
+}
+html:root:root:root:root:root app-root .app-workspace :is(
+  .tab-btn:not(.active), .btn-cerrar-sesion + .btn-secundario
+) { background: var(--fv-control-bg); }
+html:root:root:root:root:root app-root .app-workspace .barra-progreso-fill {
+  background: var(--fv-brand-gradient);
+}
+html:root:root:root:root:root app-root .app-workspace :is(
+  .grupo-filtro label, .field-heading p, .media-tag, .suplente-pos-tag,
+  .suplentes-badge-conteo, .rank-name, .stat-label
+) { color: var(--fv-text-muted); }
+html:root:root:root:root:root app-root .app-workspace :is(
+  .grupo-filtro input, .custom-select-trigger, .dropdown-trigger, .btn-reset-filtros,
+  .btn-volver, .sheet-back, .tab-btn:not(.active)
+) { color: var(--fv-text-main); }
+html:root:root:root:root:root app-root .app-workspace :is(
+  .badge-demarcacion, .suplente-pos-tag, .suplente-minuto-tag, .suplentes-badge-conteo
+) {
+  background: var(--fv-control-bg);
+  border-color: var(--fv-panel-line);
+  color: var(--fv-text-accent);
+}
+html:root:root:root:root:root app-root .app-workspace :is(
+  .custom-select-trigger:focus-visible, .custom-select-container.abierto .custom-select-trigger,
+  .grupo-filtro input:focus, .btn-reset-filtros:hover, .btn-volver:hover,
+  .sheet-back:hover, .tab-btn:not(.active):hover
+) {
+  background: var(--fv-hover-bg);
+  border-color: var(--fv-panel-line);
+}
+html:root:root:root:root:root app-root .app-workspace :is(
+  .custom-select-option.seleccionada, .dropdown-item.active, .custom-select-option:hover, .dropdown-item:hover
+) { color: var(--fv-text-accent); }
+html:root:root:root:root:root app-root .app-workspace .btn-cerrar-sesion {
+  background: var(--fv-panel-bg);
+}
+html:root:root:root:root:root app-root .app-workspace .btn-cerrar-sesion:hover {
+  border-color: currentColor;
+}
+
