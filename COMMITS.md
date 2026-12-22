@@ -1,0 +1,34 @@
+# Preparación de commits y separación de proyectos
+
+El trabajo acumulado se organiza por bloques funcionales sobre una rama local `codex/preparacion-repos`. La rama `main` conserva su historial de partida. La landing tiene su propio historial Git.
+
+## Aplicación
+
+1. `chore(repo): ordenar documentación y excluir artefactos locales`
+   - Reglas para dependencias, cachés, entornos, cobertura y archivos del agente.
+   - Documentación del proyecto y seguimiento.
+   - Retirada de informes de cobertura del índice de Git conservando los archivos locales.
+2. `feat(backend): integrar seguridad, actividad social y analítica`
+   - Clientes de Supabase por finalidad, sesiones y validaciones.
+   - Votos, actividad social, estadísticas, migraciones y pruebas.
+   - Herramientas de verificación con Supabase local.
+3. `feat(app): integrar datos reales y renovar la experiencia de FutVote`
+   - Interfaz, temas, navegación, puntuación, MVP, feed, perfiles y estadísticas.
+   - Servicios, modo de invitado, demo y pruebas del frontend.
+   - Separación de la web pública y pantalla de instalación en el origen de la aplicación.
+4. `docs(repo): registrar la separación y las verificaciones`
+   - Resultado de las pruebas, estado de los repositorios y tareas de despliegue pendientes.
+
+Los cambios pertenecen al desarrollo actual. La división agrupa su estado presente y no pretende reconstruir fechas o pasos intermedios que no se guardaron antes en Git.
+
+## Landing
+
+Primer commit propuesto `feat(landing): crear proyecto independiente de FutVote`.
+
+Incluye la web actual, la órbita de veinte escudos, la demo del teléfono, el recorrido al deslizar, tipografías locales, activos, configuración pública de enlaces, documentación y pruebas.
+
+El [repositorio remoto de la landing](https://github.com/Christian6248/futvote-landing) es privado. La publicación de los commits de la aplicación y el despliegue de ambos proyectos son pasos posteriores a esta preparación.
+
+## Respaldo
+
+Antes de separar los archivos se guardó una copia de los cambios sin seguimiento y un parche de los cambios rastreados en `scratch/repo-preparacion/`. Esa carpeta es local y no se incluye en los commits.

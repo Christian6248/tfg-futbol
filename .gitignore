@@ -5,12 +5,20 @@ backend/node_modules/
 
 # Entornos (claves secretas)
 .env
+.env.*
+!.env.example
+!.env.sample
 
 # Archivos compilados
 dist/
+coverage/
+.angular/
+*.log
+.agents/
+.codex/
+.freebuff/
 
 # Documentación y Memorias
-*.md
 *.pdf
 
 # Imágenes y archivos multimedia
@@ -21,9 +29,19 @@ dist/
 *.gif
 *.ico
 *.svg
+!/frontend/public/logo.webp
+!/frontend/src/textura-fondo.svg
 
 # Carpetas temporales y notas locales
 scratch/
 defensa_preguntas/
 .obsidian/
-
+
+# Seguimiento del desarrollo
+!/PROGRESO.md
+!/DATOS_Y_ANALITICA.md
+# Capturas de la landing
+!/frontend/public/landing-capturas/*.webp
+!/frontend/public/escudos/*.png
+/supabase/.temp/
+/.supabase-local/
