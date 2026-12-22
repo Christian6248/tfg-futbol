@@ -18,14 +18,18 @@ El trabajo acumulado se organiza por bloques funcionales sobre una rama local `c
    - Separación de la web pública y pantalla de instalación en el origen de la aplicación.
 4. `docs(repo): registrar la separación y las verificaciones`
    - Resultado de las pruebas, estado de los repositorios y tareas de despliegue pendientes.
+5. `fix(pwa): abrir la aplicación instalada desde el acceso público`
+   - Arranque de la PWA por `/explorar`, conservando las sesiones y permitiendo el acceso de invitado.
 
 Los cambios pertenecen al desarrollo actual. La división agrupa su estado presente y no pretende reconstruir fechas o pasos intermedios que no se guardaron antes en Git.
 
 ## Landing
 
-Primer commit propuesto `feat(landing): crear proyecto independiente de FutVote`.
+Primer commit guardado `36172b5`, `feat(landing): crear proyecto independiente de FutVote`.
 
 Incluye la web actual, la órbita de veinte escudos, la demo del teléfono, el recorrido al deslizar, tipografías locales, activos, configuración pública de enlaces, documentación y pruebas.
+
+El segundo commit `17c1986` registra las verificaciones y normaliza los finales de archivo. Ambos están subidos a la rama `main` de la landing.
 
 El [repositorio remoto de la landing](https://github.com/Christian6248/futvote-landing) es privado. La publicación de los commits de la aplicación y el despliegue de ambos proyectos son pasos posteriores a esta preparación.
 

@@ -19,6 +19,7 @@ La aplicación y su backend permanecen en `C:\Users\Christian\tfg-futbol`. La la
 - [x] Configurar la URL de la aplicación en `public/app-config.json` de la landing.
 - [x] Configurar los enlaces a la web pública en `frontend/src/app/enlaces-publicos.ts` de la app.
 - [x] Llevar la instalación de la versión web al origen de la aplicación mediante `/instalar`.
+- [x] Configurar el inicio de la PWA en `/explorar` para que una instalación nueva pueda abrir los partidos como invitado.
 - [x] Preparar la documentación y los bloques de cambios en `README.md` y `COMMITS.md`.
 - [x] Superar 30 pruebas del backend y 55 pruebas del frontend de la aplicación.
 - [x] Compilar la landing independiente, superar 20 pruebas en Chrome Headless y crear el primer commit.

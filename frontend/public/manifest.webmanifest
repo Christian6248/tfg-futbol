@@ -5,7 +5,7 @@
   "background_color": "#0f172a",
   "display": "standalone",
   "scope": "./",
-  "start_url": "./app",
+  "start_url": "./explorar",
   "icons": [
     {
       "src": "icons/icon-72x72.png",
