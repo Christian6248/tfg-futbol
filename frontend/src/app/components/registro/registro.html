@@ -73,7 +73,7 @@
             <div class="field">
               <label for="password">Contraseña</label>
               <div class="password-input">
-                <input id="password" [type]="verPassword ? 'text' : 'password'" formControlName="password" autocomplete="new-password" placeholder="Mínimo 6 caracteres"
+                <input id="password" [type]="verPassword ? 'text' : 'password'" formControlName="password" autocomplete="new-password" placeholder="Mínimo 12 caracteres"
                   [attr.aria-invalid]="!!errorCampo('password')" aria-describedby="password-error password-help">
                 <button type="button" class="show-password" (click)="verPassword = !verPassword" [attr.aria-pressed]="verPassword">
                   {{ verPassword ? 'Ocultar' : 'Mostrar' }}
@@ -87,7 +87,7 @@
                   </span>
                   <span>{{ fuerzaPassword === 1 ? 'Longitud mínima' : fuerzaPassword === 2 ? 'Buena longitud' : 'Buena combinación' }}</span>
                 } @else {
-                  Usa al menos 6 caracteres.
+                  Usa al menos 12 caracteres.
                 }
               </div>
             </div>

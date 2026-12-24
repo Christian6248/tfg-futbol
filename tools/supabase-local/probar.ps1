@@ -8,8 +8,8 @@ $contenedor = 'supabase_db_supabase-local'
 $red = 'tfg-futbol-supabase-local'
 $archivos = [ordered]@{
   esquema = Join-Path $raiz 'tools\supabase-local\schema.sql'
-  social = Join-Path $raiz 'supabase\migrations\20261216205846_perfiles_y_actividad_social.sql'
-  seguridad = Join-Path $raiz 'supabase\migrations\20261218144512_proteger_accesos.sql'
+  social = Join-Path $raiz 'supabase\migrations\20261216210226_perfiles_y_actividad_social.sql'
+  seguridad = Join-Path $raiz 'supabase\migrations\20261224102937_proteger_accesos.sql'
 }
 $hashes = [ordered]@{}
 foreach ($nombre in $archivos.Keys) { $hashes[$nombre] = (Get-FileHash -LiteralPath $archivos[$nombre] -Algorithm SHA256).Hash }

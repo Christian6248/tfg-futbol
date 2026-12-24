@@ -7,6 +7,7 @@
     <button type="button" [class.active]="pestanaActiva === 'jugadores'" [attr.aria-pressed]="pestanaActiva === 'jugadores'" (click)="cambiarPestana('jugadores')">Jugadores</button>
   </div>
 
+  <app-selector-competicion *ngIf="pestanaActiva === 'partidos'" (ambitoChange)="cambiarAmbito($event)"></app-selector-competicion>
   <div class="panel-filtros">
     <div class="grupo-filtro busqueda-principal">
       <label for="buscar-texto">Escribe tu búsqueda:</label>
@@ -20,12 +21,12 @@
     </div>
 
     <div class="grupo-filtro" *ngIf="pestanaActiva === 'partidos'">
-      <label>Jornada:</label>
+      <label>Ronda</label>
       <app-custom-select 
         [opciones]="opcionesJornadas" 
-        [(valor)]="jornadaSeleccionada" 
+        [(valor)]="rondaSeleccionada"
         (cambio)="ejecutarBusqueda(false)"
-        ariaLabel="Filtrar por jornada">
+        ariaLabel="Filtrar por ronda">
       </app-custom-select>
     </div>
 
@@ -70,30 +71,7 @@
     
     <div *ngIf="pestanaActiva === 'partidos'">
       <div class="grid-partidos-buscar">
-        <div class="tarjeta-partido-buscar clickable" *ngFor="let partido of resultados.partidos" (click)="irAPartido(partido.id_partido)">
-          <div class="header-tarjeta-jornada-unica">
-            <div class="texto-jornada-buscar">Jornada {{ partido.jornada }}</div>
-            <app-estado-partido [valor]="partido.estado"></app-estado-partido>
-          </div>
-          <div class="cuerpo-enfrentamiento">
-            <div class="bloque-club-buscar clickable-sub" 
-                 (click)="$event.stopPropagation(); irAEquipo(partido.id_equipo_local)"
-                 title="Ver perfil de {{ partido.local?.nombre }}">
-              <img *ngIf="partido.local?.logo_url" [src]="partido.local.logo_url" alt="Escudo Local" class="escudo-buscar" width="45" height="45" loading="lazy" decoding="async">
-              <span class="nombre-club-buscar">{{ partido.local?.nombre }}</span>
-            </div>
-            <div class="marcador-buscar">
-              <strong *ngIf="estadoPartido(partido.estado) !== 'pendiente' && partido.goles_local != null && partido.goles_visitante != null; else sinResultado">{{ partido.goles_local }} - {{ partido.goles_visitante }}</strong>
-              <ng-template #sinResultado><strong>vs</strong></ng-template>
-            </div>
-            <div class="bloque-club-buscar clickable-sub" 
-                 (click)="$event.stopPropagation(); irAEquipo(partido.id_equipo_visitante)"
-                 title="Ver perfil de {{ partido.visitante?.nombre }}">
-              <img *ngIf="partido.visitante?.logo_url" [src]="partido.visitante.logo_url" alt="Escudo Visitante" class="escudo-buscar" width="45" height="45" loading="lazy" decoding="async">
-              <span class="nombre-club-buscar">{{ partido.visitante?.nombre }}</span>
-            </div>
-          </div>
-        </div>
+        <app-tarjeta-partido *ngFor="let partido of resultados.partidos" [partido]="partido"></app-tarjeta-partido>
       </div>
     </div>
 

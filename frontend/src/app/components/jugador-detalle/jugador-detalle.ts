@@ -1,3 +1,4 @@
+import { API_FUTVOTE } from '../../../environments/api';
 import { fondoNota, fondoNotaSuave, textoNota } from '../../utils/color-nota';
 import { Component, OnInit, OnDestroy } from '@angular/core';
 import { CommonModule, Location } from '@angular/common';
@@ -6,11 +7,15 @@ import { HttpClient } from '@angular/common/http';
 import { Chart } from 'chart.js/auto';
 import { Subscription } from 'rxjs';
 import { Analitica } from '../analitica/analitica';
+import { SelectorHistorial } from '../selector-historial/selector-historial';
+import { AmbitoCompeticion, parametrosAmbito } from '../../services/competiciones';
+
+interface NotaJugador { jornada: number | null; etiqueta: string; valor: number; }
 
 @Component({
   selector: 'app-jugador-detalle',
   standalone: true,
-  imports: [CommonModule, RouterLink, Analitica],
+  imports: [CommonModule, RouterLink, Analitica, SelectorHistorial],
   templateUrl: './jugador-detalle.html',
   styleUrl: './jugador-detalle.css',
 })
@@ -23,7 +28,8 @@ export class JugadorDetalle implements OnInit, OnDestroy {
   temporadaCompleta = false;
   fotoFallida = false;
   private routeSub!: Subscription;
-  private apiUrl = 'http://localhost:4000/api/jugadores';
+  private cargaSub?: Subscription;
+  private apiUrl = API_FUTVOTE + 'jugadores';
 
   constructor(
     private route: ActivatedRoute, 
@@ -44,13 +50,14 @@ export class JugadorDetalle implements OnInit, OnDestroy {
     return this.fotoFallida ? '' : (this.jugadorData?.foto_url || this.jugadorData?.foto || '');
   }
 
-  get notasDisponibles(): { jornada: number; valor: number }[] {
+  get notasDisponibles(): NotaJugador[] {
+    if (this.jugadorData?.serieRendimiento) return this.jugadorData.serieRendimiento;
     return (this.jugadorData?.rendimiento || []).flatMap((valor: number | null, i: number) =>
-      valor != null && Number.isFinite(Number(valor)) ? [{ jornada: i + 1, valor: Number(valor) }] : []);
+      valor != null && Number.isFinite(Number(valor)) ? [{ jornada: i + 1, etiqueta: 'Jornada ' + (i + 1), valor: Number(valor) }] : []);
   }
 
-  get notasPeriodo(): { jornada: number; valor: number }[] {
-    return this.notasDisponibles.filter(n => this.temporadaCompleta || n.jornada > 28);
+  get notasPeriodo(): NotaJugador[] {
+    return this.temporadaCompleta ? this.notasDisponibles : this.notasDisponibles.slice(-10);
   }
 
   get mediaPeriodo(): number {
@@ -62,7 +69,7 @@ export class JugadorDetalle implements OnInit, OnDestroy {
     return Math.max(0, ...this.notasPeriodo.map(n => n.valor));
   }
 
-  get notasRecientes(): { jornada: number; valor: number }[] {
+  get notasRecientes(): NotaJugador[] {
     return this.notasDisponibles.slice(-5).reverse();
   }
 
@@ -93,17 +100,21 @@ export class JugadorDetalle implements OnInit, OnDestroy {
       this.idJugador = Number(params.get('idJugador'));
       this.fotoFallida = false;
       this.temporadaCompleta = false;
+      this.jugadorData = null;
       this.cargarDetalleJugador();
     });
   }
 
   ngOnDestroy(): void {
     if (this.routeSub) this.routeSub.unsubscribe();
+    this.cargaSub?.unsubscribe();
     if (this.chart) this.chart.destroy();
   }
 
-  cargarDetalleJugador(): void {
-    this.http.get(`${this.apiUrl}/${this.idJugador}`).subscribe({
+  cargarDetalleJugador(ambito?: AmbitoCompeticion): void {
+    this.cargaSub?.unsubscribe();
+    this.mensajeError = '';
+    this.cargaSub = this.http.get(`${this.apiUrl}/${this.idJugador}`, { params: parametrosAmbito(ambito) }).subscribe({
       next: (res: any) => {
         if (res.exito) {
           this.jugadorData = res.datos;
@@ -120,7 +131,7 @@ export class JugadorDetalle implements OnInit, OnDestroy {
     if (this.chart) this.chart.destroy();
 
     const canvas = document.getElementById('canvasRendimientoJugador') as HTMLCanvasElement;
-    if (!canvas || !this.jugadorData || !this.jugadorData.rendimiento) return;
+    if (!canvas || !this.jugadorData || !this.notasPeriodo.length) return;
 
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
@@ -129,10 +140,9 @@ export class JugadorDetalle implements OnInit, OnDestroy {
     gradient.addColorStop(0, 'rgba(59, 130, 246, 0.25)');
     gradient.addColorStop(1, 'rgba(59, 130, 246, 0.00)');
 
-    const rendimiento: (number | null)[] = this.jugadorData.rendimiento;
-    const inicio = this.temporadaCompleta ? 0 : Math.max(0, rendimiento.length - 10);
-    const datos = rendimiento.slice(inicio);
-    const labelsJornadas = datos.map((_, i) => `J${inicio + i + 1}`);
+    const notas = this.notasPeriodo;
+    const datos = notas.map(n => n.valor);
+    const labelsJornadas = notas.map(n => n.jornada != null ? 'J' + n.jornada : n.etiqueta);
 
     this.chart = new Chart(canvas, {
       type: 'line',
@@ -179,6 +189,7 @@ export class JugadorDetalle implements OnInit, OnDestroy {
             padding: 10,
             cornerRadius: 8,
             callbacks: {
+              title: items => notas[items[0].dataIndex]?.etiqueta || '',
               label: (context) => ` Nota: ${context.parsed.y}`
             }
           }

@@ -1,3 +1,5 @@
+import { API_FUTVOTE } from '../../../environments/api';
+import { almacenamiento } from '../../services/almacenamiento';
 import { colorNota, degradadoTarjetaNota, fondoNota, fondoNotaSuave, textoNota } from '../../utils/color-nota';
 import { TarjetaPartido } from '../tarjeta-partido/tarjeta-partido';
 import { Component } from '@angular/core';
@@ -8,23 +10,26 @@ import { HttpClient } from '@angular/common/http';
 import { Partidos } from '../../services/partidos';
 import { AuthService } from '../../services/auth';
 import { CustomSelect, OpcionSelect } from '../custom-select/custom-select';
+import { SelectorCompeticion } from '../selector-competicion/selector-competicion';
+import { AmbitoCompeticion } from '../../services/competiciones';
+import { claveRonda, opcionesRondas, ultimaRonda } from '../../utils/rondas';
+import { Subscription } from 'rxjs';
 
 @Component({
   selector: 'app-partido-lista',
   standalone: true,
-  imports: [TarjetaPartido, CommonModule, FormsModule, CustomSelect],
+  imports: [TarjetaPartido, CommonModule, FormsModule, CustomSelect, SelectorCompeticion],
   templateUrl: './partido-lista.html',
   styleUrl: './partido-lista.css',
 })
 export class PartidoLista {
   listaPartidosCompleta: any[] = [];
   listaPartidosFiltrada: any[] = [];
-  jornadaSeleccionada: number = 38;
-  jornadasPosibles: number[] = Array.from({ length: 38 }, (_, i) => i + 1);
-
-  get opcionesJornadas(): OpcionSelect[] {
-    return this.jornadasPosibles.map(j => ({ valor: j, etiqueta: `Jornada ${j}` }));
-  }
+  rondaSeleccionada = '';
+  opcionesJornadas: OpcionSelect[] = [];
+  ambito?: AmbitoCompeticion;
+  cargando = false;
+  private carga?: Subscription;
 
   mensajeServidor: string = '';
   errorServidor: boolean = false;
@@ -36,17 +41,26 @@ export class PartidoLista {
     private http: HttpClient
   ) {}
 
-  ngOnInit(): void {
+  cambiarAmbito(ambito: AmbitoCompeticion): void {
+    this.carga?.unsubscribe();
+    this.ambito = ambito;
+    this.listaPartidosCompleta = [];
+    this.listaPartidosFiltrada = [];
+    this.opcionesJornadas = [];
+    this.rondaSeleccionada = '';
+    this.errorServidor = false;
+    this.cargando = false;
+    if (ambito.competicion != null && ambito.temporada == null) return;
     this.cargarPartidos();
   }
 
   cargarPartidos(): void {
     const idUsuario = this.authService.obtenerIdUsuario();
     if (idUsuario && !this.authService.obtenerIdEquipoFavorito()) {
-      this.http.get(`http://localhost:4000/api/auth/stats/${idUsuario}`).subscribe({
+      this.http.get(`${API_FUTVOTE}auth/stats/${idUsuario}`).subscribe({
         next: (res: any) => {
           if (res && res.usuario && res.usuario.id_equipo_favorito) {
-            localStorage.setItem('id_equipo_favorito', String(res.usuario.id_equipo_favorito));
+            almacenamiento().setItem('id_equipo_favorito', String(res.usuario.id_equipo_favorito));
             this.filtrarPartidosPorJornada();
           }
         },
@@ -54,14 +68,19 @@ export class PartidoLista {
       });
     }
 
-    this.partidoService.obtenerPartidos().subscribe({
+    this.cargando = true;
+    this.carga = this.partidoService.obtenerPartidos(this.ambito).subscribe({
       next: (res: any) => {
+        this.cargando = false;
         if (res.exito) {
           this.listaPartidosCompleta = res.datos;
+          this.opcionesJornadas = opcionesRondas(this.listaPartidosCompleta);
+          this.rondaSeleccionada = ultimaRonda(this.listaPartidosCompleta);
           this.filtrarPartidosPorJornada();
         }
       },
       error: (err: any) => {
+        this.cargando = false;
         this.errorServidor = true;
         this.mensajeServidor = err.error?.mensaje || 'Error al conectar con el servidor.';
       }
@@ -71,7 +90,7 @@ export class PartidoLista {
   filtrarPartidosPorJornada(): void {
     const idFavorito = this.authService.obtenerIdEquipoFavorito();
     const partidosJornada = this.listaPartidosCompleta.filter(
-      partido => Number(partido.jornada) === Number(this.jornadaSeleccionada)
+      partido => claveRonda(partido) === this.rondaSeleccionada
     );
 
     if (idFavorito) {
@@ -87,6 +106,8 @@ export class PartidoLista {
       this.listaPartidosFiltrada = partidosJornada;
     }
   }
+
+  ngOnDestroy(): void { this.carga?.unsubscribe(); }
 
   esPartidoFavorito(partido: any): boolean {
     const idFavorito = this.authService.obtenerIdEquipoFavorito();

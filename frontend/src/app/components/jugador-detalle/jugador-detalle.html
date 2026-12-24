@@ -27,6 +27,8 @@
     </div>
   </header>
 
+  <app-selector-historial [ambitos]="jugadorData.ambitos || []" [seleccion]="jugadorData.ambitoSeleccionado"
+    (seleccionChange)="cargarDetalleJugador($event)"></app-selector-historial>
   <section class="panel-rendimiento" aria-labelledby="titulo-estadisticas">
     <div class="section-heading">
       <div><span class="kicker">Estadísticas</span><h2 id="titulo-estadisticas">Aportación</h2></div>
@@ -49,11 +51,13 @@
         <strong>{{ jugadorData.estadisticas.rojas }}</strong><span>Rojas</span>
       </div>
     </div>
+    <p *ngIf="jugadorData.coberturaEventos && jugadorData.coberturaEventos.disponibles < jugadorData.coberturaEventos.partidos"
+      class="estado-ficha">Eventos disponibles en {{ jugadorData.coberturaEventos.disponibles }} de {{ jugadorData.coberturaEventos.partidos }} partidos. Las cifras pueden estar incompletas.</p>
   </section>
 
   <section class="rendimiento-bloque" aria-labelledby="titulo-evolucion">
     <div class="section-heading">
-      <div><span class="kicker">Rendimiento</span><h2 id="titulo-evolucion">Notas por jornada</h2></div>
+      <div><span class="kicker">Rendimiento</span><h2 id="titulo-evolucion">Notas por partido</h2></div>
       <div class="rango-grafica" *ngIf="notasDisponibles.length" role="group" aria-label="Periodo de la gráfica">
         <button type="button" [class.active]="!temporadaCompleta" [attr.aria-pressed]="!temporadaCompleta" (click)="cambiarRango(false)">Últimas 10</button>
         <button type="button" [class.active]="temporadaCompleta" [attr.aria-pressed]="temporadaCompleta" (click)="cambiarRango(true)">Todas</button>
@@ -63,22 +67,22 @@
       <div class="resumen-notas">
         <div><span>Media del periodo</span><strong>{{ mediaPeriodo | number:'1.1-1' }}</strong></div>
         <div><span>Mejor nota</span><strong>{{ maximaPeriodo | number:'1.1-1' }}</strong></div>
-        <div><span>Jornadas con nota</span><strong>{{ notasPeriodo.length }}</strong></div>
+        <div><span>Partidos con nota</span><strong>{{ notasPeriodo.length }}</strong></div>
       </div>
       <div class="grafica-jugador-contenedor">
-        <canvas id="canvasRendimientoJugador" role="img" aria-label="Evolución de la nota media por jornada"></canvas>
+        <canvas id="canvasRendimientoJugador" role="img" aria-label="Evolución de la nota media por partido"></canvas>
       </div>
     </ng-container>
-    <ng-template #sinNotas><p class="estado-ficha">{{ notasDisponibles.length ? 'No hay notas en estas jornadas. Selecciona Todas para ver el historial.' : 'Todavía no hay notas para este jugador.' }}</p></ng-template>
+    <ng-template #sinNotas><p class="estado-ficha">Todavía no hay notas para este jugador.</p></ng-template>
   </section>
 
-  <app-analitica tipo="jugador" [id]="idJugador"></app-analitica>
+  <app-analitica tipo="jugador" [id]="idJugador" [ambito]="jugadorData.ambitoSeleccionado"></app-analitica>
 
   <section class="ultimas-notas" *ngIf="notasDisponibles.length">
     <div class="section-heading"><div><span class="kicker">Actividad</span><h2>Últimas notas</h2></div></div>
     <div class="lista-notas">
       <div *ngFor="let nota of notasRecientes">
-        <span>Jornada {{ nota.jornada }}</span>
+        <span>{{ nota.etiqueta }}</span>
         <strong [style.background-color]="obtenerColorNota(nota.valor)">{{ nota.valor | number:'1.1-1' }}</strong>
       </div>
     </div>

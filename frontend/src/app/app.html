@@ -21,7 +21,7 @@
       </a>
     </div>
   </header>
-  <div class="demo-banner" *ngIf="mostrarNavbar() && auth.esDemo()">
+  <div class="demo-banner" *ngIf="mostrarNavbar() && auth.esDemo() && !vistaPrevia">
     <span>Estás explorando con datos de ejemplo.</span>
     <button type="button" (click)="salirDemo()">Salir de la demo</button>
   </div>

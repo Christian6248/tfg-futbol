@@ -45,3 +45,4 @@ defensa_preguntas/
 !/frontend/public/escudos/*.png
 /supabase/.temp/
 /.supabase-local/
+/backend/.datos-api-football/

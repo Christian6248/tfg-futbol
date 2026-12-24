@@ -1,14 +1,15 @@
 <div class="partidos-container">
   <div class="page-heading"><span class="eyebrow">Competición</span><h1>Partidos</h1><p>Explora las jornadas y valora cada encuentro.</p></div>
 
-  <!-- Contenedor de filtro de jornada unificado con el estilo del buscador -->
-  <div class="filtro-jornada-container">
-    <label>Jornada</label>
+  <app-selector-competicion (ambitoChange)="cambiarAmbito($event)"></app-selector-competicion>
+
+  <div class="filtro-jornada-container" *ngIf="opcionesJornadas.length">
+    <label>Ronda</label>
     <app-custom-select
       [opciones]="opcionesJornadas"
-      [(valor)]="jornadaSeleccionada"
+      [(valor)]="rondaSeleccionada"
       (cambio)="filtrarPartidosPorJornada()"
-      ariaLabel="Filtrar partidos por jornada">
+      ariaLabel="Filtrar partidos por ronda">
     </app-custom-select>
   </div>
 
@@ -17,8 +18,9 @@
     <span class="alert-icon"><i class="fa-solid fa-triangle-exclamation"></i></span> {{ mensajeServidor }}
   </div>
 
-  <div *ngIf="listaPartidosFiltrada.length === 0 && !errorServidor" class="info-vacio">
-    <span class="alert-icon"><i class="fa-solid fa-circle-info"></i></span> No hay partidos registrados para la Jornada {{ jornadaSeleccionada }}...
+  <div *ngIf="cargando" class="info-vacio">Cargando partidos…</div>
+  <div *ngIf="listaPartidosFiltrada.length === 0 && !errorServidor && !cargando && ambito" class="info-vacio">
+    <span class="alert-icon"><i class="fa-solid fa-circle-info"></i></span> No hay partidos importados para esta selección.
   </div>
 
   <!-- Listado de enfrentamientos -->

@@ -1,0 +1,19 @@
+<div class="selector-competiciones" *ngIf="catalogo?.competiciones?.length">
+  <label>
+    <span>Competición</span>
+    <select [ngModel]="seleccion.competicion?.toString() ?? 'legado'" (ngModelChange)="cambiarCompeticion($event)">
+      <option *ngIf="catalogo?.haySinAsignar" value="legado">Sin asignar</option>
+      <option *ngFor="let c of catalogo?.competiciones" [value]="c.id_competicion">{{ c.nombre }}</option>
+    </select>
+  </label>
+  <label *ngIf="seleccion.competicion != null">
+    <span>Temporada</span>
+    <select [ngModel]="seleccion.temporada?.toString() ?? ''" [disabled]="!temporadas.length"
+      (ngModelChange)="cambiarTemporada($event)">
+      <option *ngIf="!temporadas.length" value="">Sin importar</option>
+      <option *ngFor="let t of temporadas" [value]="t.temporada">{{ t.temporada }}</option>
+    </select>
+  </label>
+</div>
+<p class="aviso" *ngIf="error">No se pudo cargar el catálogo de competiciones.</p>
+<p class="aviso" *ngIf="catalogo && !catalogo.disponible">Las nuevas competiciones están pendientes de activar. Los datos anteriores siguen disponibles.</p>

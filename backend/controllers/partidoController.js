@@ -1,18 +1,24 @@
 const supabase = require('../config/supabaseClient');
+const { aplicarAmbito, leerPaginado, fechaImportada } = require('../services/competiciones');
 
 // Función para obtener todos los partidos con Nombres y Escudos Reales
 const obtenerPartidos = async (req, res) => {
     try {
         console.log(" -> Petición recibida: GET /api/partidos | Generando escudos dinámicos");
 
-        const { data: listaEquipos, error: errEq } = await supabase
-            .from('equipo')
-            .select('id_equipo, nombre');
-        if (errEq) throw errEq;
+        const partidos = await leerPaginado(supabase, 'partido', '*, votacion_partido (nota_partido)',
+            'id_partido', q => aplicarAmbito(q, req.ambito));
+        const ids = [...new Set(partidos.flatMap(p => [p.id_equipo_local, p.id_equipo_visitante]).filter(Boolean))];
+        const listaEquipos = [];
+        for (let i = 0; i < ids.length; i += 200) {
+            const { data, error } = await supabase.from('equipo').select('id_equipo, nombre, logo_url').in('id_equipo', ids.slice(i, i + 200));
+            if (error) throw error;
+            listaEquipos.push(...(data || []));
+        }
 
         const mapaEquipos = {};
         listaEquipos.forEach(eq => {
-            const urlEscudoApi = `https://media.api-sports.io/football/teams/${eq.id_equipo}.png`;
+            const urlEscudoApi = eq.logo_url || `https://media.api-sports.io/football/teams/${eq.id_equipo}.png`;
 
             mapaEquipos[eq.id_equipo] = {
                 nombre: eq.nombre,
@@ -20,20 +26,14 @@ const obtenerPartidos = async (req, res) => {
             };
         });
 
-        const { data: partidos, error } = await supabase
-            .from('partido')
-            .select('*, votacion_partido (nota_partido)')
-            .order('jornada', { ascending: true })
-            .order('fecha', { ascending: true });
-
-        if (error) throw error;
+        partidos.sort((a, b) => String(a.fecha).localeCompare(String(b.fecha)) || a.id_partido - b.id_partido);
 
         const partidosEnriquecidos = partidos.map(p => {
             const equipoLocal = mapaEquipos[p.id_equipo_local] || { nombre: 'Local', logo: '' };
             const equipoVisitante = mapaEquipos[p.id_equipo_visitante] || { nombre: 'Rival', logo: '' };
 
             let nota_media = null;
-            const votos = p.votacion_partido || [];
+            const votos = (p.votacion_partido || []).filter(v => v.nota_partido != null);
             if (votos.length > 0) {
                 const suma = votos.reduce((acc, v) => acc + (v.nota_partido || 0), 0);
                 nota_media = Number((suma / votos.length).toFixed(1));
@@ -41,6 +41,7 @@ const obtenerPartidos = async (req, res) => {
 
             return {
                 ...p,
+                fecha: fechaImportada(p.fecha, p.id_competicion),
                 nota_media,
                 local: {
                     nombre: equipoLocal.nombre,
@@ -168,6 +169,7 @@ const obtenerDetallePartido = async (req, res) => {
             exito: true,
             datos: {
                 ...data,
+                fecha: fechaImportada(data.fecha, data.id_competicion),
                 participacion: participacionesEnriquecidas,
                 local:      { nombre: equipoLocal.nombre,     logo: equipoLocal.logo },
                 visitante:  { nombre: equipoVisitante.nombre, logo: equipoVisitante.logo }
@@ -216,7 +218,8 @@ const obtenerEstadisticasMediasPartido = async (req, res) => {
     const notasPartido = (votacionesPartido || []).filter(v => v.nota_partido != null).map(v => Number(v.nota_partido));
     const notasArbitro = (votacionesPartido || []).filter(v => v.nota_arbitro != null).map(v => Number(v.nota_arbitro));
     const media = notas => notas.length ? Number((notas.reduce((a, b) => a + b, 0) / notas.length).toFixed(2)) : 0;
-    const mediaPartidoCalculada = media(notasPartido);
+    const mediaPartidoCalculada = notasPartido.length
+      ? Number((notasPartido.reduce((a, b) => a + b, 0) / notasPartido.length).toFixed(1)) : 0;
     const mediaArbitroCalculada = media(notasArbitro);
 
     // 2. Recuperar todos los jugadores que constan en el acta (participacion)
@@ -318,10 +321,10 @@ const obtenerEstadisticasMediasPartido = async (req, res) => {
 const buscarPartidosFiltrados = async (req, res) => {
   try {
     // Capturamos los parámetros del cursor desde la query del cliente
-    const { jornada, equipo, tipo = 'todos', posicion, estadoPartido, equipoId, ultimoId, limite = 15 } = req.query;
+    const { jornada, ronda, equipo, tipo = 'todos', posicion, estadoPartido, equipoId, ultimoId, limite = 15 } = req.query;
     console.log(`-> GET /api/partidos/buscar | Filtros: tipo=${tipo}, equipoId=${equipoId || ''} | Cursor: ultimoId=${ultimoId}, limite=${limite}`);
 
-    const sizeLimite = Number(limite);
+    const sizeLimite = Math.min(100, Math.max(1, Number.parseInt(limite, 10) || 15));
     let resultado = {
       partidos: [],
       equipos: [],
@@ -331,23 +334,32 @@ const buscarPartidosFiltrados = async (req, res) => {
 
     const terminoBusqueda = equipo ? equipo.toLowerCase().trim() : '';
 
-    // 1. OBTENER MAPA DE EQUIPOS
-    const { data: listaEquipos, error: errEq } = await supabase
-        .from('equipo')
-        .select('id_equipo, nombre');
-    if (errEq) throw errEq;
+    // Los clubes se paginan para búsquedas en varias competiciones.
+    const listaEquipos = await leerPaginado(supabase, 'equipo', 'id_equipo,nombre,logo_url', 'id_equipo');
 
     const mapaEquipos = {};
     listaEquipos.forEach(eq => {
         mapaEquipos[eq.id_equipo] = {
             nombre: eq.nombre,
-            logo: `https://media.api-sports.io/football/teams/${eq.id_equipo}.png`
+            logo: eq.logo_url || `https://media.api-sports.io/football/teams/${eq.id_equipo}.png`
         };
     });
 
     // --- BANDEJA DE PARTIDOS ---
     if (tipo === 'partidos') {
-      let consultaPartidos = supabase.from('partido').select('*');
+      let consultaPartidos = aplicarAmbito(supabase.from('partido').select('*,votacion_partido(nota_partido)'), req.ambito);
+
+      if (ronda && typeof ronda === 'string' && ronda.length <= 200) {
+        if (ronda.startsWith('r:') && req.ambito?.migrado) consultaPartidos = consultaPartidos.eq('ronda', ronda.slice(2));
+        else if (/^j:\d+$/.test(ronda)) {
+          consultaPartidos = consultaPartidos.eq('jornada', Number(ronda.slice(2)));
+          if (req.ambito?.migrado) consultaPartidos = consultaPartidos.is('ronda', null);
+        }
+        else if (ronda === 'sin-ronda') {
+          consultaPartidos = consultaPartidos.is('jornada', null);
+          if (req.ambito?.migrado) consultaPartidos = consultaPartidos.is('ronda', null);
+        }
+      }
 
       if (jornada && jornada !== '') {
         consultaPartidos = consultaPartidos.eq('jornada', Number(jornada));
@@ -385,10 +397,17 @@ const buscarPartidosFiltrados = async (req, res) => {
       let partidosEnriquecidos = (partidos || []).map(p => {
         const eqLocal = mapaEquipos[p.id_equipo_local] || { nombre: 'Local', logo: '' };
         const eqVisitante = mapaEquipos[p.id_equipo_visitante] || { nombre: 'Rival', logo: '' };
+        const notas = (p.votacion_partido || []).filter(v => v.nota_partido != null).map(v => Number(v.nota_partido));
         return {
           id_partido: p.id_partido,
           jornada: p.jornada,
-          fecha: p.fecha,
+          ronda: p.ronda ?? null,
+          temporada: p.temporada ?? null,
+          id_competicion: p.id_competicion ?? null,
+          penaltis_local: p.penaltis_local ?? null,
+          penaltis_visitante: p.penaltis_visitante ?? null,
+          fecha: fechaImportada(p.fecha, p.id_competicion),
+          nota_media: notas.length ? Number((notas.reduce((a, b) => a + b, 0) / notas.length).toFixed(1)) : null,
           estado: p.estado,
           goles_local: p.goles_local,
           goles_visitante: p.goles_visitante,
@@ -459,10 +478,8 @@ const buscarPartidosFiltrados = async (req, res) => {
 
       // Si se filtra por Club específico
       if (equipoId && equipoId !== '') {
-        const { data: participacionesClub } = await supabase
-          .from('participacion')
-          .select('id_jugador')
-          .eq('id_equipo', Number(equipoId));
+        const participacionesClub = await leerPaginado(supabase, 'participacion', 'id_jugador', 'id_participacion',
+          q => q.eq('id_equipo', Number(equipoId)));
 
         if (participacionesClub && participacionesClub.length > 0) {
           const idsUnicosClub = [...new Set(participacionesClub.map(p => p.id_jugador))];
@@ -494,13 +511,12 @@ const buscarPartidosFiltrados = async (req, res) => {
         let mapaJugadorEquipo = {};
         let mapaJugadorPosicion = {};
 
-        const { data: actas } = await supabase
-          .from('participacion')
-          .select('id_jugador, id_equipo, posicion_campo')
-          .in('id_jugador', idsJugadoresFinales);
+        const actas = await leerPaginado(supabase, 'participacion',
+          'id_jugador,id_equipo,posicion_campo,partido!id_partido(fecha)', 'id_participacion',
+          q => q.in('id_jugador', idsJugadoresFinales));
         
         if (actas) {
-          actas.forEach(a => {
+          actas.sort((a, b) => String(a.partido?.fecha).localeCompare(String(b.partido?.fecha))).forEach(a => {
             mapaJugadorEquipo[a.id_jugador] = a.id_equipo;
             if (a.posicion_campo && a.posicion_campo !== 'Unknown') {
               mapaJugadorPosicion[a.id_jugador] = a.posicion_campo;

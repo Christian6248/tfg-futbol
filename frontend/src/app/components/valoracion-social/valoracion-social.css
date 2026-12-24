@@ -47,3 +47,4 @@
 }
 
 .detail-match app-estado-partido { --estado-texto:#fff; --estado-fondo:rgba(9,24,39,.32); }
+.detail-summary { display:flex; flex-wrap:wrap; gap:8px 14px; padding-top:8px; border-top:1px solid #ffffff35; font-size:12px; }

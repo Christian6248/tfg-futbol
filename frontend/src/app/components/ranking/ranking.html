@@ -1,5 +1,7 @@
 <div class="ranking-container">
   <div class="page-heading"><span class="eyebrow">Estadísticas</span><h1>Rankings</h1><p>Consulta las mejores valoraciones y el once ideal de cada jornada.</p></div>
+  <app-selector-competicion (ambitoChange)="cambiarAmbito($event)"></app-selector-competicion>
+  <p class="info-vacio" *ngIf="ambito && ambito.competicion != null && ambito.temporada == null">Esta competición todavía no tiene temporadas importadas.</p>
 
   <!-- CONTROL DESPLEGABLE PERSONALIZADO PARA MÓVILES -->
   <div class="custom-dropdown mobile-only">
@@ -32,19 +34,19 @@
   <div class="once-ideal-seccion" *ngIf="pestanaActiva === 'once-ideal'">
 
     <!-- Filtro de jornada -->
-    <div class="panel-filtros-once">
-      <label>Jornada:</label>
+    <div class="panel-filtros-once" *ngIf="opcionesRondasOnce.length">
+      <label>Ronda</label>
       <app-custom-select
-        [opciones]="opcionesJornadasOnce"
-        [(valor)]="jornadaSeleccionadaOnce"
+        [opciones]="opcionesRondasOnce"
+        [(valor)]="rondaSeleccionadaOnce"
         (cambio)="cambiarJornadaOnce()"
-        ariaLabel="Seleccionar jornada para el 11 ideal">
+        ariaLabel="Seleccionar ronda para el 11 ideal">
       </app-custom-select>
     </div>
 
     <!-- Indicador de carga -->
     <div *ngIf="cargandoOnceIdeal" class="info-vacio">
-      <i class="fa-solid fa-spinner fa-spin"></i> Cargando el 11 Ideal de la Jornada {{ jornadaSeleccionadaOnce }}...
+      <i class="fa-solid fa-spinner fa-spin"></i> Cargando el 11 ideal…
     </div>
 
     <!-- Banner MVP de la jornada -->
@@ -58,7 +60,7 @@
               <circle cx="3" cy="5.5" r="1.5" fill="currentColor"/><circle cx="12" cy="2.5" r="1.5" fill="currentColor"/><circle cx="21" cy="5.5" r="1.5" fill="currentColor"/>
             </svg>
           </span>
-          MVP de la jornada {{ jornadaSeleccionadaOnce }}
+          MVP · {{ etiquetaRondaOnce }}
         </span>
         <span class="nombre-mvp-destacado">{{ mvpOnceIdeal.nombre }} · {{ mvpOnceIdeal.equipo }}</span>
       </span>
@@ -90,12 +92,12 @@
 
     <!-- Si no hay jugadores votados aún para esta jornada -->
     <div *ngIf="!cargandoOnceIdeal && listadoOnceIdeal.length === 0" class="info-vacio">
-      <i class="fa-solid fa-circle-info"></i> Aún no hay suficientes valoraciones de la comunidad para formar el 11 Ideal de la Jornada {{ jornadaSeleccionadaOnce }}.
+      <i class="fa-solid fa-circle-info"></i> Aún no hay suficientes valoraciones para formar el 11 ideal de {{ etiquetaRondaOnce }}.
     </div>
 
     <!-- Listado detallado de los 11 jugadores -->
     <div class="ranking-lista-bloque once-detalle-lista" *ngIf="!cargandoOnceIdeal && listadoOnceIdeal.length > 0">
-      <h3 class="titulo-once-lista">Los 11 Protagonistas de la Jornada</h3>
+      <h3 class="titulo-once-lista">Los 11 protagonistas de la ronda</h3>
       <div class="ranking-item-fila clickable-fila" *ngFor="let j of listadoOnceIdeal" (click)="irAJugador(j.id_jugador)">
         <div class="col-pos posicion-destacada">
           <span class="pos-badge-linea" [class.pos-por]="j.linea === 'POR'" [class.pos-def]="j.linea === 'DEF'" [class.pos-med]="j.linea === 'MED'" [class.pos-del]="j.linea === 'DEL'">{{ j.posLabel }}</span>
@@ -288,7 +290,7 @@
         <div class="col-pos posicion-destacada">#{{ i + 1 }}</div>
         <div class="col-info-meta">
           <span class="nombre-entidad text-ellipsis">{{ p.partido }}</span>
-          <span class="subtexto-demarcacion">Jornada {{ p.jornada }}</span>
+          <span class="subtexto-demarcacion">{{ etiquetaRonda(p) }}</span>
         </div>
         <div class="col-valor flex-end-row">
           <span class="badge-resultado">{{ p.resultado }}</span>

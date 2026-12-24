@@ -8,17 +8,14 @@
       <h1>Puntuación de {{ d.autor }}</h1>
       <p *ngIf="ejemplo">Valoración de ejemplo · Datos ficticios</p>
     </div>
-    <div class="detail-match" [style.--nota-rgb]="colorNota(notaPrincipal)" [style.--nota-degradado]="degradadoNota(notaPrincipal)">
-      <i class="fondo-valoracion" [class.tarjeta-ondas]="notaPrincipal != null" aria-hidden="true"></i>
-      <span>Jornada {{ d.jornada }}</span> <app-estado-partido [valor]="d.estado"></app-estado-partido>
-      <strong class="detail-score"><span>{{ d.local }}</span> <b>{{ d.goles_local ?? '–' }} : {{ d.goles_visitante ?? '–' }}</b> <span>{{ d.visitante }}</span></strong>
+    <app-tarjeta-partido [partido]="d | partidoSocial" [parametros]="ejemplo ? { ejemplo: 1 } : null">
       <div class="detail-summary">
         <span *ngIf="d.nota_partido != null">Nota del partido <b>{{ d.nota_partido }}</b></span>
         <span *ngIf="d.nota_arbitro != null">Nota del árbitro <b>{{ d.nota_arbitro }}</b></span>
         <span *ngIf="d.nota_partido == null && mejorJugador as jugador">Mejor valorado · {{ jugador.nombre }} <b>{{ jugador.nota }}</b></span>
         <span *ngIf="d.id_participacion_mvp">MVP elegido · {{ nombreMvp }} <span class="mvp-medal">MVP</span></span>
       </div>
-    </div>
+    </app-tarjeta-partido>
     <div *ngIf="mostrarCampo">
     <div class="field-heading">
       <div><h2>Valoraciones de jugadores</h2><p>Selecciona un equipo para ver sus notas.</p></div>

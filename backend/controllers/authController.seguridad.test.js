@@ -16,7 +16,7 @@ beforeEach(() => jest.resetAllMocks());
 test('no crea cuentas antes de aplicar la migración de seguridad', async () => {
   supabase.rpc.mockResolvedValue({ data: null, error: { message: 'Función ausente' } });
   const res = respuesta();
-  await registrarUsuario({ body: { email: 'a@example.test', password: 'abcdef', nickname: 'Ana' } }, res);
+  await registrarUsuario({ body: { email: 'a@example.test', password: 'abcdef123456', nickname: 'Ana' } }, res);
   expect(res.status).toHaveBeenCalledWith(503);
   expect(crearClienteAuth).not.toHaveBeenCalled();
 });
@@ -26,8 +26,8 @@ test('registra el perfil mediante Auth y admite la confirmación de correo', asy
   const signUp = jest.fn().mockResolvedValue({ data: { user: { id: 'usuario' }, session: null }, error: null });
   crearClienteAuth.mockReturnValue({ auth: { signUp } });
   const res = respuesta();
-  await registrarUsuario({ body: { email: ' A@example.test ', password: 'abcdef', nickname: ' Ana ' } }, res);
-  expect(signUp).toHaveBeenCalledWith({ email: 'a@example.test', password: 'abcdef',
+  await registrarUsuario({ body: { email: ' A@example.test ', password: 'abcdef123456', nickname: ' Ana ' } }, res);
+  expect(signUp).toHaveBeenCalledWith({ email: 'a@example.test', password: 'abcdef123456',
     options: { data: { nickname: 'Ana', id_equipo_favorito: null } } });
   expect(res.status).toHaveBeenCalledWith(201);
   expect(res.json).toHaveBeenCalledWith(expect.objectContaining({ token: null }));
@@ -44,7 +44,7 @@ test('lee el perfil de login con el token de esa sesión', async () => {
   crearClienteAuth.mockReturnValueOnce({ auth: { signInWithPassword } })
     .mockReturnValueOnce({ from: jest.fn().mockReturnValue({ select }) });
   const res = respuesta();
-  await loginUsuario({ body: { email: 'a@example.test', password: 'abcdef' } }, res);
+  await loginUsuario({ body: { email: 'a@example.test', password: 'abcdef' }, get: () => undefined }, res);
   expect(crearClienteAuth).toHaveBeenLastCalledWith('token');
   expect(res.status).toHaveBeenCalledWith(200);
 });

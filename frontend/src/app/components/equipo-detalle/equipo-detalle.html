@@ -19,6 +19,8 @@
     </div>
   </header>
 
+  <app-selector-historial [ambitos]="equipoData.ambitos || []" [seleccion]="equipoData.ambitoSeleccionado"
+    (seleccionChange)="cargarDetalleEquipo($event)"></app-selector-historial>
   <nav class="tabs">
     <button [class.active]="activeTab === 'datos'" (click)="changeTab('datos')">Datos</button>
     <button [class.active]="activeTab === 'partidos'" (click)="changeTab('partidos')">Partidos</button>
@@ -79,7 +81,7 @@
 
       <section class="grafica-seccion">
         <div class="section-heading">
-          <div><span class="section-kicker">Rendimiento</span><h2>Notas por jornada</h2></div>
+          <div><span class="section-kicker">Rendimiento</span><h2>Notas por partido</h2></div>
           <div class="rango-grafica" role="group" aria-label="Periodo de la gráfica">
             <button type="button" [class.active]="!temporadaCompleta" [attr.aria-pressed]="!temporadaCompleta" (click)="cambiarRango(false)">Últimas 10</button>
             <button type="button" [class.active]="temporadaCompleta" [attr.aria-pressed]="temporadaCompleta" (click)="cambiarRango(true)">Temporada</button>
@@ -95,7 +97,7 @@
         </div>
         <ng-template #sinNotas><p class="grafica-vacia">Todavía no hay notas para este periodo.</p></ng-template>
       </section>
-      <app-analitica tipo="equipo" [id]="idEquipo"></app-analitica>
+      <app-analitica tipo="equipo" [id]="idEquipo" [ambito]="equipoData.ambitoSeleccionado"></app-analitica>
     </div>
 
     <div *ngIf="activeTab === 'partidos'">

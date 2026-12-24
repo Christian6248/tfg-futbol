@@ -1,23 +1,27 @@
-import { Component, OnInit, isDevMode } from '@angular/core';
+import { Component, OnDestroy, OnInit, isDevMode } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, RouterLink } from '@angular/router';
 import { EntradaFeed, PerfilSocial, SocialService } from '../../services/social';
 import { AuthService } from '../../services/auth';
-import { buscarEjemplo, comunidadEjemplo, feedEjemplo, restaurarEjemplos, seguirEjemplo } from '../../demo/social-demo';
-import { timeout } from 'rxjs';
+import { buscarEjemplo, comunidadEjemplo, feedEjemplo, restaurarEjemplos, seguirEjemplo, siguiendoEjemplo } from '../../demo/social-demo';
+import { Subscription, timeout } from 'rxjs';
 import { colorNota, fondoNota, degradadoTarjetaNota } from '../../utils/color-nota';
 import { resumenFeed } from '../../utils/resumen-feed';
-import { EstadoPartidoComponent, estadoPartido, etiquetasEstado } from '../estado-partido/estado-partido';
+import { etiquetaRonda } from '../../utils/rondas';
+import { estadoPartido, etiquetasEstado } from '../estado-partido/estado-partido';
+import { TarjetaPartido } from '../tarjeta-partido/tarjeta-partido';
+import { PartidoSocialPipe } from '../../utils/partido-social';
 
 @Component({
   selector: 'app-feed',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, EstadoPartidoComponent],
+  imports: [CommonModule, FormsModule, RouterLink, TarjetaPartido, PartidoSocialPipe],
   templateUrl: './feed.html',
   styleUrl: './feed.css'
 })
-export class Feed implements OnInit {
+export class Feed implements OnInit, OnDestroy {
+  readonly etiquetaRonda = etiquetaRonda;
   readonly estadoPartido = estadoPartido;
   readonly etiquetasEstado = etiquetasEstado;
   readonly colorNota = colorNota;
@@ -26,10 +30,16 @@ export class Feed implements OnInit {
   readonly resumenFeed = resumenFeed;
   readonly logosFallidos = new Set<string>();
   marcarLogoFallido(url: string | null | undefined): void { if (url) this.logosFallidos.add(url); }
+  iniciales(nombre: string): string { return nombre.trim().split(/\s+/).slice(0, 2).map(p => p[0]?.toUpperCase() || '').join(''); }
   entradas: EntradaFeed[] = [];
   perfiles: PerfilSocial[] = [];
   vista: 'actividad' | 'personas' = 'actividad';
   consulta = '';
+  listaPersonas: 'descubrir' | 'siguiendo' = 'descubrir';
+  cargandoPersonas = false;
+  masPersonas = false;
+  totalSiguiendo = 0;
+  errorPersonas = '';
   cargando = false;
   buscado = false;
   hayMas = false;
@@ -42,12 +52,26 @@ export class Feed implements OnInit {
   }
   pendientes = new Set<string>();
   private solicitud = 0;
+  private solicitudPersonas = 0;
+  private temporizador?: ReturnType<typeof setTimeout>;
+  private rutaSub?: Subscription;
 
-  constructor(private social: SocialService, public auth: AuthService) {}
+  constructor(private social: SocialService, public auth: AuthService, private route: ActivatedRoute) {}
   get permiteEjemplos(): boolean { return isDevMode() || this.auth.esDemo(); }
   ngOnInit(): void {
     if (this.auth.esDemo()) this.mostrarEjemplos();
-    else if (this.auth.isSessionActive()) this.cargar();
+    this.rutaSub = this.route.queryParamMap.subscribe(params => {
+      if (params.get('seccion') === 'personas' && (this.auth.isSessionActive() || this.modoEjemplo)) {
+        this.listaPersonas = params.get('lista') === 'siguiendo' ? 'siguiendo' : 'descubrir';
+        this.cambiarVista('personas');
+      } else if (this.auth.isSessionActive() && !this.modoEjemplo) {
+        this.vista = 'actividad'; this.cargar();
+      }
+    });
+  }
+  ngOnDestroy(): void {
+    this.solicitud++; this.solicitudPersonas++;
+    clearTimeout(this.temporizador); this.rutaSub?.unsubscribe();
   }
   cambiarOrigen(seguidos: boolean): void {
     if (this.vista === 'actividad' && this.seguidos === seguidos) return;
@@ -69,6 +93,12 @@ export class Feed implements OnInit {
     this.cargando = false;
     this.error = '';
     this.aviso = '';
+  }
+
+  actualizar(): void {
+    if (this.cargando) return;
+    if (this.modoEjemplo) this.mostrarEjemplos();
+    else this.cargar();
   }
 
   cargar(mas = false): void {
@@ -95,30 +125,62 @@ export class Feed implements OnInit {
   }
 
   cambiarVista(vista: 'actividad' | 'personas'): void {
-    if (this.modoEjemplo) this.solicitud++;
+    this.solicitud++;
+    this.cargando = false;
     this.vista = vista;
     this.error = '';
     if (vista === 'actividad') {
       if (this.modoEjemplo) this.entradas = this.seguidos ? feedEjemplo() : comunidadEjemplo();
       else this.cargar();
-    }
+    } else this.cargarPersonas();
   }
   restaurar(): void {
     restaurarEjemplos();
     this.mostrarEjemplos();
   }
   buscar(): void {
-    if (this.consulta.trim().length < 2) return;
-    this.buscado = true;
-    this.error = '';
-    if (this.modoEjemplo) {
-      this.perfiles = buscarEjemplo(this.consulta);
-      return;
+    clearTimeout(this.temporizador);
+    this.cargarPersonas();
+  }
+  programarBusqueda(): void {
+    clearTimeout(this.temporizador);
+    this.solicitudPersonas++;
+    this.cargandoPersonas = false;
+    this.temporizador = setTimeout(() => this.cargarPersonas(), 300);
+  }
+  cambiarLista(lista: 'descubrir' | 'siguiendo'): void {
+    clearTimeout(this.temporizador);
+    this.listaPersonas = lista; this.consulta = ''; this.cargarPersonas();
+  }
+  cargarPersonas(mas = false): void {
+    const numero = ++this.solicitudPersonas;
+    const texto = this.consulta.trim();
+    this.buscado = texto.length >= 2;
+    this.errorPersonas = ''; this.masPersonas = false;
+    if (!mas) this.perfiles = [];
+    if (this.listaPersonas === 'descubrir' && texto.length === 1) {
+      this.cargandoPersonas = false; return;
     }
-    this.cargando = true;
-    this.social.buscar(this.consulta.trim()).pipe(timeout(5000)).subscribe({
-      next: res => { this.perfiles = res.datos; this.cargando = false; },
-      error: () => { this.cargando = false; this.error = 'No se pudieron buscar perfiles.'; }
+    const offset = mas ? this.perfiles.length : 0;
+    if (this.modoEjemplo) {
+      const datos = this.listaPersonas === 'siguiendo' ? siguiendoEjemplo() : buscarEjemplo(texto);
+      this.totalSiguiendo = siguiendoEjemplo().length;
+      this.perfiles = [...(mas ? this.perfiles : []), ...datos.slice(offset, offset + 20)];
+      this.masPersonas = datos.length > offset + 20; this.cargandoPersonas = false; return;
+    }
+    this.cargandoPersonas = true;
+    const peticion = this.listaPersonas === 'siguiendo' ? this.social.siguiendo(offset) : this.social.buscar(texto, offset);
+    peticion.pipe(timeout(10000)).subscribe({
+      next: res => {
+        if (numero !== this.solicitudPersonas) return;
+        this.perfiles = [...(mas ? this.perfiles : []), ...res.datos];
+        this.masPersonas = res.hayMas; this.cargandoPersonas = false;
+        if ('total' in res && typeof res.total === 'number') this.totalSiguiendo = res.total;
+      },
+      error: () => {
+        if (numero !== this.solicitudPersonas) return;
+        this.cargandoPersonas = false; this.errorPersonas = 'No se pudieron cargar las personas. Inténtalo de nuevo.';
+      }
     });
   }
 
@@ -126,13 +188,21 @@ export class Feed implements OnInit {
     if (this.modoEjemplo) {
       perfil.siguiendo = seguirEjemplo(perfil.id_usuario, !perfil.siguiendo);
       this.entradas = this.seguidos ? feedEjemplo() : comunidadEjemplo();
+      this.aviso = perfil.siguiendo ? 'Ahora sigues a ' + perfil.nickname + '.' : 'Has dejado de seguir a ' + perfil.nickname + '.';
+      this.totalSiguiendo = siguiendoEjemplo().length;
+      if (this.listaPersonas === 'siguiendo' && !perfil.siguiendo) this.perfiles = this.perfiles.filter(p => p.id_usuario !== perfil.id_usuario);
       return;
     }
     if (this.pendientes.has(perfil.id_usuario)) return;
     this.pendientes.add(perfil.id_usuario); this.error = '';
     this.social.seguir(perfil.id_usuario, !perfil.siguiendo).pipe(timeout(5000)).subscribe({
-      next: res => { perfil.siguiendo = res.siguiendo; this.pendientes.delete(perfil.id_usuario); },
-      error: () => { this.pendientes.delete(perfil.id_usuario); this.error = 'No se pudo actualizar el seguimiento.'; }
+      next: res => {
+        perfil.siguiendo = res.siguiendo; this.pendientes.delete(perfil.id_usuario);
+        this.totalSiguiendo = Math.max(0, this.totalSiguiendo + (res.siguiendo ? 1 : -1));
+        if (this.listaPersonas === 'siguiendo' && !res.siguiendo) this.perfiles = this.perfiles.filter(p => p.id_usuario !== perfil.id_usuario);
+        this.aviso = res.siguiendo ? 'Ahora sigues a ' + perfil.nickname + '.' : 'Has dejado de seguir a ' + perfil.nickname + '.';
+      },
+      error: () => { this.pendientes.delete(perfil.id_usuario); this.errorPersonas = 'No se pudo actualizar el seguimiento.'; }
     });
   }
 }

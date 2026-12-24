@@ -124,11 +124,21 @@ create policy seguimiento_alta on public.seguimiento for insert to authenticated
 create policy seguimiento_baja on public.seguimiento for delete to authenticated
   using ((select auth.uid()) = id_seguidor);
 
--- Las vistas de estadísticas respetan los permisos del invocador.
+-- Las vistas antiguas incluyen identificadores personales. Solo quedan disponibles
+-- para administración. La aplicación calcula los rankings sin consultar estas vistas.
 alter view public.vista_top_equipos set (security_invoker = true);
 alter view public.vista_top_jugadores set (security_invoker = true);
 revoke all on public.vista_top_equipos, public.vista_top_jugadores from public, anon, authenticated;
-grant select on public.vista_top_equipos, public.vista_top_jugadores to authenticated;
+do $$
+declare vista text; columnas text;
+begin
+  foreach vista in array array['vista_top_equipos','vista_top_jugadores'] loop
+    select string_agg(quote_ident(attname), ', ' order by attnum) into columnas
+    from pg_attribute where attrelid = format('public.%I', vista)::regclass
+      and attnum > 0 and not attisdropped;
+    execute format('revoke all privileges (%s) on table public.%I from public, anon, authenticated', columnas, vista);
+  end loop;
+end $$;
 
 -- El perfil se crea al registrar la cuenta, incluso con confirmación de correo activa.
 create or replace function public.crear_perfil_al_registrar()

@@ -1,3 +1,4 @@
+import { API_FUTVOTE } from '../../environments/api';
 import { HttpInterceptorFn, HttpResponse } from '@angular/common/http';
 import { map } from 'rxjs';
 
@@ -16,6 +17,6 @@ function usarEscudosLocales(valor: unknown): unknown {
 }
 
 export const escudosInterceptor: HttpInterceptorFn = (req, next) => next(req).pipe(
-  map(evento => evento instanceof HttpResponse && evento.body && req.url.startsWith('http://localhost:4000/api/')
+  map(evento => evento instanceof HttpResponse && evento.body && req.url.startsWith(API_FUTVOTE)
     ? evento.clone({ body: usarEscudosLocales(evento.body) }) : evento)
 );

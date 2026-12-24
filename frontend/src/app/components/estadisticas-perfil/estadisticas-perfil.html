@@ -1,0 +1,25 @@
+<section class="estadisticas-perfil" aria-label="Estadísticas de valoraciones">
+  <div class="titulo"><span class="eyebrow">Actividad</span><h2>Estadísticas de valoraciones</h2></div>
+  <p *ngIf="estado === 'cargando'" role="status">Cargando estadísticas…</p>
+  <p *ngIf="estado === 'error'" role="alert">No se pudieron cargar las estadísticas. <button type="button" (click)="reintentar.emit()">Reintentar</button></p>
+  <ng-container *ngIf="estado === 'listo' && datos as d">
+    <div class="metricas">
+      <div><span>Partidos</span><strong>{{ d.partidos }}</strong><small>Media {{ d.mediaPartidos ?? '—' }}</small></div>
+      <div><span>Jugadores</span><strong>{{ d.jugadores }}</strong><small>Media {{ d.mediaJugadores ?? '—' }}</small></div>
+      <div><span>Árbitros</span><strong>{{ d.arbitros }}</strong><small>Media {{ d.mediaArbitros ?? '—' }}</small></div>
+    </div>
+    <div class="tops">
+      <section *ngFor="let categoria of categorias" class="top">
+        <h3>Top 3 · {{ categoria.titulo }}</h3>
+        <p *ngIf="!lista(categoria.clave).length" class="vacio">Aún no hay valoraciones.</p>
+        <a *ngFor="let item of lista(categoria.clave); let i = index" [routerLink]="[categoria.ruta, item.id]" class="fila">
+          <span class="puesto">{{ i + 1 }}</span>
+          <img *ngIf="item.logo_url" [src]="item.logo_url" alt="" loading="lazy">
+          <span class="nombre">{{ item.nombre }}<small *ngIf="item.votos">{{ item.votos }} {{ item.votos === 1 ? 'nota' : 'notas' }}</small></span>
+          <b [style.background-color]="fondoNota(item.nota)">{{ item.nota }}</b>
+        </a>
+      </section>
+    </div>
+    <p class="criterio">Los tops de jugadores y clubes se ordenan por la media de las notas a jugadores de esta cuenta.</p>
+  </ng-container>
+</section>

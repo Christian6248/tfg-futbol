@@ -13,11 +13,11 @@ Inspección de solo lectura de Supabase y del código, 18/12/2026.
 
 ## Riesgo prioritario
 
-En la revisión remota, nueve tablas públicas tenían RLS desactivado y el rol `anon` tenía permisos SQL de lectura, inserción, actualización y borrado. Incluían usuarios y votos. La corrección está preparada y probada localmente. La base remota sigue pendiente de migración.
+En la revisión inicial, nueve tablas públicas tenían RLS desactivado y el rol `anon` tenía permisos de lectura y escritura. La migración de protección se aplicó a TFG Futbol el 24/12/2026. La revisión posterior confirmó RLS activo y ausencia de escritura anónima en esas tablas. Los detalles están en [Seguridad](SEGURIDAD.md).
 
 ## Protección de accesos preparada
 
-La migración `supabase/migrations/20261218144512_proteger_accesos.sql` activa RLS, limita los permisos de escritura y crea el perfil desde Supabase Auth. Los visitantes pueden consultar el catálogo y las notas sin identificadores de usuario. Las cuentas autenticadas pueden consultar la actividad de la comunidad y editar su propio perfil, votos y seguimientos. El correo queda fuera del acceso directo de la API pública. La sincronización del catálogo requiere una clave privilegiada exclusiva del servidor.
+La migración `supabase/migrations/20261224102937_proteger_accesos.sql` activa RLS, limita los permisos de escritura y crea el perfil desde Supabase Auth. Los visitantes pueden consultar el catálogo y las notas sin identificadores de usuario. Las cuentas autenticadas pueden consultar la actividad de la comunidad y editar su propio perfil, votos y seguimientos. El correo queda fuera del acceso directo de la API pública. La sincronización del catálogo requiere una clave privilegiada exclusiva del servidor.
 
 Las pruebas locales usan PostgreSQL mediante PGlite y un esquema de prueba. Cubren accesos de visitantes, cuentas, privacidad, actividad social, registro y sincronización. También comprueban el MVP si su columna existe. La integración con PostgREST y Auth se verifica con la instancia de Docker descrita a continuación.
 

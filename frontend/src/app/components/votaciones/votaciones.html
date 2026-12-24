@@ -16,22 +16,30 @@
     <h1>Valorar partido</h1>
   </div>
 
-  <div class="match-header">
+  <div class="match-header" [class.con-nota]="totalVotosPartido > 0"
+    [style.--nota-rgb]="colorNota(totalVotosPartido > 0 ? mediaPartidoComunidad : null)"
+    [style.--nota-degradado]="degradadoNota(totalVotosPartido > 0 ? mediaPartidoComunidad : null)">
+    <span class="fondo-cabecera" [class.tarjeta-ondas]="totalVotosPartido > 0" aria-hidden="true"></span>
+    <div class="cabecera-meta">
+      <span *ngIf="cabeceraPartido?.fecha">{{ cabeceraPartido.fecha | date:'dd/MM/yyyy' }}</span>
+      <app-estado-partido [valor]="cabeceraPartido?.estado"></app-estado-partido>
+      <span class="cabecera-ronda" *ngIf="cabeceraPartido?.ronda || cabeceraPartido?.jornada != null">{{ etiquetaRonda(cabeceraPartido) }}</span>
+      <span *ngIf="totalVotosPartido > 0">Media</span>
+      <span class="nota-partido-badge" *ngIf="totalVotosPartido > 0"
+        [style.background-color]="obtenerColorNota(mediaPartidoComunidad)" title="Media de la comunidad">{{ mediaPartidoComunidad | number:'1.0-1' }}</span>
+    </div>
+    <div class="cabecera-equipos">
     <div class="equipo-info clickable-header-team" (click)="irAEquipo(idEquipoLocal)" style="cursor: pointer;" title="Ver perfil de {{ nombreEquipoLocal }}">
       <img *ngIf="logoLocal" [src]="logoLocal" class="equipo-logo" alt="Escudo Local" width="36" height="36" loading="lazy" decoding="async">
       <span class="equipo-nombre">{{ nombreEquipoLocal }}</span>
     </div>
     <div class="marcador-wrap">
       <span class="marcador">{{ marcador }}</span>
-      <span class="nota-partido-badge"
-            *ngIf="totalVotosPartido > 0"
-            [style.background-color]="obtenerColorNota(mediaPartidoComunidad)" [style.color]="textoNota(mediaPartidoComunidad)">
-        {{ mediaPartidoComunidad }}
-      </span>
     </div>
     <div class="equipo-info equipo-info--visitante clickable-header-team" (click)="irAEquipo(idEquipoVisitante)" style="cursor: pointer;" title="Ver perfil de {{ nombreEquipoVisitante }}">
       <img *ngIf="logoVisitante" [src]="logoVisitante" class="equipo-logo" alt="Escudo Visitante" width="36" height="36" loading="lazy" decoding="async">
       <span class="equipo-nombre">{{ nombreEquipoVisitante }}</span>
+    </div>
     </div>
   </div>
 

@@ -1,3 +1,4 @@
+import { almacenamiento, esVistaPrevia } from './services/almacenamiento';
 import { Component, signal } from '@angular/core';
 import { RouterOutlet, Router, NavigationEnd, RouterLink } from '@angular/router';
 import { Navbar } from './components/navbar/navbar';
@@ -15,6 +16,7 @@ import { LANDING_URL } from './enlaces-publicos';
 })
 export class App {
   readonly urlWeb = LANDING_URL;
+  readonly vistaPrevia = esVistaPrevia();
   mostrarNavbar = signal(false);
   enFeed = signal(false);
   seccionActual = signal('Partidos');
@@ -25,7 +27,7 @@ export class App {
       .subscribe((event: NavigationEnd) => this.actualizarVisibilidad(event.urlAfterRedirects || event.url));
   }
 
-  nombreUsuario(): string { return localStorage.getItem('nickname_usuario') || 'Mi perfil'; }
+  nombreUsuario(): string { return almacenamiento().getItem('nickname_usuario') || 'Mi perfil'; }
   inicialUsuario(): string { return this.nombreUsuario().charAt(0).toUpperCase(); }
 
   salirDemo(): void {

@@ -238,36 +238,6 @@
   margin: 20px 0;
 }
 
-.stats-grid-perfil {
-  display: grid;
-  grid-template-columns: 1fr 1fr 1fr;
-  gap: 10px;
-  width: 100%;
-  margin-bottom: 20px;
-  box-sizing: border-box;
-}
-
-.stat-box {
-  background-color: var(--color-neutro-light);
-  border-radius: 12px;
-  padding: 15px;
-  border: 1px solid #e2e8f0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 5px;
-}
-
-.stat-num {
-  font-size: 1.5rem;
-}
-
-.stat-label {
-  font-size: 0.8rem;
-  color: #718096;
-  font-weight: 500;
-}
-
 .seccion-sesgo {
   width: 100%;
   margin: 10px 0;
@@ -465,120 +435,6 @@
   color: #444;
 }
 
-.rankings-usuario-section {
-  margin: 20px 0;
-  text-align: left;
-  width: 100%;
-}
-
-.rankings-usuario-section h4 {
-  color: #0f172a;
-  font-size: 1.1rem;
-  margin-bottom: 16px;
-  font-weight: 700;
-  text-align: center;
-}
-
-.rankings-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 16px;
-  margin-bottom: 24px;
-}
-
-.ranking-col h5 {
-  font-size: 0.9rem;
-  color: #64748b;
-  margin-bottom: 10px;
-  font-weight: 600;
-}
-
-.ranking-item {
-  display: flex;
-  align-items: center;
-  background: #f8fafc;
-  padding: 8px 12px;
-  border-radius: 8px;
-  margin-bottom: 6px;
-  border: 1px solid #f1f5f9;
-}
-
-.podio-num {
-  font-weight: 800;
-  color: #94a3b8;
-  font-size: 0.85rem;
-  width: 24px;
-}
-
-.mini-escudo-rank {
-  width: 20px;
-  height: 20px;
-  object-fit: contain;
-  margin-right: 8px;
-}
-
-.rank-name {
-  font-size: 0.85rem;
-  color: #334155;
-  font-weight: 500;
-  flex-grow: 1;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.rank-score {
-  font-size: 0.85rem;
-  font-weight: 700;
-  color: #16a34a;
-  background: #dcfce7;
-  padding: 2px 6px;
-  border-radius: 4px;
-}
-
-.rank-score-azul {
-  font-size: 0.85rem;
-  font-weight: 700;
-  color: #2563eb;
-  background: #dbeafe;
-  padding: 2px 6px;
-  border-radius: 4px;
-}
-
-.ranking-vacio {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  background: #f8fafc;
-  border: 1px dashed #cbd5e1;
-  border-radius: 8px;
-  padding: 16px;
-  text-align: center;
-  min-height: 120px;
-}
-
-.icon-vacio {
-  font-size: 1.3rem;
-  margin-bottom: 6px;
-}
-
-.ranking-vacio p {
-  font-size: 0.78rem;
-  color: #64748b;
-  line-height: 1.3;
-  margin: 0;
-}
-
-@media (max-width: 480px) {
-  .rankings-grid {
-    grid-template-columns: 1fr;
-  }
-  .metricas-sesgo-grid {
-    flex-direction: column;
-    gap: 16px;
-  }
-}
 .perfil-hero {
   width: 100%;
   display: flex;
@@ -635,4 +491,43 @@
   .stat-label { font-size: 11px; }
   .requisitos-rango-grid { gap: 5px; }
   .req-item { padding: 7px 5px; gap: 4px; }
+}
+
+.perfil-hero { flex-wrap: wrap; }
+.perfil-hero .user-info-block { flex: 1; }
+.editar-nombre, .form-nombre button { border: 1px solid #ffffff85; border-radius: 10px; padding: 9px 13px;
+  background: #102c4855; color: white; font: inherit; cursor: pointer; }
+.form-nombre, .nombre-estado { flex-basis: 100%; }
+.form-nombre label { display: block; margin-bottom: 5px; font-size: 13px; }
+.form-nombre > div { display: flex; flex-wrap: wrap; gap: 8px; }
+.form-nombre input { flex: 1; min-width: 130px; border: 1px solid #ffffff80; border-radius: 10px; padding: 10px;
+  color: #172e47; background: #fff; font: inherit; }
+.nombre-estado { margin: 0; font-size: 14px; }
+.seccion-red { padding: 20px; border: 1px solid var(--fv-panel-line); border-radius: 20px; background: var(--fv-panel-bg);
+  color: var(--fv-text-main); display: flex; flex-direction: column; align-items: flex-start; gap: 9px; }
+.seccion-red h4 { margin: 3px 0; font-size: 19px; }
+.seccion-red p { margin: 0 0 4px; color: var(--fv-text-muted); font-size: 14px; }
+.seccion-red a { display: block; width: 100%; box-sizing: border-box; border: 1px solid var(--fv-panel-line); border-radius: 10px;
+  padding: 10px 12px; color: var(--fv-text-accent); background: var(--fv-control-bg); text-decoration: none; font-size: 14px; }
+.seccion-red a:hover { text-decoration: underline; }
+.perfil-hero :is(button, input):focus-visible, .seccion-red a:focus-visible { outline: 2px solid #79baff; outline-offset: 3px; }
+.perfil-hero { display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:16px; }
+.perfil-hero .avatar-gran-placeholder { width:64px; height:64px; font-size:26px; }
+.perfil-hero .user-info-block { min-width:0; overflow-wrap:anywhere; }
+.perfil-hero .user-info-block h3 { line-height:1.2; }
+.perfil-hero .form-nombre, .perfil-hero .nombre-estado { grid-column:1 / -1; }
+.perfil-hero .editar-nombre { justify-self:end; }
+.estadisticas-propias { grid-column:1 / -1; min-width:0; }
+.seccion-red { grid-column:1 / -1; flex-direction:row; align-items:center; }
+.seccion-red > div { flex:1; }
+.seccion-red a { width:auto; }
+.seccion-rango-gamificacion, .seccion-club-favorito, .seccion-sesgo { background:var(--fv-panel-bg); border-color:var(--fv-panel-line); color:var(--fv-text-main); }
+@media(max-width:600px) {
+  .seccion-red { flex-direction:column; align-items:stretch; }
+  .seccion-red a { width:100%; }
+  .perfil-hero { grid-template-columns:52px minmax(0,1fr); gap:10px 12px; padding:16px; }
+  .perfil-hero .avatar-gran-placeholder { width:52px; height:52px; font-size:22px; }
+  .perfil-hero .editar-nombre { grid-column:2; justify-self:start; }
+  .perfil-hero .user-info-block h3 { font-size:22px; letter-spacing:-.4px; }
+  .perfil-hero .user-subtext { font-size:13px; }
 }

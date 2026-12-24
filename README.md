@@ -8,6 +8,9 @@ Aplicación de fútbol con partidos, puntuaciones, MVP, rankings, estadísticas 
 - La web pública tiene su propio proyecto y [repositorio privado futvote-landing](https://github.com/Christian6248/futvote-landing). Se puede desarrollar y desplegar de forma independiente.
 - Durante el desarrollo local se abren [la aplicación](http://127.0.0.1:4200) y [la landing](http://127.0.0.1:4300) en puertos separados.
 - El registro y el inicio de sesión siguen perteneciendo a la aplicación. La landing enlaza a esas pantallas.
+- La landing incorpora la vista móvil de la app desde `/vista-previa/app/feed`. Esta ruta utiliza los componentes reales con datos de ejemplo en memoria y bloquea las peticiones al servidor.
+
+Al desplegar ambos proyectos, configura la URL de la app en la landing. El alojamiento de la app debe servir su `index.html` para las rutas de vista previa y permitir que el dominio de la landing la inserte en un marco mediante la directiva CSP `frame-ancestors`.
 
 ## Desarrollo local
 
@@ -15,9 +18,18 @@ Desde `frontend/`, instala las dependencias con `npm ci` e inicia la aplicación
 
 Desde `backend/`, instala las dependencias con `npm ci` y arranca el servidor con `node server.js`. Utiliza la configuración privada de entorno existente y revisa `backend/config/supabaseKeys.js` para los nombres de las variables. Las credenciales se mantienen fuera de Git.
 
-La URL de la web pública se configura en `frontend/src/app/enlaces-publicos.ts`. Sustituye la dirección local por el dominio definitivo al preparar un despliegue. Los enlaces de la landing a la app se configuran en `public/app-config.json` dentro de su propio repositorio.
+La URL de la web pública en desarrollo se configura en `frontend/src/app/enlaces-publicos.ts`. En producción se lee de la etiqueta `futvote-landing-url` de `frontend/src/index.html`. Sustituye su valor por el dominio definitivo antes de compilar. Los enlaces de la landing a la app se configuran en `public/app-config.json` dentro de su propio repositorio.
+
+## Preparación del despliegue
+
+1. Compila el frontend con `npm ci` y `npm run build` desde `frontend/`. Sirve la carpeta de salida y redirige las rutas de la aplicación a `index.html`.
+2. Ejecuta `npm ci` y `node server.js` desde `backend/`. Configura `NODE_ENV=production`, `SUPABASE_URL`, `SUPABASE_KEY` con la clave pública y `FRONTEND_ORIGINS` con el origen HTTPS exacto de la aplicación. Mantén las claves privadas fuera del repositorio y del navegador.
+3. Configura HTTPS y dirige `/api/` del dominio de la aplicación al servidor Express. El navegador recibe las sesiones mediante cookies seguras del mismo origen.
+4. Comprueba el registro, el inicio y cierre de sesión, la renovación de sesión y los votos en un entorno de pruebas de Supabase antes de abrir el servicio al público. El despliegue y esta comprobación todavía requieren un alojamiento elegido.
 
 ## Verificaciones
+
+La preparación del catálogo, el procedimiento de importación y sus límites se explican en [Competiciones y temporadas](COMPETICIONES.md).
 
 - Compila el frontend con `npm run build` desde `frontend/`.
 - Ejecuta las pruebas del frontend con `npm test -- --watch=false --browsers=ChromeHeadless`. Se puede indicar un ejecutable de Chromium compatible mediante `CHROME_BIN`.

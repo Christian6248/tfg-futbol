@@ -1,4 +1,7 @@
-import { fondoNota, textoNota } from '../../utils/color-nota';
+import { almacenamiento } from '../../services/almacenamiento';
+import { colorNota, degradadoTarjetaNota, fondoNota, textoNota } from '../../utils/color-nota';
+import { etiquetaRonda } from '../../utils/rondas';
+import { EstadoPartidoComponent } from '../estado-partido/estado-partido';
 import { Component, ElementRef, OnInit, OnDestroy, ViewChild, isDevMode } from '@angular/core';
 import { CommonModule, Location } from '@angular/common';
 import { FormsModule } from '@angular/forms';
@@ -13,7 +16,7 @@ import { Analitica } from '../analitica/analitica';
 @Component({
   selector: 'app-votaciones',
   standalone: true,
-  imports: [CommonModule, FormsModule, AcortarNombrePipe, EventosJugador, Analitica],
+  imports: [CommonModule, FormsModule, AcortarNombrePipe, EventosJugador, Analitica, EstadoPartidoComponent],
   templateUrl: './votaciones.html',
   styleUrl: './votaciones.css',
 })
@@ -22,6 +25,10 @@ export class Votaciones implements OnInit, OnDestroy {
   idUsuario: string | null = null;
   idPartidoActivo: number = 0;
   partidoCargado = false;
+  cabeceraPartido: any = null;
+  readonly colorNota = colorNota;
+  readonly degradadoNota = degradadoTarjetaNota;
+  readonly etiquetaRonda = etiquetaRonda;
   private syncSub: Subscription | null = null;
 
   nombreEquipoLocal: string = '';
@@ -178,6 +185,7 @@ export class Votaciones implements OnInit, OnDestroy {
     this.votacionesService.obtenerDetallePartido(this.idPartidoActivo).subscribe({
       next: (res: any) => {
         const partido = res.datos;
+        this.cabeceraPartido = partido;
         this.partidoCargado = true;
 
         this.idEquipoLocal         = partido.id_equipo_local;
@@ -460,7 +468,7 @@ export class Votaciones implements OnInit, OnDestroy {
   guardarVotosOffline(payloadJugadores: any, datosVoto: any): void {
     if (typeof window === 'undefined') return;
     try {
-      const queue = JSON.parse(localStorage.getItem('votos_offline') || '[]');
+      const queue = JSON.parse(almacenamiento().getItem('votos_offline') || '[]');
       const index = queue.findIndex((item: any) =>
         item.datosVoto.id_partido === datosVoto.id_partido &&
         item.datosVoto.id_usuario === datosVoto.id_usuario
@@ -474,7 +482,7 @@ export class Votaciones implements OnInit, OnDestroy {
         queue.push(nuevoItem);
       }
 
-      localStorage.setItem('votos_offline', JSON.stringify(queue));
+      almacenamiento().setItem('votos_offline', JSON.stringify(queue));
 
       this.errorServidor = false;
       this.mensajeServidor = 'Sin conexión. Tu votación se ha guardado localmente en tu dispositivo y se enviará automáticamente cuando recuperes la conexión.';

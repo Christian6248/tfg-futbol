@@ -23,6 +23,12 @@ El trabajo acumulado se organiza por bloques funcionales sobre una rama local `c
 
 Los cambios pertenecen al desarrollo actual. La división agrupa su estado presente y no pretende reconstruir fechas o pasos intermedios que no se guardaron antes en Git.
 
+## Revisión de seguridad y sesiones
+
+La rama `codex/seguridad-y-sesiones` reúne los cambios pendientes de competiciones, comunidad, perfiles y seguridad sobre los cinco commits anteriores. Se agrupan porque comparten servicios, componentes y migraciones. Se propone revisarlos mediante una solicitud de cambios antes de integrarlos en `main`.
+
+Las migraciones locales se alinearon con los identificadores registrados en Supabase. La rama incluye sesiones mediante cookies seguras, límites de peticiones, pruebas y documentación de despliegue. La integración autenticada en un entorno de pruebas y el alojamiento de producción siguen pendientes.
+
 ## Landing
 
 Primer commit guardado `36172b5`, `feat(landing): crear proyecto independiente de FutVote`.

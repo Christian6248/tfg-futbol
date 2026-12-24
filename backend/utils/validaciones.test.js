@@ -10,14 +10,14 @@ describe('Pruebas de Validación de Registro de Usuarios', () => {
   });
 
   test('Debería rechazar una contraseña demasiado corta', () => {
-    const datos = { email: 'chris@gmail.com', password: '123', nickname: 'Chris' };
+    const datos = { email: 'chris@example.com', password: '123', nickname: 'Chris' };
     const resultado = validarRegistro(datos);
     expect(resultado.valido).toBe(false);
-    expect(resultado.mensaje).toBe('La contraseña debe tener al menos 6 caracteres.');
+    expect(resultado.mensaje).toBe('La contraseña debe tener al menos 12 caracteres.');
   });
 
   test('Debería aceptar los datos si cumplen todas las reglas', () => {
-    const datos = { email: 'chris@gmail.com', password: 'passwordSeguro', nickname: 'Chris99' };
+    const datos = { email: 'chris@example.com', password: 'passwordSeguro', nickname: 'Chris99' };
     const resultado = validarRegistro(datos);
     expect(resultado.valido).toBe(true);
   });

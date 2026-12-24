@@ -9,17 +9,21 @@ import { colorNota, textoNota, degradadoNota } from '../../utils/color-nota';
 import { EventosJugador } from '../eventos-jugador/eventos-jugador';
 import { EstadoPartidoComponent } from '../estado-partido/estado-partido';
 import { timeout } from 'rxjs';
+import { etiquetaRonda } from '../../utils/rondas';
+import { TarjetaPartido } from '../tarjeta-partido/tarjeta-partido';
+import { PartidoSocialPipe } from '../../utils/partido-social';
 
 type JugadorCampo = JugadorValoracion & { x: number; y: number };
 
 @Component({
   selector: 'app-valoracion-social',
   standalone: true,
-  imports: [CommonModule, RouterLink, EventosJugador, EstadoPartidoComponent],
+  imports: [CommonModule, RouterLink, EventosJugador, TarjetaPartido, PartidoSocialPipe],
   templateUrl: './valoracion-social.html',
   styleUrl: './valoracion-social.css'
 })
 export class ValoracionSocial implements OnInit {
+  readonly etiquetaRonda = etiquetaRonda;
   readonly colorNota = colorNota;
   readonly degradadoNota = degradadoNota;
   readonly textoNota = textoNota;

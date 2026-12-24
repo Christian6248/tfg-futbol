@@ -9,7 +9,26 @@
 5. Actualiza las casillas, el registro y los bloqueos en este archivo al terminar. Distingue las pruebas ejecutadas de las pendientes.
 6. Si el usuario cambia el objetivo, añade una sección nueva y conserva el historial. No amplíes el alcance sin una razón vinculada al objetivo.
 
-## Objetivo activo — Repositorios separados y preparación de commits
+## Objetivo activo — Vista móvil de la landing
+
+### Corrección de los controles de navegación
+
+- [x] Establecer la conexión entre la landing y el móvil sin depender de la dirección de referencia del navegador.
+- [x] Confirmar cada navegación y descartar respuestas antiguas cuando se pulsan varias flechas.
+- [x] Verificar las pruebas de navegación de la aplicación y la landing en Chrome.
+- [ ] Comprobar visualmente las flechas en el navegador integrado cuando vuelva a estar disponible su conexión de red.
+
+- [x] Reutilizar los componentes, estilos y navegación reales de la aplicación en el teléfono de la landing.
+- [x] Aislar el almacenamiento y bloquear peticiones al servidor en la vista previa.
+- [x] Sincronizar las secciones y el tema con los controles de la landing.
+- [x] Verificar las pantallas de feed, partidos, puntuación y rankings con pruebas de integración.
+- [x] Compilar ambos proyectos y superar 60 pruebas de la aplicación y 20 de la landing en Chrome Headless.
+- [x] Comprobar la respuesta HTTP local de ambos proyectos y de la ruta de vista previa.
+- [ ] Revisar visualmente el conjunto en escritorio y móvil. El complemento del navegador sigue bloqueando la inspección por su política de red.
+
+La vista previa se abre en `/vista-previa/app/feed`. Los datos son ilustrativos y se descartan al recargar. La landing requiere que la aplicación esté disponible en la URL configurada. El despliegue debe permitir la inserción desde el dominio de la landing y resolver las rutas de Angular.
+
+## Histórico — Repositorios separados y preparación de commits
 
 La aplicación y su backend permanecen en `C:\Users\Christian\tfg-futbol`. La landing tiene su propio proyecto y Git en `C:\Users\Christian\futvote-landing`, con documentación y seguimiento propios.
 
@@ -509,3 +528,71 @@ Las familias proceden de [Barlow](https://github.com/google/fonts/tree/main/ofl/
 - [x] Verificar la compilación de producción con los presupuestos de tamaño existentes.
 
 El componente `landing-tour.ts` gestiona el capítulo activo y el progreso. Su presentación está en `landing-tour.html`, `landing-tour.css` y `landing-tour-visuals.css`. Las vistas promocionales utilizan datos de ejemplo locales y los enlaces llevan a las pantallas funcionales de la aplicación. La cabecera y la demo del teléfono conservan su diseño. La revisión visual mediante el complemento sigue pendiente por el bloqueo indicado arriba.
+
+## Competiciones y temporadas
+
+- [x] Preparar un catálogo de las cinco grandes ligas y ocho competiciones internacionales.
+- [x] Crear la migración local con temporadas, rondas, penaltis, integridad referencial y permisos de lectura.
+- [x] Verificar los identificadores, equipos y fechas de los 380 partidos históricos y asignarlos a LaLiga 2022/23 conservando sus votos.
+- [x] Incorporar selectores en partidos, búsqueda y rankings. Separar también las fichas y la analítica de equipos y jugadores.
+- [x] Preparar la sincronización manual con simulación, límites de llamadas, comprobaciones de identidad y descarga opcional de alineaciones y eventos.
+- [x] Comprobar el catálogo y los 380 partidos históricos mediante consultas de solo lectura al proyecto remoto.
+- [x] Probar localmente la migración de competiciones y aplicarla en TFG Futbol con autorización.
+- [x] Consultar el plan gratuito de API-Football e importar los 8.876 partidos disponibles de 32 combinaciones de competición y temporada entre 2022 y 2024.
+- [x] Completar dos muestras por cada una de las 32 combinaciones de competición y temporada. Incorporar detalles de 62 partidos y conservar los de dos que ya tenían datos.
+- [x] Verificar en Supabase las 64 muestras, sus 2.791 participaciones y 631 eventos. Limitar por defecto las próximas descargas a muestras y exigir una opción explícita para ampliarlas.
+- [x] Preparar una descarga reanudable con control de cuota y lotes SQL que validan las identidades.
+- [ ] Valorar una suscripción y ampliar los detalles cuando se decida publicar la aplicación. Mantener por ahora las muestras de prueba.
+- [x] Revisar los permisos de escritura de las tablas antiguas y aplicar la migración de seguridad autorizada.
+- [ ] Definir la actualización periódica y el procedimiento para corregir eventos ya importados.
+
+La guía de funcionamiento, límites y comandos está en [COMPETICIONES.md](COMPETICIONES.md). La migración de competiciones y los datos indicados están aplicados en el proyecto remoto. La actualización periódica sigue pendiente.
+
+## Comunidad, seguimiento y perfiles
+
+- [x] Unificar la búsqueda de personas, las sugerencias por club favorito y la lista paginada de cuentas seguidas en la sección Personas del feed.
+- [x] Añadir búsqueda con espera breve, estados de carga y error, confirmación de seguimiento y actualización de la lista al dejar de seguir.
+- [x] Mostrar perfiles públicos con club favorito, actividad reciente paginada y acciones para seguir o dejar de seguir.
+- [x] Añadir edición del nombre público en Mi perfil y accesos directos a la búsqueda y a la lista de seguidos.
+- [x] Incorporar actualización manual del feed y distinguir la actividad de la comunidad de la de las cuentas seguidas.
+- [x] Mantener el recorrido de prueba aislado de las cuentas y los votos reales.
+- [x] Verificar la compilación de producción y las pruebas automáticas de la aplicación y del servidor.
+- [ ] Comprobar el seguimiento y la edición con una cuenta real autorizada. En esta revisión no se han escrito perfiles ni seguimientos en Supabase.
+- [x] Revisar y aplicar posteriormente la migración de seguridad autorizada.
+
+El seguimiento es unilateral y utiliza la tabla `seguimiento` existente. La sección de personas sugiere primero cuentas del mismo club que aún no se siguen. La vista previa se abre en [Personas](http://127.0.0.1:4200/vista-previa/app/feed?seccion=personas) y utiliza datos locales de ejemplo. La revisión visual mediante el navegador integrado quedó limitada por su política de red.
+
+## Estadísticas de perfil y tarjetas de partidos
+
+- [x] Corregir el encabezado del perfil en móvil con una distribución que reserva espacio al nombre y coloca la acción de edición en otra fila.
+- [x] Añadir a perfiles propios y públicos los recuentos y medias de partidos, jugadores y árbitros, además de los tres partidos, jugadores y clubes mejor valorados.
+- [x] Calcular los tops de jugadores y clubes a partir de las notas individuales de la cuenta. Mostrar cuántas notas respaldan cada media.
+- [x] Compartir la tarjeta de partido entre listados, búsqueda, feed, perfiles y detalle de valoraciones. Adaptar la cabecera de puntuación a la misma escala de colores y textura.
+- [x] Usar la media comunitaria del partido para el color de fondo. Mostrar por separado la nota personal de la actividad.
+- [x] Añadir escudos alternativos si una imagen no está disponible y estados de carga y error para las estadísticas.
+- [x] Verificar la compilación, las pruebas automáticas y las relaciones de jugadores y clubes mediante consultas de solo lectura.
+- [ ] Revisar visualmente el perfil con una cuenta real en móvil. El navegador integrado no permitió la inspección por su política de red.
+
+Las estadísticas se calculan sobre las valoraciones existentes mediante consultas paginadas. No se aplicaron migraciones ni se modificaron datos de Supabase durante esta tarea. La vista previa utiliza sus propios datos de ejemplo y votos locales.
+
+## Etiqueta de club en los partidos
+
+- [x] Sustituir la estrella dorada por un escudo con estrella y una etiqueta verde compacta.
+- [x] Adaptar el contraste a las tarjetas con nota y a los modos claro y oscuro.
+- [x] Incluir el club favorito en el nombre accesible de la tarjeta y comprobar su aparición condicional.
+- [x] Compilar la aplicación y ejecutar las 71 pruebas de interfaz.
+
+## Corrección de la auditoría de seguridad
+
+- [x] Contrastar los permisos reales de Supabase y aplicar la migración autorizada.
+- [x] Confirmar RLS en las nueve tablas, privacidad de correos y bloqueo de las vistas antiguas.
+- [x] Corregir la identidad de las operaciones, limitar peticiones y separar las estadísticas de las vistas antiguas.
+- [x] Actualizar Angular 20 y el parche de Vite, y verificar las dependencias de producción.
+- [x] Probar las políticas en PostgreSQL local, compilar y ejecutar las pruebas de servidor e interfaz.
+- [x] Migrar las sesiones del navegador a cookies HttpOnly y revisar los avisos restantes de herramientas de desarrollo.
+- [x] Restringir los orígenes de las escrituras y las credenciales del cliente a la API propia. Añadir renovación de sesión y caché breve para rankings.
+- [x] Preparar la configuración de producción para servir la API bajo el mismo origen y documentar los requisitos de alojamiento.
+- [ ] Elegir alojamiento, desplegar el código actualizado junto con el esquema y probar el flujo autenticado de extremo a extremo.
+- [ ] Revisar los avisos moderados de herramientas de desarrollo y la protección de contraseñas filtradas cuando el plan de Supabase lo permita.
+
+La revisión y las limitaciones se detallan en [Seguridad](SEGURIDAD.md).

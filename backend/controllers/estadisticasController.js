@@ -1,5 +1,6 @@
 const supabase = require('../config/supabaseClient');
 const { sincronizarEventosPartido } = require('../services/eventoService');
+const { leerEventosRanking } = require('../services/competiciones');
 
 //Obtener el ranking de maximos goleadores
 const getRankingGoleadores = async (req, res) => {
@@ -8,18 +9,7 @@ const getRankingGoleadores = async (req, res) => {
         console.log(`-> Peticion recibida: GET /api/estadisticas/goleadores | Limite: ${limite}`);
 
         //Hacemos la consulta a la tBL evento_partido filtrando por goles
-        const { data, error } = await supabase
-            .from('evento_partido')
-            .select(`
-                id_jugador,
-                jugador: id_jugador (
-                    nombre,
-                    posicion
-                    )
-                `)
-                .eq('tipo_evento', 'GOL');
-
-            if (error) throw error;
+        const data = await leerEventosRanking(supabase, req.ambito, ['GOL']);
 
             const conteoGoleadores = {};
 
@@ -64,19 +54,7 @@ const getRankingTarjetas = async (req, res) => {
         console.log(`-> Petición recibida: GET /api/estadisticas/tarjetas | Limite: ${limite}`);
 
         // Traemos todos los eventos que sean de tipo TARJETA_AMARILLA o TARJETA_ROJA
-        const { data, error } = await supabase
-            .from('evento_partido')
-            .select(`
-                id_jugador,
-                tipo_evento,
-                jugador:id_jugador (
-                    nombre,
-                    posicion
-                )
-            `)
-            .in('tipo_evento', ['TARJETA_AMARILLA', 'TARJETA_ROJA']);
-
-        if (error) throw error;
+        const data = await leerEventosRanking(supabase, req.ambito, ['TARJETA_AMARILLA', 'TARJETA_ROJA']);
 
         const conteoTarjetas = {};
 
@@ -156,18 +134,7 @@ const getRankingAsistencias = async (req, res) => {
         console.log(`-> Peticion recibida: GET /api/estadisticas/asistencias | Limite: ${limite}`);
 
         //Hacemos la consulta a la tabla filtrando por asistencias
-        const { data, error } = await supabase
-            .from('evento_partido')
-            .select(`
-                id_jugador,
-                jugador: id_jugador (
-                    nombre,
-                    posicion
-                )
-            `)
-            .eq('tipo_evento', 'ASISTENCIA');
-
-        if (error) throw error;
+        const data = await leerEventosRanking(supabase, req.ambito, ['ASISTENCIA']);
 
         const conteoAsistentes = {};
 

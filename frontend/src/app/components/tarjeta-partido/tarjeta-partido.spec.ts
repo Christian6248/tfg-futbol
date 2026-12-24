@@ -18,4 +18,33 @@ describe('Tarjeta de partido', () => {
     expect(texto()).toContain('En juego');
     expect(texto()).toContain('0 - 1');
   });
+
+  it('mantiene el color de la media comunitaria al usar la tarjeta social', () => {
+    TestBed.configureTestingModule({ providers: [provideRouter([])] });
+    const fixture = TestBed.createComponent(TarjetaPartido);
+    fixture.componentRef.setInput('partido', { id_partido: 1, nota_media: 8, jornada: 1,
+      local: { nombre: 'Local' }, visitante: { nombre: 'Visitante' } });
+    fixture.detectChanges();
+    const color = () => fixture.nativeElement.querySelector('a').style.getPropertyValue('--nota-rgb');
+    const original = color();
+    fixture.componentRef.setInput('social', true);
+    fixture.componentRef.setInput('destino', ['/app/feed/valoracion', 'ejemplo']);
+    fixture.detectChanges();
+    expect(color()).toBe(original);
+    expect(fixture.nativeElement.querySelector('.badge-nota-partido').textContent.trim()).toBe('8');
+  });
+
+  it('identifica el club favorito solo cuando corresponde', () => {
+    TestBed.configureTestingModule({ providers: [provideRouter([])] });
+    const fixture = TestBed.createComponent(TarjetaPartido);
+    fixture.componentRef.setInput('partido', { id_partido: 1, local: { nombre: 'Local' }, visitante: { nombre: 'Visitante' } });
+    fixture.detectChanges();
+    expect(fixture.nativeElement.querySelector('.badge-favorito')).toBeNull();
+    fixture.componentRef.setInput('favorito', true);
+    fixture.detectChanges();
+    const etiqueta = fixture.nativeElement.querySelector('.badge-favorito');
+    expect(etiqueta.getAttribute('aria-label')).toBe('Tu club favorito');
+    expect(etiqueta.querySelector('svg')).toBeTruthy();
+    expect(fixture.nativeElement.querySelector('a').getAttribute('aria-label')).toContain('Tu club favorito');
+  });
 });

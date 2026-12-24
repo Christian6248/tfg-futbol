@@ -54,9 +54,9 @@ async function comprobar() {
   const denegado = async sql => assert.rejects(() => db.exec(sql), /permission denied|row-level security/i);
   try {
     await db.exec(esquema);
-    const social = fs.readFileSync(path.resolve(__dirname, '../../supabase/migrations/20261216205846_perfiles_y_actividad_social.sql'), 'utf8');
+    const social = fs.readFileSync(path.resolve(__dirname, '../../supabase/migrations/20261216210226_perfiles_y_actividad_social.sql'), 'utf8');
     await db.exec(social);
-    const migracion = fs.readFileSync(path.resolve(__dirname, '../../supabase/migrations/20261218144512_proteger_accesos.sql'), 'utf8');
+    const migracion = fs.readFileSync(path.resolve(__dirname, '../../supabase/migrations/20261224102937_proteger_accesos.sql'), 'utf8');
     await db.exec(migracion);
     await db.exec('set role anon');
     assert.equal((await db.query('select public.seguridad_accesos_version() as version')).rows[0].version, 1);
@@ -65,16 +65,21 @@ async function comprobar() {
     await denegado('insert into public.equipo values (2, \'Otro\')');
     await denegado('select email from public.usuario');
     await denegado('select id_usuario from public.votacion_jugador');
+    await denegado('select * from public.vista_top_equipos');
+    await denegado('select * from public.vista_top_jugadores');
     await denegado("insert into public.votacion_jugador (id_usuario,id_participacion,nota) values ('" + a + "',1,8)");
 
     await db.exec('reset role; set role authenticated;');
     await db.query("select set_config('request.jwt.claim.sub', $1, false)", [a]);
     assert.equal((await db.query('select nickname from public.usuario')).rows.length, 2);
     await denegado('select email from public.usuario');
+    await denegado('select * from public.vista_top_equipos');
+    await denegado('select * from public.vista_top_jugadores');
     await denegado('update public.equipo set nombre = \'Otro\'');
     await denegado("insert into public.votacion_jugador (id_usuario,id_participacion,nota) values ('" + b + "',1,8)");
     await denegado("insert into public.votacion_jugador (id_usuario,id_participacion,nota) values ('" + a + "',1,11)");
     await db.exec("insert into public.votacion_jugador (id_usuario,id_participacion,nota) values ('" + a + "',1,8)");
+    await denegado("update public.votacion_jugador set id_usuario='" + b + "' where id_usuario='" + a + "'");
     await db.exec("insert into public.votacion_jugador (id_usuario,id_participacion,nota) values ('" + a + "',1,9) on conflict (id_usuario,id_participacion) do update set nota=excluded.nota,id_usuario=excluded.id_usuario,id_participacion=excluded.id_participacion");
     await db.exec("insert into public.votacion_partido (id_usuario,id_partido,nota_partido) values ('" + a + "',1,8)");
     await db.exec("insert into public.seguimiento values ('" + a + "','" + b + "')");
@@ -112,11 +117,11 @@ async function comprobarMvp() {
   const db = new PGlite();
   try {
     await db.exec(esquema);
-    await db.exec(fs.readFileSync(path.resolve(__dirname, '../../supabase/migrations/20261216205846_perfiles_y_actividad_social.sql'), 'utf8'));
+    await db.exec(fs.readFileSync(path.resolve(__dirname, '../../supabase/migrations/20261216210226_perfiles_y_actividad_social.sql'), 'utf8'));
     await db.exec(`alter table public.votacion_partido add column id_participacion_mvp integer;
       insert into public.equipo values (2, 'Otro equipo');
       insert into public.participacion values (2, 1, 1, 2, true, 'G', '1:2');`);
-    await db.exec(fs.readFileSync(path.resolve(__dirname, '../../supabase/migrations/20261218144512_proteger_accesos.sql'), 'utf8'));
+    await db.exec(fs.readFileSync(path.resolve(__dirname, '../../supabase/migrations/20261224102937_proteger_accesos.sql'), 'utf8'));
     await db.exec('set role authenticated');
     await db.query("select set_config('request.jwt.claim.sub', $1, false)", ['11111111-1111-4111-8111-111111111111']);
     await assert.rejects(() => db.exec(`insert into public.votacion_partido

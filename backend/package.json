@@ -5,7 +5,11 @@
   "main": "index.js",
   "scripts": {
     "test": "jest",
-    "test:seguridad-db": "node tests/seguridad-db.integration.cjs"
+    "test:seguridad-db": "node tests/seguridad-db.integration.cjs",
+    "sincronizar:competicion": "node scripts/sincronizar-competicion.cjs",
+    "test:competiciones-db": "node tests/competiciones-db.integration.cjs",
+    "test:importacion-historica-db": "node tests/importacion-historica.integration.cjs",
+    "descargar:historico": "node scripts/descargar-historico.cjs"
   },
   "keywords": [],
   "author": "",

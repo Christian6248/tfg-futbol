@@ -1,3 +1,5 @@
+import { API_FUTVOTE } from '../../environments/api';
+import { almacenamiento } from './almacenamiento';
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable, Subject, filter } from 'rxjs';
@@ -7,8 +9,8 @@ import { NavigationEnd, Router } from '@angular/router';
   providedIn: 'root',
 })
 export class VotacionesService {
-  private apiUrl = 'http://localhost:4000/api/votaciones';
-  private partidosUrl = 'http://localhost:4000/api/partidos';
+  private apiUrl = API_FUTVOTE + 'votaciones';
+  private partidosUrl = API_FUTVOTE + 'partidos';
 
   public syncSuccess$ = new Subject<number>();
 
@@ -31,7 +33,7 @@ export class VotacionesService {
     if (typeof window === 'undefined') return;
     if (window.location.pathname === '/probar-puntuacion') return;
     try {
-      const queue = JSON.parse(localStorage.getItem('votos_offline') || '[]');
+      const queue = JSON.parse(almacenamiento().getItem('votos_offline') || '[]');
       if (queue.length === 0) return;
 
       console.log('Sincronizando votos guardados en local...');
@@ -44,7 +46,7 @@ export class VotacionesService {
   private procesarColaSecuencial(queue: any[]): void {
     if (queue.length === 0) {
       if (typeof window !== 'undefined') {
-        localStorage.setItem('votos_offline', JSON.stringify([]));
+        almacenamiento().setItem('votos_offline', JSON.stringify([]));
       }
       return;
     }
@@ -69,7 +71,7 @@ export class VotacionesService {
           console.error('Error al sincronizar voto global:', err);
           if (err.status === 0) {
             if (typeof window !== 'undefined') {
-              localStorage.setItem('votos_offline', JSON.stringify(queue));
+              almacenamiento().setItem('votos_offline', JSON.stringify(queue));
             }
           } else {
             queue.shift();
@@ -88,7 +90,7 @@ export class VotacionesService {
           console.error('Error al sincronizar votos de jugadores:', err);
           if (err.status === 0) {
             if (typeof window !== 'undefined') {
-              localStorage.setItem('votos_offline', JSON.stringify(queue));
+              almacenamiento().setItem('votos_offline', JSON.stringify(queue));
             }
           } else {
             queue.shift();

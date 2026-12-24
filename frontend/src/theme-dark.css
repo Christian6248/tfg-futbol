@@ -3,6 +3,11 @@
 :root { color-scheme: light; }
 
 html[data-app-theme="dark"]:root:root:root:root { color-scheme: dark; }
+html[data-app-theme="dark"] app-tarjeta-partido .tarjeta-partido-principal:not(.con-nota) .badge-favorito {
+  color: #b7ebc7;
+  background: linear-gradient(110deg, #193c34, #193649);
+  border-color: #467a65;
+}
 html[data-app-theme="dark"]:root:root:root:root .tarjeta-ondas {
   --onda-relleno: rgba(var(--nota-rgb), .24);
   --onda-brillo: rgba(var(--nota-rgb), .48);

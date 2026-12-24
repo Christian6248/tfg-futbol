@@ -4,7 +4,8 @@ const { validarPuntuacion } = require('../utils/votos');
 // Guardar la votación de un usuario
 const enviarVotacion = async (req, res) => {
   try {
-    const { id_usuario, id_participacion, nota } = req.body;
+    const { id_participacion, nota } = req.body;
+    const id_usuario = req.usuario.id;
     console.log(`-> Petición recibida: POST /api/votaciones del usuario ${id_usuario} para la participación ${id_participacion}`);
 
     const validacion = validarPuntuacion(nota);
@@ -38,7 +39,8 @@ const enviarVotacion = async (req, res) => {
 
 const enviarVotacionesMasivas = async (req, res) => {
   try {
-    const { id_usuario, votos } = req.body; 
+    const { votos } = req.body;
+    const id_usuario = req.usuario.id;
     console.log(`-> Petición recibida: POST /api/votaciones/masiva del usuario ${id_usuario}`);
 
     if (!id_usuario || !votos || votos.length === 0) {
@@ -114,7 +116,8 @@ const obtenerJugadoresPartido = async (req, res) => {
 
 const votarPartido = async (req, res) => {
     try {
-        const { id_partido, id_usuario, nota_partido, nota_arbitro, id_participacion_mvp } = req.body;
+        const { id_partido, nota_partido, nota_arbitro, id_participacion_mvp } = req.body;
+        const id_usuario = req.usuario.id;
         console.log(`-> Petición recibida: POST /api/votaciones/partido para el partido ${id_partido}`);
 
         if (!id_partido || !id_usuario) {
@@ -182,7 +185,8 @@ const votarPartido = async (req, res) => {
 
 const obtenerVotosPreviosUsuario = async (req, res) => {
   try {
-    const { id_usuario, id_partido } = req.params;
+    const { id_partido } = req.params;
+    const id_usuario = req.usuario.id;
     console.log(`-> Petición recibida: GET /api/votaciones/usuario/${id_usuario}/partido/${id_partido}`);
 
     if (!id_usuario || !id_partido) {

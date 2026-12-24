@@ -55,7 +55,7 @@ function convertir(valor, propiedad) {
   });
 }
 // Las notas, las monedas MVP y el campo conservan sus colores deportivos.
-const coloresPropios = /\.(?:mvp-coin|mvp-dorado|mvp-coin-text|mvp-medal|sheet-medal|field-mvp-label|gold-mvp|rating-circle|jugador-ico|nota-pop-num|nota-badge|nota-propia-grande|feed-rating-circle|badge-evento|badge-gol|badge-asistencia|badge-amarilla|badge-roja|campo|pitch|pitch-lines|linea|half|center-circle|box|campo-once|lineas-campo|jugador-once|nota-once|escudo-once|moneda-once|nombre-once|corona-mvp-icon)(?![\w-])/;
+const coloresPropios = /\.(?:mvp-coin|mvp-dorado|mvp-coin-text|mvp-medal|sheet-medal|field-mvp-label|gold-mvp|rating-circle|jugador-ico|nota-pop-num|nota-badge|nota-propia-grande|feed-rating-circle|badge-favorito|badge-evento|badge-gol|badge-asistencia|badge-amarilla|badge-roja|campo|pitch|pitch-lines|linea|half|center-circle|box|campo-once|lineas-campo|jugador-once|nota-once|escudo-once|moneda-once|nombre-once|corona-mvp-icon)(?![\w-])/;
 function procesar(archivo, host) {
   const entrada = postcss.parse(fs.readFileSync(archivo, 'utf8'), { from: archivo });
   entrada.walkRules(regla => {

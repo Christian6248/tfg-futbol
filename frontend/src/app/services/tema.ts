@@ -1,3 +1,4 @@
+import { almacenamiento } from './almacenamiento';
 import { DOCUMENT } from '@angular/common';
 import { Inject, Injectable, signal } from '@angular/core';
 
@@ -11,7 +12,7 @@ export class TemaService {
 
   constructor(@Inject(DOCUMENT) private documento: Document) {
     try {
-      if (this.documento.defaultView?.localStorage.getItem(this.clave) === 'oscuro') this.tema.set('oscuro');
+      if (this.documento.defaultView && almacenamiento().getItem(this.clave) === 'oscuro') this.tema.set('oscuro');
     } catch { /* La preferencia puede estar bloqueada por el navegador. */ }
   }
 
@@ -23,7 +24,7 @@ export class TemaService {
   alternar(): void {
     const tema = this.tema() === 'claro' ? 'oscuro' : 'claro';
     this.tema.set(tema);
-    try { this.documento.defaultView?.localStorage.setItem(this.clave, tema); } catch { /* Guardado opcional. */ }
+    try { if (this.documento.defaultView) almacenamiento().setItem(this.clave, tema); } catch { /* Guardado opcional. */ }
     this.aplicar();
   }
 

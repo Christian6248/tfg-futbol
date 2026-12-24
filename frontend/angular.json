@@ -33,6 +33,10 @@
           },
           "configurations": {
             "production": {
+              "fileReplacements": [
+                  { "replace": "src/environments/api.ts", "with": "src/environments/api.production.ts" },
+                  { "replace": "src/app/enlaces-publicos.ts", "with": "src/app/enlaces-publicos.production.ts" }
+              ],
               "budgets": [
                 {
                   "type": "initial",

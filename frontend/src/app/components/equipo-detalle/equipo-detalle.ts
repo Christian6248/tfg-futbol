@@ -7,11 +7,14 @@ import { EquiposService } from '../../services/equipos';
 import { Chart } from 'chart.js/auto';
 import { Subscription } from 'rxjs';
 import { Analitica } from '../analitica/analitica';
+import { SelectorHistorial } from '../selector-historial/selector-historial';
+import { AmbitoCompeticion } from '../../services/competiciones';
+import { etiquetaRonda } from '../../utils/rondas';
 
 @Component({
   selector: 'app-equipo-detalle',
   standalone: true,
-  imports: [TarjetaPartido, CommonModule, RouterLink, Analitica],
+  imports: [TarjetaPartido, CommonModule, RouterLink, Analitica, SelectorHistorial],
   templateUrl: './equipo-detalle.html',
   styleUrl: './equipo-detalle.css',
 })
@@ -22,6 +25,7 @@ export class EquipoDetalle implements OnInit, OnDestroy {
   mensajeError: string = '';
   chart: any = null;
   private routeSub!: Subscription;
+  private cargaSub?: Subscription;
 
   constructor(
     private route: ActivatedRoute,
@@ -36,6 +40,7 @@ export class EquipoDetalle implements OnInit, OnDestroy {
   ngOnInit(): void {
     this.routeSub = this.route.paramMap.subscribe(params => {
       this.idEquipo = Number(params.get('idEquipo'));
+      this.equipoData = null;
       this.cargarDetalleEquipo();
     });
   }
@@ -44,13 +49,16 @@ export class EquipoDetalle implements OnInit, OnDestroy {
     if (this.routeSub) {
       this.routeSub.unsubscribe();
     }
+    this.cargaSub?.unsubscribe();
     if (this.chart) {
       this.chart.destroy();
     }
   }
 
-  cargarDetalleEquipo(): void {
-    this.equiposService.obtenerDetalle(this.idEquipo).subscribe({
+  cargarDetalleEquipo(ambito?: AmbitoCompeticion): void {
+    this.cargaSub?.unsubscribe();
+    this.mensajeError = '';
+    this.cargaSub = this.equiposService.obtenerDetalle(this.idEquipo, ambito).subscribe({
       next: (res: any) => {
         if (res.exito) {
            this.equipoData = res.datos;
@@ -94,6 +102,7 @@ export class EquipoDetalle implements OnInit, OnDestroy {
   }
 
   readonly textoNota = textoNota;
+  readonly etiquetaRonda = etiquetaRonda;
   readonly colorNota = colorNota;
   readonly degradadoNota = degradadoTarjetaNota;
   get resumenTemporada() {
@@ -115,7 +124,7 @@ export class EquipoDetalle implements OnInit, OnDestroy {
   porcentaje(valor: number, total: number): number { return total > 0 ? 100 * valor / total : 0; }
   get maxGoles(): number { return Math.max(1, this.resumenTemporada.favor, this.resumenTemporada.contra); }
   get partidosGrafica(): any[] {
-    const partidos = [...(this.equipoData?.partidos || [])].sort((a, b) => Number(a.jornada) - Number(b.jornada));
+    const partidos = [...(this.equipoData?.partidos || [])].sort((a, b) => String(a.fecha).localeCompare(String(b.fecha)));
     return this.temporadaCompleta ? partidos : partidos.slice(-10);
   }
   get estadisticasNotas(): { media: number; maxima: number; cantidad: number } | null {
@@ -148,7 +157,7 @@ export class EquipoDetalle implements OnInit, OnDestroy {
     this.chart = new Chart(canvas, {
       type: 'bar',
       data: {
-        labels: partidos.map(p => 'J' + p.jornada),
+        labels: partidos.map(p => p.jornada != null ? 'J' + p.jornada : this.etiquetaRonda(p)),
         datasets: [{
           label: 'Nota media',
           data: partidos.map(p => p.nota_media == null ? null : Number(p.nota_media)),
@@ -172,7 +181,7 @@ export class EquipoDetalle implements OnInit, OnDestroy {
         plugins: {
           legend: { display: false },
           tooltip: { backgroundColor: '#223345', padding: 12, cornerRadius: 10, displayColors: false, callbacks: {
-            title: items => 'Jornada ' + partidos[items[0].dataIndex]?.jornada,
+            title: items => this.etiquetaRonda(partidos[items[0].dataIndex] || {}),
             label: item => 'Nota media: ' + item.parsed.y
           } }
         }

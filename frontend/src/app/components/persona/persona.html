@@ -1,0 +1,31 @@
+<section class="persona">
+  <a class="volver" routerLink="/app/feed" [queryParams]="{ seccion: 'personas' }">← Comunidad</a>
+  <p *ngIf="cargando" role="status">Cargando perfil…</p>
+  <p *ngIf="error" class="mensaje" role="alert">{{ error }} <button type="button" (click)="cargar(id)">Reintentar</button></p>
+  <ng-container *ngIf="perfil as p">
+    <header class="perfil-publico">
+      <span class="avatar">{{ p.nickname.charAt(0).toUpperCase() }}</span>
+      <div class="identidad">
+        <span class="eyebrow">Perfil de comunidad</span>
+        <h1>{{ p.nickname }}</h1>
+        <span class="club" *ngIf="p.club"><img *ngIf="p.club.logo_url" [src]="p.club.logo_url" alt=""> {{ p.club.nombre }}</span>
+        <span class="club" *ngIf="!p.club">Sin club favorito</span>
+      </div>
+      <a *ngIf="p.propio" class="accion" routerLink="/app/perfil">Mi perfil</a>
+      <button *ngIf="!p.propio" type="button" class="accion" [class.siguiendo]="p.siguiendo" [disabled]="pendiente" (click)="seguir()">
+        {{ pendiente ? 'Guardando…' : p.siguiendo ? 'Dejar de seguir' : 'Seguir' }}
+      </button>
+    </header>
+    <p *ngIf="aviso" class="mensaje" role="status">{{ aviso }}</p>
+    <app-estadisticas-perfil [datos]="estadisticas" [estado]="estadoEstadisticas" (reintentar)="cargarEstadisticas(id)"></app-estadisticas-perfil>
+    <div class="actividad-heading"><div><span class="eyebrow">Comunidad</span><h2>Valoraciones recientes</h2></div></div>
+    <p class="mensaje" *ngIf="!p.actividad.length">Esta cuenta todavía no tiene valoraciones públicas.</p>
+    <app-tarjeta-partido *ngFor="let entrada of p.actividad" [partido]="entrada | partidoSocial"
+      [destino]="['/app/feed/valoracion', entrada.id]" [parametros]="ejemplo ? { ejemplo: 1 } : null">
+      <span class="actividad-resumen">{{ resumen(entrada).etiqueta }} <b *ngIf="resumen(entrada).nota != null">{{ resumen(entrada).nota }}</b>
+        <span *ngIf="resumen(entrada).jugador"> · {{ resumen(entrada).jugador }}</span>
+      </span>
+    </app-tarjeta-partido>
+    <button *ngIf="p.hayMas" class="mas" type="button" [disabled]="cargandoMas" (click)="cargarMas()">{{ cargandoMas ? 'Cargando…' : 'Ver más valoraciones' }}</button>
+  </ng-container>
+</section>

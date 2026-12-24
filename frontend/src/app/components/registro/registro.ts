@@ -2,6 +2,7 @@ import { Component, OnInit } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../services/auth';
+import { guardarPerfilSesion } from '../../services/sesion-local';
 import { EquiposService } from '../../services/equipos';
 
 interface Club {
@@ -38,7 +39,7 @@ export class Registro implements OnInit {
     this.formRegistro = fb.group({
       nickname: ['', [Validators.required, Validators.minLength(3), Validators.pattern(/\S/)]],
       email: ['', [Validators.required, Validators.email]],
-      password: ['', [Validators.required, Validators.minLength(6)]],
+      password: ['', [Validators.required, Validators.minLength(12)]],
       id_equipo_favorito: [null]
     });
   }
@@ -71,8 +72,8 @@ export class Registro implements OnInit {
 
   get fuerzaPassword(): number {
     const valor: string = this.formRegistro.get('password')?.value || '';
-    if (valor.length < 6) return 0;
-    return Number(valor.length >= 6) + Number(valor.length >= 10) +
+    if (valor.length < 12) return 0;
+    return Number(valor.length >= 12) + Number(valor.length >= 16) +
       Number(/[a-z]/i.test(valor) && /[0-9]/.test(valor) && /[^a-z0-9]/i.test(valor));
   }
 
@@ -83,7 +84,7 @@ export class Registro implements OnInit {
     if (campo.hasError('pattern')) return 'Introduce un nombre de usuario válido.';
     if (campo.hasError('email')) return 'Introduce un correo electrónico válido.';
     if (campo.hasError('minlength')) {
-      return nombre === 'password' ? 'Usa al menos 6 caracteres.' : 'Usa al menos 3 caracteres.';
+      return nombre === 'password' ? 'Usa al menos 12 caracteres.' : 'Usa al menos 3 caracteres.';
     }
     return '';
   }
@@ -135,19 +136,12 @@ export class Registro implements OnInit {
           this.mensajeServidor = res?.mensaje || 'No se pudo crear la cuenta.';
           return;
         }
-        if (!res.token || !res.datos?.id) {
+        if (!res.sesion || !res.datos?.id) {
           this.completado = true;
           this.formRegistro.get('password')?.reset();
           return;
         }
-        this.authService.logout();
-        localStorage.setItem('id_usuario', res.datos.id);
-        localStorage.setItem('nickname_usuario', res.datos.nickname || 'Aficionado');
-        localStorage.setItem('email_usuario', res.datos.email || '');
-        if (res.datos.id_equipo_favorito) {
-          localStorage.setItem('id_equipo_favorito', String(res.datos.id_equipo_favorito));
-        }
-        localStorage.setItem('token', res.token);
+        guardarPerfilSesion(res.datos);
         this.router.navigate(['/app/partidos']);
       },
       error: (err) => {

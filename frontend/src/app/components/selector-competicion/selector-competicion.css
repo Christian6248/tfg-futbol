@@ -1,0 +1,18 @@
+.selector-competiciones {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+  padding: 14px;
+  border: 1px solid var(--fv-panel-line);
+  border-radius: 16px;
+  background: var(--fv-panel-bg);
+}
+label { display: grid; gap: 6px; flex: 1 1 135px; min-width: 0; color: var(--fv-text-muted); font-size: .85rem; }
+select {
+  width: 100%; min-width: 0; padding: 10px 12px; border-radius: 10px;
+  border: 1px solid var(--fv-panel-line); background: var(--fv-panel-bg); color: var(--fv-text-main);
+  font: inherit; font-size: 1rem; color-scheme: inherit;
+}
+select:focus-visible { outline: 2px solid #3888d5; outline-offset: 2px; }
+.aviso { color: var(--fv-text-muted); font-size: .85rem; }

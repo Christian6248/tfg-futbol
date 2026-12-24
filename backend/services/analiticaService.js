@@ -1,9 +1,10 @@
 const db = require('../config/supabaseClient');
 const { resumenNotas, resultadoPartido, clasificacionPorJornada, compararVotos, redondear } = require('./calculosAnalitica');
+const { aplicarAmbito, etiquetaRonda } = require('./competiciones');
 
-const CAMPOS_PARTIDO = 'id_partido,id_equipo_local,id_equipo_visitante,id_arbitro,jornada,fecha,goles_local,goles_visitante';
+const CAMPOS_PARTIDO = '*';
 const CAMPOS_EVENTO = 'id_evento,id_partido,id_jugador,tipo_evento,minuto';
-const TIPOS_EVENTO = new Set(['GOL', 'ASISTENCIA', 'TARJETA_AMARILLA', 'TARJETA_ROJA']);
+const TIPOS_EVENTO = new Set(['GOL', 'GOL_PROPIA', 'ASISTENCIA', 'TARJETA_AMARILLA', 'TARJETA_ROJA']);
 
 // Las respuestas de la API de datos están paginadas. El orden por clave evita saltos entre páginas.
 async function leer(tabla, campos, clave, ajustar = q => q, cliente = db) {
@@ -42,11 +43,11 @@ async function mapaNombres(tabla, clave, ids) {
   return Object.fromEntries(filas.map(f => [f[clave], f.nombre]));
 }
 
-async function equipo(id) {
+async function equipo(id, ambito) {
   const ficha = await leer('equipo', 'id_equipo,nombre', 'id_equipo', q => q.eq('id_equipo', id));
   if (!ficha.length) return null;
   const partidos = await leer('partido', CAMPOS_PARTIDO, 'id_partido',
-    q => q.or('id_equipo_local.eq.' + id + ',id_equipo_visitante.eq.' + id));
+    q => aplicarAmbito(q.or('id_equipo_local.eq.' + id + ',id_equipo_visitante.eq.' + id), ambito));
   const votos = await porIds('votacion_partido', 'id_voto_partido,id_partido,nota_partido', 'id_voto_partido',
     'id_partido', partidos.map(p => p.id_partido));
   const votosMap = agrupar(votos, 'id_partido');
@@ -62,14 +63,16 @@ async function equipo(id) {
       nota: resumenNotas(notas).media, partidosConNota: notas.length,
       puntos: grupo.reduce((s, p) => s + p.puntos, 0) };
   });
+  const partidosMap = new Map(partidos.map(p => [p.id_partido, p]));
   const forma = resultados.map((p, i) => ({ jornada: p.jornada, fecha: p.fecha,
+    etiqueta: etiquetaRonda(partidosMap.get(p.id_partido)),
     puntos: resultados.slice(Math.max(0, i - 4), i + 1).reduce((s, r) => s + r.puntos, 0),
     partidos: Math.min(5, i + 1) }));
   let clasificacion = null;
-  const { count, error } = await db.from('partido').select('id_partido', { count: 'exact', head: true });
+  const { count, error } = await aplicarAmbito(db.from('partido').select('id_partido', { count: 'exact', head: true }), ambito);
   if (error) throw error;
   if (count && count <= 2000) {
-    const todos = await leer('partido', CAMPOS_PARTIDO, 'id_partido');
+    const todos = await leer('partido', CAMPOS_PARTIDO, 'id_partido', q => aplicarAmbito(q, ambito));
     const ids = todos.flatMap(p => [p.id_equipo_local, p.id_equipo_visitante]);
     const nombres = await mapaNombres('equipo', 'id_equipo', ids);
     clasificacion = clasificacionPorJornada(todos, id, nombres);
@@ -77,11 +80,12 @@ async function equipo(id) {
   return { resultados, balance, forma, clasificacion };
 }
 
-async function jugador(id) {
+async function jugador(id, ambito) {
   const ficha = await leer('jugador', 'id_jugador,nombre,posicion', 'id_jugador', q => q.eq('id_jugador', id));
   if (!ficha.length) return null;
-  const partes = await leer('participacion', 'id_participacion,id_partido,id_equipo', 'id_participacion',
-    q => q.eq('id_jugador', id));
+  const relacion = ambito?.migrado ? ',partido:partido!inner(id_partido)' : '';
+  const partes = await leer('participacion', 'id_participacion,id_partido,id_equipo' + relacion, 'id_participacion',
+    q => aplicarAmbito(q.eq('id_jugador', id), ambito, 'partido'));
   const [votos, partidos, eventos] = await Promise.all([
     porIds('votacion_jugador', 'id_voto,id_participacion,nota', 'id_voto', 'id_participacion', partes.map(p => p.id_participacion)),
     porIds('partido', CAMPOS_PARTIDO, 'id_partido', 'id_partido', partes.map(p => p.id_partido)),
@@ -101,8 +105,8 @@ async function jugador(id) {
     amarillas += propios.filter(e => e.tipo_evento === 'TARJETA_AMARILLA').length;
     rojas += propios.filter(e => e.tipo_evento === 'TARJETA_ROJA').length;
     const p = partidosMap.get(parte.id_partido);
-    if (!p || p.goles_local == null || p.goles_visitante == null ||
-        ev.filter(e => e.tipo_evento === 'GOL').length !== Number(p.goles_local) + Number(p.goles_visitante)) continue;
+    if (!p || (!ev.length && p.estado_detalles?.eventos !== 'importado') || p.goles_local == null || p.goles_visitante == null ||
+        ev.filter(e => e.tipo_evento === 'GOL' || e.tipo_evento === 'GOL_PROPIA').length !== Number(p.goles_local) + Number(p.goles_visitante)) continue;
     verificados++;
     eventosVerificados.goles += propios.filter(e => e.tipo_evento === 'GOL').length;
     eventosVerificados.asistencias += propios.filter(e => e.tipo_evento === 'ASISTENCIA').length;
@@ -138,7 +142,7 @@ async function partido(id) {
     notas: resumenNotas(votos.map(v => v.nota_partido)), arbitro: resumenNotas(votos.map(v => v.nota_arbitro)),
     eventos: eventos.filter(e => TIPOS_EVENTO.has(e.tipo_evento)).sort((a, b) => a.minuto - b.minuto)
       .map(e => ({ minuto: e.minuto, tipo: e.tipo_evento, nombre: nombres[e.id_jugador] || 'Jugador' })),
-    marcadorEventos: eventos.filter(e => e.tipo_evento === 'GOL').length,
+    marcadorEventos: eventos.filter(e => e.tipo_evento === 'GOL' || e.tipo_evento === 'GOL_PROPIA').length,
     golesEsperados: p.goles_local == null || p.goles_visitante == null ? null : Number(p.goles_local) + Number(p.goles_visitante),
     jugadores: partes.filter(x => x.titular).map(x => ({ ...x, nombre: nombres[x.id_jugador] || 'Jugador',
       notas: resumenNotas((notasPorParte.get(x.id_participacion) || []).map(v => v.nota)) })) };
@@ -169,7 +173,7 @@ async function comunidad() {
     a.partidos++;
     a.notas.push(...vs.map(v => v.nota_arbitro));
     const ev = (eventosMap.get(p.id_partido) || []).filter(e => TIPOS_EVENTO.has(e.tipo_evento));
-    const goles = ev.filter(e => e.tipo_evento === 'GOL').length;
+    const goles = ev.filter(e => e.tipo_evento === 'GOL' || e.tipo_evento === 'GOL_PROPIA').length;
     if (ev.length && p.goles_local != null && p.goles_visitante != null && goles === Number(p.goles_local) + Number(p.goles_visitante)) {
       a.partidosConEventos++;
       a.tarjetas += ev.filter(e => e.tipo_evento === 'TARJETA_AMARILLA' || e.tipo_evento === 'TARJETA_ROJA').length;

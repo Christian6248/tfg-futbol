@@ -1,3 +1,5 @@
+import { API_FUTVOTE } from '../../../environments/api';
+import { almacenamiento } from '../../services/almacenamiento';
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
 import { Component, Input, OnChanges, OnDestroy, OnInit } from '@angular/core';
@@ -6,6 +8,7 @@ import { Subject, Subscription, debounceTime, distinctUntilChanged, of, switchMa
 import { fondoNota } from '../../utils/color-nota';
 import { PuntoSerie, SerieAnalitica } from '../serie-analitica/serie-analitica';
 import { buscarJugadoresDemo, datosAnaliticaDemo } from '../../demo/analitica-demo';
+import { AmbitoCompeticion, parametrosAmbito } from '../../services/competiciones';
 
 type TipoAnalitica = 'equipo' | 'jugador' | 'partido' | 'comunidad' | 'perfil';
 
@@ -20,6 +23,7 @@ export class Analitica implements OnInit, OnChanges, OnDestroy {
   @Input() tipo: TipoAnalitica = 'equipo';
   @Input() id = 0;
   @Input() ejemplo = false;
+  @Input() ambito?: AmbitoCompeticion | null;
   datos: any = null;
   estado: 'inicial' | 'cargando' | 'listo' | 'error' = 'inicial';
   abierto = false;
@@ -31,7 +35,7 @@ export class Analitica implements OnInit, OnChanges, OnDestroy {
   comparacion: any[] = [];
   comparando = false;
   errorComparacion = '';
-  private readonly base = 'http://localhost:4000/api/analitica';
+  private readonly base = API_FUTVOTE + 'analitica';
   private readonly consultas = new Subject<string>();
   private carga?: Subscription;
   private busquedaSub?: Subscription;
@@ -42,7 +46,7 @@ export class Analitica implements OnInit, OnChanges, OnDestroy {
     { codigo: 'D', nombre: 'Defensas' }, { codigo: 'G', nombre: 'Portero' }
   ];
   readonly tiposEvento: Record<string, string> = {
-    GOL: 'Gol', ASISTENCIA: 'Asistencia', TARJETA_AMARILLA: 'Amarilla', TARJETA_ROJA: 'Roja'
+    GOL: 'Gol', GOL_PROPIA: 'Gol en propia puerta', ASISTENCIA: 'Asistencia', TARJETA_AMARILLA: 'Amarilla', TARJETA_ROJA: 'Roja'
   };
   constructor(private http: HttpClient) {}
 
@@ -68,7 +72,7 @@ export class Analitica implements OnInit, OnChanges, OnDestroy {
     this.abierto = (event.target as HTMLDetailsElement).open;
     if (this.abierto && this.estado === 'inicial') this.cargar();
   }
-  get simulado(): boolean { return this.ejemplo || localStorage.getItem('futvote_demo') === 'true'; }
+  get simulado(): boolean { return this.ejemplo || almacenamiento().getItem('futvote_demo') === 'true'; }
   cargar(): void {
     if (this.simulado) {
       this.datos = datosAnaliticaDemo(this.tipo, this.id);
@@ -80,7 +84,7 @@ export class Analitica implements OnInit, OnChanges, OnDestroy {
       comunidad: '/comunidad', perfil: '/mi-perfil'
     };
     this.estado = 'cargando';
-    this.carga = this.http.get<any>(this.base + rutas[this.tipo]).subscribe({
+    this.carga = this.http.get<any>(this.base + rutas[this.tipo], { params: parametrosAmbito(this.ambito || undefined) }).subscribe({
       next: r => { this.datos = r.datos; this.estado = 'listo'; },
       error: () => { this.estado = 'error'; }
     });
@@ -91,7 +95,7 @@ export class Analitica implements OnInit, OnChanges, OnDestroy {
   }
   get forma(): PuntoSerie[] {
     const a = this.datos?.forma || [];
-    return (this.completo ? a : a.slice(-10)).map((p: any) => ({ etiqueta: 'J' + p.jornada, valor: p.puntos }));
+    return (this.completo ? a : a.slice(-10)).map((p: any) => ({ etiqueta: p.etiqueta || 'J' + p.jornada, valor: p.puntos }));
   }
   get tabla(): PuntoSerie[] {
     return (this.datos?.clasificacion || []).map((p: any) => ({ etiqueta: 'J' + p.jornada, valor: p.posicion }));
@@ -118,7 +122,7 @@ export class Analitica implements OnInit, OnChanges, OnDestroy {
     }
     this.comparacionSub?.unsubscribe(); this.comparando = true; this.errorComparacion = '';
     this.comparacionSub = this.http.get<any>(this.base + '/comparar', {
-      params: { ids: this.id + ',' + this.elegido.id_jugador }
+      params: parametrosAmbito(this.ambito || undefined).set('ids', this.id + ',' + this.elegido.id_jugador)
     }).subscribe({
       next: r => { this.comparacion = r.datos; this.comparando = false; },
       error: () => { this.errorComparacion = 'No se pudo cargar la comparación.'; this.comparando = false; }

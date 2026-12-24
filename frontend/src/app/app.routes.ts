@@ -1,14 +1,16 @@
 import { Routes } from '@angular/router';
 import { AuthGuard } from './guards/auth.guard';
+import { soloAplicacionReal } from './guards/vista-previa.guard';
+import { esVistaPrevia } from './services/almacenamiento';
 
 export const routes: Routes = [
-  { path: '', pathMatch: 'full', redirectTo: 'explorar' },
-  { path: 'instalar', loadComponent: () => import('./components/instalar-app/instalar-app').then(m => m.InstalarApp) },
-  { path: 'registro', loadComponent: () => import('./components/registro/registro').then(m => m.Registro) },
-  { path: 'login', loadComponent: () => import('./components/login/login').then(m => m.Login) },
-  { path: 'demo', loadComponent: () => import('./demo/demo-entry').then(m => m.DemoEntry) },
-  { path: 'explorar', loadComponent: () => import('./real-entry').then(m => m.RealEntry) },
-  { path: 'probar-puntuacion', loadComponent: () => import('./components/votaciones/votaciones').then(m => m.Votaciones) },
+  { path: '', pathMatch: 'full', redirectTo: () => esVistaPrevia() ? 'app/feed' : 'explorar' },
+  { path: 'instalar', canActivate: [soloAplicacionReal], loadComponent: () => import('./components/instalar-app/instalar-app').then(m => m.InstalarApp) },
+  { path: 'registro', canActivate: [soloAplicacionReal], loadComponent: () => import('./components/registro/registro').then(m => m.Registro) },
+  { path: 'login', canActivate: [soloAplicacionReal], loadComponent: () => import('./components/login/login').then(m => m.Login) },
+  { path: 'demo', canActivate: [soloAplicacionReal], loadComponent: () => import('./demo/demo-entry').then(m => m.DemoEntry) },
+  { path: 'explorar', canActivate: [soloAplicacionReal], loadComponent: () => import('./real-entry').then(m => m.RealEntry) },
+  { path: 'probar-puntuacion', canActivate: [soloAplicacionReal], loadComponent: () => import('./components/votaciones/votaciones').then(m => m.Votaciones) },
   {
     path: 'app', canActivate: [AuthGuard], children: [
       { path: '', pathMatch: 'full', redirectTo: 'partidos' },

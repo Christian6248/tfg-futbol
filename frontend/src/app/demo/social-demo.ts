@@ -1,5 +1,7 @@
+import { almacenamiento, esVistaPrevia } from '../services/almacenamiento';
 import { HttpRequest, HttpResponse } from '@angular/common/http';
 import { of } from 'rxjs';
+import { EQUIPOS_VISTA_PREVIA } from './vista-previa-equipos';
 
 const perfiles = [
   { id_usuario: 'demo-ana', nickname: 'Ana de la Grada' },
@@ -13,47 +15,58 @@ function escudoEjemplo(iniciales: string, color: string): string {
 const KEY = 'futvote_demo_seguimiento_v1';
 function seguidos(): string[] {
   try {
-    const guardados = JSON.parse(localStorage.getItem(KEY) || 'null');
+    const guardados = JSON.parse(almacenamiento().getItem(KEY) || 'null');
     return Array.isArray(guardados) ? guardados : ['demo-ana', 'demo-marcos'];
   } catch { return ['demo-ana', 'demo-marcos']; }
 }
-const actividad = [
+const actividadBase = [
   { id: 'demo-feed-1', autor: perfiles[0].nickname, id_usuario: perfiles[0].id_usuario, id_partido: 9001,
     jornada: 38, estado: 2, fecha: '2026-05-24', updated_at: '2026-05-25T18:30:00Z', local: 'Atlético Norte', visitante: 'Unión Azul',
     logo_local: escudoEjemplo('AN', '#245a96'), logo_visitante: escudoEjemplo('UA', '#267d67'),
-    goles_local: 2, goles_visitante: 1, nota_partido: 8, nota_arbitro: 7,
+    goles_local: 2, goles_visitante: 1, nota_media: 7.8, nota_partido: 8, nota_arbitro: 7,
     mvp: { id_participacion: 900100, nombre: 'Álex Vega' },
     jugadores: ['Álex Vega','Dani Soler','Hugo Ríos','Pablo Costa','Leo Martín','Mario Gil','Adrián Cruz','Nico León','Iván Prado','Diego Luna','Lucas Rey']
       .map((nombre, i) => ({ nombre, nota: Math.max(5, 9 - Math.floor(i / 2)) })) },
   { id: 'demo-feed-2', autor: perfiles[1].nickname, id_usuario: perfiles[1].id_usuario, id_partido: 9002,
     jornada: 38, estado: 2, fecha: '2026-05-25', updated_at: '2026-05-25T16:00:00Z', local: 'Deportivo Sierra', visitante: 'Sporting Río',
     logo_local: escudoEjemplo('DS', '#a0502b'), logo_visitante: escudoEjemplo('SR', '#64549a'),
-    goles_local: 1, goles_visitante: 1, nota_partido: 7, nota_arbitro: 8, mvp: null, jugadores: [] }
+    goles_local: 1, goles_visitante: 1, nota_media: 7.5, nota_partido: 7, nota_arbitro: 8, mvp: null, jugadores: [] }
 ];
 
-const PREVIEW_KEY = 'futvote_feed_ejemplos_seguidos_v1';
+const actividad = esVistaPrevia() ? actividadBase.map((entrada, indice) => {
+  const local = EQUIPOS_VISTA_PREVIA[indice * 2];
+  const visitante = EQUIPOS_VISTA_PREVIA[indice * 2 + 1];
+  return {
+    ...entrada, local: local.nombre, visitante: visitante.nombre,
+    logo_local: '/escudos/' + local.escudo + '.png',
+    logo_visitante: '/escudos/' + visitante.escudo + '.png',
+    mvp: entrada.mvp ? { ...entrada.mvp, nombre: local.jugadores[0] } : null,
+    jugadores: entrada.jugadores.map((jugador, i) => ({ ...jugador, nombre: local.jugadores[i] }))
+  };
+}) : actividadBase;
+
 function seguidosEjemplo(): string[] {
-  try {
-    const guardados = JSON.parse(localStorage.getItem(PREVIEW_KEY) || 'null');
-    return Array.isArray(guardados) ? guardados : perfiles.map(p => p.id_usuario);
-  } catch { return perfiles.map(p => p.id_usuario); }
+  return seguidos();
 }
 
 const ejemplosVista = [
   ...actividad,
   { ...actividad[0], id: 'demo-feed-3', autor: perfiles[2].nickname, id_usuario: perfiles[2].id_usuario,
     updated_at: '2026-05-25T14:10:00Z', nota_partido: 9,
-    mvp: { id_participacion: 900101, nombre: 'Dani Soler' },
+    mvp: { id_participacion: 900101, nombre: actividad[0].jugadores[1].nombre },
     jugadores: actividad[0].jugadores.map(j => ({ ...j, nota: Math.min(10, j.nota + 1) })) },
   { ...actividad[0], id: 'demo-feed-4', autor: perfiles[1].nickname, id_usuario: perfiles[1].id_usuario,
     updated_at: '2026-05-25T12:20:00Z', nota_partido: null, nota_arbitro: null, mvp: null,
-    jugadores: [{ nombre: 'Dani Soler', nota: 8 }] },
+    jugadores: [{ nombre: actividad[0].jugadores[1].nombre, nota: 8 }] },
   { ...actividad[1], id: 'demo-feed-5', autor: perfiles[0].nickname, id_usuario: perfiles[0].id_usuario,
     updated_at: '2026-05-25T11:10:00Z', nota_partido: null, nota_arbitro: 7, mvp: null, jugadores: [] },
   { ...actividad[1], id: 'demo-feed-6', autor: perfiles[2].nickname, id_usuario: perfiles[2].id_usuario,
     updated_at: '2026-05-25T10:00:00Z', nota_partido: null, nota_arbitro: null, mvp: null,
-    jugadores: [{ nombre: 'Dani Mar2', nota: 9 }, { nombre: 'Álex Mar1', nota: 8 },
-      { nombre: 'Hugo Mar3', nota: 7 }, { nombre: 'Pablo Mar4', nota: 8 }, { nombre: 'Leo Mar5', nota: 6 }] }
+    jugadores: [{ nombre: esVistaPrevia() ? EQUIPOS_VISTA_PREVIA[2].jugadores[1] : 'Dani Mar2', nota: 9 },
+      { nombre: esVistaPrevia() ? EQUIPOS_VISTA_PREVIA[2].jugadores[0] : 'Álex Mar1', nota: 8 },
+      { nombre: esVistaPrevia() ? EQUIPOS_VISTA_PREVIA[2].jugadores[2] : 'Hugo Mar3', nota: 7 },
+      { nombre: esVistaPrevia() ? EQUIPOS_VISTA_PREVIA[2].jugadores[3] : 'Pablo Mar4', nota: 8 },
+      { nombre: esVistaPrevia() ? EQUIPOS_VISTA_PREVIA[2].jugadores[4] : 'Leo Mar5', nota: 6 }] }
 ];
 
 export function feedEjemplo() {
@@ -65,18 +78,36 @@ export function comunidadEjemplo() {
 export function entradaEjemplo(id: string) {
   return ejemplosVista.find(a => a.id === id);
 }
+function decorarEjemplo(p: typeof perfiles[number]) {
+  const indice = perfiles.indexOf(p);
+  const club = esVistaPrevia() ? EQUIPOS_VISTA_PREVIA[indice] : null;
+  const id = club?.escudo || 901 + indice;
+  return { ...p, siguiendo: seguidosEjemplo().includes(p.id_usuario), mismo_club: indice === 0,
+    id_equipo_favorito: id, club: { id_equipo: id, nombre: club?.nombre || ['Atlético Norte', 'Unión Azul', 'Deportivo Sierra'][indice],
+      logo_url: club ? '/escudos/' + club.escudo + '.png' : escudoEjemplo(['AN','UA','DS'][indice], ['#245a96','#267d67','#a0502b'][indice]) } };
+}
 export function buscarEjemplo(texto: string) {
   return perfiles.filter(p => p.nickname.toLocaleLowerCase().includes(texto.trim().toLocaleLowerCase()))
-    .map(p => ({ ...p, siguiendo: seguidosEjemplo().includes(p.id_usuario) }));
+    .map(decorarEjemplo);
+}
+export function siguiendoEjemplo() {
+  return buscarEjemplo('').filter(p => p.siguiendo);
+}
+export function perfilEjemplo(id: string) {
+  const p = perfiles.find(x => x.id_usuario === id);
+  if (!p) return null;
+  const perfil = decorarEjemplo(p);
+  return { ...perfil, propio: false, actividad: ejemplosVista.filter(a => a.id_usuario === id), hayMas: false };
 }
 export function seguirEjemplo(id: string, seguir: boolean): boolean {
   const actuales = new Set(seguidosEjemplo());
   if (seguir) actuales.add(id); else actuales.delete(id);
-  localStorage.setItem(PREVIEW_KEY, JSON.stringify([...actuales]));
+  almacenamiento().setItem(KEY, JSON.stringify([...actuales]));
   return actuales.has(id);
 }
 export function restaurarEjemplos(): void {
-  localStorage.removeItem(PREVIEW_KEY);
+  almacenamiento().removeItem(KEY);
+  almacenamiento().removeItem('futvote_feed_ejemplos_seguidos_v1');
 }
 
 export function responderSocialDemo(req: HttpRequest<unknown>, url: URL) {
@@ -86,20 +117,29 @@ export function responderSocialDemo(req: HttpRequest<unknown>, url: URL) {
   if (seguir && ['POST', 'DELETE'].includes(req.method)) {
     const id = seguir[1];
     if (!perfiles.some(p => p.id_usuario === id)) return null;
-    const actuales = new Set(seguidos());
-    if (req.method === 'POST') actuales.add(id); else actuales.delete(id);
-    localStorage.setItem(KEY, JSON.stringify([...actuales]));
-    return ok({ exito: true, siguiendo: actuales.has(id) });
+    return ok({ exito: true, siguiendo: seguirEjemplo(id, req.method === 'POST') });
   }
   if (ruta === '/perfiles' && req.method === 'GET') {
     const q = (url.searchParams.get('q') || '').toLocaleLowerCase();
-    return ok({ exito: true, datos: perfiles.filter(p => p.nickname.toLocaleLowerCase().includes(q))
-      .map(p => ({ ...p, siguiendo: seguidos().includes(p.id_usuario) })) });
+    const datos = buscarEjemplo(q);
+    const offset = Math.max(0, Number(url.searchParams.get('offset')) || 0);
+    return ok({ exito: true, datos: datos.slice(offset, offset + 20), hayMas: datos.length > offset + 20 });
+  }
+  if (ruta === '/siguiendo' && req.method === 'GET') {
+    const datos = siguiendoEjemplo();
+    const offset = Math.max(0, Number(url.searchParams.get('offset')) || 0);
+    return ok({ exito: true, datos: datos.slice(offset, offset + 20), total: datos.length, hayMas: datos.length > offset + 20 });
+  }
+  const perfil = ruta.match(/^\/perfil\/([^/]+)$/);
+  if (perfil && req.method === 'GET') {
+    const datos = perfilEjemplo(perfil[1]);
+    return datos ? ok({ exito: true, datos }) : null;
   }
   if (ruta === '/feed' && req.method === 'GET') {
     const offset = Math.max(0, Number(url.searchParams.get('offset')) || 0);
     const limite = Math.min(50, Math.max(1, Number(url.searchParams.get('limite')) || 20));
-    return ok({ exito: true, datos: actividad.filter(a => seguidos().includes(a.id_usuario)).slice(offset, offset + limite) });
+    const datos = url.searchParams.get('seguidos') === 'true' ? feedEjemplo() : comunidadEjemplo();
+    return ok({ exito: true, datos: datos.slice(offset, offset + limite) });
   }
   return null;
 }

@@ -1,3 +1,5 @@
+@import './vista-previa-elementos.css';
+
 /* Superficies del feed en el tema claro */
 html:not([data-app-theme="dark"]) app-root .feed-light-workspace { background: #e7edf3; }
 html:not([data-app-theme="dark"]) app-root .feed-light-workspace .workspace-header {
@@ -403,6 +405,31 @@ small.error {
   .mvp-coin-text { -webkit-text-fill-color: currentColor; background: none; }
 }
 
+/* La cabecera de puntuación comparte los colores y la textura de las tarjetas. */
+app-votaciones .match-header {
+  position:relative; isolation:isolate; overflow:hidden; padding:10px 12px;
+  margin-bottom:10px; border:1px solid var(--fv-panel-line); border-radius:20px;
+  background:var(--fv-panel-bg); color:var(--fv-text-main);
+}
+app-votaciones .fondo-cabecera {
+  position:absolute; inset:0; z-index:-1; border-radius:inherit; pointer-events:none; opacity:.7;
+}
+app-votaciones .match-header.con-nota { border-color:rgba(var(--nota-rgb), .5); color:white; }
+app-votaciones .con-nota .fondo-cabecera {
+  background-color:rgb(var(--nota-rgb)); background-image:var(--nota-degradado);
+}
+app-votaciones .cabecera-meta, app-votaciones .cabecera-equipos { display:flex; align-items:center; gap:8px; }
+app-votaciones .cabecera-meta { flex-wrap:wrap; font-size:12px; }
+app-votaciones .cabecera-ronda { margin-left:auto; text-transform:uppercase; font-size:10px; }
+app-votaciones .cabecera-equipos { justify-content:space-between; }
+app-votaciones .equipo-info { display:flex; flex:1; min-width:0; flex-direction:column; align-items:center; gap:5px; padding:4px; }
+app-votaciones .equipo-logo { width:clamp(44px, 10vw, 58px); height:clamp(44px, 10vw, 58px); object-fit:contain; }
+app-votaciones .equipo-nombre { font-size:13px; font-weight:400; text-align:center; overflow-wrap:anywhere; }
+app-votaciones .marcador { font-size:24px; font-weight:500; white-space:nowrap; }
+app-votaciones .con-nota :is(.equipo-nombre, .marcador) { color:white; text-shadow:0 1px 3px #10243a; }
+app-votaciones .con-nota app-estado-partido { --estado-texto:white; --estado-fondo:rgba(9,24,39,.32); }
+app-votaciones .nota-partido-badge { color:white; font-size:12px; border-radius:6px; padding:3px 8px; text-shadow:0 1px 2px #0009; }
+
 /* Arcos amplios y textura compartidos por las tarjetas con puntuación. */
 html:not([data-app-theme="dark"]) app-root .app-workspace {
   position: relative;
@@ -490,16 +517,6 @@ html:not([data-app-theme="dark"]) .tarjeta-ondas::after { opacity: .38; }
   opacity: .65;
   mix-blend-mode: soft-light;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.78' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncR type='linear' slope='2' intercept='-.5'/%3E%3CfeFuncG type='linear' slope='2' intercept='-.5'/%3E%3CfeFuncB type='linear' slope='2' intercept='-.5'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-}
-.lista-partidos-principal > app-tarjeta-partido:nth-child(3n + 2) .tarjeta-ondas,
-.feed-card:nth-of-type(3n + 2) .tarjeta-ondas {
-  --onda-x: 12%;
-  --onda-y: 150%;
-}
-.lista-partidos-principal > app-tarjeta-partido:nth-child(3n) .tarjeta-ondas,
-.feed-card:nth-of-type(3n) .tarjeta-ondas {
-  --onda-x: 105%;
-  --onda-y: -75%;
 }
 @media (forced-colors: active) {
   .tarjeta-ondas::before, .tarjeta-ondas::after,

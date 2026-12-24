@@ -35,13 +35,13 @@ describe('Registro', () => {
     component.avanzar();
     expect(component.paso).toBe(1);
     expect(component.errorCampo('email')).toBeTruthy();
-    component.formRegistro.patchValue({ nickname: 'Aficionada', email: 'fan@example.com', password: 'futbol123' });
+    component.formRegistro.patchValue({ nickname: 'Aficionada', email: 'fan@example.com', password: 'futbol12345678' });
     component.avanzar();
     expect(component.paso).toBe(2);
   });
 
   it('permite crear la cuenta sin elegir club', () => {
-    component.formRegistro.patchValue({ nickname: 'Aficionada', email: 'fan@example.com', password: 'futbol123' });
+    component.formRegistro.patchValue({ nickname: 'Aficionada', email: 'fan@example.com', password: 'futbol12345678' });
     component.avanzar();
     component.onSubmit();
     expect(auth.registrar).toHaveBeenCalled();
