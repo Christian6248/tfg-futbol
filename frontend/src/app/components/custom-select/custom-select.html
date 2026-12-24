@@ -1,7 +1,8 @@
-<div class="custom-select-container" [class.abierto]="abierto" [class.deshabilitado]="deshabilitado">
+<div class="custom-select-container" [class.abierto]="abierto" [class.deshabilitado]="deshabilitado" (keydown)="navegarTeclado($event)">
   <button 
     type="button" 
     class="custom-select-trigger" 
+    [disabled]="deshabilitado"
     (click)="toggle($event)"
     [attr.aria-expanded]="abierto"
     [attr.aria-label]="ariaLabel">
@@ -11,14 +12,15 @@
     <span class="custom-select-arrow" [class.rotada]="abierto">▼</span>
   </button>
 
-  <div class="custom-select-menu" *ngIf="abierto">
-    <div 
+  <div class="custom-select-menu" *ngIf="abierto" role="group" [attr.aria-label]="ariaLabel">
+    <button type="button"
       *ngFor="let op of opcionesNormalizadas" 
       class="custom-select-option"
       [class.seleccionada]="esSeleccionada(op)"
+      [attr.aria-pressed]="esSeleccionada(op)"
       (click)="seleccionar(op, $event)">
       <span class="opcion-texto">{{ op.etiqueta }}</span>
       <span class="opcion-check" *ngIf="esSeleccionada(op)">✓</span>
-    </div>
+    </button>
   </div>
 </div>

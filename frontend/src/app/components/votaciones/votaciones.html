@@ -1,31 +1,45 @@
-<div class="vot-container" (click)="cerrarSelector()">
+<div class="vot-container">
   <button class="btn-volver" (click)="volver()">
     <i class="fa-solid fa-arrow-left"></i> Volver
   </button>
 
   <div *ngIf="mensajeServidor"
        class="msg-servidor"
+       role="status" aria-live="polite"
        [class.msg-exito]="!errorServidor"
        [class.msg-error]="errorServidor">
     {{ mensajeServidor }}
   </div>
 
-  <div class="match-header">
+  <div class="page-heading">
+    <span class="eyebrow">Valoraciones</span>
+    <h1>Valorar partido</h1>
+  </div>
+
+  <div class="match-header" [class.con-nota]="totalVotosPartido > 0"
+    [style.--nota-rgb]="colorNota(totalVotosPartido > 0 ? mediaPartidoComunidad : null)"
+    [style.--nota-degradado]="degradadoNota(totalVotosPartido > 0 ? mediaPartidoComunidad : null)">
+    <span class="fondo-cabecera" [class.tarjeta-ondas]="totalVotosPartido > 0" aria-hidden="true"></span>
+    <div class="cabecera-meta">
+      <span *ngIf="cabeceraPartido?.fecha">{{ cabeceraPartido.fecha | date:'dd/MM/yyyy' }}</span>
+      <app-estado-partido [valor]="cabeceraPartido?.estado"></app-estado-partido>
+      <span class="cabecera-ronda" *ngIf="cabeceraPartido?.ronda || cabeceraPartido?.jornada != null">{{ etiquetaRonda(cabeceraPartido) }}</span>
+      <span *ngIf="totalVotosPartido > 0">Media</span>
+      <span class="nota-partido-badge" *ngIf="totalVotosPartido > 0"
+        [style.background-color]="obtenerColorNota(mediaPartidoComunidad)" title="Media de la comunidad">{{ mediaPartidoComunidad | number:'1.0-1' }}</span>
+    </div>
+    <div class="cabecera-equipos">
     <div class="equipo-info clickable-header-team" (click)="irAEquipo(idEquipoLocal)" style="cursor: pointer;" title="Ver perfil de {{ nombreEquipoLocal }}">
       <img *ngIf="logoLocal" [src]="logoLocal" class="equipo-logo" alt="Escudo Local" width="36" height="36" loading="lazy" decoding="async">
       <span class="equipo-nombre">{{ nombreEquipoLocal }}</span>
     </div>
     <div class="marcador-wrap">
       <span class="marcador">{{ marcador }}</span>
-      <span class="nota-partido-badge"
-            *ngIf="mediaPartidoComunidad > 0"
-            [style.background-color]="obtenerColorNota(mediaPartidoComunidad)">
-        {{ mediaPartidoComunidad }}
-      </span>
     </div>
     <div class="equipo-info equipo-info--visitante clickable-header-team" (click)="irAEquipo(idEquipoVisitante)" style="cursor: pointer;" title="Ver perfil de {{ nombreEquipoVisitante }}">
       <img *ngIf="logoVisitante" [src]="logoVisitante" class="equipo-logo" alt="Escudo Visitante" width="36" height="36" loading="lazy" decoding="async">
       <span class="equipo-nombre">{{ nombreEquipoVisitante }}</span>
+    </div>
     </div>
   </div>
 
@@ -43,7 +57,7 @@
   </div>
 
   <div class="campo-wrapper">
-    <div class="campo" (click)="cerrarSelector()">
+    <div class="campo">
 
         <div class="linea linea-medio"></div>
         <div class="linea circulo-centro"></div>
@@ -58,64 +72,39 @@
 
         <div *ngFor="let part of participacionesFiltradas; let i = index"
             class="jugador-wrap"
+            role="button" tabindex="0"
+            [attr.aria-label]="'Valorar a ' + part.jugador?.nombre"
+            aria-haspopup="dialog"
+            (keydown.enter)="$event.preventDefault(); abrirHoja('titular', i)"
+            (keydown.space)="$event.preventDefault(); abrirHoja('titular', i)"
             [style.left.%]="part.posX"
             [style.top.%]="part.posY"
-            (click)="$event.stopPropagation(); toggleSelector(i)">
-            
-            <div class="jugador-ico" 
-                 [class.jugador-ico--activo]="jugadorActivo === i"
-                 [style.background]="part.notaSeleccionada ? obtenerColorNumero(part.notaSeleccionada) : 'rgba(255,255,255,0.18)'"
-                 [style.border-color]="part.notaSeleccionada ? '#ffffff' : 'rgba(255,255,255,0.55)'">
+            (click)="abrirHoja('titular', i)">
 
-              <!-- Corona MVP encima del jugador mejor valorado -->
-              <div class="mvp-corona" *ngIf="esMvp(part)" [title]="'MVP del Partido (Nota media: ' + part.mediaNotaComunidad + ')'">
-                <i class="fa-solid fa-crown"></i>
-              </div>
+            <div class="jugador-ico"
+                 [class.jugador-ico--activo]="hojaTipo === 'titular' && hojaIndice === i"
+                 [class.jugador-ico--mvp]="mvpSeleccionado === part.id_participacion"
+                 [style.background]="part.notaSeleccionada != null ? obtenerColorNumero(part.notaSeleccionada) : 'rgba(255,255,255,0.18)'"
+                 [style.border-color]="part.notaSeleccionada != null ? '#ffffff' : 'rgba(255,255,255,0.55)'">
 
-              <span *ngIf="part.notaSeleccionada" class="nota-propia-grande">
+              <!-- MVP elegido por el usuario -->
+              <span class="sheet-medal player-medal" *ngIf="mvpSeleccionado === part.id_participacion" title="Tu MVP">MVP</span>
+
+              <span *ngIf="part.notaSeleccionada != null" class="nota-propia-grande" [style.color]="textoNota(part.notaSeleccionada)">
                   {{ part.notaSeleccionada }}
               </span>
 
               <!-- Badge de nota media comunidad (arriba a la derecha) -->
               <span class="nota-badge"
-                    *ngIf="part.mediaNotaComunidad > 0"
-                    [style.background-color]="obtenerColorNota(part.mediaNotaComunidad)">
+                    *ngIf="part.totalVotosComunidad > 0"
+                    [style.background-color]="obtenerColorNota(part.mediaNotaComunidad)" [style.color]="textoNota(part.mediaNotaComunidad)">
                   {{ part.mediaNotaComunidad }}
               </span>
 
-              <!-- Distintivos de eventos en el partido (Goles, Asistencias, Tarjetas) - Arriba a la izquierda -->
-              <div class="eventos-jugador-wrap" *ngIf="part.goles > 0 || part.asistencias > 0 || part.rojas > 0 || part.amarillas > 0">
-                <span class="badge-evento badge-gol" *ngIf="part.goles > 0" [title]="part.goles + (part.goles === 1 ? ' gol' : ' goles')">
-                  <i class="fa-solid fa-futbol"></i>
-                  <span *ngIf="part.goles > 1" class="qty-evento">{{ part.goles }}</span>
-                </span>
-                <span class="badge-evento badge-asistencia" *ngIf="part.asistencias > 0" [title]="part.asistencias + (part.asistencias === 1 ? ' asistencia' : ' asistencias')">
-                  <i class="fa-solid fa-shoe-prints"></i>
-                  <span *ngIf="part.asistencias > 1" class="qty-evento">{{ part.asistencias }}</span>
-                </span>
-                <span class="badge-evento badge-roja" *ngIf="part.rojas > 0" title="Tarjeta Roja / Expulsión">
-                  <i class="fa-solid fa-square"></i>
-                </span>
-                <span class="badge-evento badge-amarilla" *ngIf="part.amarillas > 0 && !part.rojas" [title]="part.amarillas + ' Tarjeta(s) Amarilla(s)'">
-                  <i class="fa-solid fa-square"></i>
-                </span>
-              </div>
+              <app-eventos-jugador [goles]="part.goles || 0" [asistencias]="part.asistencias || 0" [amarillas]="part.amarillas || 0" [rojas]="part.rojas || 0"></app-eventos-jugador>
             </div>
-            
-            <span class="jugador-nombre">{{ part.jugador?.nombre | acortarNombre }}</span>
-        </div>
 
-        <div class="nota-pop"
-            *ngIf="jugadorActivo !== null && idUsuario"
-            [style.top]="getPosPopup(jugadorActivo!)"
-            (click)="$event.stopPropagation()">
-            <div *ngFor="let n of [10,9,8,7,6,5,4,3,2,1]"
-                class="nota-pop-num"
-                [class.nota-pop-num--activa]="participacionesFiltradas[jugadorActivo!]?.notaSeleccionada === n"
-                [style.background-color]="obtenerColorNumero(n)"
-                (click)="seleccionarNota(jugadorActivo!, n)">
-            {{ n }}
-            </div>
+            <span class="jugador-nombre">{{ part.jugador?.nombre | acortarNombre }}</span>
         </div>
 
     </div>
@@ -132,16 +121,14 @@
     </div>
 
     <div class="suplentes-grid">
-      <div class="suplente-card" *ngFor="let s of suplentesFiltrados; let sIdx = index" (click)="cerrarSelector()">
+      <div class="suplente-card" *ngFor="let s of suplentesFiltrados; let sIdx = index">
         <!-- Info del jugador -->
         <div class="suplente-info-col">
           <div class="suplente-avatar"><i class="fa-solid fa-user"></i></div>
           <div class="suplente-meta">
             <span class="suplente-nombre-principal">{{ s.jugador?.nombre || 'Suplente' }}</span>
             <div class="suplente-subinfo">
-              <span class="badge-mvp-suplente" *ngIf="esMvp(s)" [title]="'MVP del Partido (Nota media: ' + s.mediaNotaComunidad + ')'">
-                <i class="fa-solid fa-crown"></i> MVP
-              </span>
+              <span class="sheet-medal" *ngIf="mvpSeleccionado === s.id_participacion" title="Tu MVP">MVP</span>
               <span class="suplente-pos-tag">{{ s.posicion_campo || s.jugador?.posicion || 'Suplente' }}</span>
               <span class="suplente-minuto-tag" *ngIf="s.minuto"><i class="fa-solid fa-right-left"></i> {{ s.minuto }}'</span>
               <!-- Distintivos de eventos en el partido -->
@@ -166,88 +153,79 @@
         <!-- Acciones: Nota seleccionada y Nota Comunidad -->
         <div class="suplente-actions-col">
           <!-- Nota media comunidad -->
-          <div class="suplente-media-box" *ngIf="s.mediaNotaComunidad > 0" [title]="'Media comunidad: ' + s.mediaNotaComunidad">
+          <div class="suplente-media-box" *ngIf="s.totalVotosComunidad > 0" [title]="'Media comunidad: ' + s.mediaNotaComunidad">
             <small class="media-tag">Media</small>
-            <span class="suplente-media-valor" [style.background-color]="obtenerColorNota(s.mediaNotaComunidad)">
+            <span class="suplente-media-valor" [style.background-color]="obtenerColorNota(s.mediaNotaComunidad)" [style.color]="textoNota(s.mediaNotaComunidad)">
               {{ s.mediaNotaComunidad }}
             </span>
           </div>
 
           <!-- Selector de nota interactivo con burbujas de colores -->
-          <div class="suplente-voto-wrap" *ngIf="idUsuario">
-            <div class="suplente-ico"
-                 [class.suplente-ico--activo]="suplenteActivo === sIdx"
-                 [style.background]="s.notaSeleccionada ? obtenerColorNumero(s.notaSeleccionada) : '#e2e8f0'"
-                 [style.color]="s.notaSeleccionada ? '#ffffff' : '#64748b'"
-                 (click)="$event.stopPropagation(); toggleSelectorSuplente(sIdx)"
-                 [title]="s.notaSeleccionada ? 'Tu nota: ' + s.notaSeleccionada : 'Toca para votar'">
-              <span>{{ s.notaSeleccionada || '-' }}</span>
-            </div>
-
-            <!-- Popup burbujas de notas (10, 9, 8, 7, 6, 5, 4, 3, 2, 1) -->
-            <div class="nota-pop-suplente"
-                 *ngIf="suplenteActivo === sIdx"
-                 (click)="$event.stopPropagation()">
-              <div *ngFor="let n of [10,9,8,7,6,5,4,3,2,1]"
-                   class="nota-pop-num"
-                   [class.nota-pop-num--activa]="s.notaSeleccionada === n"
-                   [style.background-color]="obtenerColorNumero(n)"
-                   (click)="seleccionarNotaSuplente(sIdx, n)">
-                {{ n }}
-              </div>
-            </div>
-          </div>
+          <button type="button" class="rate-sub" *ngIf="idUsuario" aria-haspopup="dialog" (click)="abrirHoja('suplente', sIdx)">
+            {{ s.notaSeleccionada != null ? 'Tu nota: ' + s.notaSeleccionada : 'Puntuar' }}
+          </button>
         </div>
       </div>
     </div>
   </div>
 
-  <div class="global-card">
-    <h3 class="global-card__titulo">Valoración general del encuentro</h3>
-    <p class="global-card__subtitulo">Rendimiento colectivo y actuación arbitral</p>
-
-    <div class="global-row">
-      <div class="global-ctrl">
-        <div class="global-ctrl__header">
-          <label class="global-ctrl__label">Nota del partido</label>
-          <span class="nota-circulo"
-                *ngIf="mediaPartidoComunidad > 0"
-                [style.background-color]="obtenerColorNota(mediaPartidoComunidad)"
-                [title]="'Media comunidad: ' + mediaPartidoComunidad">
-            {{ mediaPartidoComunidad }}
-          </span>
-        </div>
-        <select [(ngModel)]="notaPartido" *ngIf="idUsuario" (click)="$event.stopPropagation()">
-          <option *ngFor="let n of notasPosibles" [value]="n">{{ n }}</option>
+  <section class="match-ratings" *ngIf="idUsuario && partidoCargado" aria-labelledby="match-ratings-title">
+    <h3 id="match-ratings-title">Valoración del encuentro</h3>
+    <div class="match-ratings-grid">
+      <label>
+        <span>Nota del partido</span>
+        <select [(ngModel)]="notaPartido" aria-label="Nota del partido">
+          <option [ngValue]="null">Sin puntuar</option>
+          <option *ngFor="let n of notasHoja" [ngValue]="n">{{ n }}</option>
         </select>
-        <span class="nota-bloqueada" *ngIf="!idUsuario">{{ notaPartido }}</span>
-      </div>
-
-      <div class="global-ctrl">
-        <div class="global-ctrl__header">
-          <label class="global-ctrl__label">Nota del árbitro</label>
-          <span class="nota-circulo"
-                *ngIf="mediaArbitroComunidad > 0"
-                [style.background-color]="obtenerColorNota(mediaArbitroComunidad)"
-                [title]="'Media comunidad: ' + mediaArbitroComunidad">
-            {{ mediaArbitroComunidad }}
-          </span>
-        </div>
-        <select [(ngModel)]="notaArbitro" *ngIf="idUsuario" (click)="$event.stopPropagation()">
-          <option *ngFor="let n of notasPosibles" [value]="n">{{ n }}</option>
+      </label>
+      <label>
+        <span>Nota del árbitro</span>
+        <select [(ngModel)]="notaArbitro" aria-label="Nota del árbitro">
+          <option [ngValue]="null">Sin puntuar</option>
+          <option *ngFor="let n of notasHoja" [ngValue]="n">{{ n }}</option>
         </select>
-        <span class="nota-bloqueada" *ngIf="!idUsuario">{{ notaArbitro }}</span>
-      </div>
+      </label>
     </div>
-  </div>
+  </section>
 
-  <div class="floating-bar" *ngIf="listaParticipaciones.length > 0">
+  <app-analitica *ngIf="partidoCargado" tipo="partido" [id]="idPartidoActivo" [ejemplo]="modoEjemplo"></app-analitica>
+
+  <div class="floating-bar" *ngIf="partidoCargado">
     <button class="btn-guardar" (click)="guardarTodoElFormulario()" *ngIf="idUsuario">
-      Guardar toda la votación
+      Guardar valoraciones
     </button>
     <button class="btn-login" (click)="irAlLogin()" *ngIf="!idUsuario">
       Inicia sesión para votar
     </button>
   </div>
+
+  <dialog #panelJugador class="player-sheet" aria-labelledby="sheet-title" (close)="restablecerHoja()" (click)="cerrarFondoHoja($event)">
+    <div class="sheet-content" *ngIf="jugadorHoja as p">
+      <div class="sheet-handle" aria-hidden="true"></div>
+      <button type="button" class="sheet-close" aria-label="Cerrar puntuación" (click)="cerrarHoja()">×</button>
+      <div class="sheet-player">
+        <div class="sheet-photo">
+          <img *ngIf="fotoJugador(p) as foto" [src]="foto" alt="" (error)="fotoFallida(p)">
+          <svg *ngIf="!fotoJugador(p)" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="22" r="11" fill="currentColor"/><path d="M10 60c1-15 9-23 22-23s21 8 22 23" fill="currentColor"/></svg>
+        </div>
+        <div aria-live="polite"><small>{{ hojaTipo === 'titular' ? 'Titular · ' + (hojaIndice + 1) + ' de ' + participacionesFiltradas.length : 'Suplente' }}</small>
+          <h2 id="sheet-title">{{ p.jugador?.nombre || 'Jugador' }}</h2></div>
+      </div>
+      <div class="sheet-label">Selecciona una nota</div>
+      <div class="sheet-ratings" role="group" aria-label="Notas del jugador">
+        <button type="button" *ngFor="let n of notasHoja" [style.background-color]="obtenerColorNumero(n)"
+          [class.selected]="p.notaSeleccionada === n" [attr.aria-pressed]="p.notaSeleccionada === n"
+          [attr.aria-label]="'Nota ' + n" (click)="elegirNotaHoja(n)">{{ n }}</button>
+      </div>
+      <button type="button" class="sheet-mvp" [attr.aria-pressed]="mvpSeleccionado === p.id_participacion" (click)="marcarMvp(p.id_participacion)">
+        <span class="sheet-medal">MVP</span> {{ mvpSeleccionado === p.id_participacion ? 'Quitar MVP' : 'Convertir en MVP' }}
+      </button>
+      <div class="sheet-actions">
+        <button *ngIf="hojaTipo === 'titular' && hojaIndice > 0" type="button" class="sheet-back" (click)="hojaIndice = hojaIndice - 1">Anterior</button>
+        <button type="button" class="sheet-next" (click)="siguienteHoja()">{{ hojaTipo === 'titular' && hojaIndice < participacionesFiltradas.length - 1 ? 'Siguiente' : 'Listo' }} <span aria-hidden="true">→</span></button>
+      </div>
+    </div>
+  </dialog>
 
 </div>

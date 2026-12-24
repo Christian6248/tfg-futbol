@@ -2,122 +2,163 @@ const supabase = require('../config/supabaseClient');
 const { calcularSesgo } = require('../utils/calculos');
 const { validarRegistro } = require('../utils/validaciones');
 const { validarCredencialesLogin } = require('../utils/seguridad');
+const { crearClienteAuth } = require('../config/supabaseAuthClient');
+const { leerPaginado } = require('../services/competiciones');
+const { resumirVotosJugadorPerfil } = require('../services/resumenVotosJugadorPerfil');
+const { ACCESO, RENOVACION, leerCookies, guardarSesion, borrarSesion } = require('../config/sesiones');
+
+// Los navegadores reciben las credenciales únicamente mediante cookies HttpOnly.
+function entregarSesion(req, res, sesion) {
+  if (!sesion) return { sesion: false, token: null };
+  if (!req.get('origin')) return { token: sesion.access_token };
+  guardarSesion(res, sesion);
+  return { sesion: true };
+}
 
 const registrarUsuario = async (req, res) => {
   try {
-    const { email, password, nickname, id_equipo_favorito } = req.body; 
-
+    const { email, password, nickname, id_equipo_favorito } = req.body;
     const validacion = validarRegistro({ email, password, nickname });
-    if (!validacion.valido) {
-      return res.status(400).json({ exito: false, mensaje: validacion.mensaje });
+    if (!validacion.valido) return res.status(400).json({ exito: false, mensaje: validacion.mensaje });
+
+    const { data: version, error: errorSeguridad } = await supabase.rpc('seguridad_accesos_version');
+    if (errorSeguridad || version !== 1) {
+      return res.status(503).json({ exito: false, mensaje: 'El registro está pendiente de actualizarse. Inténtalo más tarde.' });
     }
 
-    const { data: authData, error: authError } = await supabase.auth.signUp({
-      email,
+    const correo = email.trim().toLowerCase();
+    const apodo = nickname.trim();
+    const favorito = id_equipo_favorito == null || id_equipo_favorito === '' ? null : Number(id_equipo_favorito);
+    if (apodo.length > 50 || (favorito != null && (!Number.isSafeInteger(favorito) || favorito < 1))) {
+      return res.status(400).json({ exito: false, mensaje: 'Datos del perfil no válidos.' });
+    }
+    if (favorito != null) {
+      const { data: equipo, error } = await supabase.from('equipo').select('id_equipo').eq('id_equipo', favorito).maybeSingle();
+      if (error) throw error;
+      if (!equipo) return res.status(400).json({ exito: false, mensaje: 'El equipo favorito no existe.' });
+    }
+
+    const cliente = crearClienteAuth();
+    const { data: authData, error: authError } = await cliente.auth.signUp({
+      email: correo,
       password,
+      options: { data: { nickname: apodo, id_equipo_favorito: favorito } }
     });
-
     if (authError) throw authError;
+    if (!authData.user?.id) throw new Error('No se pudo obtener el ID del usuario registrado.');
 
-    const uuidUsuario = authData.user?.id; 
-
-    if (!uuidUsuario) {
-      throw new Error("No se pudo obtener el ID del usuario registrado.");
-    }
-
-    const { error: dbError } = await supabase
-      .from('usuario')
-      .insert({
-        id_usuario: uuidUsuario,
-        email: email,
-        nickname: nickname,
-        id_equipo_favorito: id_equipo_favorito ? Number(id_equipo_favorito) : null 
-      });
-
-    if (dbError) throw dbError;
-
-    // Obtener sesión con token JWT para el nuevo usuario
-    let token = authData.session?.access_token || null;
-    if (!token) {
-      const { data: loginData } = await supabase.auth.signInWithPassword({
-        email,
-        password
-      });
-      token = loginData?.session?.access_token || null;
-    }
-
-    res.status(201).json({
+    // El perfil se crea mediante el disparador de Auth, incluso si hay confirmación de correo.
+    return res.status(201).json({
       exito: true,
-      mensaje: "Usuario registrado correctamente",
-      datos: {
-        id: uuidUsuario,
-        email,
-        nickname,
-        id_equipo_favorito: id_equipo_favorito ? Number(id_equipo_favorito) : null
-      },
-      token: token
+      mensaje: 'Usuario registrado correctamente',
+      datos: { id: authData.user.id, email: correo, nickname: apodo, id_equipo_favorito: favorito },
+      ...entregarSesion(req, res, authData.session)
     });
-
   } catch (error) {
-    res.status(500).json({ exito: false, mensaje: error.message });
+    return res.status(500).json({ exito: false, mensaje: error.message });
   }
 };
 
 const loginUsuario = async (req, res) => {
   try {
-    const { email, password } = req.body; 
-
-    // Aplicamos la validación de seguridad aislada que hemos testeado con Jest
+    const { email, password } = req.body;
     const validacion = validarCredencialesLogin(email, password);
-    if (!validacion.valido) {
-      return res.status(400).json({ exito: false, mensaje: validacion.mensaje });
-    }
+    if (!validacion.valido) return res.status(400).json({ exito: false, mensaje: validacion.mensaje });
 
-    // Usamos los datos limpios y sanitizados devueltos por la función (email en minúsculas y sin espacios)
-    const { data, error } = await supabase.auth.signInWithPassword({
-      email: validacion.datos.email,
-      password: validacion.datos.password,
-    });
-
+    const cliente = crearClienteAuth();
+    const { data, error } = await cliente.auth.signInWithPassword(validacion.datos);
     if (error) throw error;
 
-    const { data: datosPerfil, error: errorPerfil } = await supabase
-      .from('usuario')
-      .select('nickname, id_equipo_favorito')
-      .eq('id_usuario', data.user.id)
-      .single();
+    const { data: datosPerfil, error: errorPerfil } = await crearClienteAuth(data.session.access_token)
+      .from('usuario').select('nickname, id_equipo_favorito')
+      .eq('id_usuario', data.user.id).single();
+    if (errorPerfil) throw errorPerfil;
 
-    res.status(200).json({
+    return res.status(200).json({
       exito: true,
-      mensaje: "Login exitoso",
+      mensaje: 'Login exitoso',
       datos: {
-        id: data.user.id,
-        email: data.user.email,
-        nickname: datosPerfil?.nickname || 'Aficionado',
-        id_equipo_favorito: datosPerfil?.id_equipo_favorito || null
+        id: data.user.id, email: data.user.email, nickname: datosPerfil.nickname,
+        id_equipo_favorito: datosPerfil.id_equipo_favorito || null
       },
-      token: data.session.access_token 
+      ...entregarSesion(req, res, data.session)
     });
-
   } catch (error) {
-    res.status(401).json({ exito: false, mensaje: "Credenciales incorrectas o error en el login" });
+    return res.status(401).json({ exito: false, mensaje: 'Credenciales incorrectas o error en el login' });
   }
+};
+
+const restaurarSesion = async (req, res) => {
+  const cookies = leerCookies(req);
+  try {
+    let token = cookies[ACCESO];
+    const verificacion = token ? await supabase.auth.getUser(token) : null;
+    if (verificacion?.error && (verificacion.error.status >= 500 || verificacion.error.status === 429 ||
+        verificacion.error.name === 'AuthRetryableFetchError')) {
+      return res.status(503).json({ exito: false, mensaje: 'No se pudo comprobar la sesión.' });
+    }
+    let usuario = verificacion?.data?.user;
+    if (!usuario && cookies[RENOVACION]) {
+      const { data, error } = await crearClienteAuth().auth.refreshSession({ refresh_token: cookies[RENOVACION] });
+      if (error || !data?.session) {
+        if (error?.status >= 500 || error?.status === 429 || error?.name === 'AuthRetryableFetchError') {
+          return res.status(503).json({ exito: false, mensaje: 'No se pudo renovar la sesión.' });
+        }
+      } else {
+        guardarSesion(res, data.session);
+        token = data.session.access_token;
+        usuario = data.user;
+      }
+    }
+    if (!usuario) {
+      borrarSesion(res);
+      return res.status(401).json({ exito: false, mensaje: 'La sesión ha caducado.' });
+    }
+    const { data: perfil, error } = await crearClienteAuth(token).from('usuario')
+      .select('nickname,id_equipo_favorito').eq('id_usuario', usuario.id).single();
+    if (error) throw error;
+    return res.json({ exito: true, sesion: true, datos: { id: usuario.id, email: usuario.email,
+      nickname: perfil.nickname, id_equipo_favorito: perfil.id_equipo_favorito } });
+  } catch (error) {
+    return res.status(503).json({ exito: false, mensaje: 'No se pudo comprobar la sesión.' });
+  }
+};
+
+const cerrarSesion = async (req, res) => {
+  const cookies = leerCookies(req);
+  try {
+    let token = cookies[ACCESO];
+    if (token) {
+      const { error } = await crearClienteAuth().auth.admin.signOut(token, 'local');
+      if (!error) token = null;
+    }
+    if (cookies[RENOVACION]) {
+      // Si el acceso caducó, renovar para poder revocar la sesión actual.
+      if (!token && cookies[ACCESO]) { borrarSesion(res); return res.json({ exito: true }); }
+      const { data } = await crearClienteAuth().auth.refreshSession({ refresh_token: cookies[RENOVACION] });
+      token = data?.session?.access_token;
+    }
+    if (token) await crearClienteAuth().auth.admin.signOut(token, 'local');
+  } catch { /* La cookie se elimina aunque Auth no esté disponible. */ }
+  borrarSesion(res);
+  return res.json({ exito: true });
 };
 
 const actualizarEquipoFavorito = async (req, res) => {
   try {
-    const { id_usuario, id_equipo_favorito } = req.body; 
+    const { id_equipo_favorito } = req.body;
+    const id_usuario = req.usuario.id;
 
     if (!id_usuario) {
       return res.status(400).json({ exito: false, mensaje: "ID de usuario requerido." });
     }
 
-    const client = req.supabase || supabase;
+    const client = req.supabase;
     const { data, error } = await client
       .from('usuario')
       .update({ id_equipo_favorito: id_equipo_favorito ? Number(id_equipo_favorito) : null })
       .eq('id_usuario', id_usuario)
-      .select()
+      .select('id_usuario, nickname, id_equipo_favorito')
       .single();
 
     if (error) throw error;
@@ -133,15 +174,33 @@ const actualizarEquipoFavorito = async (req, res) => {
   }
 };
 
+const actualizarNickname = async (req, res) => {
+  const nickname = typeof req.body?.nickname === 'string' ? req.body.nickname.trim() : '';
+  if (!nickname || nickname.length > 50 || /[\u0000-\u001f\u007f]/.test(nickname)) {
+    return res.status(400).json({ exito: false, mensaje: 'El nombre debe tener entre 1 y 50 caracteres.' });
+  }
+  try {
+    const { data, error } = await req.supabase.from('usuario').update({ nickname })
+      .eq('id_usuario', req.usuario.id).select('id_usuario,nickname').maybeSingle();
+    if (error?.code === '23505') return res.status(409).json({ exito: false, mensaje: 'Ese nombre ya está en uso.' });
+    if (error) throw error;
+    if (!data) return res.status(404).json({ exito: false, mensaje: 'Perfil no disponible.' });
+    return res.json({ exito: true, usuario: data });
+  } catch (error) {
+    console.error('Error al actualizar el nombre:', error.message);
+    return res.status(500).json({ exito: false, mensaje: 'No se pudo guardar el nombre.' });
+  }
+};
+
 const obtenerEstadisticasUsuario = async (req, res) => {
   try {
-    const { id_usuario } = req.params;
+    const id_usuario = req.usuario.id;
 
     if (!id_usuario) {
       return res.status(400).json({ exito: false, mensaje: "ID de usuario requerido." });
     }
 
-    const client = req.supabase || supabase;
+    const client = req.supabase;
 
     const { count: totalPartidos } = await client
       .from('votacion_partido')
@@ -162,7 +221,7 @@ const obtenerEstadisticasUsuario = async (req, res) => {
 
     const { data: usuarioDb } = await client
       .from('usuario')
-      .select('nickname, email, id_equipo_favorito')
+      .select('nickname, id_equipo_favorito')
       .eq('id_usuario', id_usuario)
       .single();
 
@@ -170,23 +229,14 @@ const obtenerEstadisticasUsuario = async (req, res) => {
       .from('votacion_partido')
       .select('nota_partido, id_partido')
       .eq('id_usuario', id_usuario)
+      .not('nota_partido', 'is', null)
       .order('nota_partido', { ascending: false })
       .limit(3);
 
-    const { data: topJugadoresDb } = await client
-      .from('vista_top_jugadores')
-      .select('nombre, id_equipo, nota_media')
-      .eq('id_usuario', id_usuario)
-      .gte('total_votos', 5) 
-      .order('nota_media', { ascending: false })
-      .limit(3);
-
-    const { data: topEquiposDb } = await client
-      .from('vista_top_equipos')
-      .select('id_equipo, nota_media')
-      .eq('id_usuario', id_usuario)
-      .order('nota_media', { ascending: false })
-      .limit(3);
+    const votosUsuario = await leerPaginado(client, 'votacion_jugador',
+      'id_voto,nota,participacion(id_equipo,id_jugador,jugador(nombre))', 'id_voto',
+      q => q.eq('id_usuario', req.usuario.id));
+    const resumen = resumirVotosJugadorPerfil(votosUsuario, usuarioDb?.id_equipo_favorito);
 
     let sesgo = {
       mediaFavorito: 0,
@@ -195,51 +245,24 @@ const obtenerEstadisticasUsuario = async (req, res) => {
       etiqueta: "Analista Neutral"
     };
 
-    if (usuarioDb && usuarioDb.id_equipo_favorito) {
-      const { data: votosUsuario } = await client
-        .from('votacion_jugador')
-        .select('nota, participacion(id_equipo)')
-        .eq('id_usuario', id_usuario);
-
-      if (votosUsuario && votosUsuario.length > 0) {
-        let sumaFav = 0;
-        let cuentaFav = 0;
-        let sumaResto = 0;
-        let cuentaResto = 0;
-
-        votosUsuario.forEach(v => {
-          if (v.participacion) {
-            if (v.participacion.id_equipo === usuarioDb.id_equipo_favorito) {
-              sumaFav += v.nota;
-              cuentaFav++;
-            } else {
-              sumaResto += v.nota;
-              cuentaResto++;
-            }
-          }
-        });
-
-        const mediaFav = cuentaFav > 0 ? Number((sumaFav / cuentaFav).toFixed(1)) : 0;
-        const mediaResto = cuentaResto > 0 ? Number((sumaResto / cuentaResto).toFixed(1)) : 0;
-        
-        sesgo = calcularSesgo(mediaFav, mediaResto);
-      }
+    if (usuarioDb?.id_equipo_favorito) {
+      sesgo = calcularSesgo(resumen.mediaFavorito, resumen.mediaResto);
     }
 
-    const jugadoresFormateados = (topJugadoresDb || []).map(j => ({
+    const jugadoresFormateados = resumen.jugadores.map(j => ({
       nombre: j.nombre,
       id_equipo: j.id_equipo,
       nota: j.nota_media
     }));
 
-    const equiposFormateados = (topEquiposDb || []).map(e => ({
+    const equiposFormateados = resumen.equipos.map(e => ({
       id_equipo: e.id_equipo,
       media: e.nota_media
     }));
 
     return res.status(200).json({
       exito: true,
-      usuario: usuarioDb,
+      usuario: usuarioDb ? { ...usuarioDb, email: req.usuario?.email } : null,
       estadisticas: {
         partidosVotados: totalPartidos || 0,
         jugadoresVotados: totalJugadores || 0,
@@ -261,6 +284,9 @@ const obtenerEstadisticasUsuario = async (req, res) => {
 module.exports = { 
   registrarUsuario, 
   loginUsuario, 
+  restaurarSesion,
+  cerrarSesion,
   actualizarEquipoFavorito, 
+  actualizarNickname,
   obtenerEstadisticasUsuario 
 };

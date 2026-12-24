@@ -4,7 +4,8 @@ const { validarPuntuacion } = require('../utils/votos');
 // Guardar la votación de un usuario
 const enviarVotacion = async (req, res) => {
   try {
-    const { id_usuario, id_participacion, nota } = req.body;
+    const { id_participacion, nota } = req.body;
+    const id_usuario = req.usuario.id;
     console.log(`-> Petición recibida: POST /api/votaciones del usuario ${id_usuario} para la participación ${id_participacion}`);
 
     const validacion = validarPuntuacion(nota);
@@ -38,7 +39,8 @@ const enviarVotacion = async (req, res) => {
 
 const enviarVotacionesMasivas = async (req, res) => {
   try {
-    const { id_usuario, votos } = req.body; 
+    const { votos } = req.body;
+    const id_usuario = req.usuario.id;
     console.log(`-> Petición recibida: POST /api/votaciones/masiva del usuario ${id_usuario}`);
 
     if (!id_usuario || !votos || votos.length === 0) {
@@ -114,7 +116,8 @@ const obtenerJugadoresPartido = async (req, res) => {
 
 const votarPartido = async (req, res) => {
     try {
-        const { id_partido, id_usuario, nota_partido, nota_arbitro } = req.body;
+        const { id_partido, nota_partido, nota_arbitro, id_participacion_mvp } = req.body;
+        const id_usuario = req.usuario.id;
         console.log(`-> Petición recibida: POST /api/votaciones/partido para el partido ${id_partido}`);
 
         if (!id_partido || !id_usuario) {
@@ -124,29 +127,44 @@ const votarPartido = async (req, res) => {
             });
         }
 
-        const valPartido = validarPuntuacion(nota_partido);
-        const valArbitro = validarPuntuacion(nota_arbitro);
-
+        const valPartido = nota_partido == null ? { valido: true, nota: null } : validarPuntuacion(nota_partido);
+        const valArbitro = nota_arbitro == null ? { valido: true, nota: null } : validarPuntuacion(nota_arbitro);
         if (!valPartido.valido || !valArbitro.valido) {
             return res.status(400).json({
                 exito: false,
-                mensaje: "Las puntuaciones del partido y del árbitro deben ser números válidos entre 1 y 10."
+                mensaje: "Las puntuaciones del partido y del árbitro deben estar entre 0 y 10."
             });
         }
 
         const client = req.supabase || supabase;
+        if (id_participacion_mvp != null) {
+            if (!Number.isSafeInteger(id_participacion_mvp) || id_participacion_mvp <= 0) {
+                return res.status(400).json({ exito: false, mensaje: 'MVP no válido.' });
+            }
+            const { data: participacion, error: errorMvp } = await client.from('participacion')
+                .select('id_equipo, id_partido, partido!inner(id_equipo_local, id_equipo_visitante)')
+                .eq('id_participacion', id_participacion_mvp).eq('id_partido', id_partido).maybeSingle();
+            if (errorMvp) throw errorMvp;
+            if (!participacion || ![participacion.partido.id_equipo_local, participacion.partido.id_equipo_visitante].includes(participacion.id_equipo)) {
+                return res.status(400).json({ exito: false, mensaje: 'El MVP debe pertenecer a uno de los dos equipos del partido.' });
+            }
+        }
         const { data, error } = await client
             .from('votacion_partido')
             .upsert({
                 id_partido: id_partido,
                 id_usuario: id_usuario,
                 nota_partido: valPartido.nota,
-                nota_arbitro: valArbitro.nota
+                nota_arbitro: valArbitro.nota,
+                ...(id_participacion_mvp != null ? { id_participacion_mvp } : {})
             }, { 
                 onConflict: 'id_partido, id_usuario'
             })
             .select();
 
+        if (error?.code === 'PGRST204' && id_participacion_mvp != null) {
+            return res.status(409).json({ exito: false, mensaje: 'La base de datos aún no tiene habilitado el guardado del MVP.' });
+        }
         if (error) throw error;
 
         res.status(200).json({
@@ -167,7 +185,8 @@ const votarPartido = async (req, res) => {
 
 const obtenerVotosPreviosUsuario = async (req, res) => {
   try {
-    const { id_usuario, id_partido } = req.params;
+    const { id_partido } = req.params;
+    const id_usuario = req.usuario.id;
     console.log(`-> Petición recibida: GET /api/votaciones/usuario/${id_usuario}/partido/${id_partido}`);
 
     if (!id_usuario || !id_partido) {
@@ -180,7 +199,7 @@ const obtenerVotosPreviosUsuario = async (req, res) => {
     const client = req.supabase || supabase;
     const { data: votoPartido, error: errorPartido } = await client
       .from('votacion_partido')
-      .select('nota_partido, nota_arbitro')
+      .select('*')
       .eq('id_usuario', id_usuario)
       .eq('id_partido', id_partido)
       .maybeSingle();

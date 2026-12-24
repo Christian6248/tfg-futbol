@@ -83,6 +83,32 @@ export class CustomSelect implements ControlValueAccessor {
     this.onTouched();
     this.valorChange.emit(this.valor);
     this.cambio.emit(this.valor);
+    this.enfocarBoton();
+  }
+
+  private enfocarBoton(): void {
+    this.elementRef.nativeElement.querySelector('.custom-select-trigger')?.focus();
+  }
+
+  navegarTeclado(event: KeyboardEvent): void {
+    if (this.deshabilitado || !['ArrowDown', 'ArrowUp', 'Home', 'End'].includes(event.key)) return;
+    if (!this.abierto && (event.key === 'Home' || event.key === 'End')) return;
+    event.preventDefault();
+    if (!this.abierto) {
+      this.abierto = true;
+      this.onTouched();
+      setTimeout(() => {
+        const opciones = this.elementRef.nativeElement.querySelectorAll('.custom-select-option') as NodeListOf<HTMLButtonElement>;
+        if (opciones.length) opciones[event.key === 'ArrowUp' ? opciones.length - 1 : 0].focus();
+      });
+      return;
+    }
+    const opciones = Array.from(this.elementRef.nativeElement.querySelectorAll('.custom-select-option')) as HTMLButtonElement[];
+    if (!opciones.length) return;
+    const actual = opciones.indexOf(document.activeElement as HTMLButtonElement);
+    const indice = event.key === 'Home' ? 0 : event.key === 'End' ? opciones.length - 1 :
+      event.key === 'ArrowDown' ? (actual + 1) % opciones.length : (actual <= 0 ? opciones.length - 1 : actual - 1);
+    opciones[indice].focus();
   }
 
   esSeleccionada(opcion: OpcionSelect): boolean {
@@ -106,6 +132,7 @@ export class CustomSelect implements ControlValueAccessor {
 
   @HostListener('keydown.escape')
   onEscape(): void {
+    if (this.abierto) this.enfocarBoton();
     this.abierto = false;
   }
 

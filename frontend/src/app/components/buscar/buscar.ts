@@ -4,15 +4,27 @@ import { FormsModule } from '@angular/forms';
 import { Estadisticas } from '../../services/estadisticas';
 import { Router, RouterLink } from '@angular/router';
 import { CustomSelect, OpcionSelect } from '../custom-select/custom-select';
+import { estadoPartido } from '../estado-partido/estado-partido';
+import { SelectorCompeticion } from '../selector-competicion/selector-competicion';
+import { AmbitoCompeticion, CompeticionesService } from '../../services/competiciones';
+import { etiquetaRonda } from '../../utils/rondas';
+import { Subscription } from 'rxjs';
+import { TarjetaPartido } from '../tarjeta-partido/tarjeta-partido';
 
 @Component({
   selector: 'app-buscar',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, CustomSelect],
+  imports: [CommonModule, FormsModule, RouterLink, CustomSelect, SelectorCompeticion, TarjetaPartido],
   templateUrl: './buscar.html',
   styleUrl: './buscar.css',
 })
 export class Buscar implements OnInit {
+  readonly estadoPartido = estadoPartido;
+  readonly etiquetaRonda = etiquetaRonda;
+  ambito?: AmbitoCompeticion;
+  rondaSeleccionada = '';
+  private cargaRondas?: Subscription;
+  private busqueda?: Subscription;
   textoBusqueda: string = '';
   jornadaSeleccionada: string = '';
   posicionSeleccionada: string = '';
@@ -31,16 +43,14 @@ export class Buscar implements OnInit {
 
   listaClubesDesplegable: any[] = []; 
   
-  opcionesJornadas: OpcionSelect[] = [
-    { valor: '', etiqueta: 'Todas las jornadas' },
-    ...Array.from({ length: 38 }, (_, i) => ({ valor: String(i + 1), etiqueta: `Jornada ${i + 1}` }))
-  ];
+  opcionesJornadas: OpcionSelect[] = [{ valor: '', etiqueta: 'Todas las rondas' }];
 
   opcionesEstados: OpcionSelect[] = [
     { valor: '', etiqueta: 'Todos los estados' },
     { valor: '2', etiqueta: 'Finalizados' },
     { valor: '1', etiqueta: 'En juego' },
-    { valor: '0', etiqueta: 'Próximamente' }
+    { valor: '0', etiqueta: 'Por jugar' },
+    { valor: '3', etiqueta: 'Con incidencias' }
   ];
 
   opcionesPosiciones: OpcionSelect[] = [
@@ -63,30 +73,49 @@ export class Buscar implements OnInit {
 
   constructor(
     private estadisticasService: Estadisticas,
+    private competiciones: CompeticionesService,
     private router: Router
   ) {}
 
   irAEquipo(idEquipo: number): void {
     if (idEquipo) {
-      this.router.navigate(['/equipo', idEquipo]);
+      this.router.navigate(['/app/equipo', idEquipo]);
     }
   }
 
   irAJugador(idJugador: number): void {
     if (idJugador) {
-      this.router.navigate(['/jugador', idJugador]);
+      this.router.navigate(['/app/jugador', idJugador]);
     }
   }
 
   irAPartido(idPartido: number): void {
     if (idPartido) {
-      this.router.navigate(['/votaciones', idPartido]);
+      this.router.navigate(['/app/votaciones', idPartido]);
     }
   }
 
   ngOnInit(): void {
-    this.ejecutarBusqueda(false);
     this.cargarClubesFiltro(); 
+  }
+
+  cambiarAmbito(ambito: AmbitoCompeticion): void {
+    this.cargaRondas?.unsubscribe();
+    this.busqueda?.unsubscribe();
+    this.ambito = ambito;
+    this.rondaSeleccionada = '';
+    this.opcionesJornadas = [{ valor: '', etiqueta: 'Todas las rondas' }];
+    if (ambito.competicion != null && ambito.temporada == null) {
+      this.resultados = { partidos: [], equipos: [], jugadores: [] };
+      this.cargando = false;
+      this.hayMas = false;
+      return;
+    }
+    this.cargaRondas = this.competiciones.obtenerRondas(ambito).subscribe({
+      next: res => this.opcionesJornadas = [{ valor: '', etiqueta: 'Todas las rondas' }, ...res.rondas],
+      error: () => {}
+    });
+    this.ejecutarBusqueda(false);
   }
 
   cargarClubesFiltro(): void {
@@ -103,7 +132,8 @@ export class Buscar implements OnInit {
 
   cambiarPestana(pestana: 'partidos' | 'equipos' | 'jugadores'): void {
     this.pestanaActiva = pestana;
-    this.ejecutarBusqueda(false);
+    this.busqueda?.unsubscribe();
+    if (pestana !== 'partidos') this.ejecutarBusqueda(false);
   }
 
   onInputTexto(): void {
@@ -117,6 +147,8 @@ export class Buscar implements OnInit {
 
   // El parámetro 'cargarMas' define si añadimos datos a la lista existente o si empezamos una nueva búsqueda de cero
   ejecutarBusqueda(cargarMas: boolean = false): void {
+    if (this.pestanaActiva === 'partidos' && (!this.ambito || (this.ambito.competicion != null && this.ambito.temporada == null))) return;
+    this.busqueda?.unsubscribe();
     this.cargando = true;
     let ultimoId = '';
 
@@ -129,7 +161,7 @@ export class Buscar implements OnInit {
       this.resultados.jugadores = [];
     }
 
-    this.estadisticasService.obtenerPartidosFiltradosAvanzado({
+    this.busqueda = this.estadisticasService.obtenerPartidosFiltradosAvanzado({
       jornada: this.jornadaSeleccionada,
       equipo: this.textoBusqueda,
       tipo: this.pestanaActiva,
@@ -137,7 +169,9 @@ export class Buscar implements OnInit {
       estadoPartido: this.estadoPartidoSeleccionado,
       equipoId: this.equipoJugadorSeleccionado,
       ultimoId: ultimoId,
-      limite: this.limitePorPagina
+      limite: this.limitePorPagina,
+      ambito: this.pestanaActiva === 'partidos' ? this.ambito : undefined,
+      ronda: this.pestanaActiva === 'partidos' ? this.rondaSeleccionada : undefined
     })
     .subscribe({
       next: (res) => {
@@ -180,9 +214,16 @@ export class Buscar implements OnInit {
   limpiarBuscador(): void {
     this.textoBusqueda = '';
     this.jornadaSeleccionada = '';
+    this.rondaSeleccionada = '';
     this.posicionSeleccionada = '';
     this.estadoPartidoSeleccionado = '';
     this.equipoJugadorSeleccionado = '';
     this.ejecutarBusqueda(false);
+  }
+
+  ngOnDestroy(): void {
+    this.busqueda?.unsubscribe();
+    this.cargaRondas?.unsubscribe();
+    if (this.timerBusqueda) clearTimeout(this.timerBusqueda);
   }
 }

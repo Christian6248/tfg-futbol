@@ -7,11 +7,12 @@ import { Router, RouterLink } from '@angular/router';
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [ReactiveFormsModule, CommonModule, RouterLink], 
+  imports: [ReactiveFormsModule, CommonModule, RouterLink],
   templateUrl: './login.html',
   styleUrl: './login.css',
 })
 export class Login {
+  verPassword = false;
   formLogin: FormGroup;
   mensajeServidor: string = '';
   errorServidor: boolean = false;
@@ -35,9 +36,9 @@ export class Login {
           this.errorServidor = false;
           this.mensajeServidor = 'Inicio de sesión correcto';
           console.log('ID del usuario guardado: ', this.authService.obtenerIdUsuario());
-          
+
           // Redirigir al historial de partidos tras el éxito
-          this.router.navigate(['/partidos']); 
+          this.router.navigate(['/app/partidos']);
         },
         error: (err) => {
           this.errorServidor = true;
@@ -50,6 +51,6 @@ export class Login {
   entrarComoInvitado(): void {
     this.authService.loginComoInvitado();
     console.log('Navegando en modo invitado...');
-    this.router.navigate(['/buscar']);
+    this.router.navigate(['/app/buscar']);
   }
 }

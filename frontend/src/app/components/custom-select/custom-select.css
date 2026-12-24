@@ -150,3 +150,7 @@
   opacity: 0.6;
   pointer-events: none;
 }
+.custom-select-trigger { border-radius: 11px; border-color: #c9d7e5; height: 44px; }
+.custom-select-menu { border-radius: 14px; border-color: #dce5ef; }
+.custom-select-option { width: 100%; border: 0; background: transparent; text-align: left; font-family: inherit; }
+.custom-select-option.seleccionada { background: #e8f2ff; color: #195994; }

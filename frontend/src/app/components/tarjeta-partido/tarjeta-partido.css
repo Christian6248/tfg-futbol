@@ -1,0 +1,57 @@
+:host { display:block; min-width:0; }
+.tarjeta-partido-principal {
+  display:block; box-sizing:border-box; width:100%; padding:10px 12px;
+  position:relative; isolation:isolate; overflow:hidden;
+  border:1px solid #dce5ef; border-radius:20px; background:transparent;
+  box-shadow:0 3px 12px #203b5710; color:inherit; text-decoration:none; cursor:pointer;
+  transition:box-shadow .2s, border-color .2s;
+}
+.tarjeta-partido-principal:hover { border-color:#b8cce1; box-shadow:0 7px 22px #203b5716; }
+.tarjeta-partido-principal:focus-visible { outline:2px solid #4b9df0; outline-offset:3px; }
+.fondo-tarjeta {
+  position:absolute; inset:0; z-index:-1; opacity:.7; pointer-events:none;
+  background:var(--fv-panel-bg, #fff);
+}
+.con-nota .fondo-tarjeta { background-color:transparent; background-image:var(--nota-degradado); }
+.header-partido-tarjeta, .header-izquierda-partido, .header-derecha-partido { display:flex; align-items:center; gap:8px; }
+.header-izquierda-partido { flex-wrap:wrap; }
+.header-partido-tarjeta { justify-content:space-between; flex-wrap:wrap; gap:6px; margin-bottom:2px; }
+.fecha-partido { font-size:.85rem; font-weight:600; color:#52677e; }
+.badge-favorito {
+  display:inline-flex; align-items:center; gap:4px; flex:none;
+  padding:3px 8px 3px 5px; border-radius:999px; border:1px solid #36846d55;
+  background:linear-gradient(110deg, #287d6622, #287d660d);
+  color:#246447; font-size:11px; font-weight:600; line-height:1.2;
+  letter-spacing:.01em; white-space:nowrap; text-shadow:none;
+}
+.badge-favorito svg { width:15px; height:15px; flex:none; }
+.con-nota .badge-favorito {
+  color:#d5f5df; border-color:#a9e8bb80;
+  background:linear-gradient(110deg, #123b37ed, #17374ce8);
+}
+.badge-jornada { font-size:10px; font-weight:400; color:#205a96; text-transform:uppercase; letter-spacing:.5px; }
+.badge-nota-partido { color:white; font-size:.78rem; font-weight:800; padding:3px 8px; border-radius:6px; letter-spacing:.3px; min-width:26px; text-align:center; box-shadow:0 1px 3px #0003; }
+.cuerpo-partido-tarjeta { display:flex; align-items:center; justify-content:space-between; gap:6px; width:100%; }
+.bloque-equipo { display:flex; flex:1; min-width:0; flex-direction:column; align-items:center; justify-content:center; text-align:center; gap:5px; padding:4px; }
+.escudo-partido-tarjeta { width:clamp(44px, 10vw, 58px); height:clamp(44px, 10vw, 58px); object-fit:contain; }
+.escudo-alternativo { display:grid; place-items:center; width:clamp(44px, 10vw, 58px); height:clamp(44px, 10vw, 58px);
+  border:1px solid currentColor; border-radius:14px; font-size:15px; font-weight:600; opacity:.8; }
+.nombre-club-tarjeta { font-size:clamp(11px, 2vw, 13px); line-height:1.25; font-weight:400; color:#1e293b; overflow-wrap:anywhere; }
+.marcador-contenedor-tarjeta { flex-shrink:0; text-align:center; }
+.marcador-penaltis { display:block; font-size:.65rem; }
+.marcador-texto-tarjeta { font-size:clamp(21px, 4vw, 28px); font-weight:500; color:#194f89; }
+.tarjeta-partido-principal.con-nota {
+  background:transparent; border-color:rgba(var(--nota-rgb), .5);
+  color:white; text-shadow:0 1px 2px #10243a, 0 0 4px #10243ab3;
+}
+.con-nota .fecha-partido, .con-nota .nombre-club-tarjeta, .con-nota .marcador-texto-tarjeta, .con-nota .badge-jornada { color:white; }
+.con-nota app-estado-partido { --estado-texto:#fff; --estado-fondo:rgba(9,24,39,.32); }
+.con-nota .badge-nota-partido { text-shadow:0 1px 3px #000b; }
+.tarjeta-partido-principal { background:var(--fv-panel-bg); }
+.header-derecha-partido { margin-left:auto; }
+.etiqueta-media { font-size:10px; font-weight:400; }
+.badge-nota-partido { color:#fff; }
+.con-nota .fondo-tarjeta { background-color:rgb(var(--nota-rgb)); }
+.tarjeta-partido-principal:not(.con-nota) :is(.fecha-partido, .badge-jornada, .nombre-club-tarjeta, .marcador-texto-tarjeta) { color:var(--fv-text-main); }
+.tarjeta-partido-principal:not(.con-nota) { border-color:var(--fv-panel-line); }
+@media (prefers-reduced-motion:reduce) { .tarjeta-partido-principal { transition:none; } }

@@ -1,26 +1,28 @@
+import { API_FUTVOTE } from '../../environments/api';
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
+import { AmbitoCompeticion, parametrosAmbito } from './competiciones';
 
 @Injectable({
   providedIn: 'root',
 })
 export class Estadisticas {
-  private apiUrl = 'http://localhost:4000/api/estadisticas';
-  private apiPartidosUrl = 'http://localhost:4000/api/partidos';
+  private apiUrl = API_FUTVOTE + 'estadisticas';
+  private apiPartidosUrl = API_FUTVOTE + 'partidos';
 
   constructor(private http: HttpClient) {}
 
-  obtenerRankingGoleadores(): Observable<any> {
-    return this.http.get<any>(`${this.apiUrl}/goleadores`);
+  obtenerRankingGoleadores(ambito?: AmbitoCompeticion): Observable<any> {
+    return this.http.get<any>(`${this.apiUrl}/goleadores`, { params: parametrosAmbito(ambito) });
   }
 
-  obtenerRankingTarjetas(): Observable<any> {
-    return this.http.get<any>(`${this.apiUrl}/tarjetas`);
+  obtenerRankingTarjetas(ambito?: AmbitoCompeticion): Observable<any> {
+    return this.http.get<any>(`${this.apiUrl}/tarjetas`, { params: parametrosAmbito(ambito) });
   }
 
-  obtenerRankingAsistencias(): Observable<any> {
-    return this.http.get<any>(`${this.apiUrl}/asistencias`);
+  obtenerRankingAsistencias(ambito?: AmbitoCompeticion): Observable<any> {
+    return this.http.get<any>(`${this.apiUrl}/asistencias`, { params: parametrosAmbito(ambito) });
   }
 
   obtenerPartidosFiltradosAvanzado(filtros: {
@@ -32,16 +34,19 @@ export class Estadisticas {
     equipoId: string;
     ultimoId?: string; // Parámetro opcional para el cursor
     limite?: number;   // Parámetro opcional para el tamaño de tanda
+    ambito?: AmbitoCompeticion;
+    ronda?: string;
   }): Observable<any> {
     
     // Construcción base de parámetros obligatorios
-    let params = new HttpParams()
+    let params = parametrosAmbito(filtros.ambito)
       .set('jornada', filtros.jornada)
       .set('equipo', filtros.equipo)
       .set('tipo', filtros.tipo)
       .set('posicion', filtros.posicion)
       .set('estadoPartido', filtros.estadoPartido)
       .set('equipoId', filtros.equipoId);
+    if (filtros.ronda) params = params.set('ronda', filtros.ronda);
 
     // Adjuntar cursores condicionalmente si vienen informados desde el componente
     if (filtros.ultimoId) {

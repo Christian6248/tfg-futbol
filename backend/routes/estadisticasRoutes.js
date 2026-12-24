@@ -1,6 +1,9 @@
 const express = require('express');
 const router = express.Router();
 const { getRankingGoleadores, getRankingTarjetas, getRankingAsistencias } = require('../controllers/estadisticasController');
+const { middlewareAmbito } = require('../services/competiciones');
+const supabase = require('../config/supabaseClient');
+router.use(middlewareAmbito(supabase));
 
 // Ruta para obtener el ranking de goleadores
 router.get('/goleadores', getRankingGoleadores);

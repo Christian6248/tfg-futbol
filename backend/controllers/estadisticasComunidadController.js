@@ -1,9 +1,10 @@
 const supabase = require('../config/supabaseClient');
+const { aplicarAmbito, leerPaginado, claveRonda, etiquetaRonda } = require('../services/competiciones');
 
 /**
  * Helper para paginar y traer TODOS los registros sin el límite de 1000 filas de PostgREST
  */
-const fetchAllRows = async (tableName, selectQuery, orderCol = null) => {
+const fetchAllRows = async (tableName, selectQuery, orderCol = null, preparar = q => q) => {
   let allRows = [];
   let from = 0;
   const pageSize = 1000;
@@ -15,6 +16,7 @@ const fetchAllRows = async (tableName, selectQuery, orderCol = null) => {
       .select(selectQuery)
       .range(from, from + pageSize - 1);
 
+    query = preparar(query);
     if (orderCol) {
       query = query.order(orderCol, { ascending: true });
     }
@@ -46,23 +48,27 @@ const getMejoresJugadoresComunidad = async (req, res) => {
     console.log(`-> GET /api/estadisticas-comunidad/jugadores | Filtros: posicion=${posicion || 'Todas'}, equipo=${equipo || 'Todos'}`);
 
     // 1. Diccionario de EQUIPOS (id_equipo -> nombre)
-    const { data: listaEquipos, error: errEq } = await supabase.from('equipo').select('id_equipo, nombre');
-    if (errEq) throw errEq;
+    const listaEquipos = await leerPaginado(supabase, 'equipo', 'id_equipo,nombre', 'id_equipo');
     const mapaEquipos = {};
     listaEquipos.forEach(eq => mapaEquipos[eq.id_equipo] = eq.nombre);
 
     // 2. Diccionario de JUGADORES (id_jugador -> { nombre, posicion })
-    const listaJugadores = await fetchAllRows('jugador', 'id_jugador, nombre, posicion');
+    const listaJugadores = await fetchAllRows('jugador', 'id_jugador, nombre, posicion', 'id_jugador');
     const mapaJugadoresDB = {};
     listaJugadores.forEach(j => mapaJugadoresDB[j.id_jugador] = j);
 
     // 3. Mapa de PARTICIPACIONES planas sin limites artificiales
-    const participaciones = await fetchAllRows('participacion', 'id_participacion, id_partido, id_jugador, posicion_campo, id_equipo');
+    const relacion = req.ambito?.migrado ? ',partido:partido!inner(id_competicion,temporada)' : '';
+    const participaciones = await fetchAllRows('participacion',
+      'id_participacion, id_partido, id_jugador, posicion_campo, id_equipo' + relacion,
+      'id_participacion', q => aplicarAmbito(q, req.ambito, 'partido'));
     const mapaParticipaciones = {};
     participaciones.forEach(p => mapaParticipaciones[p.id_participacion] = p);
 
     // 4. VOTOS crudos completos
-    const votos = await fetchAllRows('votacion_jugador', 'id_participacion, nota');
+    const relacionVotos = req.ambito?.migrado ? ',participacion:participacion!inner(partido:partido!inner(id_competicion,temporada))' : '';
+    const votos = await fetchAllRows('votacion_jugador', 'id_participacion, nota' + relacionVotos,
+      'id_voto', q => aplicarAmbito(q, req.ambito, 'participacion.partido'));
 
     const mapeoRanking = {};
     const filtrarEquipo = equipo && equipo !== 'undefined' && equipo !== '' && equipo !== 'Todos';
@@ -116,7 +122,7 @@ const getMejoresJugadoresComunidad = async (req, res) => {
 
     // 5. Cruce manual basado en el id_equipo real de la participacion
     votos.forEach(v => {
-      if (!v.nota || !v.id_participacion) return;
+      if (v.nota == null || !v.id_participacion) return;
 
       const part = mapaParticipaciones[v.id_participacion];
       if (!part) return;
@@ -191,16 +197,16 @@ const getMejoresArbitrosComunidad = async (req, res) => {
 
     const votosPartido = await fetchAllRows('votacion_partido', `
       nota_arbitro,
-      partido: id_partido (
+      partido: id_partido!inner (
         arbitro: id_arbitro ( id_arbitro, nombre )
       )
-    `);
+    `, 'id_voto_partido', q => aplicarAmbito(q, req.ambito, 'partido'));
 
     const mapaArbitros = {};
 
     votosPartido.forEach(v => {
       const arb = v.partido?.arbitro;
-      if (!arb || !v.nota_arbitro) return;
+      if (!arb || v.nota_arbitro == null) return;
 
       const idArbitro = arb.id_arbitro;
 
@@ -241,21 +247,22 @@ const getMejoresPartidosComunidad = async (req, res) => {
 
     const votosPartido = await fetchAllRows('votacion_partido', `
       nota_partido,
-      partido: id_partido (
+      partido: id_partido!inner (
         id_partido,
         jornada,
+        ${req.ambito?.migrado ? 'ronda,' : ''}
         goles_local,
         goles_visitante,
         local: id_equipo_local ( nombre ),
         visitante: id_equipo_visitante ( nombre )
       )
-    `);
+    `, 'id_voto_partido', q => aplicarAmbito(q, req.ambito, 'partido'));
 
     const mapaPartidos = {};
 
     votosPartido.forEach(v => {
       const part = v.partido;
-      if (!part || !v.nota_partido) return;
+      if (!part || v.nota_partido == null) return;
 
       const idPartido = part.id_partido;
 
@@ -263,6 +270,7 @@ const getMejoresPartidosComunidad = async (req, res) => {
         mapaPartidos[idPartido] = {
           id_partido: idPartido,
           jornada: part.jornada,
+          ronda: part.ronda || null,
           equipo_local: part.local?.nombre || 'Local',
           equipo_visitante: part.visitante?.nombre || 'Visitante',
           resultado: `${part.goles_local} - ${part.goles_visitante}`,
@@ -278,6 +286,7 @@ const getMejoresPartidosComunidad = async (req, res) => {
     const ranking = Object.values(mapaPartidos).map(p => ({
       id_partido: p.id_partido,
       jornada: p.jornada,
+      ronda: p.ronda,
       partido: `${p.equipo_local} vs ${p.equipo_visitante}`,
       resultado: p.resultado,
       notaMedia: p.totalVotos > 0 ? parseFloat((p.sumaNotas / p.totalVotos).toFixed(2)) : 0,
@@ -301,17 +310,17 @@ const getMejoresEquiposComunidad = async (req, res) => {
 
     const votosPartido = await fetchAllRows('votacion_partido', `
       nota_partido,
-      partido: id_partido (
+      partido: id_partido!inner (
         local: id_equipo_local ( id_equipo, nombre, logo_url ),
         visitante: id_equipo_visitante ( id_equipo, nombre, logo_url )
       )
-    `);
+    `, 'id_voto_partido', q => aplicarAmbito(q, req.ambito, 'partido'));
 
     const mapaEquipos = {};
 
     votosPartido.forEach(v => {
       const part = v.partido;
-      if (!part || !v.nota_partido) return;
+      if (!part || v.nota_partido == null) return;
 
       [part.local, part.visitante].forEach(eq => {
         if (!eq) return;
@@ -353,39 +362,39 @@ const getMejoresEquiposComunidad = async (req, res) => {
  */
 const getOnceIdealJornada = async (req, res) => {
   try {
-    let { jornada } = req.query;
-    console.log(`-> GET /api/estadisticas-comunidad/once-ideal | Jornada solicitada: ${jornada || 'Automatica'}`);
-
-    // 1. Todas las 38 jornadas de la temporada disponibles en el selector
-    const jornadasDisponibles = Array.from({ length: 38 }, (_, i) => i + 1);
-
-    // Seleccionar jornada (la solicitada o la jornada 38 por defecto)
-    const jornadaNum = jornada && !isNaN(Number(jornada))
-      ? Number(jornada)
-      : 38;
-
-    // 2. Partidos de la jornada solicitada
-    const { data: partidosJornada, error: errPartidos } = await supabase
-      .from('partido')
-      .select('id_partido, jornada')
-      .eq('jornada', jornadaNum);
-
-    if (errPartidos) throw errPartidos;
-
-    const idsPartidosJornada = (partidosJornada || []).map(p => p.id_partido);
+    const { jornada, ronda } = req.query;
+    const columnas = 'id_partido,jornada,fecha,estado' + (req.ambito?.migrado ? ',ronda' : '');
+    const partidos = await leerPaginado(supabase, 'partido', columnas, 'id_partido', q => aplicarAmbito(q, req.ambito));
+    const rondas = new Map();
+    for (const p of [...partidos].sort((a, b) => String(a.fecha).localeCompare(String(b.fecha)))) {
+      const clave = claveRonda(p);
+      if (!rondas.has(clave)) rondas.set(clave, { valor: clave, etiqueta: etiquetaRonda(p) });
+    }
+    const rondasDisponibles = [...rondas.values()];
+    const jornadasDisponibles = [...new Set(partidos.map(p => p.jornada).filter(j => j != null))].sort((a, b) => a - b);
+    const ultima = [...partidos].filter(p => p.estado === 2 || p.estado === 1)
+      .sort((a, b) => String(b.fecha).localeCompare(String(a.fecha)))[0];
+    const seleccion = ronda || (jornada != null ? claveRonda(partidos.find(p => Number(p.jornada) === Number(jornada)) || {})
+      : ultima ? claveRonda(ultima) : rondasDisponibles[0]?.valor);
+    if (ronda && !rondas.has(ronda)) return res.status(400).json({ exito: false, mensaje: 'La ronda no pertenece a esta competición.' });
+    const partidosJornada = partidos.filter(p => claveRonda(p) === seleccion);
+    const jornadaNum = partidosJornada[0]?.jornada ?? null;
+    const idsPartidosJornada = partidosJornada.map(p => p.id_partido);
 
     if (idsPartidosJornada.length === 0) {
       return res.status(200).json({
         exito: true,
         jornada: jornadaNum,
         jornadasDisponibles,
+        ronda: seleccion || null,
+        rondasDisponibles,
         onceIdeal: [],
         mvp: null
       });
     }
 
     // 3. Diccionario de equipos
-    const { data: listaEquipos } = await supabase.from('equipo').select('id_equipo, nombre');
+    const listaEquipos = await leerPaginado(supabase, 'equipo', 'id_equipo,nombre', 'id_equipo');
     const mapaEquipos = {};
     (listaEquipos || []).forEach(eq => {
       mapaEquipos[eq.id_equipo] = {
@@ -395,25 +404,25 @@ const getOnceIdealJornada = async (req, res) => {
     });
 
     // 4. Participaciones de los partidos de la jornada
-    const { data: participaciones, error: errPart } = await supabase
-      .from('participacion')
-      .select(`
+    const participaciones = [];
+    for (let i = 0; i < idsPartidosJornada.length; i += 100) {
+      participaciones.push(...await leerPaginado(supabase, 'participacion', `
         id_participacion,
         id_partido,
         id_jugador,
         id_equipo,
         posicion_campo,
         jugador ( id_jugador, nombre, posicion )
-      `)
-      .in('id_partido', idsPartidosJornada);
-
-    if (errPart) throw errPart;
+      `, 'id_participacion', q => q.in('id_partido', idsPartidosJornada.slice(i, i + 100))));
+    }
 
     if (!participaciones || participaciones.length === 0) {
       return res.status(200).json({
         exito: true,
         jornada: jornadaNum,
         jornadasDisponibles,
+        ronda: seleccion || null,
+        rondasDisponibles,
         onceIdeal: [],
         mvp: null
       });
@@ -426,22 +435,16 @@ const getOnceIdealJornada = async (req, res) => {
     const chunkSize = 50;
     for (let i = 0; i < idsParticipaciones.length; i += chunkSize) {
       const chunk = idsParticipaciones.slice(i, i + chunkSize);
-      const { data: votosChunk, error: errChunk } = await supabase
-        .from('votacion_jugador')
-        .select('id_participacion, nota')
-        .in('id_participacion', chunk);
-
-      if (errChunk) throw errChunk;
-      if (votosChunk && votosChunk.length > 0) {
-        votos = votos.concat(votosChunk);
-      }
+      votos.push(...await leerPaginado(supabase, 'votacion_jugador', 'id_participacion,nota', 'id_voto',
+        q => q.in('id_participacion', chunk)));
     }
 
     // 6. Eventos de los partidos de esta jornada
-    const { data: eventos } = await supabase
-      .from('evento_partido')
-      .select('id_jugador, tipo_evento')
-      .in('id_partido', idsPartidosJornada);
+    const eventos = [];
+    for (let i = 0; i < idsPartidosJornada.length; i += 100) {
+      eventos.push(...await leerPaginado(supabase, 'evento_partido', 'id_jugador,tipo_evento', 'id_evento',
+        q => q.in('id_partido', idsPartidosJornada.slice(i, i + 100))));
+    }
 
     const mapaEventos = {};
     (eventos || []).forEach(ev => {
@@ -458,7 +461,7 @@ const getOnceIdealJornada = async (req, res) => {
     // 7. Agrupar notas por participacion
     const mapaVotos = {};
     (votos || []).forEach(v => {
-      if (!v.nota || !v.id_participacion) return;
+      if (v.nota == null || !v.id_participacion) return;
       if (!mapaVotos[v.id_participacion]) {
         mapaVotos[v.id_participacion] = { suma: 0, count: 0 };
       }
@@ -590,6 +593,8 @@ const getOnceIdealJornada = async (req, res) => {
       exito: true,
       jornada: jornadaNum,
       jornadasDisponibles,
+        ronda: seleccion || null,
+        rondasDisponibles,
       onceIdeal: onceFinal,
       mvp: mvp ? { id_jugador: mvp.id_jugador, nombre: mvp.nombre, notaMedia: mvp.notaMedia, equipo: mvp.equipo } : null
     });

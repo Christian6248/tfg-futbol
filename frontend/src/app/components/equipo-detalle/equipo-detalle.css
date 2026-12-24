@@ -78,7 +78,7 @@
 
 .tabs button.active {
   background: white;
-  color: #5b21b6;
+  color: #195994;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
 
@@ -193,163 +193,6 @@
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.12);
 }
 
-/* --- SECCIÓN PODIO TOP 3 JUGADORES (MINIMALISTA Y LIMPIO) --- */
-.podio-seccion {
-  margin-bottom: 24px;
-  padding-bottom: 18px;
-  border-bottom: 1px dashed #e2e8f0;
-}
-
-.podio-contenedor {
-  display: flex;
-  justify-content: center;
-  align-items: flex-end;
-  gap: 12px;
-  margin-top: 12px;
-  padding: 0 4px;
-}
-
-.podio-tarjeta {
-  flex: 1;
-  max-width: 120px;
-  background: white;
-  border-radius: 14px;
-  padding: 12px 6px 14px;
-  border: 1px solid #e2e8f0;
-  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  cursor: pointer;
-  text-decoration: none;
-  transition: transform 0.2s ease, box-shadow 0.2s ease;
-  box-sizing: border-box;
-}
-
-.podio-tarjeta:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.06);
-}
-
-.podio-tarjeta.puesto-1 {
-  transform: translateY(-8px);
-  border-color: #fde047;
-  box-shadow: 0 4px 14px rgba(234, 179, 8, 0.12);
-}
-
-.podio-tarjeta.puesto-1:hover {
-  transform: translateY(-12px);
-  box-shadow: 0 6px 18px rgba(234, 179, 8, 0.2);
-}
-
-.podio-tarjeta.puesto-2 {
-  border-color: #e2e8f0;
-}
-
-.podio-tarjeta.puesto-3 {
-  border-color: #fed7aa;
-}
-
-.badge-posicion {
-  font-size: 0.7rem;
-  font-weight: 800;
-  padding: 2px 8px;
-  border-radius: 9999px;
-  margin-bottom: 8px;
-  letter-spacing: 0.5px;
-}
-
-.badge-oro {
-  background: #fef08a;
-  color: #854d0e;
-  border: 1px solid #fde047;
-}
-
-.badge-plata {
-  background: #f1f5f9;
-  color: #475569;
-  border: 1px solid #e2e8f0;
-}
-
-.badge-bronce {
-  background: #ffedd5;
-  color: #9a3412;
-  border: 1px solid #fed7aa;
-}
-
-.circulo-media {
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-.circulo-oro {
-  width: 56px;
-  height: 56px;
-  background: #fefce8;
-  border: 2.5px solid #eab308;
-  color: #854d0e;
-}
-
-.circulo-oro .nota-podio {
-  font-size: 1.35rem;
-  font-weight: 900;
-}
-
-.circulo-plata {
-  width: 46px;
-  height: 46px;
-  background: #f8fafc;
-  border: 2.5px solid #94a3b8;
-  color: #334155;
-}
-
-.circulo-plata .nota-podio {
-  font-size: 1.15rem;
-  font-weight: 800;
-}
-
-.circulo-bronce {
-  width: 46px;
-  height: 46px;
-  background: #fff7ed;
-  border: 2.5px solid #f97316;
-  color: #9a3412;
-}
-
-.circulo-bronce .nota-podio {
-  font-size: 1.15rem;
-  font-weight: 800;
-}
-
-.jugador-podio-info {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  margin-top: 10px;
-  width: 100%;
-  padding: 0 2px;
-}
-
-.nombre-jugador-podio {
-  font-size: 0.82rem;
-  font-weight: 700;
-  color: #0f172a;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  max-width: 95px;
-}
-
-.posicion-jugador-podio {
-  font-size: 0.68rem;
-  font-weight: 600;
-  color: #94a3b8;
-  text-transform: uppercase;
-  margin-top: 2px;
-}
 
 .grafica-contenedor {
   position: relative;
@@ -375,149 +218,7 @@
   gap: 6px;
 }
 
-.tarjeta-partido-destacada {
-  border-width: 1.5px !important;
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06) !important;
-}
-
-.header-derecha-partido {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.badge-nota-partido {
-  color: white;
-  font-size: 0.78rem;
-  font-weight: 800;
-  padding: 3px 8px;
-  border-radius: 6px;
-  letter-spacing: 0.3px;
-  min-width: 26px;
-  text-align: center;
-  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
-}
-
-.lista-partidos-principal {
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  background-color: transparent;
-  padding: 0;
-}
-
-.tarjeta-partido-principal {
-  background: white;
-  border-radius: 12px;
-  padding: 14px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.04);
-  border: 1px solid #e2e8f0;
-  cursor: pointer;
-  transition: transform 0.2s ease;
-  width: 100%;
-  box-sizing: border-box;
-}
-
-.tarjeta-partido-principal:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.08);
-}
-
-.header-partido-tarjeta {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 14px;
-}
-
-.fecha-partido {
-  font-size: 0.85rem;
-  color: #a0aec0;
-  font-weight: 500;
-}
-
-.badge-jornada {
-  font-size: 0.75rem;
-  font-weight: 700;
-  color: #2b6cb0;
-  background: #ebf8ff;
-  padding: 4px 10px;
-  border-radius: 6px;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-}
-
-.cuerpo-partido-tarjeta {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: 100%;
-  gap: 6px;
-}
-
-.bloque-equipo {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-}
-
-.bloque-equipo.alignment-right {
-  justify-content: flex-end;
-  text-align: right;
-}
-
-.bloque-equipo.alignment-left {
-  justify-content: flex-start;
-  text-align: left;
-}
-
-.nombre-club-tarjeta {
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: #1e293b;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  width: 100%;
-}
-
-.escudo-partido-tarjeta {
-  width: 28px;
-  height: 28px;
-  object-fit: contain;
-  flex-shrink: 0;
-}
-
-.marcador-contenedor-tarjeta {
-  background: #f1f5f9;
-  padding: 4px 0;
-  border-radius: 6px;
-  width: 18%;
-  text-align: center;
-  flex-shrink: 0;
-}
-
-.marcador-texto-tarjeta {
-  font-size: 0.95rem;
-  font-weight: 700;
-  color: #0f172a;
-  letter-spacing: 1px;
-}
-
-.divisor-tarjeta {
-  border-top: 1px dashed #e2e8f0;
-  margin: 12px 0 8px;
-}
-
-.footer-partido-tarjeta {
-  text-align: center;
-  font-size: 0.85rem;
-  font-weight: 600;
-  color: #3182ce;
-}
+.lista-partidos-principal { display:flex; flex-direction:column; gap:12px; }
 
 /* --- ADAPTACIÓN RESPONSIVE PARA IPAD / TABLET --- */
 @media (min-width: 600px) {
@@ -561,4 +262,100 @@
   .grid-jugadores-equipo {
     grid-template-columns: repeat(4, 1fr);
   }
+}.equipo-container { min-height: 0; background: transparent; }
+.equipo-header { background: linear-gradient(125deg, #e1eeff, #dcefe3); border: 1px solid #cddfeb; border-radius: 22px; box-shadow: none; padding: 28px 18px; }
+.tabs { background: #e2eaf4; border-radius: 14px; max-width: 520px; }
+.tabs button.active { color: #195994; }
+.contenido-tab { border: 1px solid #dce5ef; border-radius: 20px; box-shadow: 0 3px 12px #203b5710; }
+.tarjeta-jugador-mini.con-nota { color: white; text-shadow: 0 1px 3px #10243a; }
+.tarjeta-jugador-mini.con-nota { background: var(--jugador-degradado); }
+ .tarjeta-jugador-mini.con-nota .jugador-nombre, .tarjeta-jugador-mini.con-nota .jugador-posicion { color: inherit; }
+.grafica-seccion { margin-top: 24px; padding: 18px; border: 1px solid #8195aa55; border-radius: 18px; }
+.estadisticas-temporada { display: grid; grid-template-columns: repeat(auto-fit, minmax(100px, 1fr)); gap: 10px; }
+.estadisticas-temporada > div { display: grid; gap: 4px; padding: 14px; border: 1px solid #8195aa55; border-radius: 14px; background: #4b83ba12; }
+.estadisticas-temporada strong { font-size: 1.45rem; font-variant-numeric: tabular-nums; }
+.estadisticas-temporada span { font-size: .8rem; }
+
+.resumen-temporada, .podio-seccion, .grafica-seccion {
+  margin: 0 0 18px;
+  padding: clamp(12px, 3vw, 20px);
+  border: 1px solid #8195aa40;
+  border-radius: 20px;
+  background: rgba(100, 130, 155, .055);
 }
+.section-heading { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 16px; }
+.section-heading h2 { margin: 2px 0 0; font-size: clamp(1.05rem, 3vw, 1.4rem); line-height: 1.2; text-align: left; }
+.section-kicker { font-size: 10px; font-weight: 650; letter-spacing: .1em; text-transform: uppercase; color: #6386a8; }
+.total-partidos, .goles-titulo span {
+  font-size: 12px; border-radius: 20px; padding: 5px 9px; background: rgba(100, 130, 155, .14);
+}
+.resumen-temporada {
+  --color-victoria: #43a77e;
+  --color-empate: #d1a462;
+  --color-derrota: #d77973;
+  background: linear-gradient(135deg, rgba(53,115,170,.10), rgba(68,150,117,.045));
+}
+.balance-visual { display: grid; grid-template-columns: minmax(90px, 130px) 1fr; align-items: center; gap: clamp(14px, 4vw, 28px); }
+.balance-ring {
+  aspect-ratio: 1; border-radius: 50%; display: grid; place-items: center;
+  background: conic-gradient(var(--color-victoria) 0 var(--victorias-fin), var(--color-empate) var(--victorias-fin) var(--empates-fin), var(--color-derrota) var(--empates-fin) 100%);
+  padding: clamp(9px, 2vw, 13px); box-sizing: border-box;
+}
+.balance-ring.sin-resultados { background: #8195aa55; }
+.balance-centro {
+  width: 100%; height: 100%; border-radius: 50%; display: flex; flex-direction: column;
+  align-items: center; justify-content: center; background: var(--fv-surface, #f3f6fa);
+}
+.balance-centro strong { font-size: clamp(1.3rem, 4vw, 2rem); line-height: 1; font-variant-numeric: tabular-nums; }
+.balance-centro span { font-size: 11px; opacity: .8; margin-top: 4px; }
+.balance-datos { display: grid; gap: 8px; }
+.balance-datos > div { display: flex; align-items: center; gap: 8px; padding: 5px 0; border-bottom: 1px solid #8195aa30; }
+.balance-datos > div:last-child { border-bottom: 0; }
+.balance-datos .punto { width: 9px; height: 9px; flex: none; border-radius: 50%; }
+.balance-datos span { flex: 1; font-size: 13px; }
+.balance-datos strong { font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+.victorias, .goles-barra .favor { background: var(--color-victoria, #43a77e); }
+.empates { background: var(--color-empate, #d1a462); }
+.derrotas, .goles-barra .contra { background: var(--color-derrota, #d77973); }
+.goles-resumen { border-top: 1px solid #8195aa40; margin-top: 18px; padding-top: 14px; }
+.goles-titulo { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.goles-cifras { display: flex; justify-content: space-between; margin: 10px 0 7px; }
+.goles-cifras > div { display: grid; gap: 1px; }
+.goles-cifras > div:last-child { text-align: right; }
+.goles-cifras strong { font-size: 1.4rem; line-height: 1; font-variant-numeric: tabular-nums; }
+.goles-cifras span { font-size: 11px; opacity: .8; }
+.goles-barra { display: flex; height: 9px; gap: 3px; border-radius: 12px; overflow: hidden; background: #8195aa30; }
+.podio-nuevo { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: end; gap: clamp(5px, 2vw, 12px); }
+.podio-visual {
+  display: flex; flex-direction: column; align-items: center; gap: 5px; min-width: 0;
+  text-align: center; text-decoration: none; color: inherit; --metal: #b7c3d0; --altura: 32px;
+}
+.podio-visual.primero { grid-column: 2; grid-row: 1; --metal: #d0a557; --altura: 52px; }
+.podio-visual.segundo { grid-column: 1; grid-row: 1; --metal: #a7b6c6; --altura: 37px; }
+.podio-visual.tercero { grid-column: 3; grid-row: 1; --metal: #b88567; --altura: 26px; }
+.podio-medalla {
+  display: grid; place-items: center; width: clamp(44px, 12vw, 62px); aspect-ratio: 1;
+  border-radius: 50%; border: 3px solid var(--metal); color: white; text-shadow: 0 1px 3px #000b;
+  font-size: clamp(15px, 4vw, 21px); font-weight: 750; box-shadow: 0 0 0 3px #8195aa20;
+  margin: 4px 0 5px;
+}
+.primero .podio-medalla { width: clamp(54px, 15vw, 76px); font-size: clamp(19px, 5vw, 26px); }
+.podio-visual strong { font-size: clamp(12px, 2.8vw, 15px); line-height: 1.2; overflow-wrap: anywhere; min-height: 2.4em; display: grid; align-content: center; }
+.podio-posicion { font-size: 10px; opacity: .75; margin-bottom: 5px; }
+.podio-escalon {
+  width: 100%; height: var(--altura); display: grid; place-items: center; box-sizing: border-box;
+  border-radius: 10px 10px 3px 3px; background: linear-gradient(180deg, #8195aa26, #8195aa12);
+  border-top: 3px solid var(--metal); font-size: 1.1rem; font-weight: 750;
+}
+.podio-visual.primero .podio-escalon { background: rgba(208,165,87,.16); }
+.podio-visual:focus-visible { outline: 2px solid #4b9df0; outline-offset: 3px; border-radius: 8px; }
+.rango-grafica { display: flex; gap: 3px; padding: 3px; border-radius: 10px; background: rgba(100, 130, 155, .14); }
+.rango-grafica button { border: 0; background: transparent; color: inherit; font: inherit; font-size: 11px; padding: 5px 8px; border-radius: 8px; cursor: pointer; }
+.rango-grafica button.active { background: #195994; color: white; }
+.grafica-resumen { display: flex; gap: 8px; margin-bottom: 12px; }
+.grafica-resumen > div { flex: 1; display: grid; gap: 3px; padding: 9px; border-radius: 12px; background: rgba(100, 130, 155, .10); }
+.grafica-resumen span { font-size: 11px; opacity: .8; }
+.grafica-resumen strong { font-size: 1.15rem; font-variant-numeric: tabular-nums; }
+.grafica-contenedor { height: clamp(190px, 35vw, 280px); }
+.grafica-vacia { text-align: center; padding: 22px 0; opacity: .75; }
+@media (prefers-reduced-motion: reduce) { .podio-visual { transition: none; } }

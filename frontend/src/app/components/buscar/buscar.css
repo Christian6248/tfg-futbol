@@ -19,38 +19,6 @@
   text-align: center;
 }
 
-/* Botonera de pestañas superiores */
-.buscador-tabs {
-  display: flex;
-  gap: 10px;
-  margin-bottom: 24px;
-  border-bottom: 2px solid #e2e8f0;
-  padding-bottom: 8px;
-}
-
-.buscador-tabs button {
-  background: none;
-  border: none;
-  padding: 10px 20px;
-  font-size: 0.95rem;
-  font-weight: 600;
-  color: #64748b;
-  cursor: pointer;
-  border-radius: 8px;
-  transition: all 0.2s ease;
-}
-
-.buscador-tabs button:hover {
-  background-color: #f1f5f9;
-  color: #0f172a;
-}
-
-.buscador-tabs button.active {
-  background-color: #dbeafe;
-  color: #2563eb;
-  border-bottom: 2px solid #2563eb;
-}
-
 /* Panel contenedor de filtros */
 .panel-filtros {
   display: flex;
@@ -151,12 +119,20 @@
 }
 
 .tarjeta-partido-buscar {
-  background: #ffffff;
+  position:relative;
+  isolation:isolate;
+  overflow:hidden;
+  background:transparent;
   border: 1px solid #e2e8f0;
   border-radius: 12px;
   padding: 16px;
   box-shadow: 0 4px 6px -1px rgba(15, 23, 42, 0.04);
 }
+.tarjeta-partido-buscar::before {
+  content:""; position:absolute; inset:0; z-index:-1; border-radius:inherit;
+  background:var(--fv-panel-bg); opacity:.7; pointer-events:none;
+}
+.tarjeta-partido-buscar:hover::before { background:var(--fv-hover-bg); }
 
 .header-tarjeta-jornada-unica {
   display: flex;
@@ -396,4 +372,10 @@
   color: #6b7280;
   font-size: 14px;
   margin-top: 20px;
+}
+.panel-filtros { background: #fff; border: 1px solid #dce5ef; border-radius: 18px; padding: 18px; box-shadow: 0 3px 12px #203b5710; }
+.grupo-filtro input { border-radius: 11px; border-color: #c9d7e5; }
+.btn-reset-filtros { border-radius: 10px; }
+@media (max-width: 520px) {
+  .grupo-filtro.busqueda-principal { min-width: 0; }
 }

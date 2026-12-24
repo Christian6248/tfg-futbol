@@ -1,0 +1,15 @@
+[
+  { "id_competicion": 140, "nombre": "LaLiga", "pais": "España", "categoria": "liga" },
+  { "id_competicion": 39, "nombre": "Premier League", "pais": "Inglaterra", "categoria": "liga" },
+  { "id_competicion": 135, "nombre": "Serie A", "pais": "Italia", "categoria": "liga" },
+  { "id_competicion": 78, "nombre": "Bundesliga", "pais": "Alemania", "categoria": "liga" },
+  { "id_competicion": 61, "nombre": "Ligue 1", "pais": "Francia", "categoria": "liga" },
+  { "id_competicion": 2, "nombre": "Champions League", "pais": "Internacional", "categoria": "copa_clubes" },
+  { "id_competicion": 3, "nombre": "Europa League", "pais": "Internacional", "categoria": "copa_clubes" },
+  { "id_competicion": 848, "nombre": "Conference League", "pais": "Internacional", "categoria": "copa_clubes" },
+  { "id_competicion": 13, "nombre": "Copa Libertadores", "pais": "Internacional", "categoria": "copa_clubes" },
+  { "id_competicion": 1, "nombre": "Mundial", "pais": "Internacional", "categoria": "selecciones" },
+  { "id_competicion": 4, "nombre": "Eurocopa", "pais": "Europa", "categoria": "selecciones" },
+  { "id_competicion": 5, "nombre": "Liga de Naciones UEFA", "pais": "Europa", "categoria": "selecciones" },
+  { "id_competicion": 9, "nombre": "Copa América", "pais": "América", "categoria": "selecciones" }
+]

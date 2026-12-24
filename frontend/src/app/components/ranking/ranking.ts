@@ -1,24 +1,35 @@
-import { Component, OnInit } from '@angular/core';
+import { fondoNota, textoNota } from '../../utils/color-nota';
+import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { Estadisticas } from '../../services/estadisticas';
 import { RankingsService } from '../../services/rankings';
 import { CustomSelect, OpcionSelect } from '../custom-select/custom-select';
+import { Analitica } from '../analitica/analitica';
+import { SelectorCompeticion } from '../selector-competicion/selector-competicion';
+import { AmbitoCompeticion } from '../../services/competiciones';
+import { Observable, Subject, takeUntil } from 'rxjs';
+import { etiquetaRonda } from '../../utils/rondas';
 
 type PestanaRanking = 'once-ideal' | 'goleadores' | 'asistencias' | 'tarjetas' | 'jugadores' | 'arbitros' | 'partidos' | 'equipos';
 
 @Component({
   selector: 'app-ranking',
   standalone: true,
-  imports: [CommonModule, FormsModule, CustomSelect], 
+  imports: [CommonModule, FormsModule, CustomSelect, Analitica, SelectorCompeticion],
   templateUrl: './ranking.html',
   styleUrl: './ranking.css',
 })
-export class Ranking implements OnInit {
+export class Ranking {
+  readonly etiquetaRonda = etiquetaRonda;
   listadoOnceIdeal: any[] = [];
   jornadaSeleccionadaOnce: number = 1;
   jornadasDisponiblesOnce: number[] = [];
+  rondaSeleccionadaOnce = '';
+  opcionesRondasOnce: OpcionSelect[] = [];
+  ambito?: AmbitoCompeticion;
+  private readonly cancelarAmbito = new Subject<void>();
   mvpOnceIdeal: any = null;
   cargandoOnceIdeal: boolean = false;
 
@@ -78,35 +89,62 @@ export class Ranking implements OnInit {
 
   irAJugador(idJugador: number): void {
     if (idJugador) {
-      this.router.navigate(['/jugador', idJugador]);
+      this.router.navigate(['/app/jugador', idJugador]);
     }
   }
 
   irAEquipo(idEquipo: number): void {
     if (idEquipo) {
-      this.router.navigate(['/equipo', idEquipo]);
+      this.router.navigate(['/app/equipo', idEquipo]);
     }
   }
 
   irAPartido(idPartido: number): void {
     if (idPartido) {
-      this.router.navigate(['/votaciones', idPartido]);
+      this.router.navigate(['/app/votaciones', idPartido]);
     }
   }
 
-  ngOnInit(): void {
-    this.cargarDatosPestana(this.pestanaActiva);
+  cambiarAmbito(ambito: AmbitoCompeticion): void {
+    this.cancelarAmbito.next();
+    this.ambito = ambito;
+    this.listadoOnceIdeal = [];
+    this.listadoGoleadores = [];
+    this.listadoTarjetas = [];
+    this.listadoAsistencias = [];
+    this.listadoMejoresJugadores = [];
+    this.listadoMejoresArbitros = [];
+    this.listadoMejoresPartidos = [];
+    this.listadoMejoresEquipos = [];
+    this.opcionesRondasOnce = [];
+    this.rondaSeleccionadaOnce = '';
+    this.mvpOnceIdeal = null;
+    this.cargandoOnceIdeal = false;
+    this.equipoSeleccionado = '';
+    this.opcionesEquipos = [];
+    this.mensajeError = '';
+    if (ambito.competicion == null || ambito.temporada != null) this.cargarDatosPestana(this.pestanaActiva);
   }
 
-  cargarOnceIdeal(jornada?: number): void {
+  ngOnDestroy(): void { this.cancelarAmbito.next(); this.cancelarAmbito.complete(); }
+
+  private enAmbito<T>(fuente: Observable<T>): Observable<T> { return fuente.pipe(takeUntil(this.cancelarAmbito)); }
+
+  get etiquetaRondaOnce(): string {
+    return this.opcionesRondasOnce.find(o => o.valor === this.rondaSeleccionadaOnce)?.etiqueta || 'la ronda';
+  }
+
+  cargarOnceIdeal(ronda?: string): void {
     this.cargandoOnceIdeal = true;
-    this.rankingsService.obtenerOnceIdeal(jornada).subscribe({
+    this.enAmbito(this.rankingsService.obtenerOnceIdeal(undefined, this.ambito, ronda)).subscribe({
       next: (res) => {
         this.cargandoOnceIdeal = false;
         if (res.exito) {
           this.listadoOnceIdeal = res.onceIdeal || [];
           this.jornadaSeleccionadaOnce = res.jornada || 1;
           this.jornadasDisponiblesOnce = res.jornadasDisponibles || [1];
+          this.opcionesRondasOnce = res.rondasDisponibles || this.jornadasDisponiblesOnce.map(j => ({ valor: 'j:' + j, etiqueta: 'Jornada ' + j }));
+          this.rondaSeleccionadaOnce = res.ronda || 'j:' + this.jornadaSeleccionadaOnce;
           this.mvpOnceIdeal = res.mvp || null;
         }
       },
@@ -118,53 +156,53 @@ export class Ranking implements OnInit {
   }
 
   cambiarJornadaOnce(): void {
-    this.cargarOnceIdeal(this.jornadaSeleccionadaOnce);
+    this.cargarOnceIdeal(this.rondaSeleccionadaOnce);
   }
 
   cargarGoleadores(): void {
-    this.estadisticasService.obtenerRankingGoleadores().subscribe({
+    this.enAmbito(this.estadisticasService.obtenerRankingGoleadores(this.ambito)).subscribe({
       next: (res) => { if (res.exito) this.listadoGoleadores = res.datos || []; },
       error: (err) => this.manejarError(err)
     });
   }
 
   cargarTarjetas(): void {
-    this.estadisticasService.obtenerRankingTarjetas().subscribe({
+    this.enAmbito(this.estadisticasService.obtenerRankingTarjetas(this.ambito)).subscribe({
       next: (res) => { if (res.exito) this.listadoTarjetas = res.datos || []; },
       error: (err) => this.manejarError(err)
     });
   }
 
   cargarAsistencias(): void {
-    this.estadisticasService.obtenerRankingAsistencias().subscribe({
+    this.enAmbito(this.estadisticasService.obtenerRankingAsistencias(this.ambito)).subscribe({
       next: (res) => { if (res.exito) this.listadoAsistencias = res.datos || []; },
       error: (err) => this.manejarError(err)
     });
   }
 
   cargarArbitros(): void {
-    this.rankingsService.obtenerMejoresArbitros().subscribe({
+    this.enAmbito(this.rankingsService.obtenerMejoresArbitros(this.ambito)).subscribe({
       next: (res) => { if (res.exito) this.listadoMejoresArbitros = res.datos || []; },
       error: (err) => this.manejarError(err)
     });
   }
 
   cargarPartidos(): void {
-    this.rankingsService.obtenerMejoresPartidos().subscribe({
+    this.enAmbito(this.rankingsService.obtenerMejoresPartidos(this.ambito)).subscribe({
       next: (res) => { if (res.exito) this.listadoMejoresPartidos = res.datos || []; },
       error: (err) => this.manejarError(err)
     });
   }
 
   cargarEquipos(): void {
-    this.rankingsService.obtenerMejoresEquipos().subscribe({
+    this.enAmbito(this.rankingsService.obtenerMejoresEquipos(this.ambito)).subscribe({
       next: (res) => { if (res.exito) this.listadoMejoresEquipos = res.datos || []; },
       error: (err) => this.manejarError(err)
     });
   }
 
   filtrarJugadoresComunidad(): void {
-    this.rankingsService.obtenerMejoresJugadores(this.posicionSeleccionada, this.equipoSeleccionado).subscribe({
+    this.enAmbito(this.rankingsService.obtenerMejoresJugadores(this.posicionSeleccionada, this.equipoSeleccionado, this.ambito)).subscribe({
       next: (res) => {
         if (res.exito) {
           this.listadoMejoresJugadores = res.datos || [];
@@ -190,6 +228,7 @@ export class Ranking implements OnInit {
   }
 
   cargarDatosPestana(pestana: PestanaRanking): void {
+    if (!this.ambito || (this.ambito.competicion != null && this.ambito.temporada == null)) return;
     switch (pestana) {
       case 'once-ideal':
         if (this.listadoOnceIdeal.length === 0) this.cargarOnceIdeal();
@@ -231,13 +270,8 @@ export class Ranking implements OnInit {
     return categoria ? categoria.label : 'Seleccionar categoría';
   }
 
-  obtenerColorNota(nota: number): string {
-    if (!nota || nota === 0) return '#cbd5e0';
-    if (nota >= 7.5) return '#2e7d32'; 
-    if (nota >= 6.0) return '#4caf50'; 
-    if (nota >= 5.0) return '#ff9800'; 
-    return '#e53935'; 
-  }
+  readonly textoNota = textoNota;
+  obtenerColorNota(nota: number | null | undefined): string { return fondoNota(nota); }
 
   private manejarError(err: any): void {
     console.error('Error al cargar clasificaciones de la comunidad:', err);

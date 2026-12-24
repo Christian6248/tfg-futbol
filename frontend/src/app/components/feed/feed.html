@@ -1,0 +1,98 @@
+<section class="feed-page">
+  <div class="page-heading">
+    <span class="eyebrow">Comunidad</span>
+    <h1>Feed social</h1>
+    <p>{{ vista === 'personas' ? 'Encuentra personas y gestiona a quién sigues.' : seguidos ? 'Las valoraciones de las personas que sigues.' : 'Las últimas valoraciones de la comunidad.' }}</p>
+  </div>
+  <div class="feed-empty" *ngIf="!auth.isSessionActive() && !modoEjemplo">
+    <p>Inicia sesión para ver la comunidad y seguir a otras personas.</p>
+    <a class="primary-action" routerLink="/login">Iniciar sesión</a>
+  </div>
+  <nav class="feed-navigation" *ngIf="auth.isSessionActive() || modoEjemplo" aria-label="Secciones del feed">
+    <button type="button" [class.active]="pestanaActiva === 'comunidad'" [attr.aria-pressed]="pestanaActiva === 'comunidad'" (click)="cambiarOrigen(false)">Comunidad</button>
+    <button type="button" [class.active]="pestanaActiva === 'siguiendo'" [attr.aria-pressed]="pestanaActiva === 'siguiendo'" (click)="cambiarOrigen(true)">Siguiendo</button>
+    <button type="button" [class.active]="pestanaActiva === 'personas'" [attr.aria-pressed]="pestanaActiva === 'personas'" (click)="cambiarVista('personas')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m16 16 5 5" stroke-linecap="round"/></svg>
+      Personas
+    </button>
+  </nav>
+  <div class="feed-tools" *ngIf="vista === 'actividad' && (auth.isSessionActive() || modoEjemplo)">
+    <button type="button" class="refresh-feed" (click)="actualizar()" [disabled]="cargando">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5" stroke-linecap="round" stroke-linejoin="round"/><path d="M5.2 9a7 7 0 0 1 11.6-2L20 12M4 12l3.2 5a7 7 0 0 0 11.6-2" stroke-linecap="round"/></svg>
+      Actualizar
+    </button>
+  </div>
+  <p class="feed-error" role="alert" *ngIf="error">{{ error }}</p>
+  <p class="social-aviso" role="status" *ngIf="aviso">{{ aviso }}</p>
+  <p class="feed-empty" role="status" *ngIf="cargando">Cargando…</p>
+
+  <ng-container *ngIf="vista === 'actividad' && (auth.isSessionActive() || modoEjemplo)">
+    <article class="feed-card" *ngFor="let entrada of entradas">
+      <ng-container *ngIf="resumenFeed(entrada) as resumen">
+      <header class="feed-author">
+        <span class="author-avatar">{{ entrada.autor.charAt(0).toUpperCase() }}</span>
+        <div class="author-info">
+          <a *ngIf="entrada.id_usuario; else nombreEjemplo" class="author-link" [routerLink]="['/app/persona', entrada.id_usuario]" [queryParams]="modoEjemplo ? { ejemplo: 1 } : null">{{ entrada.autor }}</a>
+          <ng-template #nombreEjemplo><strong>{{ entrada.autor }}</strong></ng-template><span class="author-activity">· {{ resumen.titulo }}</span>
+          <time *ngIf="entrada.updated_at" class="author-time" [attr.datetime]="entrada.updated_at">· {{ entrada.updated_at | date:'dd MMM, HH:mm' }}</time>
+        </div>
+      </header>
+      <app-tarjeta-partido [partido]="entrada | partidoSocial" [social]="true"
+        [destino]="['/app/feed/valoracion', entrada.id]" [parametros]="modoEjemplo ? { ejemplo: 1 } : null">
+        <span class="activity-summary" *ngIf="resumen.nota != null || entrada.mvp">
+          <span class="activity-label" *ngIf="resumen.nota != null">{{ resumen.etiqueta }}<ng-container *ngIf="resumen.jugador"> · {{ resumen.jugador }}</ng-container>
+            <b [style.background-color]="fondoNota(resumen.nota)">{{ resumen.nota }}</b>
+          </span>
+        <span class="activity-mvp" *ngIf="entrada.mvp && resumen.tipo !== 'mvp'">
+          <span>{{ entrada.mvp.nombre }}</span> <span class="mvp-medal" aria-label="MVP elegido">MVP</span>
+        </span>
+        </span>
+      </app-tarjeta-partido>
+      </ng-container>
+    </article>
+    <div class="feed-empty" *ngIf="(auth.isSessionActive() || modoEjemplo) && !cargando && !error && !entradas.length">
+      <strong>Aún no hay actividad</strong>
+      <p>Sigue a otras personas para ver sus valoraciones aquí.</p>
+      <button type="button" class="primary-action" (click)="cambiarVista('personas')">Encontrar personas</button>
+      <button *ngIf="modoEjemplo" type="button" class="more-button" (click)="restaurar()">Restaurar ejemplos</button>
+    </div>
+    <button class="more-button" type="button" *ngIf="hayMas && !cargando" (click)="cargar(true)">Cargar más</button>
+    <button class="more-button" type="button" *ngIf="error && !cargando" (click)="cargar()">Reintentar</button>
+  </ng-container>
+
+  <section class="people-panel" *ngIf="vista === 'personas' && (auth.isSessionActive() || modoEjemplo)">
+    <div class="people-heading"><div><span class="eyebrow">Tu red</span><h2>Personas</h2></div></div>
+    <nav class="people-tabs" aria-label="Tu red">
+      <button type="button" [class.active]="listaPersonas === 'descubrir'" [attr.aria-pressed]="listaPersonas === 'descubrir'" (click)="cambiarLista('descubrir')">Descubrir</button>
+      <button type="button" [class.active]="listaPersonas === 'siguiendo'" [attr.aria-pressed]="listaPersonas === 'siguiendo'" (click)="cambiarLista('siguiendo')">Mi lista <span *ngIf="totalSiguiendo">{{ totalSiguiendo }}</span></button>
+    </nav>
+    <form *ngIf="listaPersonas === 'descubrir'" (ngSubmit)="buscar()">
+      <label for="buscar-persona">Buscar por nombre</label>
+      <div class="search-row">
+        <input id="buscar-persona" name="consulta" [(ngModel)]="consulta" (ngModelChange)="programarBusqueda()" maxlength="60" autocomplete="off" placeholder="Nombre de usuario">
+        <button *ngIf="consulta" type="button" class="limpiar-busqueda" (click)="consulta = ''; buscar()" aria-label="Borrar búsqueda">×</button>
+      </div>
+      <small *ngIf="consulta.trim().length === 1">Escribe al menos dos caracteres.</small>
+    </form>
+    <h3 class="people-list-title">{{ listaPersonas === 'siguiendo' ? 'Cuentas que sigues' : buscado ? 'Resultados de búsqueda' : 'Personas sugeridas' }}</h3>
+    <p *ngIf="listaPersonas === 'descubrir' && !consulta" class="people-help">Descubre cuentas y sigue a las que quieras ver en tu feed.</p>
+    <p *ngIf="cargandoPersonas" role="status">Cargando personas…</p>
+    <div *ngIf="errorPersonas" class="feed-error" role="alert">{{ errorPersonas }} <button type="button" (click)="cargarPersonas()">Reintentar</button></div>
+    <div class="person-row" *ngFor="let perfil of perfiles">
+      <a class="person-link" [routerLink]="['/app/persona', perfil.id_usuario]" [queryParams]="modoEjemplo ? { ejemplo: 1 } : null">
+        <span class="author-avatar">{{ iniciales(perfil.nickname) }}</span>
+        <span class="person-info"><strong>{{ perfil.nickname }}</strong>
+          <small *ngIf="perfil.club"><img *ngIf="perfil.club.logo_url" [src]="perfil.club.logo_url" alt="" (error)="marcarLogoFallido(perfil.club.logo_url)"> {{ perfil.club.nombre }}<span *ngIf="perfil.mismo_club"> · Tu club</span></small>
+          <small *ngIf="!perfil.club">Comunidad FutVote</small>
+        </span>
+      </a>
+      <button type="button" [class.following]="perfil.siguiendo" [disabled]="pendientes.has(perfil.id_usuario)" (click)="seguir(perfil)" [attr.aria-label]="(perfil.siguiendo ? 'Dejar de seguir a ' : 'Seguir a ') + perfil.nickname">
+        {{ pendientes.has(perfil.id_usuario) ? 'Guardando…' : perfil.siguiendo ? 'Siguiendo' : 'Seguir' }}
+      </button>
+    </div>
+    <p class="people-empty" *ngIf="!cargandoPersonas && !errorPersonas && !perfiles.length && consulta.trim().length !== 1">
+      {{ listaPersonas === 'siguiendo' ? 'Aún no sigues a nadie. Explora personas para empezar.' : buscado ? 'No encontramos cuentas con ese nombre.' : 'No hay cuentas sugeridas por ahora.' }}
+    </p>
+    <button class="more-button" type="button" *ngIf="masPersonas && !cargandoPersonas" (click)="cargarPersonas(true)">Ver más personas</button>
+  </section>
+</section>

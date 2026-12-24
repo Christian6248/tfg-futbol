@@ -1,0 +1,33 @@
+.persona { max-width: 760px; margin: auto; color: var(--fv-text-main); padding-bottom: 20px; }
+.volver { color: var(--fv-text-accent); text-decoration: none; font-size: 14px; }
+.perfil-publico { display: flex; align-items: center; gap: 16px; flex-wrap: wrap; margin: 18px 0; padding: clamp(18px, 4vw, 30px);
+  border: 1px solid var(--fv-panel-line); border-radius: 22px; background: var(--fv-panel-feature); }
+.avatar { display: grid; place-items: center; flex: none; width: 64px; height: 64px; border-radius: 20px;
+  background: var(--fv-brand-gradient); color: white; font-size: 27px; font-weight: 650; }
+.identidad { flex: 1; min-width: 120px; }
+h1, h2 { margin: 4px 0; overflow-wrap: anywhere; }
+h1 { font-size: clamp(24px, 5vw, 34px); }
+h2 { font-size: clamp(20px, 3vw, 25px); }
+.club { display: flex; align-items: center; gap: 6px; color: var(--fv-text-muted); font-size: 14px; }
+.club img { width: 22px; height: 22px; object-fit: contain; }
+.accion, .mas, .mensaje button { border: 1px solid transparent; border-radius: 11px; background: var(--fv-follow-bg); color: white;
+  font: inherit; font-weight: 600; padding: 10px 16px; cursor: pointer; text-decoration: none; }
+.accion.siguiendo, .mas { background: var(--fv-control-bg); color: var(--fv-text-main); border-color: var(--fv-panel-line); }
+button:disabled { opacity: .65; cursor: default; }
+.actividad-heading { margin: 24px 0 12px; }
+.actividad { display: grid; gap: 7px; padding: 16px; margin: 8px 0; border: 1px solid var(--fv-panel-line); border-radius: 15px;
+  background: var(--fv-panel-bg); color: var(--fv-text-main); text-decoration: none; }
+.actividad.con-nota { background-color: rgb(var(--nota-rgb)); background-image: var(--nota-degradado); color: white;
+  text-shadow: 0 1px 3px #10243a; border-color: rgba(var(--nota-rgb), .5); }
+.actividad-meta, .actividad-resumen { font-size: 13px; }
+.actividad strong { font-size: 17px; font-weight: 600; }
+.mensaje { padding: 12px; border-radius: 12px; background: var(--fv-control-bg); }
+.persona :is(a, button):focus-visible { outline: 2px solid #4899eb; outline-offset: 3px; }
+app-tarjeta-partido { display: block; margin: 10px 0; }
+.actividad-resumen { display: block; font-size: 13px; border-top: 1px solid #ffffff35; padding: 8px 0 2px; }
+.perfil-publico { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; }
+.identidad { min-width: 0; overflow-wrap: anywhere; }
+@media (max-width: 480px) {
+  .perfil-publico { grid-template-columns: auto minmax(0, 1fr); gap: 12px; }
+  .perfil-publico .accion { grid-column: 1 / -1; justify-self: start; }
+}

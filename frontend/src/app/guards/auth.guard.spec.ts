@@ -1,38 +1,23 @@
-import { TestBed } from '@angular/core/testing';
-import { Router } from '@angular/router';
 import { AuthGuard } from './auth.guard';
+import { AuthService } from '../services/auth';
+import { Router } from '@angular/router';
 
-describe('AuthGuard (Control de Acceso y Modo Invitado)', () => {
-  let guard: AuthGuard;
-  let routerSpy = { navigate: jasmine.createSpy('navigate') };
+describe('AuthGuard', () => {
+  const auth = {
+    isSessionActive: () => false,
+    esInvitado: () => false,
+    esDemo: () => false
+  };
+  const router = { createUrlTree: jasmine.createSpy('createUrlTree').and.returnValue('/login') };
 
-  beforeEach(() => {
-    TestBed.configureTestingModule({
-      providers: [
-        AuthGuard,
-        { provide: Router, useValue: routerSpy }
-      ]
-    });
-    guard = TestBed.inject(AuthGuard);
-    
-    // Limpiamos el entorno antes de cada prueba
-    localStorage.clear();
-    routerSpy.navigate.calls.reset();
+  it('redirige al login sin sesión', () => {
+    const guard = new AuthGuard(auth as unknown as AuthService, router as unknown as Router);
+    expect(guard.canActivate()).toBe('/login' as any);
+    expect(router.createUrlTree).toHaveBeenCalledWith(['/login']);
   });
 
-  it('Debería permitir el acceso (retornar true) si el usuario está autenticado', () => {
-    localStorage.setItem('id_usuario', 'uuid-ejemplo-supabase-1234');
-
-    const puedePasar = guard.canActivate();
-
-    expect(puedePasar).toBe(true);
-    expect(routerSpy.navigate).not.toHaveBeenCalled();
-  });
-
-  it('Debería bloquear el acceso (retornar false) y redirigir al login si es Modo Invitado', () => {
-    const puedePasar = guard.canActivate();
-
-    expect(puedePasar).toBe(false);
-    expect(routerSpy.navigate).toHaveBeenCalledWith(['/login']);
+  it('permite el perfil de prueba', () => {
+    const guard = new AuthGuard({ ...auth, esDemo: () => true } as unknown as AuthService, router as unknown as Router);
+    expect(guard.canActivate()).toBeTrue();
   });
 });

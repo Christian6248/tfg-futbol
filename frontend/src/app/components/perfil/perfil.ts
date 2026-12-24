@@ -1,3 +1,6 @@
+import { API_FUTVOTE } from '../../../environments/api';
+import { almacenamiento, esVistaPrevia, iniciarVistaPrevia } from '../../services/almacenamiento';
+import { fondoNota, textoNota } from '../../utils/color-nota';
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms'; 
@@ -5,6 +8,9 @@ import { HttpClient } from '@angular/common/http';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../services/auth';
 import { CustomSelect, OpcionSelect } from '../custom-select/custom-select';
+import { Analitica } from '../analitica/analitica';
+import { EstadisticasPerfil, SocialService } from '../../services/social';
+import { EstadisticasPerfilComponent } from '../estadisticas-perfil/estadisticas-perfil';
 
 export interface RangoDef {
   nivel: number;
@@ -27,15 +33,26 @@ export const ESCALERA_RANGOS: RangoDef[] = [
 @Component({
   selector: 'app-perfil',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, CustomSelect],
+  imports: [CommonModule, FormsModule, RouterLink, CustomSelect, Analitica, EstadisticasPerfilComponent],
   templateUrl: './perfil.html',
   styleUrl: './perfil.css'
 })
 export class Perfil implements OnInit {
+  readonly vistaPrevia = esVistaPrevia();
+  readonly fondoNota = fondoNota;
+  readonly textoNota = textoNota;
   idUsuario: string | null = null;
   emailUsuario: string = ''; 
   nombreUsuario: string = 'Aficionado';
   idEquipoFavorito: number | null = null; 
+  mensajeClub = '';
+  editandoNombre = false;
+  nombreEditado = '';
+  guardandoNombre = false;
+  mensajeNombre = '';
+  totalSiguiendo: number | null = null;
+  estadisticas: EstadisticasPerfil | null = null;
+  estadoEstadisticas: 'cargando' | 'listo' | 'error' = 'cargando';
 
   get opcionesClubes(): OpcionSelect[] {
     return [
@@ -66,27 +83,61 @@ export class Perfil implements OnInit {
   topEquipos: any[] = [];
   sesgoUsuario: any = null;
 
-  private apiURL = 'http://localhost:4000/api';
+  private apiURL = API_FUTVOTE.slice(0, -1);
 
   constructor(
     private auth: AuthService,
     private router: Router,
-    private http: HttpClient
+    private http: HttpClient,
+    private social: SocialService
   ) {}
 
   ngOnInit(): void {
     this.idUsuario = this.auth.obtenerIdUsuario();
     
     if (this.idUsuario) {
-      this.nombreUsuario = localStorage.getItem('nickname_usuario') || 'Aficionado';
-      this.emailUsuario = localStorage.getItem('email_usuario') || '';
+      this.nombreUsuario = almacenamiento().getItem('nickname_usuario') || 'Aficionado';
+      this.emailUsuario = almacenamiento().getItem('email_usuario') || '';
       
-      const favGuardado = localStorage.getItem('id_equipo_favorito');
+      const favGuardado = almacenamiento().getItem('id_equipo_favorito');
       this.idEquipoFavorito = favGuardado ? Number(favGuardado) : null;
 
       this.cargarEquipos();
       this.obtenerEstadisticas();
+      this.cargarEstadisticasPerfil();
+      this.social.siguiendo().subscribe({ next: res => this.totalSiguiendo = res.total, error: () => {} });
     }
+  }
+
+  cargarEstadisticasPerfil(): void {
+    if (!this.idUsuario) return;
+    this.estadoEstadisticas = 'cargando';
+    this.social.estadisticas(this.idUsuario).subscribe({
+      next: res => { this.estadisticas = res.datos; this.estadoEstadisticas = 'listo'; },
+      error: () => { this.estadoEstadisticas = 'error'; }
+    });
+  }
+
+  editarNombre(): void {
+    this.nombreEditado = this.nombreUsuario; this.mensajeNombre = ''; this.editandoNombre = true;
+  }
+  cancelarNombre(): void { this.editandoNombre = false; this.mensajeNombre = ''; }
+  guardarNombre(): void {
+    const nickname = this.nombreEditado.trim();
+    if (this.guardandoNombre || !nickname || nickname.length > 50) return;
+    if (nickname === this.nombreUsuario) { this.cancelarNombre(); return; }
+    this.guardandoNombre = true; this.mensajeNombre = '';
+    this.http.patch<{ usuario: { nickname: string } }>(`${this.apiURL}/auth/perfil`, { nickname }).subscribe({
+      next: res => {
+        this.nombreUsuario = res.usuario.nickname;
+        almacenamiento().setItem('nickname_usuario', this.nombreUsuario);
+        this.guardandoNombre = false; this.editandoNombre = false; this.mensajeNombre = 'Nombre actualizado.';
+      },
+      error: err => {
+        this.guardandoNombre = false;
+        this.mensajeNombre = err.error?.mensaje || 'No se pudo guardar el nombre. Inténtalo de nuevo.';
+      }
+    });
   }
 
   cargarEquipos(): void {
@@ -104,6 +155,11 @@ export class Perfil implements OnInit {
     return eq ? eq.nombre : 'Club LALIGA';
   }
 
+  logoFavorito(): string {
+    const equipo = this.listaEquipos.find(e => Number(e.id_equipo) === Number(this.idEquipoFavorito));
+    return equipo?.logo_url || 'https://media.api-sports.io/football/teams/' + this.idEquipoFavorito + '.png';
+  }
+
   obtenerEstadisticas(): void {
     if (!this.idUsuario) return;
 
@@ -119,7 +175,7 @@ export class Perfil implements OnInit {
             this.emailUsuario = res.usuario.email || this.emailUsuario;
             if (res.usuario.id_equipo_favorito) {
               this.idEquipoFavorito = Number(res.usuario.id_equipo_favorito);
-              localStorage.setItem('id_equipo_favorito', String(res.usuario.id_equipo_favorito));
+              almacenamiento().setItem('id_equipo_favorito', String(res.usuario.id_equipo_favorito));
             }
           }
           
@@ -186,21 +242,33 @@ export class Perfil implements OnInit {
 
     const idFavoritoProcesado = this.idEquipoFavorito ? Number(this.idEquipoFavorito) : null;
     const payload = { id_usuario: this.idUsuario, id_equipo_favorito: idFavoritoProcesado };
+    const anterior = almacenamiento().getItem('id_equipo_favorito');
+    this.mensajeClub = 'Guardando…';
 
     this.http.post(`${this.apiURL}/auth/equipo-favorito`, payload).subscribe({
       next: (res: any) => {
-        if (res.exito && idFavoritoProcesado) {
-          localStorage.setItem('id_equipo_favorito', idFavoritoProcesado.toString());
-        } else {
-          localStorage.removeItem('id_equipo_favorito');
+        if (res.exito) {
+          if (idFavoritoProcesado) almacenamiento().setItem('id_equipo_favorito', idFavoritoProcesado.toString());
+          else almacenamiento().removeItem('id_equipo_favorito');
         }
+        this.mensajeClub = res.exito ? 'Club favorito actualizado.' : 'No se pudo guardar el club.';
+        if (!res.exito) this.idEquipoFavorito = anterior ? Number(anterior) : null;
+      },
+      error: () => {
+        this.idEquipoFavorito = anterior ? Number(anterior) : null;
+        this.mensajeClub = 'No se pudo guardar el club. Inténtalo de nuevo.';
       }
     });
   }
 
   cerrarSesion(): void {
+    if (this.vistaPrevia) {
+      iniciarVistaPrevia();
+      void this.router.navigate(['/app/feed']);
+      return;
+    }
     this.auth.logout();
-    localStorage.clear();
+    almacenamiento().clear();
     this.router.navigate(['/login']);
   }
 

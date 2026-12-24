@@ -1,53 +1,57 @@
-/* Contenedor principal abajo del todo */
-.bottom-nav {
-  position: fixed;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  height: 65px;
-  background-color: rgba(255, 255, 255, 0.92);
-  backdrop-filter: blur(10px); /* Efecto cristal chulo en móvil */
-  border-top: 1px solid #e2e8f0;
-  display: flex;
-  justify-content: space-around;
-  align-items: center;
-  z-index: 1000;
-  padding-bottom: env(safe-area-inset-bottom); /* Margen extra para iPhones con Notch inferior */
-  box-shadow: 0 -4px 12px rgba(0, 0, 0, 0.05);
+:host { display:block; }
+.app-nav {
+  position:fixed; inset:0 auto 0 0; width:244px; box-sizing:border-box;
+  background:var(--fv-nav-superficie, #e4edf6); border-right:1px solid #dfe7ef; z-index:20;
+  display:flex; flex-direction:column; padding:28px 18px 22px;
 }
-
-/* Cada uno de los 4 botones de sección */
+.nav-brand { display:flex; align-items:center; gap:11px; text-decoration:none; color:#152942; padding:0 5px 35px; }
+.brand-mark { position:relative; width:46px; height:46px; overflow:hidden; flex:none; }
+.brand-mark img { position:absolute; width:240%; height:240%; max-width:none; left:50%; top:50%; transform:translate(-50%, -43%); object-fit:contain; }
+.brand-text { font-size:25px; font-weight:800; letter-spacing:-1.5px; line-height:1; }
+.brand-text > span { color:#2464a7; }
+.brand-text small { display:block; font-size:8px; letter-spacing:1.15px; color:#61758b; font-weight:750; margin-top:5px; }
+.nav-section-label { color:#61758b; font-size:11px; font-weight:750; text-transform:uppercase; letter-spacing:1.4px; padding:0 13px 10px; }
+.nav-links {
+  --nav-fila:48px; --nav-espacio:5px;
+  position:relative; isolation:isolate; display:flex; flex-direction:column; gap:var(--nav-espacio);
+}
+.nav-seleccion {
+  position:absolute; z-index:0; pointer-events:none; box-sizing:border-box;
+  inset:0 0 auto; height:var(--nav-fila); border-radius:14px;
+  background:var(--fv-nav-seleccion); border:1px solid var(--fv-nav-seleccion-linea);
+  transform:translateY(calc(var(--nav-indice) * (var(--nav-fila) + var(--nav-espacio))));
+  transition:transform 300ms cubic-bezier(.22, 1, .36, 1);
+}
 .nav-item {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  flex-grow: 1;
-  min-width: 50px;
-  height: 100%;
-  text-decoration: none;
-  color: #718096;
-  gap: 4px;
-  transition: all 0.2s ease-in-out;
+  position:relative; z-index:1; display:flex; align-items:center; gap:12px;
+  padding:0 13px; height:var(--nav-fila); box-sizing:border-box; border-radius:14px;
+  color:#52657b; text-decoration:none; font-size:15px; font-weight:600; transition:color .18s;
 }
-
-/* Icono del emoji */
-.nav-icon {
-  font-size: 1.35rem;
-  transition: transform 0.2s ease;
+.nav-icon { display:grid; place-items:center; width:25px; height:25px; flex:none; }
+.nav-icon svg, .nav-web svg { width:22px; height:22px; }
+.nav-item.active, .nav-web:hover { color:var(--fv-nav-accent); }
+.nav-item:focus-visible, .nav-web:focus-visible { outline:2px solid var(--fv-nav-accent); outline-offset:2px; }
+.nav-web { margin-top:auto; display:flex; align-items:center; gap:12px; border-top:1px solid #e3eaf1; padding:17px 12px 4px; color:#52657b; text-decoration:none; font-size:14px; font-weight:600; }
+@media (max-width:900px) {
+  .app-nav {
+    inset:auto max(16px, env(safe-area-inset-right, 0px)) calc(8px + env(safe-area-inset-bottom, 0px)) max(16px, env(safe-area-inset-left, 0px));
+    width:auto; max-width:400px; margin-inline:auto; height:60px; padding:5px 6px; border:1px solid var(--fv-nav-glass-line);
+    border-radius:999px; z-index:100; box-shadow:none;
+  }
+  .nav-brand, .nav-section-label, .nav-web { display:none; }
+  .nav-links { display:grid; grid-template-columns:repeat(var(--nav-total), minmax(0, 1fr)); gap:0; height:100%; }
+  .nav-seleccion {
+    inset:0 auto 0 2px; width:calc(100% / var(--nav-total) - 4px); height:100%; border-radius:999px;
+    transform:translateX(calc(var(--nav-indice) * (100% + 4px)));
+  }
+  .nav-item { height:100%; min-width:0; flex-direction:column; justify-content:center; gap:2px; padding:2px; border-radius:999px; font-size:11px; }
+  .nav-icon { width:21px; height:21px; }
+  .nav-icon svg { width:19px; height:19px; }
 }
-
-/* Texto de la pestaña */
-.nav-label {
-  font-size: 0.75rem;
-  font-weight: 500;
+@media (prefers-reduced-motion:reduce) {
+  .nav-seleccion, .nav-item { transition:none; }
 }
-
-/* Estado Activo (Pestaña seleccionada) */
-.nav-item.active {
-  color: #3182ce; /* Azul deportivo corporativo */
-}
-
-.nav-item.active .nav-icon {
-  transform: scale(1.15); /* Sutil feedback visual de pulsación */
+@media (forced-colors:active) {
+  .nav-seleccion { border:2px solid Highlight; }
+  .nav-item.active { color:Highlight; }
 }

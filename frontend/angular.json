@@ -25,11 +25,18 @@
               }
             ],
             "styles": [
-              "src/styles.css"
+              "src/styles.css",
+              "src/theme-dark.generated.css",
+              "src/theme-dark.css",
+              "src/movimiento.css"
             ]
           },
           "configurations": {
             "production": {
+              "fileReplacements": [
+                  { "replace": "src/environments/api.ts", "with": "src/environments/api.production.ts" },
+                  { "replace": "src/app/enlaces-publicos.ts", "with": "src/app/enlaces-publicos.production.ts" }
+              ],
               "budgets": [
                 {
                   "type": "initial",
@@ -80,10 +87,18 @@
               {
                 "glob": "**/*",
                 "input": "public"
+              },
+              {
+                "glob": "textura-fondo.svg",
+                "input": "src",
+                "output": "base/media"
               }
             ],
             "styles": [
-              "src/styles.css"
+              "src/styles.css",
+              "src/theme-dark.generated.css",
+              "src/theme-dark.css",
+              "src/movimiento.css"
             ]
           }
         }

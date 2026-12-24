@@ -1,0 +1,24 @@
+<main class="install-page">
+  <a class="install-brand" routerLink="/explorar"><span class="install-logo"><img src="logo.png" alt=""></span>FutVote</a>
+  <section class="install-card" aria-labelledby="install-title">
+    <span class="install-kicker">FUTVOTE EN TU MÓVIL</span>
+    <h1 id="install-title">Tu fútbol, a un toque.</h1>
+    @if (instalada()) {
+      <p>Ya estás usando FutVote como aplicación. Entra y descubre los partidos.</p>
+    } @else {
+      <p>Instala la versión web de FutVote en tu pantalla de inicio y accede directamente a la aplicación.</p>
+    }
+    <div class="install-actions">
+      @if (disponible() && !instalada()) { <button type="button" (click)="instalar()">Instalar FutVote</button> }
+      <a routerLink="/explorar">Abrir aplicación <span aria-hidden="true">→</span></a>
+    </div>
+    @if (mensaje()) { <p class="install-status" role="status">{{ mensaje() }}</p> }
+    @if (!instalada()) {
+      <div class="install-guides">
+        <article><span>01</span><h2>iPhone y iPad</h2><p>Abre esta página en Safari. Pulsa Compartir y elige «Añadir a pantalla de inicio».</p></article>
+        <article><span>02</span><h2>Android y escritorio</h2><p>Busca «Instalar aplicación» o «Añadir a pantalla de inicio» en el menú del navegador.</p></article>
+      </div>
+      <small>La instalación requiere HTTPS o localhost y un navegador compatible. Los menús pueden variar según el dispositivo.</small>
+    }
+  </section>
+</main>

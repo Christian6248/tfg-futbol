@@ -1,0 +1,990 @@
+/* Generado por tools/generar-tema-oscuro.cjs. */
+html[data-app-theme="dark"]:root:root:root:root app-root html:not([data-app-theme="dark"]) app-root .feed-light-workspace { background: #222222
+}
+html[data-app-theme="dark"]:root:root:root:root app-root html:not([data-app-theme="dark"]) app-root .feed-light-workspace .workspace-header {
+  background: #222222;
+  border-color: #303030
+}
+html[data-app-theme="dark"]:root:root:root:root app-root html:not([data-app-theme="dark"]) app-root app-navbar.feed-light-nav .app-nav {
+  border-color: #303030
+}
+html[data-app-theme="dark"]:root:root:root:root app-root html:not([data-app-theme="dark"]) app-root .feed-light-workspace .theme-toggle {
+  background: #222222;
+  border-color: #303030
+}
+html[data-app-theme="dark"]:root:root:root:root app-root body {
+  background-color: #171717;
+  color: #e8e8e8
+}
+html[data-app-theme="dark"]:root:root:root:root app-root h1,
+html[data-app-theme="dark"]:root:root:root:root app-root h2,
+html[data-app-theme="dark"]:root:root:root:root app-root h3 {
+  color: #e8e8e8
+}
+html[data-app-theme="dark"]:root:root:root:root app-root select {
+  border: 1px solid #303030;
+  background-color: #171717;
+  color: #e8e8e8
+}
+html[data-app-theme="dark"]:root:root:root:root app-root .error-box,
+html[data-app-theme="dark"]:root:root:root:root app-root .msg-error {
+  border: 1px solid #7e2525
+}
+html[data-app-theme="dark"]:root:root:root:root app-root .success-box,
+html[data-app-theme="dark"]:root:root:root:root app-root .msg-exito {
+  color: #90e4a3;
+  border: 1px solid #30733f
+}
+html[data-app-theme="dark"]:root:root:root:root app-root .info-vacio,
+html[data-app-theme="dark"]:root:root:root:root app-root .sin-datos-msg {
+  color: #b3b3b3
+}
+html[data-app-theme="dark"]:root:root:root:root app-root .login-container,
+html[data-app-theme="dark"]:root:root:root:root app-root .registro-container {
+    background-color: #171717;
+    border: 1px solid #303030
+}
+html[data-app-theme="dark"]:root:root:root:root app-root .form-group input {
+    border: 1px solid #303030;
+    color: #e8e8e8;
+    background-color: #171717
+}
+html[data-app-theme="dark"]:root:root:root:root app-root .form-group input::placeholder {
+    color: #b3b3b3
+}
+html[data-app-theme="dark"]:root:root:root:root app-root button[type="submit"]:disabled {
+    background-color: #222222;
+    color: #b3b3b3
+}
+html[data-app-theme="dark"]:root:root:root:root app-root .btn-volver {
+  background-color: #171717;
+  color: #e8e8e8;
+  border: 1px solid #303030
+}
+html[data-app-theme="dark"]:root:root:root:root app-root .btn-volver:hover {
+  background-color: #171717;
+  border-color: #303030;
+  color: #e8e8e8
+}
+html[data-app-theme="dark"]:root:root:root:root app-root .page-heading .eyebrow { color: #a3d1ab
+}
+html[data-app-theme="dark"]:root:root:root:root app-root .page-heading h1,
+html[data-app-theme="dark"]:root:root:root:root app-root .page-heading h2 { color: #e8e8e8
+}
+html[data-app-theme="dark"]:root:root:root:root app-root .page-heading p { color: #b3b3b3
+}
+html[data-app-theme="dark"]:root:root:root:root app-root .app-workspace .vot-container .mvp-selector { border-top: 1px solid #303030
+}
+html[data-app-theme="dark"]:root:root:root:root app-root .app-workspace .vot-container .mvp-selector label { color: #e8e8e8
+}
+html[data-app-theme="dark"]:root:root:root:root app-root .app-workspace .vot-container .mvp-selector p { color: #b3b3b3
+}
+html[data-app-theme="dark"]:root:root:root:root app-root .app-workspace .vot-container .mvp-comunidad { color: #b3b3b3
+}
+html[data-app-theme="dark"]:root:root:root:root app-root .app-workspace .vot-container .elegir-mvp { background: #4d401b; color: #edc787
+}
+html[data-app-theme="dark"]:root:root:root:root app-root .app-workspace .vot-container .jugador-wrap:focus-visible { outline: 3px solid #303030
+}
+html[data-app-theme="dark"]:root:root:root:root app-root html:not([data-app-theme="dark"]) app-root .app-workspace {
+  background: #222222
+}
+html[data-app-theme="dark"]:root:root:root:root app-root html:not([data-app-theme="dark"]) app-root .app-workspace::before {
+  background:
+    radial-gradient(ellipse 160% 180% at 110% 140%,
+      transparent 35%, rgba(103, 151, 196, .08) 49%, transparent 67%),
+    linear-gradient(135deg, #222222 0%, #222222 28%, #222222 50%, #284632 76%, #222222 100%)
+}
+html[data-app-theme="dark"]:root:root:root:root app-root html:not([data-app-theme="dark"]) app-root .app-workspace .workspace-header {
+  border-color: #303030
+}
+html[data-app-theme="dark"]:root:root:root:root app-root .app-workspace { background: #171717
+}
+html[data-app-theme="dark"]:root:root:root:root app-root .workspace-header { background: #171717; border-bottom: 1px solid #303030
+}
+html[data-app-theme="dark"]:root:root:root:root app-root .workspace-location { color: #b3b3b3
+}
+html[data-app-theme="dark"]:root:root:root:root app-root .workspace-location strong { color: #e8e8e8
+}
+html[data-app-theme="dark"]:root:root:root:root app-root .location-divider { color: #b3b3b3
+}
+html[data-app-theme="dark"]:root:root:root:root app-root .theme-toggle { border: 1px solid #303030; background: #171717; color: #e8e8e8
+}
+html[data-app-theme="dark"]:root:root:root:root app-root .theme-toggle:hover { background: #1d3353
+}
+html[data-app-theme="dark"]:root:root:root:root app-root .workspace-user { color: #e8e8e8
+}
+html[data-app-theme="dark"]:root:root:root:root app-root .user-initial { background: #1d3353; color: #88b7ec
+}
+html[data-app-theme="dark"]:root:root:root:root app-root .demo-indicator { border: 1px solid #4e752f; color: #b3d89c; background: #171717
+}
+html[data-app-theme="dark"]:root:root:root:root app-root .demo-indicator span { background: #243d18
+}
+html[data-app-theme="dark"]:root:root:root:root app-root .demo-banner { background: #222222; color: #b3d1a4
+}
+html[data-app-theme="dark"]:root:root:root:root app-root .demo-banner button { color: #aed89c
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-analitica { color:var(--fv-text-main, #e8e8e8)
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-analitica .analitica { border:1px solid var(--fv-panel-line, #303030); background:var(--fv-panel-bg, #222222)
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-analitica summary:focus-visible,
+html[data-app-theme="dark"]:root:root:root:root app-root app-analitica button:focus-visible,
+html[data-app-theme="dark"]:root:root:root:root app-root app-analitica input:focus-visible,
+html[data-app-theme="dark"]:root:root:root:root app-root app-analitica a:focus-visible { outline:2px solid #254e7e
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-analitica .icono-analisis { color:var(--fv-text-accent, #89bceb); background:var(--fv-control-bg, #222222)
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-analitica .flecha { color:var(--fv-text-muted, #b3b3b3)
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-analitica .bloque { background:var(--fv-panel-feature, #222222); border:1px solid var(--fv-panel-line, #303030)
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-analitica .cabecera-bloque p,
+html[data-app-theme="dark"]:root:root:root:root app-root app-analitica .pie,
+html[data-app-theme="dark"]:root:root:root:root app-root app-analitica .aviso,
+html[data-app-theme="dark"]:root:root:root:root app-root app-analitica .etiqueta,
+html[data-app-theme="dark"]:root:root:root:root app-root app-analitica small { color:var(--fv-text-muted, #b3b3b3)
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-analitica .selector { background:var(--fv-control-bg, #222222)
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-analitica .mini,
+html[data-app-theme="dark"]:root:root:root:root app-root app-analitica .resumen-notas > div { background:var(--fv-panel-bg, #222222); border:1px solid var(--fv-panel-line, #303030)
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-analitica .barra-resultados,
+html[data-app-theme="dark"]:root:root:root:root app-root app-analitica .comparacion-barras { background:var(--fv-bar-bg, #222222)
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-analitica .victoria { background:#193d2a
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-analitica .derrota { background:#451918
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-analitica .col-histograma { color:var(--fv-text-muted, #b3b3b3)
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-analitica .pista-barra { background:var(--fv-bar-bg, #222222)
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-analitica .resumen-notas span,
+html[data-app-theme="dark"]:root:root:root:root app-root app-analitica .medias-perfil { color:var(--fv-text-muted, #b3b3b3)
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-analitica .busqueda { color:var(--fv-text-muted, #b3b3b3)
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-analitica input { border:1px solid var(--fv-panel-line, #303030); background:var(--fv-input-bg, #171717); color:var(--fv-text-main, #e8e8e8)
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-analitica .resultados-busqueda button { background:var(--fv-control-bg, #222222)
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-analitica .serie-1 { background:#183d29
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-analitica .fila-dato { border-bottom:1px solid var(--fv-panel-line, #303030)
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-analitica .fila-dato b { color:var(--fv-text-accent, #89bceb)
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-analitica .barra-dispersion { background:var(--fv-bar-bg, #222222)
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-analitica .regla { background:var(--fv-bar-bg, #222222)
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-analitica .evento.ASISTENCIA { background:#183d29
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-analitica .evento.TARJETA_ROJA { background:#451918
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-analitica .lista-eventos li { background:var(--fv-control-bg, #222222)
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-analitica .campo-mapa { background:repeating-linear-gradient(0deg,#143a2a 0%,#143a2a 24%,#153b2a 24%,#153b2a 48%)
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-analitica .jugador-mapa strong { border:1px solid #346f4a
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-analitica .comparacion-perfil { border-bottom:1px solid var(--fv-panel-line, #303030)
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-analitica .medias-perfil strong { color:var(--fv-text-main, #e8e8e8)
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-analitica .comparacion-barras i + i { background:#183d29
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-buscar .buscar-partidos-container h2 {
+  color: #e8e8e8
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-buscar .subtitulo {
+  color: #b3b3b3
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-buscar .panel-filtros {
+  background-color: #171717;
+  border: 1px solid #303030
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-buscar .grupo-filtro label {
+  color: #e8e8e8
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-buscar .grupo-filtro input,
+html[data-app-theme="dark"]:root:root:root:root app-root app-buscar .grupo-filtro select {
+  color: #e8e8e8;
+  background-color: #171717;
+  border: 1px solid #303030
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-buscar .btn-reset-filtros {
+  color: #e8e8e8;
+  background-color: #171717;
+  border: 1px solid #303030
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-buscar .btn-reset-filtros:hover {
+  background-color: #171717;
+  border-color: #303030;
+  color: #e8e8e8
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-buscar .sin-datos-msg {
+  color: #b3b3b3;
+  background: #171717;
+  border: 1px dashed #303030
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-buscar .tarjeta-partido-buscar {
+  border: 1px solid #303030
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-buscar .header-tarjeta-jornada-unica {
+  border-bottom: 1px solid #303030
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-buscar .texto-jornada-buscar {
+  color: #b3b3b3
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-buscar .nombre-club-buscar {
+  color: #e8e8e8
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-buscar .marcador-buscar {
+  color: #e8e8e8
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-buscar .tarjeta-entidad-buscar {
+  background: #171717;
+  border: 1px solid #303030
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-buscar .tarjeta-entidad-buscar.clickable:hover {
+  border-color: #303030
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-buscar .nombre-entidad {
+  color: #e8e8e8
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-buscar .nombre-entidad-jugador {
+  color: #e8e8e8
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-buscar .tag-entidad {
+  color: #b3b3b3;
+  background-color: #171717
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-buscar .avatar-jugador-vacio {
+  background-color: #171717;
+  border: 1px solid #303030
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-buscar .detalle-jugador-sub {
+  color: #b3b3b3
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-buscar .nombre-club-interno {
+  color: #e8e8e8
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-buscar .badge-demarcacion {
+  background-color: #171717;
+  border: 1px solid #303030;
+  color: #e8e8e8
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-buscar .loading-scroll {
+  color: #b3b3b3
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-buscar .panel-filtros { background: #171717; border: 1px solid #303030
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-buscar .grupo-filtro input { border-color: #303030
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-custom-select .custom-select-trigger {
+  color: #e8e8e8;
+  background-color: #171717;
+  border: 1px solid #303030
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-custom-select .custom-select-arrow {
+  color: #b3b3b3
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-custom-select .custom-select-arrow.rotada {
+  color: #82a5f3
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-custom-select .custom-select-menu {
+  background-color: #171717;
+  border: 1px solid #303030
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-custom-select .custom-select-menu::-webkit-scrollbar-thumb {
+  background-color: #222222
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-custom-select .custom-select-menu::-webkit-scrollbar-thumb:hover {
+  background-color: #222222
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-custom-select .custom-select-option {
+  color: #e8e8e8
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-custom-select .custom-select-option:hover {
+  background-color: #171717;
+  color: #e8e8e8
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-custom-select .custom-select-option.seleccionada {
+  background-color: #1d3554;
+  color: #82a5f3
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-custom-select .opcion-check {
+  color: #82a5f3
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-custom-select .custom-select-trigger { border-color: #303030
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-custom-select .custom-select-menu { border-color: #303030
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-custom-select .custom-select-option.seleccionada { background: #1d3553; color: #89bceb
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-equipo-detalle .equipo-container {
+  background-color: #171717
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-equipo-detalle .equipo-header {
+  background: #171717
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-equipo-detalle .nota-general-badge-wrap {
+  background: #171717;
+  border: 1px solid #303030
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-equipo-detalle .nota-general-texto {
+  color: #e8e8e8
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-equipo-detalle .tabs {
+  background: #222222
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-equipo-detalle .tabs button {
+  color: #b3b3b3
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-equipo-detalle .tabs button.active {
+  background: #171717;
+  color: #89bceb
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-equipo-detalle .contenido-tab {
+  background: #171717
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-equipo-detalle .titulo-seccion {
+  color: #e8e8e8
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-equipo-detalle .sub-seccion {
+  color: #b3b3b3
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-equipo-detalle .tarjeta-jugador-mini {
+  background: #171717;
+  border: 1px solid #303030
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-equipo-detalle .avatar-jugador-vacio {
+  background: #222222
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-equipo-detalle .jugador-nombre {
+  color: #e8e8e8
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-equipo-detalle .jugador-posicion {
+  color: #b3b3b3
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-equipo-detalle .subtitulo-destacado {
+  color: #e8e8e8
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-equipo-detalle .equipo-header { background: linear-gradient(125deg, #1d3453, #224b31); border: 1px solid #303030
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-equipo-detalle .tabs { background: #222222
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-equipo-detalle .tabs button.active { color: #89bceb
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-equipo-detalle .contenido-tab { border: 1px solid #303030
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-equipo-detalle .grafica-seccion { border: 1px solid #30303055
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-equipo-detalle .estadisticas-temporada > div { border: 1px solid #30303055; background: #192d4112
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-equipo-detalle .resumen-temporada,
+html[data-app-theme="dark"]:root:root:root:root app-root app-equipo-detalle .podio-seccion,
+html[data-app-theme="dark"]:root:root:root:root app-root app-equipo-detalle .grafica-seccion {
+  border: 1px solid #30303040
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-equipo-detalle .section-kicker { color: #b3b3b3
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-equipo-detalle .balance-ring.sin-resultados { background: #262f3855
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-equipo-detalle .balance-centro { background: var(--fv-surface, #171717)
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-equipo-detalle .balance-datos > div { border-bottom: 1px solid #30303030
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-equipo-detalle .victorias,
+html[data-app-theme="dark"]:root:root:root:root app-root app-equipo-detalle .goles-barra .favor { background: var(--color-victoria, #193e2f)
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-equipo-detalle .empates { background: var(--color-empate, #463419)
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-equipo-detalle .goles-resumen { border-top: 1px solid #30303040
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-equipo-detalle .goles-barra { background: #262f3830
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-equipo-detalle .podio-escalon { background: linear-gradient(180deg, #262f3826, #262f3812)
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-equipo-detalle .podio-visual:focus-visible { outline: 2px solid #25517e
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-estado-partido .estado {
+  color:var(--estado-texto, var(--fv-ink, #e8e8e8))
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-estado-partido .punto { background:#262f37
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-estado-partido .finalizado .punto { background:#1d3c2a
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-estado-partido .pendiente .punto { background:#193047
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-estado-partido .en-juego .punto { background:#4a1a1a
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-feed .feed-page { color: #e8e8e8
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-feed .example-notice { background: #1d3553; border: 1px solid #303030
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-feed .example-notice small { color: #b3b3b3
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-feed .example-notice button { border: 1px solid #303030; background: #171717; color: #89bceb
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-feed .feed-card,
+html[data-app-theme="dark"]:root:root:root:root app-root app-feed .people-panel,
+html[data-app-theme="dark"]:root:root:root:root app-root app-feed .feed-empty { background: #171717; border: 1px solid #303030
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-feed .feed-card { background: #222222; border-color: #303030
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-feed .author-avatar { background: #1d3453; color: #89bceb
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-feed .author-activity,
+html[data-app-theme="dark"]:root:root:root:root app-root app-feed .author-time { color: #b3b3b3
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-feed .feed-author small { color: #b3b3b3
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-feed .match-round,
+html[data-app-theme="dark"]:root:root:root:root app-root app-feed .match-open,
+html[data-app-theme="dark"]:root:root:root:root app-root app-feed .summary-label { color: #b3b3b3
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-feed .expand-button,
+html[data-app-theme="dark"]:root:root:root:root app-root app-feed .more-button { border: 1px solid #303030; color: #89bceb; background: #1e3254
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-feed .player-ratings > div,
+html[data-app-theme="dark"]:root:root:root:root app-root app-feed .person-row { border-top: 1px solid #303030
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-feed .player-ratings > div { color: #b3b3b3
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-feed .people-panel p,
+html[data-app-theme="dark"]:root:root:root:root app-root app-feed .feed-empty p { color: #b3b3b3
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-feed .search-row input { border: 1px solid #303030
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-feed .person-row button:not(.following) { background: #143a26
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-feed .person-row button.following { background: #1d3553; color: #89bceb
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-feed .feed-error { color: #dd9898; background: #541d1d
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-feed .feed-navigation {
+  border: 1px solid #30303040;
+  background: #262f3818
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-feed .feed-navigation button:focus-visible { outline: 2px solid #25517e
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-feed .people-panel :is(a, button, input):focus-visible { outline: 2px solid #25517e
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-feed .activity-summary { border-top: 1px solid #30303035
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-instalar-app .install-page { background: radial-gradient(ellipse at 82% 25%, #222222, transparent 65%), radial-gradient(ellipse at 20% 85%, #28452b, transparent 65%), #222222; color: #e8e8e8
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-instalar-app .install-brand { color: #89bceb
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-instalar-app .install-card { border: 1px solid #303030; background: #222222a6
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-instalar-app .install-kicker { color: #a3d2ab
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-instalar-app p { color: #b3b3b3
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-instalar-app .install-actions button,
+html[data-app-theme="dark"]:root:root:root:root app-root app-instalar-app .install-actions a { border: 1px solid #303030; background: #222222; color: #89bceb
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-instalar-app .install-guides article { border: 1px solid #303030; background: linear-gradient(130deg, #222222, #29442d)
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-instalar-app .install-guides article > span { color: #a3d2ab
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-instalar-app .install-card > small { color: #b3b3b3
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-instalar-app .install-status { background: #28442c; color: #a5cfb0
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-jugador-detalle .jugador-header {
+  background: var(--player-hero, linear-gradient(120deg, #1d3252, #244a3d))
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-jugador-detalle .retrato-jugador {
+  background: var(--player-avatar, #222222)
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-jugador-detalle .nota-valor,
+html[data-app-theme="dark"]:root:root:root:root app-root app-jugador-detalle .lista-notas strong { border: 1px solid #30303080
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-jugador-detalle .card-stat { background: var(--player-tile, #171717)
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-jugador-detalle .asistencias .stat-icon { background: #193c2c25
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-jugador-detalle .amarillas .stat-icon { color: var(--player-yellow, #f3d182)
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-jugador-detalle .rojas .stat-icon { color: var(--player-red, #dd989e)
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-jugador-detalle .rango-grafica { background: #262f3824
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-jugador-detalle .resumen-notas > div { background: #262f3816
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-jugador-detalle .lista-notas > div { background: #262f3816
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-navbar .app-nav {
+  background:var(--fv-nav-superficie, #222222); border-right:1px solid #303030
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-navbar .nav-brand { color:#e8e8e8
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-navbar .brand-text > span { color:#8eb9e7
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-navbar .brand-text small { color:#b3b3b3
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-navbar .nav-section-label { color:#b3b3b3
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-navbar .nav-item {
+  color:#b3b3b3
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-navbar .nav-web { border-top:1px solid #303030; color:#b3b3b3
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-partido-lista .msg-error { background:#531d1d; color:#e09595; border:1px solid #7e2525
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-perfil .tarjeta-perfil-activa,
+html[data-app-theme="dark"]:root:root:root:root app-root app-perfil .tarjeta-perfil-invitado {
+  background-color: #171717;
+  border: 1px solid #303030
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-perfil .user-info-block h3 {
+  color: #e8e8e8
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-perfil .user-badge-rol {
+  background-color: #222222
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-perfil .user-subtext {
+  color: #b3b3b3
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-perfil .seccion-rango-gamificacion {
+  background: linear-gradient(135deg, #171717 0%, #171717 100%);
+  border: 1.5px solid #303030
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-perfil .rango-icono-grande {
+  background: #171717;
+  border: 1px solid #303030
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-perfil .rango-nivel-tag {
+  color: #82a5f3
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-perfil .rango-nombre-titulo {
+  color: #e8e8e8
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-perfil .rango-desc {
+  color: #b3b3b3
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-perfil .progreso-siguiente-nivel {
+  border-top: 1px dashed #303030
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-perfil .siguiente-rango-txt {
+  color: #e8e8e8
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-perfil .siguiente-rango-txt strong {
+  color: #e8e8e8
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-perfil .porcentaje-total-txt {
+  color: #82a5f3;
+  background: #1d3554
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-perfil .barra-progreso-track {
+  background-color: #222222
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-perfil .req-item {
+  background: #171717;
+  border: 1px solid #303030
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-perfil .req-item.req-completado {
+  background-color: #1d542e;
+  border-color: #257e45
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-perfil .req-icon-wrap {
+  color: #b3b3b3
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-perfil .req-completado .icon-check {
+  color: #86efac
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-perfil .req-label {
+  color: #b3b3b3
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-perfil .req-contador {
+  color: #e8e8e8
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-perfil .req-completado .req-contador {
+  color: #89ecae
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-perfil .nivel-maximo-banner {
+  border-top: 1px dashed #303030;
+  color: #f2bd82;
+  background: #504c1c
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-perfil .divisor-perfil {
+  border-top: 1px solid #303030
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-perfil .seccion-sesgo h3 {
+  color: #e8e8e8
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-perfil .tarjeta-sesgo {
+  background: #171717;
+  border: 1px solid #303030
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-perfil .badge-etiqueta.neutral {
+  background-color: #171717;
+  color: #e8e8e8;
+  border: 1px solid #303030
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-perfil .badge-etiqueta.subjetivo {
+  background-color: #51461c;
+  color: #f3be82
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-perfil .badge-etiqueta.forofo {
+  background-color: #531d1d;
+  color: #ec8888;
+  border: 1px solid #7e2525
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-perfil .badge-etiqueta.critico {
+  background-color: #1d3d53;
+  color: #82ccf3;
+  border: 1px solid #25607e
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-perfil .metrica-titulo {
+  color: #b3b3b3
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-perfil .metrica-valor {
+  color: #e8e8e8
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-perfil .metrica-valor.color-fav {
+  color: #86efac
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-perfil .metrica-valor.color-resto {
+  color: #e8e8e8
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-perfil .color-positivo {
+  color: #ec8888
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-perfil .color-negativo {
+  color: #82a5f3
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-perfil .btn-cerrar-sesion {
+  border: 1px solid #7e2525
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-perfil .lock-icon-container {
+  border: 2px dashed #303030
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-perfil .invitado-p {
+  color: #e8e8e8
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-perfil .seccion-club-favorito h4 {
+  color: #e8e8e8
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-perfil .selector-club-block select {
+  border: 1px solid #303030;
+  background-color: #171717;
+  color: #e8e8e8
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-perfil .perfil-hero .avatar-gran-placeholder {
+  background: #17171725;
+  border: 2px solid #3030308a
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-perfil .perfil-hero { background: radial-gradient(ellipse at 95% 100%, #283f1b 0%, transparent 42%), linear-gradient(120deg, #173f78, #147fa1 66%, #268872)
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-perfil .seccion-rango-gamificacion,
+html[data-app-theme="dark"]:root:root:root:root app-root app-perfil .seccion-club-favorito,
+html[data-app-theme="dark"]:root:root:root:root app-root app-perfil .actividad-perfil,
+html[data-app-theme="dark"]:root:root:root:root app-root app-perfil .seccion-sesgo,
+html[data-app-theme="dark"]:root:root:root:root app-root app-perfil .rankings-usuario-section {
+  background: #171717; border: 1px solid #303030
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-perfil .seccion-club-favorito h4,
+html[data-app-theme="dark"]:root:root:root:root app-root app-perfil .actividad-perfil h4 { color: #e8e8e8
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-perfil .club-ayuda,
+html[data-app-theme="dark"]:root:root:root:root app-root app-perfil .club-feedback { color: #b3b3b3
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-perfil .stat-box { background: #171717; border: 1px solid #303030
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-perfil .stat-num { color: #8bbaea
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-perfil .stat-label { color: #b3b3b3
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-perfil .btn-cerrar-sesion { color: #dd9898; background: #171717; border: 1px solid #782b2b
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-perfil .editar-nombre,
+html[data-app-theme="dark"]:root:root:root:root app-root app-perfil .form-nombre button { border: 1px solid #30303085
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-perfil .form-nombre input { border: 1px solid #30303080;
+  color: #e8e8e8; background: #171717
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-perfil .perfil-hero :is(button, input):focus-visible,
+html[data-app-theme="dark"]:root:root:root:root app-root app-perfil .seccion-red a:focus-visible { outline: 2px solid #25507e
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-persona .persona :is(a, button):focus-visible { outline: 2px solid #25517e
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-persona .actividad-resumen { border-top: 1px solid #30303035
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-ranking .ranking-container {
+  background-color: #171717
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-ranking .subtitulo {
+  color: #b3b3b3
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-ranking .dropdown-trigger {
+  color: #e8e8e8;
+  background-color: #171717;
+  border: 1px solid #303030
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-ranking .dropdown-flecha {
+  color: #b3b3b3
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-ranking .dropdown-menu {
+  background-color: #171717;
+  border: 1px solid #303030
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-ranking .dropdown-item {
+  color: #e8e8e8
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-ranking .dropdown-item:hover {
+  background-color: #171717
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-ranking .dropdown-item.active {
+  background-color: #1d3554;
+  color: #82a5f3
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-ranking .ranking-lista-bloque {
+  background: #171717;
+  border: 1px solid #303030
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-ranking .ranking-cabecera-fila {
+  background-color: #171717;
+  border-bottom: 1px solid #303030;
+  color: #b3b3b3
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-ranking .ranking-item-fila {
+  border-bottom: 1px solid #303030
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-ranking .clickable-fila:hover {
+  background-color: #171717
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-ranking .clickable-fila:hover .nombre-entidad {
+  color: #82a5f3
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-ranking .ranking-item-fila:hover {
+  background-color: #171717
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-ranking .posicion-destacada {
+  color: #82a5f3
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-ranking .nombre-entidad {
+  color: #e8e8e8
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-ranking .subtexto-demarcacion {
+  color: #b3b3b3
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-ranking .goles-celda {
+  color: #82f3cd
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-ranking .asistencias-celda {
+  color: #82adf3
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-ranking .text-amarilla { color: #f3d782
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-ranking .text-roja { color: #f38282
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-ranking .pts-celda { color: #e8e8e8
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-ranking .texto-votos-badge {
+  color: #b3b3b3;
+  background: #171717
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-ranking .badge-resultado {
+  background-color: #171717;
+  color: #e8e8e8
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-ranking .panel-filtros {
+  background-color: #171717;
+  border: 1px solid #303030
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-ranking .grupo-filtro label {
+  color: #e8e8e8
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-ranking .grupo-filtro select {
+  border: 1px solid #303030;
+  background-color: #171717;
+  color: #e8e8e8
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-ranking .btn-reset-filtros {
+  background-color: #171717;
+  color: #e8e8e8
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-ranking .sin-datos-msg {
+  color: #b3b3b3
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-ranking .error-box {
+  background-color: #541d1d;
+  border: 1px solid #7e2525;
+  color: #ed8787
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-ranking .panel-filtros-once {
+  background-color: #171717;
+  border: 1px solid #303030
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-ranking .panel-filtros-once label {
+  color: #e8e8e8
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-ranking .panel-filtros-once select {
+  border: 1px solid #303030;
+  background-color: #171717;
+  color: #e8e8e8
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-ranking .titulo-once-lista {
+  color: #e8e8e8
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-ranking .pos-por { color: #f0ab85
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-ranking .icon-corona-mini {
+  color: #f3c982
+}
+@media (min-width: 600px) {
+ html[data-app-theme="dark"]:root:root:root:root app-root app-ranking .desktop-only {
+    border-bottom: 2px solid #303030
+ }
+}
+@media (min-width: 600px) {
+ html[data-app-theme="dark"]:root:root:root:root app-root app-ranking .tab-btn {
+    color: #b3b3b3
+ }
+}
+@media (min-width: 600px) {
+ html[data-app-theme="dark"]:root:root:root:root app-root app-ranking .tab-btn:hover {
+    background-color: #171717;
+    color: #e8e8e8
+ }
+}
+@media (min-width: 600px) {
+ html[data-app-theme="dark"]:root:root:root:root app-root app-ranking .tab-btn.active {
+    background-color: #1d3554;
+    color: #82a5f3
+ }
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-ranking .tabs-container.desktop-only { background: #222222
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-ranking .tabs-container .tab-btn.active { color: #89bceb; background: #171717
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-ranking .banner-mvp-jornada:focus-visible { outline:2px solid #25527e
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-tarjeta-partido .tarjeta-partido-principal {
+  border:1px solid #303030
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-tarjeta-partido .tarjeta-partido-principal:hover { border-color:#303030
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-tarjeta-partido .tarjeta-partido-principal:focus-visible { outline:2px solid #25517e
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-tarjeta-partido .fondo-tarjeta {
+  background:var(--fv-panel-bg, #171717)
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-tarjeta-partido .fecha-partido { color:#b3b3b3
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-tarjeta-partido .badge-jornada { color:#8eb9e7
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-tarjeta-partido .nombre-club-tarjeta { color:#e8e8e8
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-tarjeta-partido .marcador-texto-tarjeta { color:#8bb8ea
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-valoracion-social .detail-page { color: #e8e8e8
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-valoracion-social .field-heading p { color: #b3b3b3
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-valoracion-social .team-switch { background: #222222
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-valoracion-social .team-switch button { color: #b3b3b3
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-valoracion-social .team-switch button.active { background: #171717; color: #89bceb
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-valoracion-social .subs { background: #171717; border: 1px solid #303030
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-valoracion-social .sub-row { border-top: 1px solid #303030
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-valoracion-social .detail-summary { border-top:1px solid #30303035
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-votaciones .vot-container {
+  background-color: #171717
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-votaciones .msg-exito { background-color: #204d2b; color: #90e4a3; border: 1px solid #30733f
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-votaciones .msg-error { background-color: #511d21; color: #e49098; border: 1px solid #7e252e
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-votaciones .tab-btn {
+  border: 1.5px solid #303030;
+  background: #171717;
+  color: #b3b3b3
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-votaciones .tab-btn.active {
+  background: #1d3553;
+  color: #89bceb;
+  border-color: #303030
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-votaciones .jugador-ico--activo {
+  background: rgba(23, 23, 23, 0.9);
+  border-color: #303030
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-votaciones .suplentes-seccion {
+  background: #171717;
+  border: 1px solid #303030
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-votaciones .suplentes-header {
+  border-bottom: 1px solid #303030
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-votaciones .suplentes-titulo {
+  color: #e8e8e8
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-votaciones .suplentes-badge-conteo {
+  color: #b3b3b3;
+  background: #171717
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-votaciones .suplente-card {
+  background: #171717;
+  border: 1px solid #303030
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-votaciones .suplente-card:hover {
+  background: #171717
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-votaciones .suplente-avatar {
+  background: #222222;
+  color: #b3b3b3
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-votaciones .suplente-nombre-principal {
+  color: #e8e8e8
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-votaciones .suplente-pos-tag {
+  color: #b3b3b3;
+  background: #222222
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-votaciones .suplente-minuto-tag {
+  color: #82a5f3;
+  background: #1d3554;
+  border: 1px solid #254d7e
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-votaciones .media-tag {
+  color: #b3b3b3
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-votaciones .floating-bar {
+  background: linear-gradient(to top, #171717 85%, transparent)
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-votaciones .team-tabs .tab-btn.active { background: #1d3553; color: #89bceb; border-color: #303030
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-votaciones .global-card,
+html[data-app-theme="dark"]:root:root:root:root app-root app-votaciones .suplentes-seccion { background: #171717; border: 1px solid #303030
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-votaciones .floating-bar { background: linear-gradient(to top, #171717 75%, transparent)
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-votaciones .btn-guardar { background: #153b21
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-votaciones .player-sheet {
+  border: 1px solid var(--sheet-line, #303030); background: var(--sheet-bg, #171717);
+  color: var(--sheet-text, #e8e8e8)
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-votaciones .sheet-handle { background: var(--sheet-line, #222222)
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-votaciones .sheet-close { background: var(--sheet-soft, #171717)
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-votaciones .sheet-photo { background: var(--sheet-soft, #171717); color: #b3b3b3
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-votaciones .sheet-player small,
+html[data-app-theme="dark"]:root:root:root:root app-root app-votaciones .sheet-label { color: var(--sheet-muted, #b3b3b3)
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-votaciones .sheet-back { background: var(--sheet-soft, #171717)
+}

@@ -1,8 +1,9 @@
 const axios = require('axios');
-const supabase = require('../config/supabaseClient');
+const { obtenerClienteSincronizacion } = require('../config/supabaseSyncClient');
 const apiFootballConfig = require('../config/apiFootball');
 
 async function sincronizarJugadores() {
+    const supabase = obtenerClienteSincronizacion();
     try{
         console.log("Paso 1: Leyendo los equipos de nuestra base de datos...");
 

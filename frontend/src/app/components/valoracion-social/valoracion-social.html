@@ -1,0 +1,55 @@
+<section class="detail-page">
+  <a class="btn-volver" routerLink="/app/feed"><i class="fa-solid fa-arrow-left"></i> Volver al feed</a>
+  <p *ngIf="cargando" role="status">Cargando valoración…</p>
+  <p *ngIf="error" class="error-box" role="alert">{{ error }}</p>
+  <ng-container *ngIf="detalle as d">
+    <div class="page-heading">
+      <span class="eyebrow">Valoración de la comunidad</span>
+      <h1>Puntuación de {{ d.autor }}</h1>
+      <p *ngIf="ejemplo">Valoración de ejemplo · Datos ficticios</p>
+    </div>
+    <app-tarjeta-partido [partido]="d | partidoSocial" [parametros]="ejemplo ? { ejemplo: 1 } : null">
+      <div class="detail-summary">
+        <span *ngIf="d.nota_partido != null">Nota del partido <b>{{ d.nota_partido }}</b></span>
+        <span *ngIf="d.nota_arbitro != null">Nota del árbitro <b>{{ d.nota_arbitro }}</b></span>
+        <span *ngIf="d.nota_partido == null && mejorJugador as jugador">Mejor valorado · {{ jugador.nombre }} <b>{{ jugador.nota }}</b></span>
+        <span *ngIf="d.id_participacion_mvp">MVP elegido · {{ nombreMvp }} <span class="mvp-medal">MVP</span></span>
+      </div>
+    </app-tarjeta-partido>
+    <div *ngIf="mostrarCampo">
+    <div class="field-heading">
+      <div><h2>Valoraciones de jugadores</h2><p>Selecciona un equipo para ver sus notas.</p></div>
+      <a class="rate-button" [routerLink]="['/app/votaciones', d.id_partido]" [queryParams]="ejemplo ? { ejemplo: 1 } : null">Puntuar partido →</a>
+    </div>
+    <div class="team-switch" aria-label="Equipo del campo">
+      <button type="button" [class.active]="equipo === d.id_equipo_local" [attr.aria-pressed]="equipo === d.id_equipo_local" (click)="cambiarEquipo(d.id_equipo_local)">{{ d.local }}</button>
+      <button type="button" [class.active]="equipo === d.id_equipo_visitante" [attr.aria-pressed]="equipo === d.id_equipo_visitante" (click)="cambiarEquipo(d.id_equipo_visitante)">{{ d.visitante }}</button>
+    </div>
+    <div class="pitch">
+      <div class="pitch-lines" aria-hidden="true"><span class="half"></span><span class="center-circle"></span><span class="box top"></span><span class="box bottom"></span></div>
+      <div class="pitch-player" *ngFor="let jugador of titulares" [style.left.%]="jugador.x" [style.top.%]="jugador.y">
+        <span class="rating-circle" [class.has-rating]="jugador.nota != null" [class.mvp-rating]="jugador.id_participacion === d.id_participacion_mvp" [style.--nota-rgb]="colorNota(jugador.nota)"
+              [style.color]="jugador.nota != null ? textoNota(jugador.nota) : null"
+              [attr.aria-label]="jugador.nota == null ? 'Sin puntuación' : 'Nota ' + jugador.nota">
+          {{ jugador.nota ?? '' }}
+          <app-eventos-jugador [goles]="jugador.goles || 0" [asistencias]="jugador.asistencias || 0" [amarillas]="jugador.amarillas || 0" [rojas]="jugador.rojas || 0"></app-eventos-jugador>
+        </span>
+        <span class="field-mvp-label" *ngIf="jugador.id_participacion === d.id_participacion_mvp">MVP</span>
+        <span class="player-name">{{ jugador.nombre }}</span>
+      </div>
+    </div>
+    <section class="subs" *ngIf="suplentes.length">
+      <h3>Suplentes</h3>
+      <div class="sub-row" *ngFor="let jugador of suplentes">
+        <span>{{ jugador.nombre }}</span>
+        <span class="mvp-medal" *ngIf="jugador.id_participacion === d.id_participacion_mvp">MVP</span>
+        <app-eventos-jugador [enLinea]="true" [goles]="jugador.goles || 0" [asistencias]="jugador.asistencias || 0" [amarillas]="jugador.amarillas || 0" [rojas]="jugador.rojas || 0"></app-eventos-jugador>
+        <span class="rating-circle" [class.has-rating]="jugador.nota != null" [style.--nota-rgb]="colorNota(jugador.nota)"
+              [style.color]="jugador.nota != null ? textoNota(jugador.nota) : null"
+              [attr.aria-label]="jugador.nota == null ? 'Sin puntuación' : 'Nota ' + jugador.nota">{{ jugador.nota ?? '' }}</span>
+      </div>
+    </section>
+    </div>
+    <a *ngIf="!mostrarCampo" class="rate-button" [routerLink]="['/app/votaciones', d.id_partido]" [queryParams]="ejemplo ? { ejemplo: 1 } : null">Puntuar partido →</a>
+  </ng-container>
+</section>

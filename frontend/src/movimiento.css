@@ -1,0 +1,97 @@
+/* Superficies translúcidas y movimiento de la aplicación */
+:root {
+  --fv-nav-accent:#286aab;
+  --fv-nav-seleccion:rgba(47, 118, 190, .17);
+  --fv-nav-seleccion-linea:rgba(255, 255, 255, .60);
+  --fv-nav-superficie:rgba(228, 237, 246, .85);
+  --fv-nav-glass-line:rgba(122, 151, 177, .38);
+  --fv-ease: cubic-bezier(.2, .75, .25, 1);
+}
+html[data-app-theme="dark"] {
+  --fv-nav-accent:#91c6ff;
+  --fv-nav-seleccion:rgba(111, 173, 235, .22);
+  --fv-nav-seleccion-linea:rgba(169, 207, 245, .25);
+  --fv-nav-superficie:rgba(25, 35, 46, .85);
+  --fv-nav-glass-line:rgba(160, 188, 214, .30);
+}
+html:root:root:root:root:root:root:root app-root app-navbar .app-nav {
+  background:var(--fv-nav-superficie);
+  box-shadow:none;
+  opacity:1;
+  isolation:isolate;
+  border-color:var(--fv-nav-glass-line);
+  -webkit-backdrop-filter:none;
+  backdrop-filter:none;
+  view-transition-name:fv-navigation;
+}
+html:root:root:root:root:root:root:root app-root app-navbar .nav-item:not(.active):hover,
+html:root:root:root:root:root:root:root app-root app-navbar .nav-web:hover {
+  background:transparent;
+}
+html:root:root:root:root:root:root:root app-root app-navbar .nav-item.active {
+  background:transparent;
+  box-shadow:none;
+}
+html:root:root:root:root:root:root:root app-root .workspace-header {
+  view-transition-name:fv-header;
+}
+
+/* La navegación permanece estable durante el cambio de pantalla. */
+::view-transition-group(fv-navigation), ::view-transition-group(fv-header) { animation-duration:0s; }
+::view-transition-old(root) { animation:fv-salida 100ms ease-out both; }
+::view-transition-new(root) { animation:fv-entrada 210ms cubic-bezier(.2, .75, .25, 1) both; }
+@keyframes fv-salida { to { opacity:0; } }
+@keyframes fv-entrada {
+  from { opacity:0; transform:translateY(5px); }
+  to { opacity:1; transform:translateY(0); }
+}
+
+.app-workspace :is(button, a, summary),
+app-navbar :is(.nav-item, .nav-web) {
+  transition:background-color 160ms ease, color 160ms ease, border-color 160ms ease,
+    box-shadow 180ms ease, transform 180ms var(--fv-ease);
+}
+.app-workspace :is(.custom-select-menu, .dropdown-menu) {
+  animation:fv-menu 150ms var(--fv-ease) both;
+  transform-origin:top;
+}
+@keyframes fv-menu {
+  from { opacity:0; transform:translateY(-4px) scale(.99); }
+  to { opacity:1; transform:translateY(0) scale(1); }
+}
+.app-workspace :is(.once-ideal-seccion, .ranking-lista-bloque, .contenido-tab > div) {
+  animation:fv-contenido 180ms var(--fv-ease) both;
+}
+@keyframes fv-contenido {
+  from { opacity:0; transform:translateY(3px); }
+  to { opacity:1; transform:translateY(0); }
+}
+.app-workspace .player-sheet::backdrop { animation:fv-fondo 180ms ease-out both; }
+@keyframes fv-fondo { from { opacity:0; } to { opacity:1; } }
+@media (hover:hover) and (pointer:fine) {
+  .app-workspace :is(.tarjeta-partido-principal, .feed-card, .tarjeta-entidad-buscar):hover {
+    box-shadow:0 6px 18px #172e4725;
+  }
+}
+.app-workspace :is(.primary-action, .rate-button, .sheet-next, .sheet-mvp, .btn-guardar):active,
+app-navbar .nav-item:active { scale:.97; }
+
+@media (prefers-reduced-motion:reduce) {
+  ::view-transition-group(*), ::view-transition-old(*), ::view-transition-new(*) { animation:none !important; }
+  .app-workspace *, .app-workspace *::before, .app-workspace *::after,
+  app-navbar *, app-navbar *::before, app-navbar *::after {
+    animation-duration:.01ms !important;
+    animation-iteration-count:1 !important;
+    transition-duration:.01ms !important;
+    scroll-behavior:auto !important;
+    scale:none !important;
+  }
+}
+
+@media (max-width:900px) {
+  html:root:root:has(app-votaciones .floating-bar) .app-workspace .app-main-layout {
+    padding-bottom:calc(166px + env(safe-area-inset-bottom, 0px));
+  }
+  html:has(app-root .app-workspace) { scroll-padding-bottom:calc(100px + env(safe-area-inset-bottom, 0px)); }
+  html:root:root:has(app-votaciones .floating-bar) { scroll-padding-bottom:calc(166px + env(safe-area-inset-bottom, 0px)); }
+}

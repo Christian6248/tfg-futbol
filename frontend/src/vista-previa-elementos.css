@@ -1,0 +1,56 @@
+/* Presentación de elementos reales para el recorrido de la landing. */
+html.vista-elementos { overflow: hidden; scrollbar-gutter: auto; }
+html.vista-elementos body { background: #e7edf3; }
+html.vista-elementos app-navbar,
+html.vista-elementos .workspace-header,
+html.vista-elementos .demo-banner,
+html.vista-elementos router-outlet { display: none !important; }
+html.vista-elementos .app-workspace { margin-left: 0 !important; background: transparent !important; }
+html.vista-elementos .app-main-layout {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 100vh;
+  padding: 14px;
+  box-sizing: border-box;
+}
+html.vista-elementos .app-workspace .app-main-layout { min-height: 100vh !important; padding: 14px !important; }
+html.vista-elementos app-votaciones,
+html.vista-elementos app-ranking,
+html.vista-elementos app-feed { display: block; width: 100%; }
+
+html.vista-elementos .vot-container > :not(.match-header, .campo-wrapper) { display: none !important; }
+html.vista-elementos .vot-container {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, .9fr);
+  align-items: center;
+  gap: 18px;
+  max-width: 610px;
+  min-height: 0;
+  margin: 0 auto;
+  padding: 0;
+}
+html.vista-elementos .vot-container .match-header { margin: 0; }
+html.vista-elementos .vot-container .campo-wrapper { width: 100%; max-width: 260px; margin: 0 auto; }
+
+html.vista-elementos .ranking-container > :not(.once-ideal-seccion),
+html.vista-elementos .once-ideal-seccion > :not(.banner-mvp-jornada, .campo-wrapper-once) { display: none !important; }
+html.vista-elementos .ranking-container { max-width: 610px; min-height: 0; padding: 0; background: transparent; }
+html.vista-elementos .once-ideal-seccion {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, .9fr);
+  align-items: center;
+  gap: 18px;
+}
+html.vista-elementos .campo-wrapper-once { width: 100%; max-width: 260px; margin: 0 auto; }
+
+html.vista-elementos .feed-page > :not(.feed-card),
+html.vista-elementos .feed-page .feed-card:nth-of-type(n+3) { display: none !important; }
+html.vista-elementos .feed-page {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 12px;
+  max-width: 610px;
+}
+html.vista-elementos .feed-page .feed-card { margin: 0; }

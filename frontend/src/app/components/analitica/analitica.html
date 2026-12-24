@@ -1,0 +1,232 @@
+<details class="analitica" (toggle)="alternar($event)">
+  <summary>
+    <span class="icono-analisis"><i class="fa-solid fa-chart-line" aria-hidden="true"></i></span>
+    <span>{{ titulo }}</span>
+    <i class="fa-solid fa-chevron-down flecha" aria-hidden="true"></i>
+  </summary>
+  <div class="contenido-analisis">
+    <p *ngIf="simulado" class="aviso">Datos de ejemplo de la demostración.</p>
+    <p *ngIf="estado === 'cargando'" class="aviso" role="status">Cargando estadísticas…</p>
+    <div *ngIf="estado === 'error'" class="aviso" role="alert">
+      No se pudieron cargar las estadísticas.
+      <button type="button" class="accion" (click)="cargar()">Reintentar</button>
+    </div>
+
+    <ng-container *ngIf="estado === 'listo' && datos">
+      <ng-container *ngIf="tipo === 'equipo'">
+        <section class="bloque" *ngIf="forma.length">
+          <div class="cabecera-bloque">
+            <div><h3>Evolución de forma</h3><p>Puntos en los últimos cinco partidos de cada fecha.</p></div>
+            <div class="selector" role="group" aria-label="Periodo de forma">
+              <button type="button" [class.activo]="!completo" [attr.aria-pressed]="!completo" (click)="completo = false">10</button>
+              <button type="button" [class.activo]="completo" [attr.aria-pressed]="completo" (click)="completo = true">Todos</button>
+            </div>
+          </div>
+          <app-serie-analitica [puntos]="forma" [maximo]="15" descripcion="Puntos en los últimos cinco partidos"></app-serie-analitica>
+          <p class="pie">Máximo 15 puntos. Las primeras fechas pueden tener menos de cinco partidos.</p>
+        </section>
+        <section class="bloque">
+          <div class="cabecera-bloque"><div><h3>Local y visitante</h3><p>Resultados y notas medias por condición.</p></div></div>
+          <div class="comparar-local">
+            <div class="mini" *ngFor="let b of datos.balance">
+              <span class="etiqueta">{{ b.local ? 'Local' : 'Visitante' }}</span>
+              <strong>{{ b.puntos }} <small>pts</small></strong>
+              <div class="barra-resultados" *ngIf="b.partidos" aria-label="Distribución de resultados">
+                <i class="victoria" [style.flex]="b.victorias"></i><i class="empate" [style.flex]="b.empates"></i><i class="derrota" [style.flex]="b.derrotas"></i>
+              </div>
+              <span class="pie">{{ b.victorias }} V · {{ b.empates }} E · {{ b.derrotas }} D</span>
+              <span class="pie">{{ b.favor }} GF · {{ b.contra }} GC</span>
+              <span class="pie">Nota {{ b.nota == null ? 'sin datos' : (b.nota | number:'1.1-1') }} · {{ b.partidosConNota }} partidos</span>
+            </div>
+          </div>
+        </section>
+        <section class="bloque">
+          <div class="cabecera-bloque"><div><h3>Evolución de clasificación</h3><p>Posición calculada por jornada.</p></div></div>
+          <app-serie-analitica *ngIf="tabla.length; else sinTabla" [puntos]="tabla" [maximo]="maxPosicion"
+            [invertida]="true" descripcion="Posición en la clasificación por jornada"></app-serie-analitica>
+          <ng-template #sinTabla><p class="aviso">El calendario disponible no permite reconstruir una liga completa.</p></ng-template>
+          <p *ngIf="tabla.length" class="pie">Cálculo por puntos, diferencia de goles y goles a favor. Los desempates oficiales pueden variar.</p>
+        </section>
+      </ng-container>
+
+      <ng-container *ngIf="tipo === 'jugador'">
+        <section class="bloque">
+          <div class="cabecera-bloque"><div><h3>Distribución de notas</h3><p>Votos individuales recibidos por el jugador.</p></div></div>
+          <ng-container *ngTemplateOutlet="distribucion; context: {$implicit: datos.notas}"></ng-container>
+        </section>
+        <section class="bloque">
+          <div class="cabecera-bloque"><div><h3>Regularidad</h3><p>Variación de las notas recibidas.</p></div></div>
+          <ng-container *ngTemplateOutlet="resumen; context: {$implicit: datos.notas}"></ng-container>
+        </section>
+        <section class="bloque">
+          <div class="cabecera-bloque"><div><h3>Aportación y valoración</h3><p>Nota media por partido según sus goles o asistencias.</p></div></div>
+          <div class="comparar-local">
+            <div class="mini" *ngFor="let c of [{nombre:'Con gol', v:datos.conGol}, {nombre:'Sin gol', v:datos.sinGol}, {nombre:'Con asistencia', v:datos.conAsistencia}, {nombre:'Sin asistencia', v:datos.sinAsistencia}]">
+              <span class="etiqueta">{{ c.nombre }}</span>
+              <strong>{{ c.v.media == null ? '—' : (c.v.media | number:'1.1-1') }}</strong>
+              <span class="pie">{{ c.v.cantidad }} partidos valorados</span>
+            </div>
+          </div>
+          <p class="pie">Se incluyen partidos cuyo registro de goles coincide con el marcador.</p>
+        </section>
+        <section class="bloque">
+          <div class="cabecera-bloque"><div><h3>Comparar jugadores</h3><p>Busca otro jugador para contrastar sus cifras.</p></div></div>
+          <label class="busqueda">Buscar jugador
+            <input #campoBusqueda type="search" [value]="busqueda" (input)="buscar(campoBusqueda.value)"
+              placeholder="Escribe al menos dos letras" autocomplete="off">
+          </label>
+          <div class="resultados-busqueda" *ngIf="resultados.length">
+            <button type="button" *ngFor="let j of resultados" [disabled]="j.id_jugador === id" (click)="elegir(j)">{{ j.nombre }}</button>
+          </div>
+          <button type="button" class="accion" [disabled]="!elegido || comparando" (click)="comparar()">{{ comparando ? 'Comparando…' : 'Comparar' }}</button>
+          <p class="aviso" *ngIf="errorComparacion" role="alert">{{ errorComparacion }}</p>
+          <div *ngIf="comparacion.length === 2" class="comparacion">
+            <svg viewBox="0 0 240 220" role="img" aria-label="Radar comparativo de nota y aportaciones">
+              <g class="radar-guia">
+                <polygon points="120,32 198,110 120,188 42,110"/>
+                <polygon points="120,71 159,110 120,149 81,110"/>
+                <path d="M120 32V188 M42 110H198"/>
+              </g>
+              <text x="120" y="21" text-anchor="middle">Nota</text>
+              <text x="202" y="105" text-anchor="start">Goles</text>
+              <text x="120" y="207" text-anchor="middle">Asistencias</text>
+              <text x="38" y="105" text-anchor="end">Disciplina</text>
+              <ng-container *ngFor="let j of comparacion; let i = index">
+                <polygon *ngIf="radar(j)" [attr.points]="radar(j)" [class]="'radar-serie serie-' + i"/>
+              </ng-container>
+            </svg>
+            <div class="leyenda-comparacion">
+              <div *ngFor="let j of comparacion; let i = index">
+                <span [class]="'marca-serie serie-' + i"></span><strong>{{ j.nombre }}</strong>
+                <span>{{ j.notas.media == null ? 'Sin nota' : (j.notas.media | number:'1.1-1') + ' nota' }} · {{ j.eventosVerificados.goles }} goles · {{ j.eventosVerificados.asistencias }} asistencias</span>
+              </div>
+            </div>
+            <p class="pie">Goles y asistencias por participación verificada, hasta 1. Disciplina baja con las tarjetas por participación. Se omiten series sin datos.</p>
+          </div>
+        </section>
+      </ng-container>
+
+      <ng-container *ngIf="tipo === 'partido'">
+        <section class="bloque">
+          <div class="cabecera-bloque"><div><h3>Distribución del partido</h3><p>Cómo se reparten las notas de la comunidad.</p></div></div>
+          <ng-container *ngTemplateOutlet="distribucion; context: {$implicit: datos.notas}"></ng-container>
+          <ng-container *ngTemplateOutlet="resumen; context: {$implicit: datos.notas}"></ng-container>
+        </section>
+        <section class="bloque">
+          <div class="cabecera-bloque"><div><h3>Cronología</h3><p>Goles, asistencias y tarjetas por minuto.</p></div></div>
+          <ng-container *ngIf="datos.eventos.length; else sinEventos">
+            <div class="carril" *ngFor="let tipoEvento of ['GOL','ASISTENCIA','TARJETA_AMARILLA','TARJETA_ROJA']">
+              <span>{{ tiposEvento[tipoEvento] }}</span>
+              <div class="regla">
+                <ng-container *ngFor="let e of datos.eventos">
+                  <i *ngIf="e.tipo === tipoEvento" [class]="'evento ' + e.tipo" [style.left.%]="minutoPorcentaje(e.minuto)"
+                    [title]="e.minuto + '′ · ' + e.nombre"></i>
+                </ng-container>
+              </div>
+            </div>
+            <ol class="lista-eventos">
+              <li *ngFor="let e of datos.eventos"><strong>{{ e.minuto }}′</strong> {{ tiposEvento[e.tipo] }} · {{ e.nombre }}</li>
+            </ol>
+          </ng-container>
+          <ng-template #sinEventos><p class="aviso">No hay eventos registrados para este partido.</p></ng-template>
+          <p *ngIf="datos.golesEsperados != null && datos.marcadorEventos !== datos.golesEsperados" class="aviso">Los goles registrados no coinciden con el marcador. La cronología puede estar incompleta.</p>
+        </section>
+        <section class="bloque">
+          <div class="cabecera-bloque"><div><h3>Mapa de valoraciones</h3><p>Nota media de los titulares por posición.</p></div></div>
+          <div class="selector" role="group" aria-label="Equipo del campo">
+            <button type="button" [class.activo]="equipoCampo === 'local'" (click)="equipoCampo = 'local'">{{ datos.equipos[datos.local] || 'Local' }}</button>
+            <button type="button" [class.activo]="equipoCampo === 'visitante'" (click)="equipoCampo = 'visitante'">{{ datos.equipos[datos.visitante] || 'Visitante' }}</button>
+          </div>
+          <div class="campo-mapa" aria-label="Titulares por línea">
+            <div class="fila-campo" *ngFor="let posicion of posiciones">
+              <div class="jugador-mapa" *ngFor="let j of jugadoresPosicion(posicion.codigo)">
+                <strong [style.background]="j.notas.media == null ? 'transparent' : fondoNota(j.notas.media)"
+                  [class.sin-nota]="j.notas.media == null">{{ j.notas.media == null ? '–' : (j.notas.media | number:'1.1-1') }}</strong>
+                <span>{{ j.nombre }}</span>
+              </div>
+            </div>
+          </div>
+          <p class="pie">El guion indica que el titular aún no tiene votos.</p>
+        </section>
+        <section class="bloque">
+          <div class="cabecera-bloque"><div><h3>Valoración del árbitro</h3><p>Distribución de las notas recibidas.</p></div></div>
+          <ng-container *ngTemplateOutlet="distribucion; context: {$implicit: datos.arbitro}"></ng-container>
+        </section>
+      </ng-container>
+
+      <ng-container *ngIf="tipo === 'comunidad'">
+        <section class="bloque">
+          <div class="cabecera-bloque"><div><h3>Partidos más polémicos</h3><p>Mayor dispersión de notas, con al menos tres votos.</p></div></div>
+          <a class="fila-dato" *ngFor="let p of datos.polemicos" [routerLink]="['/app/votaciones', p.id_partido]">
+            <span><strong>{{ p.nombre }}</strong><small>Media {{ p.media | number:'1.1-1' }} · {{ p.cantidad }} votos</small>
+              <i class="barra-dispersion"><b [style.width.%]="p.desviacion * 20"></b></i>
+            </span>
+            <b>σ {{ p.desviacion | number:'1.1-1' }}</b>
+          </a>
+          <p *ngIf="!datos.polemicos.length" class="aviso">Faltan votos para comparar partidos.</p>
+          <p class="pie">Últimos {{ datos.muestraPartidos }} partidos disponibles por fecha.</p>
+        </section>
+        <section class="bloque">
+          <div class="cabecera-bloque"><div><h3>Árbitros y tarjetas</h3><p>Media de tarjetas registradas y nota de la comunidad.</p></div></div>
+          <svg *ngIf="datos.arbitros.length" class="grafica-arbitros" viewBox="0 0 360 200" role="img"
+            aria-label="Comparación de nota del árbitro y tarjetas por partido">
+            <g class="guia-arbitro" *ngFor="let nivel of [0, 0.5, 1]">
+              <line x1="42" x2="334" [attr.y1]="yArbitro(nivel * maxTarjetas)" [attr.y2]="yArbitro(nivel * maxTarjetas)"/>
+              <text x="35" [attr.y]="yArbitro(nivel * maxTarjetas) + 4" text-anchor="end">{{ nivel * maxTarjetas | number:'1.0-1' }}</text>
+            </g>
+            <text *ngFor="let n of [0, 5, 10]" [attr.x]="xArbitro(n)" y="168" text-anchor="middle" class="texto-eje">{{ n }}</text>
+            <text x="188" y="188" text-anchor="middle" class="texto-eje">Nota de la comunidad</text>
+            <text x="42" y="10" class="texto-eje">Tarjetas / partido</text>
+            <g *ngFor="let a of datos.arbitros; let i = index" tabindex="0">
+              <circle [attr.cx]="xArbitro(a.notas.media)" [attr.cy]="yArbitro(a.tarjetasPorPartido)" r="9" class="punto-arbitro"/>
+              <text [attr.x]="xArbitro(a.notas.media)" [attr.y]="yArbitro(a.tarjetasPorPartido) + 3" text-anchor="middle" class="numero-arbitro">{{ i + 1 }}</text>
+              <title>{{ a.nombre }} · nota {{ a.notas.media }} · {{ a.tarjetasPorPartido }} tarjetas por partido</title>
+            </g>
+          </svg>
+          <div class="fila-dato" *ngFor="let a of datos.arbitros; let i = index">
+            <span><strong>{{ i + 1 }}. {{ a.nombre || 'Árbitro' }}</strong><small>{{ a.partidosConEventos }} partidos con eventos</small></span>
+            <b>{{ a.tarjetasPorPartido | number:'1.1-1' }} tarj. · {{ a.notas.media | number:'1.1-1' }} nota</b>
+          </div>
+          <p *ngIf="!datos.arbitros.length" class="aviso">Faltan eventos o votos para comparar árbitros.</p>
+          <p class="pie">Se requieren tres partidos con eventos y tres notas. Las tarjetas corresponden a los partidos con goles verificados.</p>
+        </section>
+      </ng-container>
+
+      <ng-container *ngIf="tipo === 'perfil'">
+        <section class="bloque">
+          <div class="cabecera-bloque"><div><h3>Comparación con la comunidad</h3><p>Tu nota y la media de otros usuarios para los mismos elementos.</p></div></div>
+          <div class="comparacion-perfil" *ngFor="let c of [{nombre:'Jugadores', v:datos.jugadores}, {nombre:'Partidos', v:datos.partidos}, {nombre:'Árbitros', v:datos.arbitros}]">
+            <h4>{{ c.nombre }}</h4>
+            <ng-container *ngIf="c.v.cantidad; else sinPares">
+              <div class="medias-perfil"><span>Tu media <strong>{{ c.v.tuMedia | number:'1.1-1' }}</strong></span><span>Comunidad <strong>{{ c.v.comunidad | number:'1.1-1' }}</strong></span></div>
+              <div class="comparacion-barras"><i [style.width.%]="c.v.tuMedia * 10"></i><i [style.width.%]="c.v.comunidad * 10"></i></div>
+              <p class="pie">{{ c.v.cantidad }} valoraciones comparables · diferencia {{ c.v.diferencia > 0 ? '+' : '' }}{{ c.v.diferencia | number:'1.1-1' }}</p>
+            </ng-container>
+            <ng-template #sinPares><p class="aviso">Todavía no hay valoraciones de otras personas para comparar.</p></ng-template>
+          </div>
+        </section>
+      </ng-container>
+    </ng-container>
+  </div>
+</details>
+
+<ng-template #distribucion let-n>
+  <ng-container *ngIf="n?.cantidad; else sinNotas">
+    <div class="histograma" role="img" [attr.aria-label]="'Distribución de ' + n.cantidad + ' votos'">
+      <div class="col-histograma" *ngFor="let cantidad of n.distribucion; let nota = index" [title]="nota + ': ' + cantidad + ' votos'">
+        <div class="pista-barra"><i [style.height.%]="altura(cantidad, n.distribucion)" [style.background]="fondoNota(nota)"></i></div>
+        <span>{{ nota }}</span>
+      </div>
+    </div>
+    <p class="pie">{{ n.cantidad }} votos · media {{ n.media | number:'1.1-1' }}</p>
+  </ng-container>
+  <ng-template #sinNotas><p class="aviso">Todavía no hay notas para mostrar.</p></ng-template>
+</ng-template>
+
+<ng-template #resumen let-n>
+  <div class="resumen-notas" *ngIf="n?.cantidad">
+    <div><span>Mínima</span><strong>{{ n.minima | number:'1.1-1' }}</strong></div>
+    <div><span>Máxima</span><strong>{{ n.maxima | number:'1.1-1' }}</strong></div>
+    <div><span>Desviación</span><strong>{{ n.desviacion | number:'1.1-1' }}</strong></div>
+  </div>
+</ng-template>

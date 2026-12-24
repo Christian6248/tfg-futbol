@@ -4,7 +4,12 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "jest"
+    "test": "jest",
+    "test:seguridad-db": "node tests/seguridad-db.integration.cjs",
+    "sincronizar:competicion": "node scripts/sincronizar-competicion.cjs",
+    "test:competiciones-db": "node tests/competiciones-db.integration.cjs",
+    "test:importacion-historica-db": "node tests/importacion-historica.integration.cjs",
+    "descargar:historico": "node scripts/descargar-historico.cjs"
   },
   "keywords": [],
   "author": "",
@@ -17,6 +22,7 @@
     "express": "^5.2.1"
   },
   "devDependencies": {
+    "@electric-sql/pglite": "0.6.3",
     "jest": "^30.4.2"
   }
 }
