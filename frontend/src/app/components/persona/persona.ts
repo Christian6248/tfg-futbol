@@ -1,21 +1,23 @@
-import { Component, OnDestroy, OnInit, isDevMode } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, OnDestroy, OnInit, isDevMode, ChangeDetectionStrategy } from '@angular/core';
+
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Subscription, timeout } from 'rxjs';
 import { AuthService } from '../../services/auth';
 import { PerfilPublico, SocialService } from '../../services/social';
 import { perfilEjemplo, seguirEjemplo } from '../../demo/social-demo';
-import { colorNota, degradadoTarjetaNota } from '../../utils/color-nota';
+import { colorNota, superficieNota } from '../../utils/color-nota';
 import { resumenFeed } from '../../utils/resumen-feed';
 import { etiquetaRonda } from '../../utils/rondas';
 import { TarjetaPartido } from '../tarjeta-partido/tarjeta-partido';
 import { PartidoSocialPipe } from '../../utils/partido-social';
 import { EstadisticasPerfilComponent } from '../estadisticas-perfil/estadisticas-perfil';
 import { EstadisticasPerfil } from '../../services/social';
+import { EstadoCarga } from '../estado-carga/estado-carga';
 
 @Component({
-  selector: 'app-persona', standalone: true, imports: [CommonModule, RouterLink, TarjetaPartido, PartidoSocialPipe, EstadisticasPerfilComponent],
-  templateUrl: './persona.html', styleUrl: './persona.css'
+  selector: 'app-persona', standalone: true, imports: [RouterLink, TarjetaPartido, PartidoSocialPipe, EstadisticasPerfilComponent, EstadoCarga],
+  templateUrl: './persona.html', changeDetection: ChangeDetectionStrategy.Eager,
+ styleUrl: './persona.css'
 })
 export class Persona implements OnInit, OnDestroy {
   perfil: PerfilPublico | null = null;
@@ -30,7 +32,7 @@ export class Persona implements OnInit, OnDestroy {
   aviso = '';
   readonly resumen = resumenFeed;
   readonly colorNota = colorNota;
-  readonly degradado = degradadoTarjetaNota;
+  readonly superficie = superficieNota;
   readonly etiquetaRonda = etiquetaRonda;
   private rutaSub?: Subscription;
   private solicitud = 0;

@@ -1,0 +1,9 @@
+.red-perfil { padding:clamp(14px, 3vw, 22px); border:1px solid var(--fv-panel-line); border-radius:20px; background:var(--fv-panel-bg); color:var(--fv-text-main); }
+header { display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; }
+h2 { font-size:1.2rem; margin:0; }
+header a { color:var(--fv-text-accent); font-size:.88rem; font-weight:650; }
+.red-contadores { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:8px; margin-top:14px; }
+.red-contadores a { display:flex; flex-direction:column; gap:2px; padding:10px 12px; border:1px solid var(--fv-panel-line); border-radius:12px; background:var(--fv-control-bg); color:var(--fv-text-main); text-decoration:none; }
+.red-contadores strong { font-size:1.25rem; }
+.red-contadores span { color:var(--fv-text-muted); font-size:.85rem; }
+a:focus-visible { outline:2px solid #3888d5; outline-offset:3px; }

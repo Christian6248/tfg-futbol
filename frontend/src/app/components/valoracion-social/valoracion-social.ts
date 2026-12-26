@@ -1,11 +1,11 @@
-import { Component, OnInit, isDevMode } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, OnInit, isDevMode, ChangeDetectionStrategy } from '@angular/core';
+
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { AuthService } from '../../services/auth';
 import { DetalleValoracion, JugadorValoracion, SocialService } from '../../services/social';
 import { entradaEjemplo } from '../../demo/social-demo';
 import { plantillaSocialDemo } from '../../demo/demo.interceptor';
-import { colorNota, textoNota, degradadoNota } from '../../utils/color-nota';
+import { colorNota, fondoNota, textoNota, superficieNota } from '../../utils/color-nota';
 import { EventosJugador } from '../eventos-jugador/eventos-jugador';
 import { EstadoPartidoComponent } from '../estado-partido/estado-partido';
 import { timeout } from 'rxjs';
@@ -18,14 +18,16 @@ type JugadorCampo = JugadorValoracion & { x: number; y: number };
 @Component({
   selector: 'app-valoracion-social',
   standalone: true,
-  imports: [CommonModule, RouterLink, EventosJugador, TarjetaPartido, PartidoSocialPipe],
+  imports: [RouterLink, EventosJugador, TarjetaPartido, PartidoSocialPipe],
   templateUrl: './valoracion-social.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './valoracion-social.css'
 })
 export class ValoracionSocial implements OnInit {
   readonly etiquetaRonda = etiquetaRonda;
   readonly colorNota = colorNota;
-  readonly degradadoNota = degradadoNota;
+  readonly fondoNota = fondoNota;
+  readonly superficieNota = superficieNota;
   readonly textoNota = textoNota;
   detalle: DetalleValoracion | null = null;
   ejemplo = false;
@@ -42,7 +44,10 @@ export class ValoracionSocial implements OnInit {
     return this.detalle?.nota_partido ?? this.mejorJugador?.nota ?? this.detalle?.nota_arbitro ?? null;
   }
   get mostrarCampo(): boolean {
-    return this.detalle?.nota_partido != null || !!this.mejorJugador || this.detalle?.id_participacion_mvp != null;
+    return !!this.detalle?.jugadores.length;
+  }
+  parametrosPuntuacion(tipo: 'partido' | 'arbitro' | 'jugador', id?: number): Record<string, string | number> {
+    return { ...(this.ejemplo ? { ejemplo: 1 } : {}), puntuar: tipo, ...(id == null ? {} : { participacion: id }) };
   }
   get nombreMvp(): string {
     return this.detalle?.jugadores.find(j => j.id_participacion === this.detalle?.id_participacion_mvp)?.nombre || '';

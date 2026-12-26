@@ -60,6 +60,12 @@ export class SocialService {
   siguiendo(offset = 0): Observable<{ datos: PerfilSocial[]; total: number; hayMas: boolean }> {
     return this.http.get<{ datos: PerfilSocial[]; total: number; hayMas: boolean }>(this.url + '/siguiendo', { params: { offset } });
   }
+  seguidores(offset = 0): Observable<{ datos: PerfilSocial[]; total: number; hayMas: boolean }> {
+    return this.http.get<{ datos: PerfilSocial[]; total: number; hayMas: boolean }>(this.url + '/seguidores', { params: { offset } });
+  }
+  resumenRed(): Observable<{ datos: { seguidores: number; siguiendo: number } }> {
+    return this.http.get<{ datos: { seguidores: number; siguiendo: number } }>(this.url + '/red/resumen');
+  }
   detalle(id: string): Observable<{ datos: DetalleValoracion }> {
     return this.http.get<{ datos: DetalleValoracion }>(this.url + '/valoracion/' + encodeURIComponent(id));
   }

@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, isDevMode } from '@angular/core';
+import { Component, OnDestroy, OnInit, isDevMode, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, RouterLink } from '@angular/router';
@@ -6,18 +6,20 @@ import { EntradaFeed, PerfilSocial, SocialService } from '../../services/social'
 import { AuthService } from '../../services/auth';
 import { buscarEjemplo, comunidadEjemplo, feedEjemplo, restaurarEjemplos, seguirEjemplo, siguiendoEjemplo } from '../../demo/social-demo';
 import { Subscription, timeout } from 'rxjs';
-import { colorNota, fondoNota, degradadoTarjetaNota } from '../../utils/color-nota';
+import { colorNota, fondoNota, superficieNota, textoNota } from '../../utils/color-nota';
 import { resumenFeed } from '../../utils/resumen-feed';
 import { etiquetaRonda } from '../../utils/rondas';
 import { estadoPartido, etiquetasEstado } from '../estado-partido/estado-partido';
 import { TarjetaPartido } from '../tarjeta-partido/tarjeta-partido';
 import { PartidoSocialPipe } from '../../utils/partido-social';
+import { EstadoCarga } from '../estado-carga/estado-carga';
 
 @Component({
   selector: 'app-feed',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, TarjetaPartido, PartidoSocialPipe],
+  imports: [CommonModule, FormsModule, RouterLink, TarjetaPartido, PartidoSocialPipe, EstadoCarga],
   templateUrl: './feed.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './feed.css'
 })
 export class Feed implements OnInit, OnDestroy {
@@ -26,7 +28,8 @@ export class Feed implements OnInit, OnDestroy {
   readonly etiquetasEstado = etiquetasEstado;
   readonly colorNota = colorNota;
   readonly fondoNota = fondoNota;
-  readonly degradadoNota = degradadoTarjetaNota;
+  readonly textoNota = textoNota;
+  readonly superficieNota = superficieNota;
   readonly resumenFeed = resumenFeed;
   readonly logosFallidos = new Set<string>();
   marcarLogoFallido(url: string | null | undefined): void { if (url) this.logosFallidos.add(url); }

@@ -450,11 +450,12 @@
 .perfil-hero .avatar-gran-placeholder {
   margin: 0;
   flex: none;
-  background: #ffffff25;
-  border: 2px solid #ffffff8a;
+  background: var(--fv-active-bg, #195994);
+  color: #fff;
+  border: 1px solid var(--fv-panel-line);
   box-shadow: none;
 }
-.perfil-hero .user-info-block h3, .perfil-hero .user-subtext { color: white; }
+.perfil-hero .user-info-block h3 { color: var(--fv-text-main); }
 .perfil-hero .user-info-block { min-width: 0; text-align: left; }
 .perfil-hero .user-subtext { margin-bottom: 0; }
 /* Perfil */
@@ -463,10 +464,10 @@
   align-items: start; gap: 18px; padding: 0; border: 0; background: transparent;
   box-shadow: none; text-align: left;
 }
-.perfil-hero { grid-column: 1 / -1; justify-content: flex-start; min-height: 145px; padding: clamp(20px, 4vw, 36px); border-radius: 22px; background: radial-gradient(ellipse at 95% 100%, #72b34e 0%, transparent 42%), linear-gradient(120deg, #173f78, #147fa1 66%, #268872); }
-.perfil-kicker { color: #e3f6cc; text-transform: uppercase; letter-spacing: 1.5px; font-size: 11px; font-weight: 800; }
+.perfil-hero { grid-column: 1 / -1; justify-content: flex-start; min-height: 145px; padding: clamp(20px, 4vw, 36px); border-radius: 22px; background: var(--fv-hero-bg); border:1px solid var(--fv-panel-line); color:var(--fv-text-main); }
+.perfil-kicker { color: var(--fv-text-accent); text-transform: uppercase; letter-spacing: 1.5px; font-size: 11px; font-weight: 800; }
 .perfil-hero .user-info-block h3 { font-size: clamp(22px, 3vw, 32px); margin: 5px 0; letter-spacing: -1px; }
-.perfil-hero .user-subtext { color: #e2efff; }
+.perfil-hero .user-subtext { color: var(--fv-text-muted); }
 .divisor-perfil { display: none; }
 .seccion-rango-gamificacion, .seccion-club-favorito, .actividad-perfil, .seccion-sesgo, .rankings-usuario-section {
   background: #fff; border: 1px solid #dce5ef; border-radius: 20px; padding: 20px; margin: 0; box-shadow: 0 3px 12px #203b5710;
@@ -495,13 +496,13 @@
 
 .perfil-hero { flex-wrap: wrap; }
 .perfil-hero .user-info-block { flex: 1; }
-.editar-nombre, .form-nombre button { border: 1px solid #ffffff85; border-radius: 10px; padding: 9px 13px;
-  background: #102c4855; color: white; font: inherit; cursor: pointer; }
+.editar-nombre, .form-nombre button { border: 1px solid var(--fv-panel-line); border-radius: 10px; min-height:44px; padding: 9px 13px;
+  background: var(--fv-control); color: var(--fv-text-accent); font: inherit; cursor: pointer; }
 .form-nombre, .nombre-estado { flex-basis: 100%; }
 .form-nombre label { display: block; margin-bottom: 5px; font-size: 13px; }
 .form-nombre > div { display: flex; flex-wrap: wrap; gap: 8px; }
-.form-nombre input { flex: 1; min-width: 130px; border: 1px solid #ffffff80; border-radius: 10px; padding: 10px;
-  color: #172e47; background: #fff; font: inherit; }
+.form-nombre input { flex: 1; min-width: 130px; border: 1px solid var(--fv-panel-line); border-radius: 10px; padding: 10px;
+  color: var(--fv-text-main); background: var(--fv-surface); font: inherit; }
 .nombre-estado { margin: 0; font-size: 14px; }
 .seccion-red { padding: 20px; border: 1px solid var(--fv-panel-line); border-radius: 20px; background: var(--fv-panel-bg);
   color: var(--fv-text-main); display: flex; flex-direction: column; align-items: flex-start; gap: 9px; }
@@ -513,7 +514,7 @@
 .perfil-hero :is(button, input):focus-visible, .seccion-red a:focus-visible { outline: 2px solid #79baff; outline-offset: 3px; }
 .perfil-hero { display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:16px; }
 .perfil-hero .avatar-gran-placeholder { width:64px; height:64px; font-size:26px; }
-.perfil-hero .user-info-block { min-width:0; overflow-wrap:anywhere; }
+.perfil-hero .user-info-block { min-width:0; overflow-wrap:anywhere; text-align:left; }
 .perfil-hero .user-info-block h3 { line-height:1.2; }
 .perfil-hero .form-nombre, .perfil-hero .nombre-estado { grid-column:1 / -1; }
 .perfil-hero .editar-nombre { justify-self:end; }
@@ -521,6 +522,7 @@
 .seccion-red { grid-column:1 / -1; flex-direction:row; align-items:center; }
 .seccion-red > div { flex:1; }
 .seccion-red a { width:auto; }
+.seccion-red-perfil { display:block; grid-column:1 / -1; min-width:0; }
 .seccion-rango-gamificacion, .seccion-club-favorito, .seccion-sesgo { background:var(--fv-panel-bg); border-color:var(--fv-panel-line); color:var(--fv-text-main); }
 @media(max-width:600px) {
   .seccion-red { flex-direction:column; align-items:stretch; }

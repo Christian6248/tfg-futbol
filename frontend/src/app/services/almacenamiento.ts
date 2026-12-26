@@ -18,6 +18,7 @@ export function iniciarVistaPrevia(): () => void {
   memoria.setItem('id_usuario', 'demo-local');
   memoria.setItem('nickname_usuario', 'Aficionado de prueba');
   memoria.setItem('email_usuario', 'demo@futvote.local');
+  memoria.setItem('id_equipo_favorito', '901');
   return () => { memoria = anterior; };
 }
 

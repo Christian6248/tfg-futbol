@@ -18,6 +18,7 @@ export const routes: Routes = [
       { path: 'ranking', loadComponent: () => import('./components/ranking/ranking').then(m => m.Ranking) },
       { path: 'buscar', loadComponent: () => import('./components/buscar/buscar').then(m => m.Buscar) },
       { path: 'perfil', loadComponent: () => import('./components/perfil/perfil').then(m => m.Perfil) },
+      { path: 'perfil/red/:lista', loadComponent: () => import('./components/red-detalle/red-detalle').then(m => m.RedDetalle) },
       { path: 'feed', loadComponent: () => import('./components/feed/feed').then(m => m.Feed) },
       { path: 'persona/:id', loadComponent: () => import('./components/persona/persona').then(m => m.Persona) },
       { path: 'feed/valoracion/:id', loadComponent: () => import('./components/valoracion-social/valoracion-social').then(m => m.ValoracionSocial) },

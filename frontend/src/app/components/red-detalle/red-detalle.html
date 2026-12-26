@@ -1,0 +1,36 @@
+<section class="red-detalle" aria-labelledby="titulo-red">
+  <a class="volver" routerLink="/app/perfil">← Volver al perfil</a>
+  <h1 id="titulo-red">Tu red</h1>
+  <nav class="red-nav" aria-label="Listas de tu red">
+    <a routerLink="/app/perfil/red/seguidores" [attr.aria-current]="lista === 'seguidores' ? 'page' : null">Seguidores</a>
+    <a routerLink="/app/perfil/red/siguiendo" [attr.aria-current]="lista === 'siguiendo' ? 'page' : null">Siguiendo</a>
+  </nav>
+  @if (cargando) { <p role="status">Cargando personas…</p> }
+  @if (error) { <p role="alert">No se pudo cargar la lista. <button type="button" (click)="recargar()">Reintentar</button></p> }
+  @if (!cargando && !error) {
+    <h2>{{ lista === 'seguidores' ? 'Seguidores' : 'Siguiendo' }} <small>· {{ total }}</small></h2>
+    @if (!personas.length) { <p>{{ lista === 'seguidores' ? 'Todavía no tienes seguidores.' : 'Todavía no sigues a nadie.' }}</p> }
+    <ul class="personas-red">
+      @for (persona of personas; track persona.id_usuario) {
+        <li>
+          <a [routerLink]="['/app/persona', persona.id_usuario]" [queryParams]="ejemplo ? { ejemplo: 1 } : null">
+            <span class="avatar" aria-hidden="true">{{ persona.nickname.charAt(0).toUpperCase() }}</span>
+            <span class="identidad"><strong>{{ persona.nickname }}</strong>@if (persona.club) { <small>{{ persona.club.nombre }}</small> }</span>
+          </a>
+          <button type="button" [class.siguiendo]="persona.siguiendo" [disabled]="pendientes.has(persona.id_usuario)"
+            [attr.aria-label]="(persona.siguiendo ? 'Dejar de seguir a ' : 'Seguir a ') + persona.nickname" (click)="seguir(persona)">
+            {{ pendientes.has(persona.id_usuario) ? 'Guardando…' : persona.siguiendo ? 'Siguiendo' : 'Seguir' }}
+          </button>
+        </li>
+      }
+    </ul>
+    @if (paginas > 1) {
+      <nav class="paginacion" aria-label="Páginas de la lista">
+        <button type="button" [disabled]="pagina <= 1" (click)="irPagina(pagina - 1)">Anterior</button>
+        <span aria-live="polite">{{ pagina }} de {{ paginas }}</span>
+        <button type="button" [disabled]="pagina >= paginas" (click)="irPagina(pagina + 1)">Siguiente</button>
+      </nav>
+    }
+  }
+  @if (aviso) { <p role="status">{{ aviso }}</p> }
+</section>

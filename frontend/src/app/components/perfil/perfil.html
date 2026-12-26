@@ -1,182 +1,196 @@
 <div class="perfil-container">
-    <div class="page-heading"><span class="eyebrow">Tu cuenta</span><h1>Mi perfil</h1><p>Tu actividad, tu rango y tu club favorito.</p></div>
+  <div class="page-heading"><h1>Mi perfil</h1></div>
 
-    <div *ngIf="idUsuario" class="tarjeta-perfil-activa">
-        <div class="perfil-hero">
-            <div class="avatar-gran-placeholder" *ngIf="nombreUsuario">
-                {{ nombreUsuario.charAt(0).toUpperCase() }}
-            </div>
-            <div class="user-info-block">
-                <span class="perfil-kicker">Perfil de comunidad</span>
-                <h3>¡Hola, {{ nombreUsuario }}!</h3>
-                <p class="user-subtext" *ngIf="emailUsuario">{{ emailUsuario }}</p>
-            </div>
-            <button type="button" class="editar-nombre" *ngIf="!editandoNombre" (click)="editarNombre()">Editar nombre</button>
-            <form *ngIf="editandoNombre" class="form-nombre" (ngSubmit)="guardarNombre()">
-                <label for="nombre-perfil">Nombre público</label>
-                <div><input id="nombre-perfil" name="nombre" [(ngModel)]="nombreEditado" maxlength="50" required autocomplete="nickname">
-                  <button type="submit" [disabled]="guardandoNombre || !nombreEditado.trim()">{{ guardandoNombre ? 'Guardando…' : 'Guardar' }}</button>
-                  <button type="button" (click)="cancelarNombre()" [disabled]="guardandoNombre">Cancelar</button></div>
-            </form>
-            <p class="nombre-estado" role="status" *ngIf="mensajeNombre">{{ mensajeNombre }}</p>
+  @if (idUsuario) {
+    <div class="tarjeta-perfil-activa">
+      <div class="perfil-hero">
+        @if (nombreUsuario) {
+          <div class="avatar-gran-placeholder">
+            {{ nombreUsuario.charAt(0).toUpperCase() }}
+          </div>
+        }
+        <div class="user-info-block">
+          <h3>¡Hola, {{ nombreUsuario }}!</h3>
+          @if (emailUsuario) {
+            <p class="user-subtext">{{ emailUsuario }}</p>
+          }
         </div>
-
-        <section class="seccion-red">
-            <div><span class="eyebrow">Comunidad</span><h4>Tu red</h4>
-              <p>Encuentra personas y gestiona las cuentas que sigues.</p></div>
-            <a routerLink="/app/feed" [queryParams]="{ seccion: 'personas', lista: 'siguiendo' }">Mi lista <span *ngIf="totalSiguiendo != null">· {{ totalSiguiendo }}</span> →</a>
-            <a routerLink="/app/feed" [queryParams]="{ seccion: 'personas' }">Descubrir personas →</a>
-        </section>
-
+        @if (!editandoNombre) {
+          <button type="button" class="editar-nombre" (click)="editarNombre()">Editar nombre</button>
+        }
+        @if (editandoNombre) {
+          <form class="form-nombre" (ngSubmit)="guardarNombre()">
+            <label for="nombre-perfil">Nombre público</label>
+            <div><input id="nombre-perfil" name="nombre" [(ngModel)]="nombreEditado" maxlength="50" required autocomplete="nickname">
+              <button type="submit" [disabled]="guardandoNombre || !nombreEditado.trim()">{{ guardandoNombre ? 'Guardando…' : 'Guardar' }}</button>
+              <button type="button" (click)="cancelarNombre()" [disabled]="guardandoNombre">Cancelar</button></div>
+            </form>
+          }
+          @if (mensajeNombre) {
+            <p class="nombre-estado" role="status">{{ mensajeNombre }}</p>
+          }
+        </div>
+        <app-red-perfil class="seccion-red-perfil" />
         <app-estadisticas-perfil class="estadisticas-propias" [datos]="estadisticas" [estado]="estadoEstadisticas"
-          (reintentar)="cargarEstadisticasPerfil()"></app-estadisticas-perfil>
-
+        (reintentar)="cargarEstadisticasPerfil()"></app-estadisticas-perfil>
         <!-- TARJETA DE RANGO Y PROGRESIÓN -->
         <div class="seccion-rango-gamificacion">
-            <div class="rango-cabecera">
-                <div class="rango-icono-grande">{{ rangoActual.icono }}</div>
-                <div class="rango-meta">
-                    <span class="rango-nivel-tag">NIVEL {{ rangoActual.nivel }}</span>
-                    <h3 class="rango-nombre-titulo">{{ rangoActual.nombre }}</h3>
-                    <p class="rango-desc">{{ rangoActual.descripcion }}</p>
-                </div>
+          <div class="rango-cabecera">
+            <div class="rango-icono-grande">{{ rangoActual.icono }}</div>
+            <div class="rango-meta">
+              <span class="rango-nivel-tag">NIVEL {{ rangoActual.nivel }}</span>
+              <h3 class="rango-nombre-titulo">{{ rangoActual.nombre }}</h3>
+              <p class="rango-desc">{{ rangoActual.descripcion }}</p>
             </div>
-
-            <!-- Progreso hacia el siguiente nivel -->
-            <div class="progreso-siguiente-nivel" *ngIf="siguienteRango">
-                <div class="progreso-header-fila">
-                    <span class="siguiente-rango-txt">
-                        Objetivo: <strong>{{ siguienteRango.icono }} {{ siguienteRango.nombre }} (Nivel {{ siguienteRango.nivel }})</strong>
-                    </span>
-                    <span class="porcentaje-total-txt">{{ porcentajeProgresoTotal }}%</span>
+          </div>
+          <!-- Progreso hacia el siguiente nivel -->
+          @if (siguienteRango) {
+            <div class="progreso-siguiente-nivel">
+              <div class="progreso-header-fila">
+                <span class="siguiente-rango-txt">
+                  Objetivo: <strong>{{ siguienteRango.icono }} {{ siguienteRango.nombre }} (Nivel {{ siguienteRango.nivel }})</strong>
+                </span>
+                <span class="porcentaje-total-txt">{{ porcentajeProgresoTotal }}%</span>
+              </div>
+              <div class="barra-progreso-track">
+                <div class="barra-progreso-fill" [style.width.%]="porcentajeProgresoTotal"></div>
+              </div>
+              <!-- Los 3 Requisitos Desglosados -->
+              <div class="requisitos-rango-grid">
+                <!-- 1. Partidos -->
+                <div class="req-item" [class.req-completado]="cumplePartidos">
+                  <div class="req-icon-wrap">
+                    @if (cumplePartidos) {
+                      <i class="fa-solid fa-circle-check icon-check"></i>
+                    }
+                    @if (!cumplePartidos) {
+                      <i class="fa-solid fa-futbol"></i>
+                    }
+                  </div>
+                  <div class="req-info">
+                    <span class="req-label">Partidos</span>
+                    <span class="req-contador">{{ partidosVotados }} / {{ siguienteRango.minPartidos }}</span>
+                  </div>
                 </div>
-
-                <div class="barra-progreso-track">
-                    <div class="barra-progreso-fill" [style.width.%]="porcentajeProgresoTotal"></div>
+                <!-- 2. Jugadores -->
+                <div class="req-item" [class.req-completado]="cumpleJugadores">
+                  <div class="req-icon-wrap">
+                    @if (cumpleJugadores) {
+                      <i class="fa-solid fa-circle-check icon-check"></i>
+                    }
+                    @if (!cumpleJugadores) {
+                      <i class="fa-solid fa-users"></i>
+                    }
+                  </div>
+                  <div class="req-info">
+                    <span class="req-label">Jugadores</span>
+                    <span class="req-contador">{{ jugadoresVotados }} / {{ siguienteRango.minJugadores }}</span>
+                  </div>
                 </div>
-
-                <!-- Los 3 Requisitos Desglosados -->
-                <div class="requisitos-rango-grid">
-                    <!-- 1. Partidos -->
-                    <div class="req-item" [class.req-completado]="cumplePartidos">
-                        <div class="req-icon-wrap">
-                            <i *ngIf="cumplePartidos" class="fa-solid fa-circle-check icon-check"></i>
-                            <i *ngIf="!cumplePartidos" class="fa-solid fa-futbol"></i>
-                        </div>
-                        <div class="req-info">
-                            <span class="req-label">Partidos</span>
-                            <span class="req-contador">{{ partidosVotados }} / {{ siguienteRango.minPartidos }}</span>
-                        </div>
-                    </div>
-
-                    <!-- 2. Jugadores -->
-                    <div class="req-item" [class.req-completado]="cumpleJugadores">
-                        <div class="req-icon-wrap">
-                            <i *ngIf="cumpleJugadores" class="fa-solid fa-circle-check icon-check"></i>
-                            <i *ngIf="!cumpleJugadores" class="fa-solid fa-users"></i>
-                        </div>
-                        <div class="req-info">
-                            <span class="req-label">Jugadores</span>
-                            <span class="req-contador">{{ jugadoresVotados }} / {{ siguienteRango.minJugadores }}</span>
-                        </div>
-                    </div>
-
-                    <!-- 3. Árbitros -->
-                    <div class="req-item" [class.req-completado]="cumpleArbitros">
-                        <div class="req-icon-wrap">
-                            <i *ngIf="cumpleArbitros" class="fa-solid fa-circle-check icon-check"></i>
-                            <i *ngIf="!cumpleArbitros" class="fa-solid fa-scale-balanced"></i>
-                        </div>
-                        <div class="req-info">
-                            <span class="req-label">Árbitros</span>
-                            <span class="req-contador">{{ arbitrosVotados }} / {{ siguienteRango.minArbitros }}</span>
-                        </div>
-                    </div>
+                <!-- 3. Árbitros -->
+                <div class="req-item" [class.req-completado]="cumpleArbitros">
+                  <div class="req-icon-wrap">
+                    @if (cumpleArbitros) {
+                      <i class="fa-solid fa-circle-check icon-check"></i>
+                    }
+                    @if (!cumpleArbitros) {
+                      <i class="fa-solid fa-scale-balanced"></i>
+                    }
+                  </div>
+                  <div class="req-info">
+                    <span class="req-label">Árbitros</span>
+                    <span class="req-contador">{{ arbitrosVotados }} / {{ siguienteRango.minArbitros }}</span>
+                  </div>
                 </div>
+              </div>
             </div>
-
-            <div class="nivel-maximo-banner" *ngIf="!siguienteRango">
-                <i class="fa-solid fa-crown" style="color: #f59e0b; margin-right: 6px;"></i>
-                ¡Has alcanzado el rango máximo de la comunidad! Eres una auténtica Leyenda.
+          }
+          @if (!siguienteRango) {
+            <div class="nivel-maximo-banner">
+              <i class="fa-solid fa-crown" style="color: #f59e0b; margin-right: 6px;"></i>
+              ¡Has alcanzado el rango máximo de la comunidad! Eres una auténtica Leyenda.
             </div>
+          }
         </div>
-
         <hr class="divisor-perfil">
-
         <div class="seccion-club-favorito">
-            <h4>Tu club favorito</h4>
-            <p class="club-ayuda">Elige un club para priorizar sus partidos.</p>
-            
-            <div class="escudo-favorito-container clickable" *ngIf="idEquipoFavorito" [routerLink]="['/app/equipo', idEquipoFavorito]" style="cursor: pointer;" title="Ver perfil de tu club">
-                <img [src]="logoFavorito()"
-                     alt="Escudo de tu club" 
-                     class="escudo-perfil-gigante"
-                     width="75"
-                     height="75"
-                     loading="lazy"
-                     decoding="async">
-            </div>
-
+          <h4>Tu club favorito</h4>
+          <p class="club-ayuda">Elige un club para priorizar sus partidos.</p>
+          @if (idEquipoFavorito) {
+            <a class="escudo-favorito-container clickable" [routerLink]="['/app/equipo', idEquipoFavorito]" style="cursor: pointer;" title="Ver perfil de tu club">
+              <img [src]="logoFavorito()"
+                alt="Escudo de tu club"
+                class="escudo-perfil-gigante"
+                width="75"
+                height="75"
+                loading="lazy"
+                decoding="async">
+              </a>
+            }
             <div class="selector-club-block">
-                <app-custom-select 
-                  [opciones]="opcionesClubes" 
-                  [(valor)]="idEquipoFavorito" 
-                  (cambio)="guardarEquipoFavorito()"
-                  placeholder="Ninguno - Seleccionar club"
-                  ariaLabel="Seleccionar equipo favorito">
-                </app-custom-select>
+              <app-custom-select
+                [opciones]="opcionesClubes"
+                [(valor)]="idEquipoFavorito"
+                (cambio)="guardarEquipoFavorito()"
+                placeholder="Ninguno - Seleccionar club"
+                ariaLabel="Seleccionar equipo favorito">
+              </app-custom-select>
             </div>
-            <p class="club-feedback" role="status" *ngIf="mensajeClub">{{ mensajeClub }}</p>
-        </div>
-
-        <hr class="divisor-perfil" *ngIf="sesgoUsuario && sesgoUsuario.mediaFavorito > 0">
-
-        <div class="seccion-sesgo" *ngIf="sesgoUsuario && sesgoUsuario.mediaFavorito > 0">
-            <h3><i class="fa-solid fa-chart-pie" style="margin-right: 6px;"></i> Análisis de Subjetividad</h3>
-            <div class="tarjeta-sesgo">
+            @if (mensajeClub) {
+              <p class="club-feedback" role="status">{{ mensajeClub }}</p>
+            }
+          </div>
+          @if (sesgoUsuario && sesgoUsuario.mediaFavorito > 0) {
+            <hr class="divisor-perfil">
+          }
+          @if (sesgoUsuario && sesgoUsuario.mediaFavorito > 0) {
+            <div class="seccion-sesgo">
+              <h3><i class="fa-solid fa-chart-pie" style="margin-right: 6px;"></i> Análisis de Subjetividad</h3>
+              <div class="tarjeta-sesgo">
                 <div class="badge-etiqueta" [ngClass]="{
                     'neutral': sesgoUsuario.indice < 1.0 && sesgoUsuario.indice > -1.0,
                     'subjetivo': sesgoUsuario.indice >= 1.0 && sesgoUsuario.indice < 2.0,
                     'forofo': sesgoUsuario.indice >= 2.0,
                     'critico': sesgoUsuario.indice <= -1.0
                 }">
-                    {{ sesgoUsuario.etiqueta }}
+                  {{ sesgoUsuario.etiqueta }}
                 </div>
                 <div class="metricas-sesgo-grid">
-                    <div class="metrica-item">
-                        <span class="metrica-titulo">Media a tu Club:</span>
-                        <span class="metrica-valor color-fav">{{ sesgoUsuario.mediaFavorito }}</span>
-                    </div>
-                    <div class="metrica-item">
-                        <span class="metrica-titulo">Media al Resto:</span>
-                        <span class="metrica-valor color-resto">{{ sesgoUsuario.mediaResto }}</span>
-                    </div>
-                    <div class="metrica-item">
-                        <span class="metrica-titulo">Desviación:</span>
-                        <span class="metrica-valor" [ngClass]="{'color-positivo': sesgoUsuario.indice > 0, 'color-negativo': sesgoUsuario.indice < 0}">
-                            {{ sesgoUsuario.indice > 0 ? '+' : '' }}{{ sesgoUsuario.indice }} pts
-                        </span>
-                    </div>
+                  <div class="metrica-item">
+                    <span class="metrica-titulo">Media a tu Club:</span>
+                    <span class="metrica-valor color-fav">{{ sesgoUsuario.mediaFavorito }}</span>
+                  </div>
+                  <div class="metrica-item">
+                    <span class="metrica-titulo">Media al Resto:</span>
+                    <span class="metrica-valor color-resto">{{ sesgoUsuario.mediaResto }}</span>
+                  </div>
+                  <div class="metrica-item">
+                    <span class="metrica-titulo">Desviación:</span>
+                    <span class="metrica-valor" [ngClass]="{'color-positivo': sesgoUsuario.indice > 0, 'color-negativo': sesgoUsuario.indice < 0}">
+                      {{ sesgoUsuario.indice > 0 ? '+' : '' }}{{ sesgoUsuario.indice }} pts
+                    </span>
+                  </div>
                 </div>
+              </div>
             </div>
-        </div>
-
-        <app-analitica tipo="perfil"></app-analitica>
-
-        <button class="btn-cerrar-sesion" (click)="cerrarSesion()">
+          }
+          <app-analitica tipo="perfil"></app-analitica>
+          <button type="button" class="btn-cerrar-sesion" (click)="cerrarSesion()">
             {{ vistaPrevia ? 'Reiniciar vista previa' : 'Cerrar Sesión Segura' }}
-        </button>
-    </div>
-
-    <div *ngIf="!idUsuario" class="tarjeta-perfil-invitado">
-        <div class="lock-icon-container">
-            <i class="fa-solid fa-lock"></i>
+          </button>
         </div>
-        <h3>Modo Invitado Activo</h3>
-        <p class="invitado-p">Inicia sesión o crea una cuenta para poder guardar tus puntuaciones de los partidos, valorar a los árbitros y acceder a los rankings globales de la comunidad.</p>
-        
-        <button class="btn-perfil-login" (click)="irAlLogin()">
+      }
+
+      @if (!idUsuario) {
+        <div class="tarjeta-perfil-invitado">
+          <div class="lock-icon-container">
+            <i class="fa-solid fa-lock"></i>
+          </div>
+          <h3>Modo Invitado Activo</h3>
+          <p class="invitado-p">Inicia sesión o crea una cuenta para poder guardar tus puntuaciones de los partidos, valorar a los árbitros y acceder a los rankings globales de la comunidad.</p>
+          <button type="button" class="btn-perfil-login" (click)="irAlLogin()">
             Iniciar Sesión / Registrarse
-        </button>
+          </button>
+        </div>
+      }
     </div>
-</div>

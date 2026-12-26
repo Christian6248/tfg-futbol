@@ -1,7 +1,7 @@
 import { API_FUTVOTE } from '../../../environments/api';
 import { almacenamiento, esVistaPrevia, iniciarVistaPrevia } from '../../services/almacenamiento';
 import { fondoNota, textoNota } from '../../utils/color-nota';
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms'; 
 import { HttpClient } from '@angular/common/http'; 
@@ -11,6 +11,7 @@ import { CustomSelect, OpcionSelect } from '../custom-select/custom-select';
 import { Analitica } from '../analitica/analitica';
 import { EstadisticasPerfil, SocialService } from '../../services/social';
 import { EstadisticasPerfilComponent } from '../estadisticas-perfil/estadisticas-perfil';
+import { RedPerfil } from '../red-perfil/red-perfil';
 
 export interface RangoDef {
   nivel: number;
@@ -33,8 +34,9 @@ export const ESCALERA_RANGOS: RangoDef[] = [
 @Component({
   selector: 'app-perfil',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, CustomSelect, Analitica, EstadisticasPerfilComponent],
+  imports: [CommonModule, FormsModule, RouterLink, CustomSelect, Analitica, EstadisticasPerfilComponent, RedPerfil],
   templateUrl: './perfil.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './perfil.css'
 })
 export class Perfil implements OnInit {
@@ -50,7 +52,6 @@ export class Perfil implements OnInit {
   nombreEditado = '';
   guardandoNombre = false;
   mensajeNombre = '';
-  totalSiguiendo: number | null = null;
   estadisticas: EstadisticasPerfil | null = null;
   estadoEstadisticas: 'cargando' | 'listo' | 'error' = 'cargando';
 
@@ -105,7 +106,6 @@ export class Perfil implements OnInit {
       this.cargarEquipos();
       this.obtenerEstadisticas();
       this.cargarEstadisticasPerfil();
-      this.social.siguiendo().subscribe({ next: res => this.totalSiguiendo = res.total, error: () => {} });
     }
   }
 

@@ -14,7 +14,7 @@
 .fila img { width:22px; height:22px; object-fit:contain; flex:none; }
 .nombre { min-width:0; flex:1; font-size:13px; overflow-wrap:anywhere; }
 .nombre small { display:block; }
-.fila b { color:#fff; font-size:12px; border-radius:6px; padding:4px 6px; text-shadow:0 1px 2px #0009; }
+.fila b { font-size:13px; border-radius:6px; padding:4px 6px; text-shadow:none; }
 .criterio { margin:14px 0 0; line-height:1.4; }
 @media(max-width:700px) { .tops { grid-template-columns:1fr; } }
 @media(max-width:380px) { .metricas > div { padding:8px 6px; } }

@@ -1,0 +1,12 @@
+<section class="red-perfil" aria-labelledby="red-titulo">
+  <header><h2 id="red-titulo">Tu red</h2><a routerLink="/app/feed" [queryParams]="{ seccion: 'personas' }">Descubrir personas</a></header>
+  <div class="red-contadores">
+    <a routerLink="/app/perfil/red/seguidores">
+      <strong>{{ resumen?.seguidores ?? '–' }}</strong><span>Seguidores</span>
+    </a>
+    <a routerLink="/app/perfil/red/siguiendo">
+      <strong>{{ resumen?.siguiendo ?? '–' }}</strong><span>Siguiendo</span>
+    </a>
+  </div>
+  @if (error) { <p role="alert">No se pudo cargar el resumen. <button type="button" (click)="cargar()">Reintentar</button></p> }
+</section>
