@@ -1,29 +1,5 @@
 @import './vista-previa-elementos.css';
-
-/* Superficies del feed en el tema claro */
-html:not([data-app-theme="dark"]) app-root .feed-light-workspace { background: #e7edf3; }
-html:not([data-app-theme="dark"]) app-root .feed-light-workspace .workspace-header {
-  background: #dfe7ef;
-  border-color: #cbd7e2;
-}
-html:not([data-app-theme="dark"]) app-root app-navbar.feed-light-nav .app-nav {
-  background: transparent;
-  border-color: #c7d4e0;
-}
-html:not([data-app-theme="dark"]) app-root app-navbar.feed-light-nav .nav-item.active {
-  background: transparent;
-  color: var(--fv-nav-accent);
-}
-html:not([data-app-theme="dark"]) app-root .feed-light-workspace .theme-toggle {
-  background: #d7e1eb;
-  border-color: #c7d4e0;
-}
-@media (max-width: 900px) {
-  html:not([data-app-theme="dark"]) app-root app-navbar.feed-light-nav .app-nav {
-    background: transparent;
-    box-shadow: none;
-  }
-}
+@import './iconos.css';
 
 /* VARIABLES GLOBALES Y PALETA DE COLORES*/
 /* Mantiene el ancho disponible al cambiar entre pantallas con y sin scroll. */
@@ -57,7 +33,7 @@ html:has(dialog.player-sheet[open]) { overflow: hidden; }
   --color-alerta-roja-light: #fff5f5;
 
   --shadow-suave: 0 4px 12px rgba(0, 0, 0, 0.05);
-  --fuente-pwa: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  --fuente-pwa: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
 }
 
 .section-tabs {
@@ -114,7 +90,7 @@ body {
 h1, h2, h3 {
   color: #1a1a1a;
   font-weight: 700;
-  text-align: center;
+  text-align: inherit;
   margin-top: 0;
 }
 
@@ -175,9 +151,9 @@ select:focus {
 /* Estados Vacíos */
 .info-vacio, .sin-datos-msg {
   text-align: center;
-  color: #a0aec0;
-  font-style: italic;
-  padding: 40px 20px;
+  color: var(--fv-text-muted, #52677e);
+  font-style: normal;
+  padding: 24px 16px;
   margin: 0;
 }
 
@@ -331,8 +307,8 @@ small.error {
 .app-workspace :is(.partidos-container, .buscar-partidos-container, .ranking-container, .perfil-container, .equipo-container, .jugador-container, .vot-container) { width: 100%; max-width: 1120px; margin: 0 auto; padding: 0 !important; color: var(--fv-ink); }
 .app-workspace :is(.btn-volver) { border-radius: 12px; border-color: var(--fv-line); color: var(--fv-blue); }
 .page-heading { margin: 0 0 24px; text-align: left; }
-.page-heading .eyebrow { display: block; color: #397343; font-size: 11px; font-weight: 800; letter-spacing: 1.6px; text-transform: uppercase; margin-bottom: 7px; }
-.page-heading h1, .page-heading h2 { color: #172e47; text-align: left; font-size: clamp(27px, 3.2vw, 39px); font-weight: 800; letter-spacing: -1.6px; line-height: 1.12; margin: 0 0 7px; }
+.page-heading .eyebrow { display: block; color: var(--fv-text-accent, #195994); font-size: 12px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase; margin-bottom: 7px; }
+.page-heading h1, .page-heading h2 { color: #172e47; text-align: left; font-size: clamp(27px, 3.2vw, 39px); font-weight: 750; letter-spacing: -.045em; line-height: 1.15; margin: 0 0 7px; }
 .page-heading p { color: #52677e; font-size: 15px; line-height: 1.5; margin: 0; }
 @media (prefers-reduced-motion: reduce) {
   .app-workspace *, .app-workspace *::before, .app-workspace *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; transition-duration: .01ms !important; }
@@ -368,12 +344,6 @@ small.error {
 .app-workspace .vot-container .jugador-ico--mvp {
   box-shadow: 0 0 0 2px #a76a0b, 0 0 0 4px #f7c74d, 0 3px 9px #58390080;
   border-color: #ffe697;
-}
-.app-workspace :is(.nota-propia-grande, .nota-badge, .nota-pop-num, .suplente-ico,
-  .suplente-media-valor, .nota-general-circulo, .nota-podio, .badge-nota-partido,
-  .badge-nota-plantilla, .nota-mvp-badge, .nota-badge-once, .ranking-nota-oval,
-  .rank-score, .rank-score-azul, .nota-general-circulo, .score) {
-  text-shadow: 0 1px 3px #000b;
 }
 .app-workspace .vot-container .mvp-selector { margin-top: 16px; padding-top: 14px; border-top: 1px solid #dce5ef; }
 .app-workspace .vot-container .mvp-selector label { display: flex; align-items: center; gap: 8px; font-weight: 750; color: #172e47; }
@@ -414,9 +384,9 @@ app-votaciones .match-header {
 app-votaciones .fondo-cabecera {
   position:absolute; inset:0; z-index:-1; border-radius:inherit; pointer-events:none; opacity:.7;
 }
-app-votaciones .match-header.con-nota { border-color:rgba(var(--nota-rgb), .5); color:white; }
+app-votaciones .match-header.con-nota { border-color:rgba(var(--nota-rgb), .35); color:var(--fv-text-main); }
 app-votaciones .con-nota .fondo-cabecera {
-  background-color:rgb(var(--nota-rgb)); background-image:var(--nota-degradado);
+  background:var(--nota-superficie);
 }
 app-votaciones .cabecera-meta, app-votaciones .cabecera-equipos { display:flex; align-items:center; gap:8px; }
 app-votaciones .cabecera-meta { flex-wrap:wrap; font-size:12px; }
@@ -426,100 +396,21 @@ app-votaciones .equipo-info { display:flex; flex:1; min-width:0; flex-direction:
 app-votaciones .equipo-logo { width:clamp(44px, 10vw, 58px); height:clamp(44px, 10vw, 58px); object-fit:contain; }
 app-votaciones .equipo-nombre { font-size:13px; font-weight:400; text-align:center; overflow-wrap:anywhere; }
 app-votaciones .marcador { font-size:24px; font-weight:500; white-space:nowrap; }
-app-votaciones .con-nota :is(.equipo-nombre, .marcador) { color:white; text-shadow:0 1px 3px #10243a; }
-app-votaciones .con-nota app-estado-partido { --estado-texto:white; --estado-fondo:rgba(9,24,39,.32); }
-app-votaciones .nota-partido-badge { color:white; font-size:12px; border-radius:6px; padding:3px 8px; text-shadow:0 1px 2px #0009; }
+app-votaciones .con-nota :is(.equipo-nombre, .marcador) { color:var(--fv-text-main); text-shadow:none; }
+app-votaciones .con-nota app-estado-partido { --estado-texto:var(--fv-text-main); --estado-fondo:var(--fv-control); }
+app-votaciones .nota-partido-badge { color:white; font-size:12px; border-radius:6px; padding:3px 8px; text-shadow:none; }
 
-/* Arcos amplios y textura compartidos por las tarjetas con puntuación. */
-html:not([data-app-theme="dark"]) app-root .app-workspace {
-  position: relative;
-  isolation: isolate;
-  background: #e7edf3;
-}
-html:not([data-app-theme="dark"]) app-root .app-workspace::before,
-html:not([data-app-theme="dark"]) app-root .app-workspace::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-}
-html:not([data-app-theme="dark"]) app-root .app-workspace::before {
-  background:
-    radial-gradient(ellipse 160% 180% at 110% 140%,
-      transparent 35%, rgba(103, 151, 196, .08) 49%, transparent 67%),
-    linear-gradient(135deg, #e5ebf3 0%, #d7e5f3 28%, #dce8ee 50%, #dcebe1 76%, #e6edf2 100%);
-}
-html:not([data-app-theme="dark"]) app-root .app-workspace::after {
-  background-image: url("./textura-fondo.svg");
-  background-repeat: repeat;
-  filter: invert(1);
-  opacity: .08;
-}
-html:not([data-app-theme="dark"]) app-root .app-workspace .workspace-header {
-  background: transparent;
-  border-color: #cbd7e2;
+.tarjeta-ondas { isolation: isolate; overflow: hidden; }
+
+/* Foco visible y campos legibles en pantallas táctiles. */
+.app-workspace :is(button, a, input, select, textarea):focus-visible {
+  outline: 2px solid var(--fv-text-accent, #195994);
+  outline-offset: 3px;
 }
 @media (max-width: 900px) {
-  html:not([data-app-theme="dark"]) app-root .app-workspace::before,
-  html:not([data-app-theme="dark"]) app-root .app-workspace::after { left: 0; }
-}
-.tarjeta-ondas {
-  position: relative;
-  isolation: isolate;
-  overflow: hidden;
-  --onda-x: 105%;
-  --onda-y: 165%;
-  --onda-brillo: rgba(var(--nota-rgb), .30);
-  --onda-relleno: rgba(var(--nota-rgb), .15);
-}
-html:not([data-app-theme="dark"]) .tarjeta-ondas {
-  --onda-relleno: rgba(var(--nota-rgb), .22);
-  --onda-sombra: rgba(20, 40, 65, .18);
-  --onda-brillo: rgba(220, 236, 255, .48);
-}
-@supports (color: color-mix(in srgb, red, transparent)) {
-  .tarjeta-ondas {
-    --onda-brillo: color-mix(in srgb, color-mix(in srgb, rgb(var(--nota-rgb)) 70%, #dcecff) 40%, transparent);
-  }
-  html:not([data-app-theme="dark"]) .tarjeta-ondas {
-    --onda-brillo: color-mix(in srgb, color-mix(in srgb, rgb(var(--nota-rgb)) 30%, white) 55%, transparent);
-  }
-}
-.tarjeta-ondas::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: inherit;
-  pointer-events: none;
-  filter: blur(8px);
-  transform: scale(1.05);
-  background-image:
-    radial-gradient(ellipse 105% 230% at var(--onda-x) var(--onda-y),
-      transparent 0%,
-      var(--onda-relleno) 22%, transparent 32%,
-      transparent 31%, var(--onda-relleno) 38%, var(--onda-brillo) 42%,
-      var(--onda-relleno) 48%, var(--onda-sombra, transparent) 55%,
-      var(--onda-relleno) 61%, var(--onda-brillo) 65%,
-      var(--onda-relleno) 71%, var(--onda-sombra, transparent) 77%,
-      var(--onda-relleno) 84%, var(--onda-brillo) 88%,
-      var(--onda-relleno) 94%, transparent 100%);
-}
-html:not([data-app-theme="dark"]) .tarjeta-ondas::after { opacity: .38; }
-.tarjeta-ondas::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: -1;
-  border-radius: inherit;
-  pointer-events: none;
-  opacity: .65;
-  mix-blend-mode: soft-light;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.78' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3CfeComponentTransfer%3E%3CfeFuncR type='linear' slope='2' intercept='-.5'/%3E%3CfeFuncG type='linear' slope='2' intercept='-.5'/%3E%3CfeFuncB type='linear' slope='2' intercept='-.5'/%3E%3C/feComponentTransfer%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  .app-workspace :is(input:not([type="checkbox"]):not([type="range"]), select, textarea) { font-size: 16px; }
+  .app-workspace :is(.section-tabs > button, .btn-reset-filtros, .custom-select-trigger) { min-height: 44px; }
 }
 @media (forced-colors: active) {
-  .tarjeta-ondas::before, .tarjeta-ondas::after,
-  html:not([data-app-theme="dark"]) app-root .app-workspace::before,
-  html:not([data-app-theme="dark"]) app-root .app-workspace::after { display: none; }
+  .app-workspace :is(button, a, input, select, textarea):focus-visible { outline-color: Highlight; }
 }

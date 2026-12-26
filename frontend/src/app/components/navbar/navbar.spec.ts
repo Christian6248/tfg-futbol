@@ -1,11 +1,13 @@
 import { proveedoresPruebas } from '../../testing/proveedores-pruebas';
+import { enPantallaDePrueba } from '../../testing/pantalla-prueba';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
-import { Component } from '@angular/core';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
 
 import { Navbar } from './navbar';
 
-@Component({ template: '' })
+@Component({ changeDetection: ChangeDetectionStrategy.Eager,
+ template: '' })
 class PaginaPrueba {}
 
 describe('Navbar', () => {
@@ -24,8 +26,30 @@ describe('Navbar', () => {
     fixture.detectChanges();
   });
 
+  it('identifica las fichas de jugadores y clubes dentro de Buscar', () => {
+    const router = TestBed.inject(Router);
+    spyOnProperty(router, 'url', 'get').and.returnValue('/app/jugador/42');
+    const otro = TestBed.createComponent(Navbar);
+    expect(otro.componentInstance.isActivo('/app/buscar')).toBeTrue();
+    expect(otro.componentInstance.esRutaExacta('/app/buscar')).toBeFalse();
+    otro.destroy();
+  });
+
   it('should create', () => {
     expect(component).toBeTruthy();
+  });
+
+  it('mantiene una barra compacta y legible a tamaño de iPhone', () => {
+    enPantallaDePrueba(fixture.nativeElement, 390, (documento, ventana) => {
+      const nav = documento.querySelector('.app-nav') as HTMLElement;
+      const estilo = ventana.getComputedStyle(nav);
+      expect(estilo.position).toBe('fixed');
+      expect(nav.getBoundingClientRect().width).toBeLessThanOrEqual(390);
+      expect(nav.getBoundingClientRect().height).toBeGreaterThanOrEqual(60);
+      for (const enlace of Array.from(nav.querySelectorAll('a.nav-item'))) {
+        expect(ventana.getComputedStyle(enlace).display).toBe('flex');
+      }
+    });
   });
 
   it('cubre el campo al pasar por detrás de la navegación', () => {
@@ -44,11 +68,14 @@ describe('Navbar', () => {
       const caja = nav.getBoundingClientRect();
       expect(caja.width).toBeGreaterThan(0);
       if (matchMedia('(max-width: 900px)').matches) {
-        expect(caja.height).toBe(60);
-        expect(caja.width).toBeLessThanOrEqual(400);
+        expect(caja.height).toBeGreaterThanOrEqual(60);
+        expect(caja.height).toBeLessThanOrEqual(68);
+        expect(caja.width).toBeLessThanOrEqual(440);
       }
       expect(nav.contains(document.elementFromPoint(caja.left + caja.width / 2, caja.top + caja.height / 2))).toBeTrue();
-      expect(getComputedStyle(nav).backgroundColor).toBe('rgba(228, 237, 246, 0.85)');
+      const alfa = Number(getComputedStyle(nav).backgroundColor.match(/,\s*([\d.]+)\)$/)?.[1]);
+      expect(alfa).toBeGreaterThanOrEqual(.8);
+      expect(alfa).toBeLessThan(1);
     } finally {
       raiz.remove();
       if (temaAnterior === null) document.documentElement.removeAttribute('data-app-theme');

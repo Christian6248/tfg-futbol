@@ -1,0 +1,21 @@
+<div role="status" class="carga" [class.carga-partidos]="tipo === 'partidos'" [class.carga-actividad]="tipo === 'actividad'" [class.carga-panel]="tipo === 'panel'">
+  <span class="solo-lectores">{{ mensaje }}</span>
+  @for (elemento of elementos; track elemento) {
+    <div class="carga-item" aria-hidden="true">
+      @if (tipo === 'partidos' || tipo === 'actividad') {
+        @if (tipo === 'actividad') {
+          <div class="carga-autor"><span class="circulo"></span><span class="barra corta"></span></div>
+        }
+        <div class="carga-meta"><span class="barra corta"></span><span class="barra corta"></span></div>
+        <div class="carga-enfrentamiento">
+          <div><span class="circulo"></span><span class="barra"></span></div>
+          <span class="barra marcador"></span>
+          <div><span class="circulo"></span><span class="barra"></span></div>
+        </div>
+      } @else {
+        <span class="circulo"></span>
+        <div class="carga-lineas"><span class="barra"></span><span class="barra corta"></span></div>
+      }
+    </div>
+  }
+</div>

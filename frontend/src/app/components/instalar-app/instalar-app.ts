@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit, signal } from '@angular/core';
+import { Component, OnDestroy, OnInit, signal, ChangeDetectionStrategy } from '@angular/core';
 import { RouterLink } from '@angular/router';
 
 interface InstallEvent extends Event {
@@ -8,7 +8,8 @@ interface InstallEvent extends Event {
 
 @Component({
   selector: 'app-instalar-app', standalone: true, imports: [RouterLink],
-  templateUrl: './instalar-app.html', styleUrl: './instalar-app.css'
+  templateUrl: './instalar-app.html', changeDetection: ChangeDetectionStrategy.Eager,
+ styleUrl: './instalar-app.css'
 })
 export class InstalarApp implements OnInit, OnDestroy {
   readonly disponible = signal(false);

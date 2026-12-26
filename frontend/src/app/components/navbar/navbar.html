@@ -5,16 +5,20 @@
   </a>
   <div class="nav-section-label">Explorar</div>
   <div class="nav-links" [style.--nav-indice]="indiceActivo()" [style.--nav-total]="items.length">
-    <span *ngIf="indiceActivo() >= 0" class="nav-seleccion" aria-hidden="true"></span>
-    <a *ngFor="let item of items" [routerLink]="item.url" class="nav-item"
-       [class.active]="isActivo(item.url)" [attr.aria-current]="isActivo(item.url) ? 'page' : null">
-      <span class="nav-icon" aria-hidden="true">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
-          <path [attr.d]="item.icon"></path>
-        </svg>
-      </span>
-      <span class="nav-label">{{ item.label }}</span>
-    </a>
+    @if (indiceActivo() >= 0) {
+      <span class="nav-seleccion" aria-hidden="true"></span>
+    }
+    @for (item of items; track item) {
+      <a [routerLink]="item.url" class="nav-item"
+        [class.active]="isActivo(item.url)" [attr.aria-current]="isActivo(item.url) ? (esRutaExacta(item.url) ? 'page' : 'location') : null">
+        <span class="nav-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path [attr.d]="item.icon"></path>
+          </svg>
+        </span>
+        <span class="nav-label">{{ item.label }}</span>
+      </a>
+    }
   </div>
   <a class="nav-web" [href]="urlWeb">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18ZM3 12h18M12 3c-5 5-5 13 0 18m0-18c5 5 5 13 0 18"/></svg>

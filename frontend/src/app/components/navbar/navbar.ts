@@ -1,5 +1,5 @@
-import { Component, computed, inject } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, computed, inject, ChangeDetectionStrategy } from '@angular/core';
+
 import { NavigationEnd, Router, RouterModule } from '@angular/router';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { filter, map } from 'rxjs';
@@ -8,8 +8,9 @@ import { LANDING_URL } from '../../enlaces-publicos';
 @Component({
   selector: 'app-navbar',
   standalone: true,
-  imports: [CommonModule, RouterModule],
+  imports: [RouterModule],
   templateUrl: './navbar.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './navbar.css',
 })
 export class Navbar {
@@ -30,9 +31,14 @@ export class Navbar {
 
   readonly indiceActivo = computed(() => this.items.findIndex(item => this.isActivo(item.url)));
 
+  esRutaExacta(ruta: string): boolean { return this.rutaActual().split(/[?#]/)[0] === ruta; }
+
   isActivo(ruta: string): boolean {
     const actual = this.rutaActual().split(/[?#]/)[0];
-    return actual === ruta || (ruta === '/app/partidos' && actual.startsWith('/app/votaciones/')) ||
+    return actual === ruta ||
+      (ruta === '/app/buscar' && (actual.startsWith('/app/equipo/') || actual.startsWith('/app/jugador/'))) ||
+      (ruta === '/app/feed' && actual.startsWith('/app/persona/')) ||
+      (ruta === '/app/partidos' && actual.startsWith('/app/votaciones/')) ||
       (ruta === '/app/feed' && actual.startsWith('/app/feed/'));
   }
 }

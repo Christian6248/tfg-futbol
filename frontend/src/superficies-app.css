@@ -1,42 +1,50 @@
 /* Superficies compartidas por las pantallas de la aplicación. */
 :root {
+  --fv-canvas: #f3f6fa;
+  --fv-surface: #fff;
+  --fv-control: #f0f3f6;
+  --fv-hover: #e7edf4;
   --fv-brand-soft: var(--fv-panel-feature);
-  --fv-brand-gradient: linear-gradient(120deg, #195994, #26778b, #287357);
-  --fv-panel-bg: linear-gradient(135deg, #f1f5fa 0%, #e8f0f5 55%, #e6efe8 100%);
-  --fv-panel-feature: linear-gradient(125deg, #dce9f7 0%, #e0edf3 52%, #dcece1 100%);
-  --fv-control-bg: linear-gradient(135deg, #dce7f1, #dce9e7);
+  --fv-brand-gradient: #245f9e;
+  --fv-panel-bg: #fff;
+  --fv-panel-feature: linear-gradient(135deg, #ffffff 0%, #edf3fa 100%);
+  --fv-control-bg: var(--fv-control);
   --fv-input-bg: #edf3f8;
   --fv-panel-line: #c5d5e3;
-  --fv-nav-bg: linear-gradient(155deg, #e8eff6, #e1ecea);
-  --fv-nav-mobile: linear-gradient(125deg, #e8eff6f2, #dfebe8f2);
-  --fv-hover-bg: linear-gradient(125deg, #d5e5f4, #d7e9e1);
-  --fv-active-bg: linear-gradient(115deg, #195994, #246c85);
-  --fv-follow-bg: linear-gradient(115deg, #246b46, #287357);
-  --fv-hero-bg: linear-gradient(120deg, #173f78, #1d6284 60%, #28664d);
+  --fv-nav-bg: var(--fv-surface);
+  --fv-nav-mobile: var(--fv-surface);
+  --fv-hover-bg: var(--fv-hover);
+  --fv-active-bg: #245f9e;
+  --fv-follow-bg: #276b4a;
+  --fv-hero-bg: linear-gradient(120deg, #ffffff, #e6eff9);
   --fv-bar-bg: #dce8f1;
   --fv-text-main: #172e47;
   --fv-text-muted: #52677e;
   --fv-text-accent: #195994;
-  --fv-success-bg: linear-gradient(125deg, #dceee4, #e1efdf);
+  --fv-success-bg: var(--fv-control);
   --fv-success-text: #24633d;
 }
 html[data-app-theme="dark"] {
-  --fv-panel-bg: linear-gradient(135deg, #182430 0%, #192830 55%, #1a2a25 100%);
-  --fv-panel-feature: linear-gradient(125deg, #1a3047 0%, #1b303a 52%, #20372d 100%);
-  --fv-control-bg: linear-gradient(135deg, #203143, #21352f);
+  --fv-canvas: #111820;
+  --fv-surface: #1b222b;
+  --fv-control: #242d37;
+  --fv-hover: #303c49;
+  --fv-panel-bg: #222c37;
+  --fv-panel-feature: linear-gradient(135deg, #263748, #1b242e);
+  --fv-control-bg: var(--fv-control);
   --fv-input-bg: #1b2934;
   --fv-panel-line: #304451;
-  --fv-nav-bg: linear-gradient(155deg, #111b26, #14221e);
-  --fv-nav-mobile: linear-gradient(125deg, #152230f5, #172820f5);
-  --fv-hover-bg: linear-gradient(125deg, #253d53, #294337);
-  --fv-active-bg: linear-gradient(115deg, #195994, #246c85);
-  --fv-follow-bg: linear-gradient(115deg, #246b46, #287357);
-  --fv-hero-bg: linear-gradient(120deg, #173452, #1c4558 60%, #244637);
+  --fv-nav-bg: var(--fv-surface);
+  --fv-nav-mobile: var(--fv-surface);
+  --fv-hover-bg: var(--fv-hover);
+  --fv-active-bg: #245f9e;
+  --fv-follow-bg: #276b4a;
+  --fv-hero-bg: linear-gradient(120deg, #273c51, #1b222b);
   --fv-bar-bg: #14222b;
   --fv-text-main: #e4edf5;
   --fv-text-muted: #b1c2d0;
   --fv-text-accent: #9acaff;
-  --fv-success-bg: linear-gradient(125deg, #1d382e, #233b30);
+  --fv-success-bg: var(--fv-control);
   --fv-success-text: #a4dcb3;
 }
 html:root:root:root:root:root app-root .app-workspace {
@@ -44,7 +52,7 @@ html:root:root:root:root:root app-root .app-workspace {
   --sheet-soft: var(--fv-control-bg);
   --sheet-line: var(--fv-panel-line);
   --fv-brand-soft: var(--fv-panel-feature);
-  --fv-brand-gradient: linear-gradient(120deg, #195994, #26778b, #287357);
+  --fv-brand-gradient: #245f9e;
 }
 
 /* Paneles sin puntuación. Las tarjetas con nota conservan su escala de color. */
@@ -79,7 +87,7 @@ html:root:root:root:root:root app-root .app-workspace .persona header {
   border-radius: 18px;
 }
 html:root:root:root:root:root app-root .app-workspace .floating-bar {
-  background: linear-gradient(to top, var(--fv-bar-bg) 65%, transparent);
+  background: var(--fv-surface);
 }
 html:root:root:root:root:root app-root .app-workspace :is(.stat-box, .resumen-notas > div, .lista-notas > div) {
   background: var(--fv-control-bg);
@@ -257,3 +265,15 @@ html:root:root:root:root:root app-root .app-workspace .btn-cerrar-sesion:hover {
   border-color: currentColor;
 }
 
+
+/* Separación de superficies y acentos de interacción */
+html:root:root:root:root:root app-root .app-workspace :is(.feed-card, .people-panel, .panel-filtros, .panel-filtros-once, .contenido-tab, .ranking-lista-bloque, .grafica-seccion, .panel-rendimiento) {
+  box-shadow: 0 1px 2px #172e470a, 0 6px 18px #172e4710, inset 0 1px 0 #ffffff60;
+}
+html:root:root:root:root:root app-root .app-workspace .workspace-header {
+  border-bottom: 1px solid var(--fv-panel-line);
+  box-shadow: none;
+}
+html[data-app-theme="dark"]:root:root:root:root:root app-root .app-workspace :is(.feed-card, .people-panel, .panel-filtros, .panel-filtros-once, .contenido-tab, .ranking-lista-bloque, .grafica-seccion, .panel-rendimiento) {
+  box-shadow: 0 3px 12px #0003, inset 0 1px 0 #ffffff0d;
+}

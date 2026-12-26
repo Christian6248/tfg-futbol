@@ -19,7 +19,7 @@ html.vista-elementos app-votaciones,
 html.vista-elementos app-ranking,
 html.vista-elementos app-feed { display: block; width: 100%; }
 
-html.vista-elementos .vot-container > :not(.match-header, .campo-wrapper) { display: none !important; }
+html.vista-elementos .vot-container > :not(.match-header, .vot-contenido) { display: none !important; }
 html.vista-elementos .vot-container {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, .9fr);
@@ -31,6 +31,9 @@ html.vista-elementos .vot-container {
   padding: 0;
 }
 html.vista-elementos .vot-container .match-header { margin: 0; }
+html.vista-elementos .vot-contenido { display: block !important; min-width: 0; padding: 0; margin: 0; }
+html.vista-elementos .vot-contenido > :not(.alineacion-panel) { display: none !important; }
+html.vista-elementos .alineacion-panel { width: 100%; min-width: 0; }
 html.vista-elementos .vot-container .campo-wrapper { width: 100%; max-width: 260px; margin: 0 auto; }
 
 html.vista-elementos .ranking-container > :not(.once-ideal-seccion),

@@ -1,13 +1,14 @@
-import { 
-  Component, 
-  Input, 
-  Output, 
-  EventEmitter, 
-  ElementRef, 
-  HostListener, 
-  forwardRef 
+import {
+  Component,
+  Input,
+  Output,
+  EventEmitter,
+  ElementRef,
+  HostListener,
+  forwardRef,
+  ChangeDetectionStrategy
 } from '@angular/core';
-import { CommonModule } from '@angular/common';
+
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 
 export interface OpcionSelect {
@@ -18,9 +19,10 @@ export interface OpcionSelect {
 @Component({
   selector: 'app-custom-select',
   standalone: true,
-  imports: [CommonModule],
+  imports: [],
   templateUrl: './custom-select.html',
   styleUrl: './custom-select.css',
+  changeDetection: ChangeDetectionStrategy.Eager,
   providers: [
     {
       provide: NG_VALUE_ACCESSOR,
@@ -41,6 +43,8 @@ export class CustomSelect implements ControlValueAccessor {
   opcionesNormalizadas: OpcionSelect[] = [];
   abierto: boolean = false;
   deshabilitado: boolean = false;
+  haciaArriba = false;
+  alturaMenu = 240;
 
   private onChange: (v: any) => void = () => {};
   private onTouched: () => void = () => {};
@@ -71,8 +75,20 @@ export class CustomSelect implements ControlValueAccessor {
     if (this.deshabilitado) return;
     this.abierto = !this.abierto;
     if (this.abierto) {
+      this.ajustarMenu();
       this.onTouched();
     }
+  }
+
+  private ajustarMenu(): void {
+    const boton = this.elementRef.nativeElement.querySelector('.custom-select-trigger') as HTMLButtonElement | null;
+    if (!boton || typeof window === 'undefined') return;
+    const rect = boton.getBoundingClientRect();
+    const alto = window.visualViewport?.height ?? window.innerHeight;
+    const arriba = Math.max(0, rect.top - 12);
+    const abajo = Math.max(0, alto - rect.bottom - 12);
+    this.haciaArriba = abajo < 180 && arriba > abajo;
+    this.alturaMenu = Math.max(64, Math.min(240, this.haciaArriba ? arriba : abajo, alto * .4));
   }
 
   seleccionar(opcion: OpcionSelect, event: MouseEvent): void {
@@ -96,6 +112,7 @@ export class CustomSelect implements ControlValueAccessor {
     event.preventDefault();
     if (!this.abierto) {
       this.abierto = true;
+      this.ajustarMenu();
       this.onTouched();
       setTimeout(() => {
         const opciones = this.elementRef.nativeElement.querySelectorAll('.custom-select-option') as NodeListOf<HTMLButtonElement>;
@@ -134,6 +151,11 @@ export class CustomSelect implements ControlValueAccessor {
   onEscape(): void {
     if (this.abierto) this.enfocarBoton();
     this.abierto = false;
+  }
+
+  @HostListener('focusout', ['$event'])
+  onFocusOut(event: FocusEvent): void {
+    if (event.relatedTarget && !this.elementRef.nativeElement.contains(event.relatedTarget)) this.abierto = false;
   }
 
   // --- Implementación ControlValueAccessor (Soporte ngModel) ---

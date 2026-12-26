@@ -1,17 +1,4 @@
 /* Generado por tools/generar-tema-oscuro.cjs. */
-html[data-app-theme="dark"]:root:root:root:root app-root html:not([data-app-theme="dark"]) app-root .feed-light-workspace { background: #222222
-}
-html[data-app-theme="dark"]:root:root:root:root app-root html:not([data-app-theme="dark"]) app-root .feed-light-workspace .workspace-header {
-  background: #222222;
-  border-color: #303030
-}
-html[data-app-theme="dark"]:root:root:root:root app-root html:not([data-app-theme="dark"]) app-root app-navbar.feed-light-nav .app-nav {
-  border-color: #303030
-}
-html[data-app-theme="dark"]:root:root:root:root app-root html:not([data-app-theme="dark"]) app-root .feed-light-workspace .theme-toggle {
-  background: #222222;
-  border-color: #303030
-}
 html[data-app-theme="dark"]:root:root:root:root app-root body {
   background-color: #171717;
   color: #e8e8e8
@@ -37,7 +24,7 @@ html[data-app-theme="dark"]:root:root:root:root app-root .msg-exito {
 }
 html[data-app-theme="dark"]:root:root:root:root app-root .info-vacio,
 html[data-app-theme="dark"]:root:root:root:root app-root .sin-datos-msg {
-  color: #b3b3b3
+  color: var(--fv-text-muted, #b3b3b3)
 }
 html[data-app-theme="dark"]:root:root:root:root app-root .login-container,
 html[data-app-theme="dark"]:root:root:root:root app-root .registro-container {
@@ -66,7 +53,7 @@ html[data-app-theme="dark"]:root:root:root:root app-root .btn-volver:hover {
   border-color: #303030;
   color: #e8e8e8
 }
-html[data-app-theme="dark"]:root:root:root:root app-root .page-heading .eyebrow { color: #a3d1ab
+html[data-app-theme="dark"]:root:root:root:root app-root .page-heading .eyebrow { color: var(--fv-text-accent, #89bceb)
 }
 html[data-app-theme="dark"]:root:root:root:root app-root .page-heading h1,
 html[data-app-theme="dark"]:root:root:root:root app-root .page-heading h2 { color: #e8e8e8
@@ -85,19 +72,7 @@ html[data-app-theme="dark"]:root:root:root:root app-root .app-workspace .vot-con
 }
 html[data-app-theme="dark"]:root:root:root:root app-root .app-workspace .vot-container .jugador-wrap:focus-visible { outline: 3px solid #303030
 }
-html[data-app-theme="dark"]:root:root:root:root app-root html:not([data-app-theme="dark"]) app-root .app-workspace {
-  background: #222222
-}
-html[data-app-theme="dark"]:root:root:root:root app-root html:not([data-app-theme="dark"]) app-root .app-workspace::before {
-  background:
-    radial-gradient(ellipse 160% 180% at 110% 140%,
-      transparent 35%, rgba(103, 151, 196, .08) 49%, transparent 67%),
-    linear-gradient(135deg, #222222 0%, #222222 28%, #222222 50%, #284632 76%, #222222 100%)
-}
-html[data-app-theme="dark"]:root:root:root:root app-root html:not([data-app-theme="dark"]) app-root .app-workspace .workspace-header {
-  border-color: #303030
-}
-html[data-app-theme="dark"]:root:root:root:root app-root .app-workspace { background: #171717
+html[data-app-theme="dark"]:root:root:root:root app-root .app-workspace { background: var(--fv-canvas, #171717)
 }
 html[data-app-theme="dark"]:root:root:root:root app-root .workspace-header { background: #171717; border-bottom: 1px solid #303030
 }
@@ -122,6 +97,14 @@ html[data-app-theme="dark"]:root:root:root:root app-root .demo-indicator span { 
 html[data-app-theme="dark"]:root:root:root:root app-root .demo-banner { background: #222222; color: #b3d1a4
 }
 html[data-app-theme="dark"]:root:root:root:root app-root .demo-banner button { color: #aed89c
+}
+@media (max-width: 600px) {
+  html[data-app-theme="dark"]:root:root:root:root app-root .mobile-brand-mark { background:#171717
+  }
+}
+@media (max-width: 900px) {
+  html[data-app-theme="dark"]:root:root:root:root app-root .mobile-brand-mark { background:#171717
+  }
 }
 html[data-app-theme="dark"]:root:root:root:root app-root app-analitica { color:var(--fv-text-main, #e8e8e8)
 }
@@ -184,6 +167,16 @@ html[data-app-theme="dark"]:root:root:root:root app-root app-analitica .evento.A
 html[data-app-theme="dark"]:root:root:root:root app-root app-analitica .evento.TARJETA_ROJA { background:#451918
 }
 html[data-app-theme="dark"]:root:root:root:root app-root app-analitica .lista-eventos li { background:var(--fv-control-bg, #222222)
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-analitica .cronologia-equipos { color:var(--fv-text-muted, #b3b3b3)
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-analitica .cronologia-vertical::before { background:var(--fv-panel-line, #222222)
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-analitica .marca-minuto { border:1px solid var(--fv-panel-line, #303030); background:var(--fv-panel-bg, #222222); color:var(--fv-text-main, #e8e8e8)
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-analitica .detalle-evento { border:1px solid var(--fv-panel-line, #303030); background:var(--fv-panel-bg, #222222)
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-analitica .detalle-evento .tipo-evento { color:var(--fv-text-muted, #b3b3b3)
 }
 html[data-app-theme="dark"]:root:root:root:root app-root app-analitica .campo-mapa { background:repeating-linear-gradient(0deg,#143a2a 0%,#143a2a 24%,#153b2a 24%,#153b2a 48%)
 }
@@ -320,8 +313,6 @@ html[data-app-theme="dark"]:root:root:root:root app-root app-custom-select .opci
 }
 html[data-app-theme="dark"]:root:root:root:root app-root app-custom-select .custom-select-trigger { border-color: #303030
 }
-html[data-app-theme="dark"]:root:root:root:root app-root app-custom-select .custom-select-menu { border-color: #303030
-}
 html[data-app-theme="dark"]:root:root:root:root app-root app-custom-select .custom-select-option.seleccionada { background: #1d3553; color: #89bceb
 }
 html[data-app-theme="dark"]:root:root:root:root app-root app-equipo-detalle .equipo-container {
@@ -410,14 +401,15 @@ html[data-app-theme="dark"]:root:root:root:root app-root app-equipo-detalle .pod
 }
 html[data-app-theme="dark"]:root:root:root:root app-root app-equipo-detalle .podio-visual:focus-visible { outline: 2px solid #25517e
 }
+html[data-app-theme="dark"]:root:root:root:root app-root app-estado-carga .carga-item { border:1px solid var(--fv-panel-line, #303030); background:var(--fv-panel-bg, #171717)
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-estado-carga .barra,
+html[data-app-theme="dark"]:root:root:root:root app-root app-estado-carga .circulo { background:var(--fv-control-bg, #222222)
+}
 html[data-app-theme="dark"]:root:root:root:root app-root app-estado-partido .estado {
   color:var(--estado-texto, var(--fv-ink, #e8e8e8))
 }
 html[data-app-theme="dark"]:root:root:root:root app-root app-estado-partido .punto { background:#262f37
-}
-html[data-app-theme="dark"]:root:root:root:root app-root app-estado-partido .finalizado .punto { background:#1d3c2a
-}
-html[data-app-theme="dark"]:root:root:root:root app-root app-estado-partido .pendiente .punto { background:#193047
 }
 html[data-app-theme="dark"]:root:root:root:root app-root app-estado-partido .en-juego .punto { background:#4a1a1a
 }
@@ -475,20 +467,20 @@ html[data-app-theme="dark"]:root:root:root:root app-root app-feed .people-panel 
 }
 html[data-app-theme="dark"]:root:root:root:root app-root app-feed .activity-summary { border-top: 1px solid #30303035
 }
-html[data-app-theme="dark"]:root:root:root:root app-root app-instalar-app .install-page { background: radial-gradient(ellipse at 82% 25%, #222222, transparent 65%), radial-gradient(ellipse at 20% 85%, #28452b, transparent 65%), #222222; color: #e8e8e8
+html[data-app-theme="dark"]:root:root:root:root app-root app-instalar-app .install-page { background: #171717; color: #e8e8e8
 }
 html[data-app-theme="dark"]:root:root:root:root app-root app-instalar-app .install-brand { color: #89bceb
 }
-html[data-app-theme="dark"]:root:root:root:root app-root app-instalar-app .install-card { border: 1px solid #303030; background: #222222a6
+html[data-app-theme="dark"]:root:root:root:root app-root app-instalar-app .install-card { border: 1px solid #303030; background: #171717
 }
-html[data-app-theme="dark"]:root:root:root:root app-root app-instalar-app .install-kicker { color: #a3d2ab
+html[data-app-theme="dark"]:root:root:root:root app-root app-instalar-app .install-kicker { color: #89bceb
 }
 html[data-app-theme="dark"]:root:root:root:root app-root app-instalar-app p { color: #b3b3b3
 }
 html[data-app-theme="dark"]:root:root:root:root app-root app-instalar-app .install-actions button,
 html[data-app-theme="dark"]:root:root:root:root app-root app-instalar-app .install-actions a { border: 1px solid #303030; background: #222222; color: #89bceb
 }
-html[data-app-theme="dark"]:root:root:root:root app-root app-instalar-app .install-guides article { border: 1px solid #303030; background: linear-gradient(130deg, #222222, #29442d)
+html[data-app-theme="dark"]:root:root:root:root app-root app-instalar-app .install-guides article { border: 1px solid #303030; background: #171717
 }
 html[data-app-theme="dark"]:root:root:root:root app-root app-instalar-app .install-guides article > span { color: #a3d2ab
 }
@@ -534,6 +526,11 @@ html[data-app-theme="dark"]:root:root:root:root app-root app-navbar .nav-item {
   color:#b3b3b3
 }
 html[data-app-theme="dark"]:root:root:root:root app-root app-navbar .nav-web { border-top:1px solid #303030; color:#b3b3b3
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-navbar .nav-seleccion { border:1px solid #3030304d
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-navbar .brand-text small,
+html[data-app-theme="dark"]:root:root:root:root app-root app-navbar .nav-section-label { color:#b3b3b3
 }
 html[data-app-theme="dark"]:root:root:root:root app-root app-partido-lista .msg-error { background:#531d1d; color:#e09595; border:1px solid #7e2525
 }
@@ -676,12 +673,6 @@ html[data-app-theme="dark"]:root:root:root:root app-root app-perfil .selector-cl
   background-color: #171717;
   color: #e8e8e8
 }
-html[data-app-theme="dark"]:root:root:root:root app-root app-perfil .perfil-hero .avatar-gran-placeholder {
-  background: #17171725;
-  border: 2px solid #3030308a
-}
-html[data-app-theme="dark"]:root:root:root:root app-root app-perfil .perfil-hero { background: radial-gradient(ellipse at 95% 100%, #283f1b 0%, transparent 42%), linear-gradient(120deg, #173f78, #147fa1 66%, #268872)
-}
 html[data-app-theme="dark"]:root:root:root:root app-root app-perfil .seccion-rango-gamificacion,
 html[data-app-theme="dark"]:root:root:root:root app-root app-perfil .seccion-club-favorito,
 html[data-app-theme="dark"]:root:root:root:root app-root app-perfil .actividad-perfil,
@@ -703,12 +694,6 @@ html[data-app-theme="dark"]:root:root:root:root app-root app-perfil .stat-label 
 }
 html[data-app-theme="dark"]:root:root:root:root app-root app-perfil .btn-cerrar-sesion { color: #dd9898; background: #171717; border: 1px solid #782b2b
 }
-html[data-app-theme="dark"]:root:root:root:root app-root app-perfil .editar-nombre,
-html[data-app-theme="dark"]:root:root:root:root app-root app-perfil .form-nombre button { border: 1px solid #30303085
-}
-html[data-app-theme="dark"]:root:root:root:root app-root app-perfil .form-nombre input { border: 1px solid #30303080;
-  color: #e8e8e8; background: #171717
-}
 html[data-app-theme="dark"]:root:root:root:root app-root app-perfil .perfil-hero :is(button, input):focus-visible,
 html[data-app-theme="dark"]:root:root:root:root app-root app-perfil .seccion-red a:focus-visible { outline: 2px solid #25507e
 }
@@ -721,28 +706,6 @@ html[data-app-theme="dark"]:root:root:root:root app-root app-ranking .ranking-co
 }
 html[data-app-theme="dark"]:root:root:root:root app-root app-ranking .subtitulo {
   color: #b3b3b3
-}
-html[data-app-theme="dark"]:root:root:root:root app-root app-ranking .dropdown-trigger {
-  color: #e8e8e8;
-  background-color: #171717;
-  border: 1px solid #303030
-}
-html[data-app-theme="dark"]:root:root:root:root app-root app-ranking .dropdown-flecha {
-  color: #b3b3b3
-}
-html[data-app-theme="dark"]:root:root:root:root app-root app-ranking .dropdown-menu {
-  background-color: #171717;
-  border: 1px solid #303030
-}
-html[data-app-theme="dark"]:root:root:root:root app-root app-ranking .dropdown-item {
-  color: #e8e8e8
-}
-html[data-app-theme="dark"]:root:root:root:root app-root app-ranking .dropdown-item:hover {
-  background-color: #171717
-}
-html[data-app-theme="dark"]:root:root:root:root app-root app-ranking .dropdown-item.active {
-  background-color: #1d3554;
-  color: #82a5f3
 }
 html[data-app-theme="dark"]:root:root:root:root app-root app-ranking .ranking-lista-bloque {
   background: #171717;
@@ -839,26 +802,26 @@ html[data-app-theme="dark"]:root:root:root:root app-root app-ranking .icon-coron
   color: #f3c982
 }
 @media (min-width: 600px) {
- html[data-app-theme="dark"]:root:root:root:root app-root app-ranking .desktop-only {
+  html[data-app-theme="dark"]:root:root:root:root app-root app-ranking .desktop-only {
     border-bottom: 2px solid #303030
- }
+  }
 }
 @media (min-width: 600px) {
- html[data-app-theme="dark"]:root:root:root:root app-root app-ranking .tab-btn {
+  html[data-app-theme="dark"]:root:root:root:root app-root app-ranking .tab-btn {
     color: #b3b3b3
- }
+  }
 }
 @media (min-width: 600px) {
- html[data-app-theme="dark"]:root:root:root:root app-root app-ranking .tab-btn:hover {
+  html[data-app-theme="dark"]:root:root:root:root app-root app-ranking .tab-btn:hover {
     background-color: #171717;
     color: #e8e8e8
- }
+  }
 }
 @media (min-width: 600px) {
- html[data-app-theme="dark"]:root:root:root:root app-root app-ranking .tab-btn.active {
+  html[data-app-theme="dark"]:root:root:root:root app-root app-ranking .tab-btn.active {
     background-color: #1d3554;
     color: #82a5f3
- }
+  }
 }
 html[data-app-theme="dark"]:root:root:root:root app-root app-ranking .tabs-container.desktop-only { background: #222222
 }
@@ -900,8 +863,9 @@ html[data-app-theme="dark"]:root:root:root:root app-root app-valoracion-social .
 }
 html[data-app-theme="dark"]:root:root:root:root app-root app-valoracion-social .detail-summary { border-top:1px solid #30303035
 }
-html[data-app-theme="dark"]:root:root:root:root app-root app-votaciones .vot-container {
-  background-color: #171717
+html[data-app-theme="dark"]:root:root:root:root app-root app-valoracion-social .pitch-player:focus-visible,
+html[data-app-theme="dark"]:root:root:root:root app-root app-valoracion-social .sub-row:focus-visible,
+html[data-app-theme="dark"]:root:root:root:root app-root app-valoracion-social .detail-rating-links a:focus-visible { outline:2px solid #254e7e
 }
 html[data-app-theme="dark"]:root:root:root:root app-root app-votaciones .msg-exito { background-color: #204d2b; color: #90e4a3; border: 1px solid #30733f
 }
@@ -966,12 +930,9 @@ html[data-app-theme="dark"]:root:root:root:root app-root app-votaciones .floatin
 }
 html[data-app-theme="dark"]:root:root:root:root app-root app-votaciones .team-tabs .tab-btn.active { background: #1d3553; color: #89bceb; border-color: #303030
 }
-html[data-app-theme="dark"]:root:root:root:root app-root app-votaciones .global-card,
 html[data-app-theme="dark"]:root:root:root:root app-root app-votaciones .suplentes-seccion { background: #171717; border: 1px solid #303030
 }
 html[data-app-theme="dark"]:root:root:root:root app-root app-votaciones .floating-bar { background: linear-gradient(to top, #171717 75%, transparent)
-}
-html[data-app-theme="dark"]:root:root:root:root app-root app-votaciones .btn-guardar { background: #153b21
 }
 html[data-app-theme="dark"]:root:root:root:root app-root app-votaciones .player-sheet {
   border: 1px solid var(--sheet-line, #303030); background: var(--sheet-bg, #171717);
@@ -983,8 +944,11 @@ html[data-app-theme="dark"]:root:root:root:root app-root app-votaciones .sheet-c
 }
 html[data-app-theme="dark"]:root:root:root:root app-root app-votaciones .sheet-photo { background: var(--sheet-soft, #171717); color: #b3b3b3
 }
-html[data-app-theme="dark"]:root:root:root:root app-root app-votaciones .sheet-player small,
-html[data-app-theme="dark"]:root:root:root:root app-root app-votaciones .sheet-label { color: var(--sheet-muted, #b3b3b3)
+html[data-app-theme="dark"]:root:root:root:root app-root app-votaciones .sheet-player small { color: var(--sheet-muted, #b3b3b3)
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-votaciones .sheet-ratings button { color: #93b8e1
 }
 html[data-app-theme="dark"]:root:root:root:root app-root app-votaciones .sheet-back { background: var(--sheet-soft, #171717)
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-votaciones .jugador-wrap:focus-visible { outline:2px solid #303030
 }

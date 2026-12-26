@@ -3,11 +3,6 @@
 :root { color-scheme: light; }
 
 html[data-app-theme="dark"]:root:root:root:root { color-scheme: dark; }
-html[data-app-theme="dark"] app-tarjeta-partido .tarjeta-partido-principal:not(.con-nota) .badge-favorito {
-  color: #b7ebc7;
-  background: linear-gradient(110deg, #193c34, #193649);
-  border-color: #467a65;
-}
 html[data-app-theme="dark"]:root:root:root:root .tarjeta-ondas {
   --onda-relleno: rgba(var(--nota-rgb), .24);
   --onda-brillo: rgba(var(--nota-rgb), .48);
@@ -16,10 +11,6 @@ html[data-app-theme="dark"]:root:root:root:root .tarjeta-ondas {
   html[data-app-theme="dark"]:root:root:root:root .tarjeta-ondas {
     --onda-brillo: color-mix(in srgb, color-mix(in srgb, rgb(var(--nota-rgb)) 80%, #dcecff) 60%, transparent);
   }
-}
-html[data-app-theme="dark"]:root:root:root:root app-root app-feed .fondo-actividad {
-  background-color: #17191e;
-  background-image: linear-gradient(125deg, rgba(var(--nota-rgb), .36), rgba(var(--nota-rgb), .10) 70%, #17191e);
 }
 html[data-app-theme="dark"]:root:root:root:root app-root app-tarjeta-partido .tarjeta-partido-principal.con-nota {
   background: transparent;
@@ -49,7 +40,7 @@ html[data-app-theme="dark"]:root:root:root:root app-root app-tarjeta-partido .fo
   background: var(--fv-panel-bg);
 }
 html[data-app-theme="dark"]:root:root:root:root app-root app-tarjeta-partido .con-nota .fondo-tarjeta {
-  background: linear-gradient(125deg, rgba(var(--nota-rgb), .36), rgba(var(--nota-rgb), .10) 70%, #17191e);
+  background: var(--nota-superficie);
 }
 html[data-app-theme="dark"]:root:root:root:root {
   --sheet-bg: #171717;
@@ -64,51 +55,22 @@ html[data-app-theme="dark"]:root:root:root:root {
   --section-tabs-active: #195994;
   --section-tabs-active-text: #fff;
 }
-html[data-app-theme="dark"]:root:root:root:root body { background: #000; }
+html[data-app-theme="dark"]:root:root:root:root body { background: var(--fv-canvas); }
 html[data-app-theme="dark"]:root:root:root:root app-root .app-workspace {
   --fv-ink: #e8e8e8;
   --fv-muted: #b3b3b3;
   --fv-line: #303030;
   --fv-blue: #91c6ff;
   --fv-green: #8dce8c;
-  --fv-surface: #171717;
+  --fv-surface: #1b222b;
   --fv-card-shadow: 0 3px 12px #0003;
   --color-neutro-light: #171717;
   --color-neutro: #b3b3b3;
   --fv-brand-soft: linear-gradient(110deg, #17283b 0%, #1b2b30 52%, #203025 100%);
-  background: #000;
+  background: var(--fv-canvas);
   color: var(--fv-ink);
   position: relative;
   isolation: isolate;
-}
-/* Luz difusa y grano sobre el fondo negro del área de la aplicación. */
-html[data-app-theme="dark"]:root:root:root:root app-root .app-workspace::before,
-html[data-app-theme="dark"]:root:root:root:root app-root .app-workspace::after {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-}
-html[data-app-theme="dark"]:root:root:root:root app-root .app-workspace::before {
-  background:
-    radial-gradient(ellipse 160% 180% at 110% 140%,
-      transparent 35%, rgba(45, 91, 145, .10) 49%, transparent 67%),
-    linear-gradient(135deg, #080d15 0%, #101e30 28%, #111f27 50%, #10231e 76%, #080f13 100%);
-}
-html[data-app-theme="dark"]:root:root:root:root app-root .app-workspace::after {
-  background-image: url("./textura-fondo.svg");
-  background-repeat: repeat;
-  opacity: .12;
-}
-html[data-app-theme="dark"]:root:root:root:root .app-workspace .workspace-header { background: transparent; border-color: #242424; }
-@media (max-width: 900px) {
-  html[data-app-theme="dark"]:root:root:root:root app-root .app-workspace::before,
-  html[data-app-theme="dark"]:root:root:root:root app-root .app-workspace::after { left: 0; }
-}
-@media (forced-colors: active) {
-  html[data-app-theme="dark"]:root:root:root:root app-root .app-workspace::before,
-  html[data-app-theme="dark"]:root:root:root:root app-root .app-workspace::after { display: none; }
 }
 html[data-app-theme="dark"]:root:root:root:root app-root app-navbar .app-nav {
   background: transparent;
@@ -120,10 +82,10 @@ html[data-app-theme="dark"]:root:root:root:root app-root app-navbar .app-nav {
     box-shadow: none;
   }
 }
-html[data-app-theme="dark"]:root:root:root:root .app-workspace :is(h1, h2, h3) { color: #e8e8e8; }
-html[data-app-theme="dark"]:root:root:root:root .app-workspace .page-heading :is(h1, h2) { color: #e8e8e8; }
-html[data-app-theme="dark"]:root:root:root:root .app-workspace .page-heading p { color: #b3b3b3; }
-html[data-app-theme="dark"]:root:root:root:root .app-workspace .page-heading .eyebrow { color: #8dce8c; }
+html[data-app-theme="dark"]:root:root:root:root .app-workspace :is(h1, h2, h3) { color: var(--fv-text-main); }
+html[data-app-theme="dark"]:root:root:root:root .app-workspace .page-heading :is(h1, h2) { color: var(--fv-text-main); }
+html[data-app-theme="dark"]:root:root:root:root .app-workspace .page-heading p { color: var(--fv-text-muted); }
+html[data-app-theme="dark"]:root:root:root:root .app-workspace .page-heading .eyebrow { color: var(--fv-text-accent); }
 html[data-app-theme="dark"]:root:root:root:root .app-workspace :is(input:not([type="checkbox"]):not([type="range"]), select, textarea) {
   background-color: #171717;
   color: #e8e8e8;
@@ -153,7 +115,7 @@ html[data-app-theme="dark"]:root:root:root:root app-root app-valoracion-social .
   box-shadow: none;
   text-shadow: 0 1px 2px #10243a80;
 }
-html[data-app-theme="dark"]:root:root:root:root app-root app-valoracion-social .fondo-valoracion{ background: linear-gradient(110deg, rgba(var(--nota-rgb), .42), rgba(var(--nota-rgb), .12) 70%, #1c1c1c); }
+html[data-app-theme="dark"]:root:root:root:root app-root app-valoracion-social .fondo-valoracion{ background: color-mix(in srgb, rgb(var(--nota-rgb)) 18%, var(--fv-surface)); }
 html[data-app-theme="dark"]:root:root:root:root app-root app-valoracion-social .team-switch,
 html[data-app-theme="dark"]:root:root:root:root app-root app-valoracion-social .subs {
   background: #171717;
@@ -165,8 +127,8 @@ html[data-app-theme="dark"]:root:root:root:root app-root app-valoracion-social .
 }
 html[data-app-theme="dark"]:root:root:root:root app-root app-valoracion-social .field-heading p { color: #b3b3b3; }
 html[data-app-theme="dark"]:root:root:root:root app-root app-feed .feed-card {
-  background: #171717;
-  border-color: #2d2d2d;
+  background: var(--fv-panel-bg);
+  border-color: var(--fv-panel-line);
   box-shadow: none;
 }
 html[data-app-theme="dark"]:root:root:root:root app-root app-feed .activity-content {
