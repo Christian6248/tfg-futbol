@@ -1,19 +1,38 @@
-import { Component, Input } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
+
 
 @Component({
   selector: 'app-eventos-jugador',
   standalone: true,
-  imports: [CommonModule],
+  imports: [],
   host: { '[class.inline]': 'enLinea' },
   template: `
-    <span class="events" *ngIf="goles || asistencias || amarillas || rojas">
-      <span *ngIf="goles" class="event goal" [title]="goles + ' goles'" [attr.aria-label]="goles + ' goles'"><i class="fa-solid fa-futbol" aria-hidden="true"></i><b *ngIf="goles > 1">{{ goles }}</b></span>
-      <span *ngIf="asistencias" class="event assist" [title]="asistencias + ' asistencias'" [attr.aria-label]="asistencias + ' asistencias'"><i class="fa-solid fa-shoe-prints" aria-hidden="true"></i><b *ngIf="asistencias > 1">{{ asistencias }}</b></span>
-      <span *ngIf="amarillas" class="event yellow" [title]="amarillas + ' tarjetas amarillas'" [attr.aria-label]="amarillas + ' tarjetas amarillas'"><i class="fa-solid fa-square" aria-hidden="true"></i><b *ngIf="amarillas > 1">{{ amarillas }}</b></span>
-      <span *ngIf="rojas" class="event red" [title]="rojas + ' tarjetas rojas'" [attr.aria-label]="rojas + ' tarjetas rojas'"><i class="fa-solid fa-square" aria-hidden="true"></i><b *ngIf="rojas > 1">{{ rojas }}</b></span>
+    @if (goles || asistencias || amarillas || rojas) {
+      <span class="events">
+        @if (goles) {
+          <span class="event goal" [title]="goles + ' goles'" [attr.aria-label]="goles + ' goles'"><i class="fa-solid fa-futbol" aria-hidden="true"></i>@if (goles > 1) {
+          <b>{{ goles }}</b>
+        }</span>
+      }
+      @if (asistencias) {
+        <span class="event assist" [title]="asistencias + ' asistencias'" [attr.aria-label]="asistencias + ' asistencias'"><i class="fa-solid fa-shoe-prints" aria-hidden="true"></i>@if (asistencias > 1) {
+        <b>{{ asistencias }}</b>
+      }</span>
+    }
+    @if (amarillas) {
+      <span class="event yellow" [title]="amarillas + ' tarjetas amarillas'" [attr.aria-label]="amarillas + ' tarjetas amarillas'"><i class="fa-solid fa-square" aria-hidden="true"></i>@if (amarillas > 1) {
+      <b>{{ amarillas }}</b>
+    }</span>
+    }
+    @if (rojas) {
+      <span class="event red" [title]="rojas + ' tarjetas rojas'" [attr.aria-label]="rojas + ' tarjetas rojas'"><i class="fa-solid fa-square" aria-hidden="true"></i>@if (rojas > 1) {
+      <b>{{ rojas }}</b>
+    }</span>
+    }
     </span>
-  `,
+    }
+    `,
+  changeDetection: ChangeDetectionStrategy.Eager,
   styles: [`
     :host { position: absolute; inset: 0; pointer-events: none; }
     .events { display: contents; }

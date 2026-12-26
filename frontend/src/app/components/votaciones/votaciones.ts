@@ -1,23 +1,24 @@
 import { almacenamiento } from '../../services/almacenamiento';
-import { colorNota, degradadoTarjetaNota, fondoNota, textoNota } from '../../utils/color-nota';
+import { colorNota, superficieNota, fondoNota, textoNota } from '../../utils/color-nota';
 import { etiquetaRonda } from '../../utils/rondas';
 import { EstadoPartidoComponent } from '../estado-partido/estado-partido';
-import { Component, ElementRef, OnInit, OnDestroy, ViewChild, isDevMode } from '@angular/core';
+import { Component, ElementRef, OnInit, OnDestroy, ViewChild, isDevMode, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule, Location } from '@angular/common';
-import { FormsModule } from '@angular/forms';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { AuthService } from '../../services/auth';
 import { VotacionesService } from '../../services/votaciones';
 import { AcortarNombrePipe } from '../../pipes/acortar-nombre.pipe';
 import { EventosJugador } from '../eventos-jugador/eventos-jugador';
 import { Analitica } from '../analitica/analitica';
+import { EstadoCarga } from '../estado-carga/estado-carga';
 
 @Component({
   selector: 'app-votaciones',
   standalone: true,
-  imports: [CommonModule, FormsModule, AcortarNombrePipe, EventosJugador, Analitica, EstadoPartidoComponent],
+  imports: [CommonModule, RouterLink, AcortarNombrePipe, EventosJugador, Analitica, EstadoPartidoComponent, EstadoCarga],
   templateUrl: './votaciones.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './votaciones.css',
 })
 export class Votaciones implements OnInit, OnDestroy {
@@ -25,9 +26,10 @@ export class Votaciones implements OnInit, OnDestroy {
   idUsuario: string | null = null;
   idPartidoActivo: number = 0;
   partidoCargado = false;
+  cargandoPartido = false;
   cabeceraPartido: any = null;
   readonly colorNota = colorNota;
-  readonly degradadoNota = degradadoTarjetaNota;
+  readonly superficieNota = superficieNota;
   readonly etiquetaRonda = etiquetaRonda;
   private syncSub: Subscription | null = null;
 
@@ -42,15 +44,13 @@ export class Votaciones implements OnInit, OnDestroy {
   listaParticipaciones: any[] = [];
   listaSuplentes: any[] = [];
   equipoSeleccionado: 'local' | 'visitante' = 'local';
-  jugadorActivo: number | null = null;
-  suplenteActivo: number | null = null;
   @ViewChild('panelJugador', { static: true }) panelJugador!: ElementRef<HTMLDialogElement>;
-  hojaTipo: 'titular' | 'suplente' | null = null;
+  hojaTipo: 'titular' | 'suplente' | 'partido' | 'arbitro' | null = null;
   hojaIndice = 0;
   fotosFallidas = new Set<number>();
 
   get jugadorHoja(): any {
-    if (!this.hojaTipo) return null;
+    if (this.hojaTipo !== 'titular' && this.hojaTipo !== 'suplente') return null;
     return (this.hojaTipo === 'titular' ? this.participacionesFiltradas : this.suplentesFiltrados)[this.hojaIndice] || null;
   }
 
@@ -65,15 +65,26 @@ export class Votaciones implements OnInit, OnDestroy {
     this.fotosFallidas.add(Number(part?.jugador?.id_jugador || part?.id_jugador));
   }
 
-  abrirHoja(tipo: 'titular' | 'suplente', indice: number): void {
-    if (!this.idUsuario) return;
+  get notaHoja(): number | null {
+    if (this.hojaTipo === 'partido') return this.notaPartido;
+    if (this.hojaTipo === 'arbitro') return this.notaArbitro;
+    return this.jugadorHoja?.notaSeleccionada ?? null;
+  }
+
+  abrirHoja(tipo: 'titular' | 'suplente' | 'partido' | 'arbitro', indice = 0): void {
+    if (!this.idUsuario) { this.irAlLogin(); return; }
+    if ((tipo === 'titular' || tipo === 'suplente') &&
+      !(tipo === 'titular' ? this.participacionesFiltradas : this.suplentesFiltrados)[indice]) return;
     this.hojaTipo = tipo;
     this.hojaIndice = indice;
     this.panelJugador.nativeElement.showModal();
   }
 
   elegirNotaHoja(nota: number): void {
-    if (this.jugadorHoja) this.jugadorHoja.notaSeleccionada = nota;
+    if (!Number.isInteger(nota) || nota < 0 || nota > 10) return;
+    if (this.hojaTipo === 'partido') this.notaPartido = nota;
+    else if (this.hojaTipo === 'arbitro') this.notaArbitro = nota;
+    else if (this.jugadorHoja) this.jugadorHoja.notaSeleccionada = nota;
   }
 
   siguienteHoja(): void {
@@ -82,8 +93,8 @@ export class Votaciones implements OnInit, OnDestroy {
     } else this.cerrarHoja();
   }
 
-  cerrarHoja(): void { this.panelJugador.nativeElement.close(); }
-  restablecerHoja(): void { this.hojaTipo = null; }
+  cerrarHoja(): void { this.panelJugador.nativeElement.close(); this.restablecerHoja(); }
+  restablecerHoja(): void { if (!this.panelJugador.nativeElement.open) this.hojaTipo = null; }
   cerrarFondoHoja(event: MouseEvent): void {
     event.stopPropagation();
     if (event.target === this.panelJugador.nativeElement) this.cerrarHoja();
@@ -97,6 +108,11 @@ export class Votaciones implements OnInit, OnDestroy {
   private globalInicial = '[null,null,null]';
   private votosIniciales = new Map<number, number>();
   mvpSeleccionado: number | null = null;
+  get hayCambios(): boolean {
+    if (this.globalInicial !== JSON.stringify([this.notaPartido, this.notaArbitro, this.mvpSeleccionado])) return true;
+    return [...this.listaParticipaciones, ...this.listaSuplentes].some(p =>
+      p.notaSeleccionada != null && this.votosIniciales.get(Number(p.id_participacion)) !== Number(p.notaSeleccionada));
+  }
   get pruebaPublica(): boolean { return this.route.snapshot.routeConfig?.path === 'probar-puntuacion'; }
   get modoEjemplo(): boolean {
     return this.pruebaPublica || (this.route.snapshot.queryParamMap.get('ejemplo') === '1' && (isDevMode() || this.auth.esDemo()));
@@ -126,8 +142,9 @@ export class Votaciones implements OnInit, OnDestroy {
     return this.jugadoresMvp.find(p => p.id_participacion === this.mvpComunidad?.id_participacion)?.jugador?.nombre || '';
   }
 
-  notasPosibles: number[] = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
   readonly notasHoja: number[] = [10, 9, 8, 7, 6, 5, 4, 3, 2, 1, 0];
+
+  esNotaEntera(nota: number): boolean { return Number.isInteger(nota); }
 
   constructor(
     private auth: AuthService,
@@ -182,8 +199,10 @@ export class Votaciones implements OnInit, OnDestroy {
   }
 
   cargarPartido(): void {
+    this.cargandoPartido = true;
     this.votacionesService.obtenerDetallePartido(this.idPartidoActivo).subscribe({
       next: (res: any) => {
+        this.cargandoPartido = false;
         const partido = res.datos;
         this.cabeceraPartido = partido;
         this.partidoCargado = true;
@@ -277,13 +296,36 @@ export class Votaciones implements OnInit, OnDestroy {
 
         this.cargarMediasComunidad();
         if (this.idUsuario) this.cargarVotosPreviosDelUsuario();
+        queueMicrotask(() => {
+          if (this.panelJugador?.nativeElement.isConnected) this.abrirPuntuacionSolicitada();
+        });
       },
       error: (err) => {
+        this.cargandoPartido = false;
         console.error('Error al cargar el partido:', err);
         this.errorServidor = true;
         this.mensajeServidor = 'Error al cargar la plantilla del partido.';
       }
     });
+  }
+
+  private abrirPuntuacionSolicitada(): void {
+    const parametros = this.route.snapshot.queryParamMap;
+    const tipo = parametros.get('puntuar');
+    if (!this.idUsuario) return;
+    if (tipo === 'partido' || tipo === 'arbitro') { this.abrirHoja(tipo); return; }
+    if (tipo !== 'jugador') return;
+    const id = Number(parametros.get('participacion'));
+    const jugador = [...this.listaParticipaciones, ...this.listaSuplentes].find(p => Number(p.id_participacion) === id);
+    if (!jugador) return;
+    this.equipoSeleccionado = jugador.id_equipo === this.idEquipoLocal ? 'local' : 'visitante';
+    const titulares = this.participacionesFiltradas;
+    const indiceTitular = titulares.indexOf(jugador);
+    if (indiceTitular >= 0) this.abrirHoja('titular', indiceTitular);
+    else {
+      const indiceSuplente = this.suplentesFiltrados.indexOf(jugador);
+      if (indiceSuplente >= 0) this.abrirHoja('suplente', indiceSuplente);
+    }
   }
 
   private claveLinea(p: any): string {
@@ -493,47 +535,6 @@ export class Votaciones implements OnInit, OnDestroy {
     }
   }
 
-  toggleSelector(idx: number): void {
-    this.suplenteActivo = null;
-    this.jugadorActivo = this.jugadorActivo === idx ? null : idx;
-  }
-
-  toggleSelectorSuplente(idx: number): void {
-    this.jugadorActivo = null;
-    this.suplenteActivo = this.suplenteActivo === idx ? null : idx;
-  }
-
-  cerrarSelector(): void {
-    this.jugadorActivo = null;
-    this.suplenteActivo = null;
-  }
-
-  seleccionarNota(idx: number, nota: number): void {
-    this.participacionesFiltradas[idx].notaSeleccionada = nota;
-    this.jugadorActivo = null;
-  }
-
-  seleccionarNotaSuplente(idx: number, nota: number): void {
-    this.suplentesFiltrados[idx].notaSeleccionada = nota;
-    this.suplenteActivo = null;
-  }
-
-  getPosPopup(idx: number): string {
-    const posY = this.participacionesFiltradas[idx]?.posY || 50;
-    return posY < 20 ? `calc(${posY}% + 52px)` : `calc(${posY}% - 68px)`;
-  }
-
-  getTransformPopup(idx: number): string {
-    const posX = this.participacionesFiltradas[idx]?.posX || 50;
-
-    if (posX < 30) {
-      return 'translateX(-15%)';
-    } else if (posX > 70) {
-      return 'translateX(-85%)';
-    }
-    return 'translateX(-50%)';
-  }
-
   readonly textoNota = textoNota;
   obtenerColorNota(nota: number | null | undefined): string { return fondoNota(nota); }
 
@@ -548,7 +549,6 @@ export class Votaciones implements OnInit, OnDestroy {
 
   cambiarEquipo(equipo: 'local' | 'visitante'): void {
     this.equipoSeleccionado = equipo;
-    this.jugadorActivo = null;
   }
 
   irAlLogin(): void {

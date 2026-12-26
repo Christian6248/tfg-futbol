@@ -11,3 +11,31 @@
 .msg-error { background:#fee2e2; color:#922b2b; border:1px solid #f1caca; margin-bottom:16px; }
 .info-vacio { background:var(--fv-panel-bg); color:var(--fv-text-muted); border:1px solid var(--fv-panel-line); }
 .alert-icon { margin-right:5px; }
+
+.filtros-movil-toggle { display:none; }
+.filtros-partidos { position:relative; }
+.lista-encabezado { display:flex; align-items:center; gap:9px; margin:20px 0 12px; }
+.lista-encabezado h2 { margin:0; text-align:left; color:var(--fv-text-main); font-size:clamp(19px, 3vw, 25px); letter-spacing:-.6px; }
+.lista-encabezado span { flex:none; padding:4px 8px; border-radius:20px; background:var(--fv-control); color:var(--fv-text-muted); font-size:12px; font-weight:600; }
+@media (max-width:600px) {
+  .filtros-movil-toggle {
+    display:flex; align-items:center; gap:11px; width:100%; min-height:54px;
+    padding:8px 12px; margin:0 0 16px; text-align:left; font:inherit;
+    color:var(--fv-text-main); background:var(--fv-panel-feature);
+    border:1px solid var(--fv-panel-line); border-radius:12px;
+    box-shadow:0 2px 6px #172e4712, inset 0 1px 0 #ffffff60;
+    cursor:pointer;
+  }
+  .filtros-movil-icono { display:grid; place-items:center; width:34px; height:34px; flex:none; border-radius:9px; background:var(--fv-control); color:var(--fv-text-accent); }
+  .filtros-movil-icono svg { width:20px; height:20px; }
+  .filtros-movil-texto { display:grid; gap:2px; min-width:0; }
+  .filtros-movil-texto strong { font-size:14px; }
+  .filtros-movil-texto small { color:var(--fv-text-muted); font-size:12px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .filtros-movil-flecha { margin-left:auto; font-size:20px; color:var(--fv-text-muted); transition:transform .15s; }
+  .filtros-movil-toggle[aria-expanded="true"] .filtros-movil-flecha { transform:rotate(180deg); }
+  .filtros-partidos:not(.filtros-abiertos) { display:none; }
+  .filtros-partidos.filtros-abiertos { margin-bottom:16px; }
+  .filtro-jornada-container { padding:10px 12px; margin-bottom:0; border-radius:12px; }
+  .filtro-jornada-container app-custom-select { width:min(240px, 70%); }
+  .lista-partidos-principal { grid-template-columns:minmax(0, 1fr); gap:12px; }
+}

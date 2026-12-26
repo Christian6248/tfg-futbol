@@ -1,19 +1,44 @@
-<div class="selector-competiciones" *ngIf="catalogo?.competiciones?.length">
-  <label>
-    <span>Competición</span>
-    <select [ngModel]="seleccion.competicion?.toString() ?? 'legado'" (ngModelChange)="cambiarCompeticion($event)">
-      <option *ngIf="catalogo?.haySinAsignar" value="legado">Sin asignar</option>
-      <option *ngFor="let c of catalogo?.competiciones" [value]="c.id_competicion">{{ c.nombre }}</option>
-    </select>
-  </label>
-  <label *ngIf="seleccion.competicion != null">
-    <span>Temporada</span>
-    <select [ngModel]="seleccion.temporada?.toString() ?? ''" [disabled]="!temporadas.length"
-      (ngModelChange)="cambiarTemporada($event)">
-      <option *ngIf="!temporadas.length" value="">Sin importar</option>
-      <option *ngFor="let t of temporadas" [value]="t.temporada">{{ t.temporada }}</option>
-    </select>
-  </label>
-</div>
-<p class="aviso" *ngIf="error">No se pudo cargar el catálogo de competiciones.</p>
-<p class="aviso" *ngIf="catalogo && !catalogo.disponible">Las nuevas competiciones están pendientes de activar. Los datos anteriores siguen disponibles.</p>
+@if (catalogo?.competiciones?.length) {
+  <div class="selector-contenedor" [class.compacto]="compactoMovil" [class.abierto]="abierto">
+    @if (compactoMovil) {
+      <button type="button" class="selector-compacto" [attr.aria-expanded]="abierto"
+        [attr.aria-controls]="idPanel" (click)="abierto = !abierto">
+        <span><strong>Competición</strong><small>{{ etiquetaSeleccion }}</small></span>
+        <span class="flecha" aria-hidden="true">⌄</span>
+      </button>
+    }
+  <div class="selector-competiciones" [id]="idPanel">
+    <label>
+      <span>Competición</span>
+      <select [ngModel]="seleccion.competicion?.toString() ?? 'legado'" (ngModelChange)="cambiarCompeticion($event)">
+        @if (catalogo?.haySinAsignar) {
+          <option value="legado">Sin asignar</option>
+        }
+        @for (c of catalogo?.competiciones; track c) {
+          <option [value]="c.id_competicion">{{ c.nombre }}</option>
+        }
+      </select>
+    </label>
+    @if (seleccion.competicion != null) {
+      <label>
+        <span>Temporada</span>
+        <select [ngModel]="seleccion.temporada?.toString() ?? ''" [disabled]="!temporadas.length"
+          (ngModelChange)="cambiarTemporada($event)">
+          @if (!temporadas.length) {
+            <option value="">Sin importar</option>
+          }
+          @for (t of temporadas; track t) {
+            <option [value]="t.temporada">{{ t.temporada }}</option>
+          }
+        </select>
+      </label>
+    }
+  </div>
+  </div>
+}
+@if (error) {
+  <p class="aviso">No se pudo cargar el catálogo de competiciones.</p>
+}
+@if (catalogo && !catalogo.disponible) {
+  <p class="aviso">Las nuevas competiciones están pendientes de activar. Los datos anteriores siguen disponibles.</p>
+}

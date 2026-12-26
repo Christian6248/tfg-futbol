@@ -1,11 +1,11 @@
 import { TestBed } from '@angular/core/testing';
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withXhr } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { SelectorCompeticion } from './selector-competicion';
 
 describe('SelectorCompeticion', () => {
   it('cambia de competición sin inventar temporadas disponibles', async () => {
-    TestBed.configureTestingModule({ imports: [SelectorCompeticion], providers: [provideHttpClient(), provideHttpClientTesting()] });
+    TestBed.configureTestingModule({ imports: [SelectorCompeticion], providers: [provideHttpClient(withXhr()), provideHttpClientTesting()] });
     const http = TestBed.inject(HttpTestingController);
     const fixture = TestBed.createComponent(SelectorCompeticion);
     const emitidos: unknown[] = [];
@@ -18,6 +18,15 @@ describe('SelectorCompeticion', () => {
         { id_competicion: 2, nombre: 'Champions League', pais: 'Internacional', categoria: 'copa_clubes', temporadas: [] }
       ]
     });
+    await fixture.whenStable();
+    fixture.detectChanges();
+    const boton = fixture.nativeElement.querySelector('.selector-compacto') as HTMLButtonElement;
+    expect(boton.getAttribute('aria-expanded')).toBe('false');
+    boton.click();
+    fixture.detectChanges();
+    expect(boton.getAttribute('aria-expanded')).toBe('true');
+    expect(boton.textContent).toContain('LaLiga');
+    expect(boton.getAttribute('aria-controls')).toBe(fixture.nativeElement.querySelector('.selector-competiciones').id);
     fixture.componentInstance.cambiarCompeticion('2');
     fixture.detectChanges();
     await fixture.whenStable();

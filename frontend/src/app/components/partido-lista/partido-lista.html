@@ -1,31 +1,59 @@
 <div class="partidos-container">
-  <div class="page-heading"><span class="eyebrow">Competición</span><h1>Partidos</h1><p>Explora las jornadas y valora cada encuentro.</p></div>
+  <div class="page-heading"><h1>Partidos</h1></div>
 
-  <app-selector-competicion (ambitoChange)="cambiarAmbito($event)"></app-selector-competicion>
+  <button type="button" class="filtros-movil-toggle" aria-controls="filtros-partidos"
+    [attr.aria-expanded]="filtrosAbiertos" (click)="filtrosAbiertos = !filtrosAbiertos">
+    <span class="filtros-movil-icono" aria-hidden="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round">
+        <path d="M4 7h16M4 12h16M4 17h16M8 5v4m8 1v4m-5 1v4"/>
+      </svg>
+    </span>
+    <span class="filtros-movil-texto"><strong>Filtros</strong><small>{{ etiquetaRondaSeleccionada }}</small></span>
+    <span class="filtros-movil-flecha" aria-hidden="true">⌄</span>
+  </button>
+  <div id="filtros-partidos" class="filtros-partidos" [class.filtros-abiertos]="filtrosAbiertos">
+    <app-selector-competicion [compactoMovil]="false" (ambitoChange)="cambiarAmbito($event)"></app-selector-competicion>
 
-  <div class="filtro-jornada-container" *ngIf="opcionesJornadas.length">
-    <label>Ronda</label>
-    <app-custom-select
-      [opciones]="opcionesJornadas"
-      [(valor)]="rondaSeleccionada"
-      (cambio)="filtrarPartidosPorJornada()"
-      ariaLabel="Filtrar partidos por ronda">
-    </app-custom-select>
+  @if (opcionesJornadas.length) {
+    <div class="filtro-jornada-container">
+      <label>Ronda</label>
+      <app-custom-select
+        [opciones]="opcionesJornadas"
+        [(valor)]="rondaSeleccionada"
+        (cambio)="filtrarPartidosPorJornada()"
+        ariaLabel="Filtrar partidos por ronda">
+      </app-custom-select>
+    </div>
+  }
   </div>
 
   <!-- Alertas de estado optimizadas -->
-  <div *ngIf="errorServidor" class="msg-error">
-    <span class="alert-icon"><i class="fa-solid fa-triangle-exclamation"></i></span> {{ mensajeServidor }}
-  </div>
+  @if (errorServidor) {
+    <div class="msg-error">
+      <span class="alert-icon"><i class="fa-solid fa-triangle-exclamation"></i></span> {{ mensajeServidor }}
+    </div>
+  }
 
-  <div *ngIf="cargando" class="info-vacio">Cargando partidos…</div>
-  <div *ngIf="listaPartidosFiltrada.length === 0 && !errorServidor && !cargando && ambito" class="info-vacio">
-    <span class="alert-icon"><i class="fa-solid fa-circle-info"></i></span> No hay partidos importados para esta selección.
-  </div>
+  @if (cargando) {
+    <app-estado-carga tipo="partidos" mensaje="Cargando partidos…" />
+  }
+  @if (listaPartidosFiltrada.length === 0 && !errorServidor && !cargando && ambito) {
+    <div class="info-vacio">
+      <span class="alert-icon"><i class="fa-solid fa-circle-info"></i></span> No hay partidos importados para esta selección.
+    </div>
+  }
 
   <!-- Listado de enfrentamientos -->
-  <div class="lista-partidos-principal" *ngIf="listaPartidosFiltrada.length > 0">
-    <app-tarjeta-partido *ngFor="let partido of listaPartidosFiltrada" [partido]="partido"
-      [favorito]="esPartidoFavorito(partido)"></app-tarjeta-partido>
-  </div>
+  @if (listaPartidosFiltrada.length > 0) {
+    <div class="lista-encabezado">
+      <h2>Partidos de la jornada</h2>
+      <span>{{ listaPartidosFiltrada.length }} {{ listaPartidosFiltrada.length === 1 ? 'partido' : 'partidos' }}</span>
+    </div>
+    <div class="lista-partidos-principal">
+      @for (partido of listaPartidosFiltrada; track partido) {
+        <app-tarjeta-partido [partido]="partido"
+        [idEquipoFavorito]="idEquipoFavorito"></app-tarjeta-partido>
+      }
+    </div>
+  }
 </div>

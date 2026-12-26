@@ -1,9 +1,9 @@
 import { API_FUTVOTE } from '../../../environments/api';
 import { almacenamiento } from '../../services/almacenamiento';
-import { colorNota, degradadoTarjetaNota, fondoNota, fondoNotaSuave, textoNota } from '../../utils/color-nota';
+import { colorNota, superficieNota, fondoNota, fondoNotaSuave, textoNota } from '../../utils/color-nota';
 import { TarjetaPartido } from '../tarjeta-partido/tarjeta-partido';
-import { Component } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
+
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
@@ -14,21 +14,28 @@ import { SelectorCompeticion } from '../selector-competicion/selector-competicio
 import { AmbitoCompeticion } from '../../services/competiciones';
 import { claveRonda, opcionesRondas, ultimaRonda } from '../../utils/rondas';
 import { Subscription } from 'rxjs';
+import { EstadoCarga } from '../estado-carga/estado-carga';
 
 @Component({
   selector: 'app-partido-lista',
   standalone: true,
-  imports: [TarjetaPartido, CommonModule, FormsModule, CustomSelect, SelectorCompeticion],
+  imports: [TarjetaPartido, FormsModule, CustomSelect, SelectorCompeticion, EstadoCarga],
   templateUrl: './partido-lista.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './partido-lista.css',
 })
 export class PartidoLista {
+  filtrosAbiertos = false;
   listaPartidosCompleta: any[] = [];
   listaPartidosFiltrada: any[] = [];
   rondaSeleccionada = '';
   opcionesJornadas: OpcionSelect[] = [];
   ambito?: AmbitoCompeticion;
   cargando = false;
+
+  get etiquetaRondaSeleccionada(): string {
+    return this.opcionesJornadas.find(opcion => opcion.valor === this.rondaSeleccionada)?.etiqueta || 'Todas las opciones';
+  }
   private carga?: Subscription;
 
   mensajeServidor: string = '';
@@ -109,11 +116,7 @@ export class PartidoLista {
 
   ngOnDestroy(): void { this.carga?.unsubscribe(); }
 
-  esPartidoFavorito(partido: any): boolean {
-    const idFavorito = this.authService.obtenerIdEquipoFavorito();
-    if (!idFavorito) return false;
-    return Number(partido.id_equipo_local) === Number(idFavorito) || Number(partido.id_equipo_visitante) === Number(idFavorito);
-  }
+  get idEquipoFavorito(): number | null { return this.authService.obtenerIdEquipoFavorito(); }
 
   irAVotaciones(idPartido: number): void {
     this.router.navigate(['/app/votaciones', idPartido]);
@@ -127,7 +130,7 @@ export class PartidoLista {
 
   readonly textoNota = textoNota;
   readonly colorNota = colorNota;
-  readonly degradadoNota = degradadoTarjetaNota;
+  readonly superficieNota = superficieNota;
   obtenerColorNota(nota: number | null | undefined): string { return fondoNota(nota); }
 
   obtenerColorNotaRgba(nota: number | null | undefined, alpha: number = 0.08): string { return fondoNotaSuave(nota, alpha); }

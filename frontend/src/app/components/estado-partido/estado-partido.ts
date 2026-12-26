@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
 
 export type EstadoPartido = 'pendiente' | 'en-juego' | 'finalizado' | 'incidencia' | 'desconocido';
@@ -22,10 +22,13 @@ export function estadoPartido(valor: number | string | null | undefined): Estado
 @Component({
   selector: 'app-estado-partido',
   standalone: true,
-  template: `<span class="estado" [ngClass]="estado" *ngIf="valor != null && valor !== ''">
+  template: `@if (valor != null && valor !== '') {
+  <span class="estado" [ngClass]="estado">
     <span class="punto" aria-hidden="true"></span>{{ etiquetas[estado] }}
-  </span>`,
+  </span>
+}`,
   imports: [CommonModule],
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './estado-partido.css'
 })
 export class EstadoPartidoComponent {
