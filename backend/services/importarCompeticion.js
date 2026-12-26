@@ -1,4 +1,5 @@
 const categorias = new Set(['liga', 'copa_clubes', 'selecciones', 'otra']);
+const { nombrePais } = require('../utils/paisesEquipos');
 const estados = { TBD: 0, NS: 0, '1H': 1, HT: 1, '2H': 1, ET: 1, BT: 1, P: 1,
   FT: 2, AET: 2, PEN: 2, SUSP: 3, INT: 3, PST: 3, CANC: 3, ABD: 3, AWT: 3, WO: 3 };
 
@@ -40,6 +41,16 @@ function validarCategoria(categoria) {
   if (categoria && !categorias.has(categoria)) throw new Error('Categoría inválida.');
 }
 
+function asignarPaisesEquipos(carga, respuesta) {
+  const paises = new Map(respuesta.filter(r => Number.isSafeInteger(r.team?.id))
+    .map(r => [r.team.id, nombrePais(r.team.country)]));
+  for (const equipo of carga.equipos) {
+    const pais = paises.get(equipo.id_equipo);
+    if (pais) equipo.pais = pais;
+  }
+  return carga;
+}
+
 async function comprobar(consulta) {
   const resultado = await consulta;
   if (resultado.error) throw resultado.error;
@@ -79,8 +90,11 @@ async function guardarCarga(db, carga, categoria) {
   await comprobar(db.from('competicion_temporada').upsert({ id_competicion: carga.liga.id, temporada: t.year,
     fecha_inicio: t.start || null, fecha_fin: t.end || null, cobertura: t.coverage || null },
     { onConflict: 'id_competicion,temporada' }));
-  for (let i = 0; i < carga.equipos.length; i += 200) {
-    await comprobar(db.from('equipo').upsert(carga.equipos.slice(i, i + 200), { onConflict: 'id_equipo' }));
+  // Los equipos sin país confirmado conservan cualquier país guardado anteriormente.
+  for (const grupo of [carga.equipos.filter(e => e.pais), carga.equipos.filter(e => !e.pais)]) {
+    for (let i = 0; i < grupo.length; i += 200) {
+      await comprobar(db.from('equipo').upsert(grupo.slice(i, i + 200), { onConflict: 'id_equipo' }));
+    }
   }
   const idsArbitros = new Map();
   for (let i = 0; i < carga.arbitros.length; i += 50) {
@@ -102,4 +116,4 @@ async function guardarCarga(db, carga, categoria) {
     .eq('id_competicion', carga.liga.id).eq('temporada', t.year));
 }
 
-module.exports = { prepararCarga, guardarCarga, validarCategoria };
+module.exports = { prepararCarga, guardarCarga, validarCategoria, asignarPaisesEquipos };

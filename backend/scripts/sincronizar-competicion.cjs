@@ -1,7 +1,7 @@
 require('dotenv').config();
 const { parseArgs } = require('node:util');
 const axios = require('axios');
-const { prepararCarga, guardarCarga, validarCategoria } = require('../services/importarCompeticion');
+const { prepararCarga, guardarCarga, validarCategoria, asignarPaisesEquipos } = require('../services/importarCompeticion');
 const { guardarDetalles } = require('../services/importarDetalles');
 
 async function main() {
@@ -59,6 +59,7 @@ async function main() {
   }
   const { obtenerClienteSincronizacion } = require('../config/supabaseSyncClient');
   const db = obtenerClienteSincronizacion();
+  asignarPaisesEquipos(carga, await consultar('/teams', { league: id, season: temporada }));
   await guardarCarga(db, carga, values.categoria);
   console.log('Importación de partidos y equipos completada. Alineaciones y eventos se sincronizan por separado.');
   if (!values.detalles) return;
