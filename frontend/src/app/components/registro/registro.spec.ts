@@ -62,12 +62,41 @@ describe('Registro', () => {
   });
 
   it('filtra y permite quitar el club seleccionado', () => {
-    component.busqueda = 'prueba';
-    expect(component.clubesFiltrados.length).toBe(1);
+    component.buscarClub('prueba');
+    expect(component.clubesPorPais[0].clubes.length).toBe(1);
     component.elegirClub(1);
     expect(component.formRegistro.get('id_equipo_favorito')?.value).toBe(1);
     component.elegirClub(null);
     expect(component.formRegistro.get('id_equipo_favorito')?.value).toBeNull();
+  });
+
+  it('agrupa por país, abre las coincidencias y conserva los equipos sin país', () => {
+    component.listaEquipos = [
+      { id_equipo: 1, nombre: 'Arsenal', pais: 'Inglaterra' },
+      { id_equipo: 2, nombre: 'Real Madrid', pais: 'España' },
+      { id_equipo: 3, nombre: 'Club desconocido' },
+      { id_equipo: 4, nombre: 'Barcelona', pais: 'España' }
+    ];
+    expect(component.clubesPorPais.map(g => g.pais)).toEqual(['España', 'Inglaterra', 'Sin país asignado']);
+    expect(component.clubesPorPais[0].clubes.map(c => c.nombre)).toEqual(['Barcelona', 'Real Madrid']);
+    component.buscarClub('espana');
+    expect(component.gruposAbiertos.has('España')).toBeTrue();
+    expect(component.clubesPorPais[0].clubes.length).toBe(2);
+    component.alternarPais('España');
+    expect(component.gruposAbiertos.has('España')).toBeFalse();
+  });
+
+  it('lleva al correo cuando la cuenta ya existe', () => {
+    auth.registrar.and.returnValue(throwError(() => ({
+      status: 409, error: { campo: 'email', mensaje: 'Si ya tienes una, inicia sesión.' }
+    })));
+    try {
+      component.formRegistro.patchValue({ nickname: 'Aficionada', email: 'fan@example.com', password: 'futbol12345678' });
+      component.avanzar();
+      component.onSubmit();
+      expect(component.paso).toBe(1);
+      expect(component.campoServidor).toBe('email');
+    } finally { auth.registrar.and.returnValue(respuestaRegistro); }
   });
 
   it('vuelve al campo de contraseña si el servidor detecta una contraseña previsible', () => {

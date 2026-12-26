@@ -14,6 +14,7 @@ import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
 export interface OpcionSelect {
   valor: any;
   etiqueta: string;
+  grupo?: string;
 }
 
 @Component({

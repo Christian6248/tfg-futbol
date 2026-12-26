@@ -16,6 +16,9 @@
     <div class="custom-select-menu" [class.hacia-arriba]="haciaArriba" [style.max-height.px]="alturaMenu"
       role="group" [attr.aria-label]="ariaLabel">
       @for (op of opcionesNormalizadas; track op) {
+        @if (op.grupo && opcionesNormalizadas[$index - 1]?.grupo !== op.grupo) {
+          <div class="select-group-title">{{ op.grupo }}</div>
+        }
         <button type="button"
           class="custom-select-option"
           [class.seleccionada]="esSeleccionada(op)"

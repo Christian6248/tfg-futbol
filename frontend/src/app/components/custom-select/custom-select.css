@@ -120,6 +120,8 @@
   transition: background-color 0.15s ease, color 0.15s ease;
 }
 
+.select-group-title { padding: 9px 12px 4px; color: #52677c; font-size: 12px; font-weight: 750; }
+
 .custom-select-option:hover {
   background-color: #f1f5f9;
   color: #0f172a;

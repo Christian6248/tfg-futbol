@@ -4,12 +4,7 @@ import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../services/auth';
 import { guardarPerfilSesion } from '../../services/sesion-local';
 import { EquiposService } from '../../services/equipos';
-
-interface Club {
-  id_equipo: number;
-  nombre: string;
-  logo_url?: string;
-}
+import { agruparClubesPorPais, Club, GrupoClubes } from '../../utils/clubes';
 
 @Component({
   selector: 'app-registro',
@@ -30,6 +25,9 @@ export class Registro implements OnInit {
   busqueda = '';
   cargandoClubes = false;
   errorClubes = false;
+  campoServidor = '';
+  gruposAbiertos = new Set<string>();
+  private cacheGrupos: { lista: Club[]; busqueda: string; grupos: GrupoClubes[] } | null = null;
 
   constructor(
     fb: FormBuilder,
@@ -65,10 +63,27 @@ export class Registro implements OnInit {
     });
   }
 
-  get clubesFiltrados(): Club[] {
-    const normalizar = (valor: string) => valor.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLocaleLowerCase('es');
-    const texto = normalizar(this.busqueda.trim());
-    return this.listaEquipos.filter(club => normalizar(club.nombre).includes(texto));
+  get clubesPorPais(): GrupoClubes[] {
+    if (!this.cacheGrupos || this.cacheGrupos.lista !== this.listaEquipos || this.cacheGrupos.busqueda !== this.busqueda) {
+      this.cacheGrupos = { lista: this.listaEquipos, busqueda: this.busqueda,
+        grupos: agruparClubesPorPais(this.listaEquipos, this.busqueda) };
+    }
+    return this.cacheGrupos.grupos;
+  }
+
+  buscarClub(valor: string): void {
+    this.busqueda = valor;
+    this.gruposAbiertos = new Set(valor.trim() ? this.clubesPorPais.map(g => g.pais) : []);
+  }
+
+  alternarPais(pais: string): void {
+    if (this.gruposAbiertos.has(pais)) this.gruposAbiertos.delete(pais);
+    else this.gruposAbiertos.add(pais);
+  }
+
+  get nombreClubSeleccionado(): string {
+    const id = this.formRegistro.get('id_equipo_favorito')?.value;
+    return this.listaEquipos.find(club => club.id_equipo === id)?.nombre || '';
   }
 
   get fuerzaPassword(): number {
@@ -92,6 +107,8 @@ export class Registro implements OnInit {
   }
 
   avanzar(): void {
+    this.mensajeServidor = '';
+    this.campoServidor = '';
     const campos = ['nickname', 'email', 'password'];
     campos.forEach(nombre => this.formRegistro.get(nombre)?.markAsTouched());
     if (campos.some(nombre => this.formRegistro.get(nombre)?.invalid)) {
@@ -155,10 +172,11 @@ export class Registro implements OnInit {
 
   private mostrarErrorServidor(error: { mensaje?: string; campo?: string } | null | undefined): void {
     this.mensajeServidor = error?.mensaje || 'No se pudo conectar. Inténtalo de nuevo.';
-    if (error?.campo === 'password') {
+    this.campoServidor = error?.campo || '';
+    if (error?.campo === 'password' || error?.campo === 'email') {
       this.paso = 1;
-      this.formRegistro.get('password')?.markAsTouched();
-      setTimeout(() => document.getElementById('password')?.focus());
+      this.formRegistro.get(error.campo)?.markAsTouched();
+      setTimeout(() => document.getElementById(error.campo!)?.focus());
     }
   }
 }

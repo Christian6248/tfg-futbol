@@ -67,6 +67,7 @@
             <div class="field">
               <label for="email">Correo electrónico</label>
               <input id="email" type="email" formControlName="email" autocomplete="email" placeholder="tu@email.com"
+                (input)="mensajeServidor = ''; campoServidor = ''"
                 [attr.aria-invalid]="!!errorCampo('email')" aria-describedby="email-error">
               <small id="email-error" class="field-error" aria-live="polite">{{ errorCampo('email') }}</small>
             </div>
@@ -101,26 +102,41 @@
             </div>
             <div class="field club-field">
               <label for="buscar-club">Buscar equipo</label>
-              <input id="buscar-club" type="search" [value]="busqueda" (input)="busqueda = $any($event.target).value" placeholder="Escribe el nombre del club">
+              <input id="buscar-club" type="search" [value]="busqueda" (input)="buscarClub($any($event.target).value)" placeholder="Busca un club o país">
             </div>
             @if (cargandoClubes) {
               <p class="club-message" role="status">Cargando clubes…</p>
             } @else if (errorClubes) {
               <p class="club-message" role="status">No se pudieron cargar los clubes. <button class="text-btn" type="button" (click)="cargarClubes()">Reintentar</button></p>
             } @else {
-              <div class="club-grid" aria-label="Club favorito">
-                @for (club of clubesFiltrados; track club.id_equipo) {
-                  <button type="button" class="club-option" [class.selected]="formRegistro.get('id_equipo_favorito')?.value === club.id_equipo"
-                    [attr.aria-pressed]="formRegistro.get('id_equipo_favorito')?.value === club.id_equipo" (click)="elegirClub(club.id_equipo)">
-                    @if (club.logo_url) {
-                      <img [src]="club.logo_url" alt="" (error)="$any($event.target).style.display = 'none'">
-                    }
-                    <span>{{ club.nombre }}</span>
-                  </button>
+              <div class="club-list" aria-label="Club favorito">
+                @for (grupo of clubesPorPais; track grupo.pais; let indice = $index) {
+                  <section class="country-group">
+                    <h3>
+                      <button type="button" class="country-toggle" [attr.aria-expanded]="gruposAbiertos.has(grupo.pais)"
+                        [attr.aria-controls]="'clubes-pais-' + indice" (click)="alternarPais(grupo.pais)">
+                        <span>{{ grupo.pais }}</span><span class="country-count">{{ grupo.clubes.length }} <span aria-hidden="true">⌄</span></span>
+                      </button>
+                    </h3>
+                    <div class="club-grid" [id]="'clubes-pais-' + indice" [hidden]="!gruposAbiertos.has(grupo.pais)">
+                      @for (club of grupo.clubes; track club.id_equipo) {
+                        <button type="button" class="club-option" [class.selected]="formRegistro.get('id_equipo_favorito')?.value === club.id_equipo"
+                          [attr.aria-pressed]="formRegistro.get('id_equipo_favorito')?.value === club.id_equipo" (click)="elegirClub(club.id_equipo)">
+                          @if (club.logo_url) {
+                            <img [src]="club.logo_url" alt="" loading="lazy" (error)="$any($event.target).style.display = 'none'">
+                          }
+                          <span>{{ club.nombre }}</span>
+                        </button>
+                      }
+                    </div>
+                  </section>
                 } @empty {
                   <p class="club-message">No hay clubes que coincidan.</p>
                 }
               </div>
+              @if (formRegistro.get('id_equipo_favorito')?.value) {
+                <p class="selected-club" role="status">Seleccionado · {{ nombreClubSeleccionado }}</p>
+              }
             }
             <div class="step-actions">
               <button type="button" class="outline-btn" (click)="volver()" [disabled]="enviando">← Atrás</button>
@@ -131,7 +147,9 @@
             }
           }
           @if (mensajeServidor) {
-            <p class="server-error" role="alert">{{ mensajeServidor }}</p>
+            <p class="server-error" role="alert">{{ mensajeServidor }}
+              @if (campoServidor === 'email') { <a routerLink="/login">Ir a iniciar sesión</a> }
+            </p>
           }
         </form>
         <p class="login-prompt">¿Ya tienes cuenta? <a routerLink="/login">Iniciar sesión</a></p>

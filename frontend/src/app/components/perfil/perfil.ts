@@ -12,6 +12,7 @@ import { Analitica } from '../analitica/analitica';
 import { EstadisticasPerfil, SocialService } from '../../services/social';
 import { EstadisticasPerfilComponent } from '../estadisticas-perfil/estadisticas-perfil';
 import { RedPerfil } from '../red-perfil/red-perfil';
+import { agruparClubesPorPais, Club } from '../../utils/clubes';
 
 export interface RangoDef {
   nivel: number;
@@ -55,11 +56,18 @@ export class Perfil implements OnInit {
   estadisticas: EstadisticasPerfil | null = null;
   estadoEstadisticas: 'cargando' | 'listo' | 'error' = 'cargando';
 
+  private cacheOpciones: { lista: Club[]; opciones: OpcionSelect[] } | null = null;
+
   get opcionesClubes(): OpcionSelect[] {
-    return [
+    if (this.cacheOpciones?.lista === this.listaEquipos) return this.cacheOpciones.opciones;
+    const opciones = [
       { valor: null, etiqueta: 'Ninguno - Seleccionar club' },
-      ...this.listaEquipos.map(eq => ({ valor: eq.id_equipo, etiqueta: eq.nombre }))
+      ...agruparClubesPorPais(this.listaEquipos).flatMap(g => g.clubes.map(eq => ({
+        valor: eq.id_equipo, etiqueta: eq.nombre, grupo: g.pais
+      })))
     ];
+    this.cacheOpciones = { lista: this.listaEquipos, opciones };
+    return opciones;
   }
 
   partidosVotados: number = 0;

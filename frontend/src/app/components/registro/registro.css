@@ -92,7 +92,16 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid 
 .login-prompt a, .text-btn { color: var(--blue-dark); font-weight: 750; }
 .login-prompt a { text-decoration: none; }
 .login-prompt a:hover, .back-link:hover, .text-btn:hover { text-decoration: underline; }
-.club-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; max-height: 235px; overflow: auto; padding: 4px; margin: -4px; }
+.club-list { max-height: 280px; overflow: auto; border: 1px solid #d9e5ef; border-radius: 12px; padding: 4px 10px; scrollbar-gutter: stable; }
+.country-group + .country-group { border-top: 1px solid #e1eaf2; }
+.country-group h3 { margin: 0; }
+.country-toggle { display: flex; align-items: center; justify-content: space-between; gap: 8px; width: 100%; min-height: 44px; padding: 7px 4px; border: 0; background: transparent; color: var(--ink); font-size: 15px; font-weight: 700; text-align: left; }
+.country-count { display: flex; align-items: center; gap: 8px; color: var(--muted); font-size: 12px; font-weight: 600; }
+.country-count span { font-size: 19px; line-height: 1; }
+.country-toggle[aria-expanded="true"] .country-count span { transform: rotate(180deg); }
+.club-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; padding: 4px 2px 12px; }
+.club-grid[hidden] { display: none; }
+.selected-club { margin: 9px 0 0; color: #315a19; font-size: 14px; font-weight: 650; }
 .club-option { display: flex; align-items: center; gap: 8px; min-height: 45px; text-align: left; border: 1px solid #d9e5ef; border-radius: 10px; background: #fbfdff; padding: 7px 9px; color: var(--ink); font-size: 13px; font-weight: 650; }
 .club-option img { width: 26px; height: 26px; object-fit: contain; flex: none; }
 .club-option:hover { border-color: #83b3dd; }
@@ -101,6 +110,7 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid 
 .text-btn { border: 0; background: none; padding: 0; font-size: inherit; }
 .skip { margin-top: 10px; font-size: 13px; }
 .server-error { padding: 10px 12px; color: #922b2b; background: #fff1f1; border: 1px solid #f1caca; border-radius: 10px; font-size: 14px; }
+.server-error a { color: inherit; font-weight: 700; white-space: nowrap; }
 .complete-state { display: grid; gap: 12px; }
 .complete-icon { width: 45px; height: 45px; font-size: 24px; }
 @media (max-width: 760px) {
