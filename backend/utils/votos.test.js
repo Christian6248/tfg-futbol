@@ -20,10 +20,12 @@ describe('Pruebas de Validación de Votos (Sistema de Calificación)', () => {
     expect(resultado.mensaje).toBe('La calificación debe ser un número válido.');
   });
 
-  test('Debería aceptar y redondear correctamente una nota válida', () => {
-    const resultado = validarPuntuacion(7.56);
-    expect(resultado.valido).toBe(true);
-    expect(resultado.nota).toBe(7.6);
+  test.each([0, 7, 10, '8'])('acepta la nota entera %s', nota => {
+    expect(validarPuntuacion(nota)).toEqual({ valido: true, nota: Number(nota) });
+  });
+
+  test.each([7.5, '8.1', '', '  ', false, [], Infinity, NaN])('rechaza la nota %s', nota => {
+    expect(validarPuntuacion(nota).valido).toBe(false);
   });
 
 });

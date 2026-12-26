@@ -1,4 +1,8 @@
 function validarPuntuacion(nota) {
+  if ((typeof nota !== 'number' && typeof nota !== 'string') ||
+      (typeof nota === 'string' && !nota.trim())) {
+    return { valido: false, mensaje: "La calificación debe ser un número válido." };
+  }
   const valor = Number(nota);
   
   if (nota === undefined || nota === null || isNaN(valor)) {
@@ -8,11 +12,13 @@ function validarPuntuacion(nota) {
     return { valido: false, mensaje: "La puntuación debe estar comprendida entre 0 y 10." };
   }
   
-  const notaFormateada = Number(valor.toFixed(1));
-  
+  if (!Number.isInteger(valor)) {
+    return { valido: false, mensaje: "La puntuación debe ser un número entero entre 0 y 10." };
+  }
+
   return { 
     valido: true, 
-    nota: notaFormateada 
+    nota: valor
   };
 }
 

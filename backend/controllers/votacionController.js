@@ -33,7 +33,7 @@ const enviarVotacion = async (req, res) => {
 
   } catch (error) {
     console.error(" Error al guardar votación:", error.message);
-    res.status(500).json({ exito: false, mensaje: error.message });
+    res.status(500).json({ exito: false, mensaje: 'No se pudo completar la solicitud.' });
   }
 };
 
@@ -77,7 +77,7 @@ const enviarVotacionesMasivas = async (req, res) => {
 
   } catch (error) {
     console.error(" Error al guardar votación masiva de jugadores:", error.message);
-    res.status(500).json({ exito: false, mensaje: error.message });
+    res.status(500).json({ exito: false, mensaje: 'No se pudo completar la solicitud.' });
   }
 };
 
@@ -110,7 +110,7 @@ const obtenerJugadoresPartido = async (req, res) => {
     });
   } catch (error) {
     console.error(" Error al obtener jugadores del partido:", error.message);
-    res.status(500).json({ exito: false, mensaje: error.message});
+    res.status(500).json({ exito: false, mensaje: 'No se pudo completar la solicitud.'});
   }
 };
 
@@ -127,16 +127,33 @@ const votarPartido = async (req, res) => {
             });
         }
 
-        const valPartido = nota_partido == null ? { valido: true, nota: null } : validarPuntuacion(nota_partido);
-        const valArbitro = nota_arbitro == null ? { valido: true, nota: null } : validarPuntuacion(nota_arbitro);
+        const client = req.supabase || supabase;
+        let valPartido = nota_partido == null ? { valido: true, nota: null } : validarPuntuacion(nota_partido);
+        let valArbitro = nota_arbitro == null ? { valido: true, nota: null } : validarPuntuacion(nota_arbitro);
+        // Conserva votos antiguos con decimales cuando solo se modifica otro campo.
+        const esDecimalAnterior = nota => typeof nota === 'number' && Number.isFinite(nota) &&
+            nota >= 0 && nota <= 10 && !Number.isInteger(nota);
+        if ((!valPartido.valido || !valArbitro.valido) &&
+            (valPartido.valido || esDecimalAnterior(nota_partido)) &&
+            (valArbitro.valido || esDecimalAnterior(nota_arbitro))) {
+            const { data: anterior, error } = await client.from('votacion_partido')
+                .select('nota_partido, nota_arbitro').eq('id_partido', id_partido)
+                .eq('id_usuario', id_usuario).maybeSingle();
+            if (error) throw error;
+            if (!valPartido.valido && anterior?.nota_partido != null && Number(anterior.nota_partido) === nota_partido) {
+                valPartido = { valido: true, nota: nota_partido };
+            }
+            if (!valArbitro.valido && anterior?.nota_arbitro != null && Number(anterior.nota_arbitro) === nota_arbitro) {
+                valArbitro = { valido: true, nota: nota_arbitro };
+            }
+        }
         if (!valPartido.valido || !valArbitro.valido) {
             return res.status(400).json({
                 exito: false,
-                mensaje: "Las puntuaciones del partido y del árbitro deben estar entre 0 y 10."
+                mensaje: "Las puntuaciones del partido y del árbitro deben ser números enteros entre 0 y 10."
             });
         }
 
-        const client = req.supabase || supabase;
         if (id_participacion_mvp != null) {
             if (!Number.isSafeInteger(id_participacion_mvp) || id_participacion_mvp <= 0) {
                 return res.status(400).json({ exito: false, mensaje: 'MVP no válido.' });
@@ -177,8 +194,7 @@ const votarPartido = async (req, res) => {
         console.error(" Error al guardar la votación del partido:", error.message);
         res.status(500).json({
             exito: false,
-            mensaje: "Error interno al procesar la votación del partido",
-            detalle: error.message
+            mensaje: "Error interno al procesar la votación del partido"
         });
     }
 };
@@ -233,7 +249,7 @@ const obtenerVotosPreviosUsuario = async (req, res) => {
 
   } catch (error) {
     console.error("Error al obtener votos previos del usuario:", error.message);
-    res.status(500).json({ exito: false, mensaje: error.message });
+    res.status(500).json({ exito: false, mensaje: 'No se pudo completar la solicitud.' });
   }
 };
 
