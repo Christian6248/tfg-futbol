@@ -32,6 +32,23 @@
     @if (aviso) {
       <p class="mensaje" role="status">{{ aviso }}</p>
     }
+    @if (estadoEstadisticas === 'listo' && rango; as nivel) {
+      <section class="perfil-indicadores" aria-label="Categoría y sesgo">
+        <div class="indicador rango-publico">
+          <span class="rango-icono" aria-hidden="true">{{ nivel.icono }}</span>
+          <div><span class="indicador-titulo">Categoría · Nivel {{ nivel.nivel }}</span><strong>{{ nivel.nombre }}</strong></div>
+        </div>
+        <div class="indicador sesgo-publico">
+          <span class="indicador-titulo">Sesgo de club</span>
+          @if (estadisticas?.sesgo; as s) {
+            <strong>{{ s.etiqueta }}</strong>
+            <span class="detalle-sesgo">{{ s.indice > 0 ? '+' : '' }}{{ s.indice }} pts · {{ s.votosFavorito }} notas a su club y {{ s.votosResto }} al resto</span>
+          } @else {
+            <span class="detalle-sesgo">{{ p.club ? 'Aún no hay suficientes notas de ambos grupos.' : 'Sin club favorito' }}</span>
+          }
+        </div>
+      </section>
+    }
     <app-estadisticas-perfil [datos]="estadisticas" [estado]="estadoEstadisticas" (reintentar)="cargarEstadisticas(id)"></app-estadisticas-perfil>
     <div class="actividad-heading"><div><h2>Valoraciones recientes</h2></div></div>
     @if (!p.actividad.length) {

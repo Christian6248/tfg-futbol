@@ -2,6 +2,7 @@ import { almacenamiento, esVistaPrevia } from '../services/almacenamiento';
 import { HttpRequest, HttpResponse } from '@angular/common/http';
 import { of } from 'rxjs';
 import { EQUIPOS_VISTA_PREVIA } from './vista-previa-equipos';
+import type { EstadisticasPerfil } from '../services/social';
 
 const perfiles = [
   { id_usuario: 'demo-ana', nickname: 'Ana de la Grada' },
@@ -101,6 +102,22 @@ export function perfilEjemplo(id: string) {
   if (!p) return null;
   const perfil = decorarEjemplo(p);
   return { ...perfil, propio: false, actividad: ejemplosVista.filter(a => a.id_usuario === id), hayMas: false };
+}
+
+export function estadisticasEjemplo(id: string): EstadisticasPerfil | null {
+  if (!perfiles.some(p => p.id_usuario === id)) return null;
+  const entradas = ejemplosVista.filter(a => a.id_usuario === id);
+  const notas = entradas.flatMap(a => a.jugadores.map(j => j.nota));
+  const media = (valores: number[]) => valores.length ? Number((valores.reduce((a, b) => a + b, 0) / valores.length).toFixed(1)) : null;
+  const partidos = entradas.flatMap(a => a.nota_partido == null ? [] : [a.nota_partido]);
+  const arbitros = entradas.flatMap(a => a.nota_arbitro == null ? [] : [a.nota_arbitro]);
+  const favorito = notas.slice(0, 6), resto = notas.slice(6);
+  const a = media(favorito), b = media(resto);
+  return { partidos: partidos.length, jugadores: notas.length, arbitros: arbitros.length,
+    mediaPartidos: media(partidos), mediaJugadores: media(notas), mediaArbitros: media(arbitros),
+    topPartidos: [], topJugadores: [], topClubes: [],
+    sesgo: a != null && b != null && resto.length >= 5 ? { mediaFavorito: a, mediaResto: b,
+      indice: Number((a - b).toFixed(1)), etiqueta: 'Analista Neutral', votosFavorito: favorito.length, votosResto: resto.length } : null };
 }
 export function seguirEjemplo(id: string, seguir: boolean): boolean {
   const actuales = new Set(seguidosEjemplo());

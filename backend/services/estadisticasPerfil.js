@@ -1,4 +1,4 @@
-const { leerPaginado } = require('./competiciones');
+const { calcularSesgo } = require('../utils/calculos');
 
 const media = valores => valores.length ? Number((valores.reduce((a, b) => a + b, 0) / valores.length).toFixed(1)) : null;
 
@@ -39,14 +39,15 @@ function resumirEstadisticasPerfil(partidos, jugadores) {
 }
 
 async function estadisticasPerfil(db, id) {
-  const [partidos, jugadores] = await Promise.all([
-    leerPaginado(db, 'votacion_partido', `id_voto_partido,id_partido,nota_partido,nota_arbitro,
-      partido(local:equipo!partido_id_equipo_local_fkey(nombre,logo_url),visitante:equipo!partido_id_equipo_visitante_fkey(nombre,logo_url))`,
-    'id_voto_partido', q => q.eq('id_usuario', id)),
-    leerPaginado(db, 'votacion_jugador', `id_voto,nota,participacion(id_equipo,
-      jugador(id_jugador,nombre),equipo(id_equipo,nombre,logo_url))`, 'id_voto', q => q.eq('id_usuario', id))
-  ]);
-  return resumirEstadisticasPerfil(partidos, jugadores);
+  const { data, error } = await db.rpc('resumen_perfil_publico_v1', { p_usuario: id });
+  if (error) throw error;
+  if (!data) throw new Error('Perfil no disponible.');
+  const { favoritos, resto, mediaFavorito, mediaResto, ...estadisticas } = data;
+  // Sin muestras de ambos grupos el índice puede resultar engañoso.
+  const sesgo = favoritos >= 5 && resto >= 5 && mediaFavorito != null && mediaResto != null
+    ? { ...calcularSesgo(Number(mediaFavorito), Number(mediaResto)), votosFavorito: favoritos, votosResto: resto }
+    : null;
+  return { ...estadisticas, sesgo };
 }
 
 module.exports = { estadisticasPerfil, resumirEstadisticasPerfil };

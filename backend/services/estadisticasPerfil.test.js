@@ -1,4 +1,4 @@
-const { resumirEstadisticasPerfil } = require('./estadisticasPerfil');
+const { resumirEstadisticasPerfil, estadisticasPerfil } = require('./estadisticasPerfil');
 const { mediasPorPartido } = require('./mediaPartidos');
 
 test('resume notas personales, incluidos los ceros y los jugadores repetidos', () => {
@@ -22,4 +22,13 @@ test('distingue la ausencia de notas de un cero y conserva la media comunitaria'
     { id_partido: 2, nota_partido: null }]);
   expect(medias.get(1)).toBe(4.5);
   expect(medias.has(2)).toBe(false);
+});
+
+test('publica el sesgo solo cuando hay muestras de ambos grupos', async () => {
+  const rpc = jest.fn().mockResolvedValue({ data: { partidos: 3, favoritos: 5, resto: 6, mediaFavorito: 8, mediaResto: 6 } });
+  const resultado = await estadisticasPerfil({ rpc }, 'usuario');
+  expect(rpc).toHaveBeenCalledWith('resumen_perfil_publico_v1', { p_usuario: 'usuario' });
+  expect(resultado.sesgo).toMatchObject({ indice: 2, etiqueta: 'Ultra Forofo', votosFavorito: 5, votosResto: 6 });
+  rpc.mockResolvedValue({ data: { favoritos: 5, resto: 0, mediaFavorito: 8, mediaResto: null } });
+  expect((await estadisticasPerfil({ rpc }, 'usuario')).sesgo).toBeNull();
 });

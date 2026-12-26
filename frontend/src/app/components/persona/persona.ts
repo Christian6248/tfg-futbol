@@ -4,7 +4,7 @@ import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Subscription, timeout } from 'rxjs';
 import { AuthService } from '../../services/auth';
 import { PerfilPublico, SocialService } from '../../services/social';
-import { perfilEjemplo, seguirEjemplo } from '../../demo/social-demo';
+import { estadisticasEjemplo, perfilEjemplo, seguirEjemplo } from '../../demo/social-demo';
 import { colorNota, superficieNota } from '../../utils/color-nota';
 import { resumenFeed } from '../../utils/resumen-feed';
 import { etiquetaRonda } from '../../utils/rondas';
@@ -13,6 +13,7 @@ import { PartidoSocialPipe } from '../../utils/partido-social';
 import { EstadisticasPerfilComponent } from '../estadisticas-perfil/estadisticas-perfil';
 import { EstadisticasPerfil } from '../../services/social';
 import { EstadoCarga } from '../estado-carga/estado-carga';
+import { rangoPerfil } from '../../utils/rangos';
 
 @Component({
   selector: 'app-persona', standalone: true, imports: [RouterLink, TarjetaPartido, PartidoSocialPipe, EstadisticasPerfilComponent, EstadoCarga],
@@ -36,6 +37,11 @@ export class Persona implements OnInit, OnDestroy {
   readonly etiquetaRonda = etiquetaRonda;
   private rutaSub?: Subscription;
   private solicitud = 0;
+
+  get rango() {
+    const e = this.estadisticas;
+    return e ? rangoPerfil(e.partidos, e.jugadores, e.arbitros) : null;
+  }
 
   constructor(private route: ActivatedRoute, private social: SocialService, private auth: AuthService) {}
   ngOnInit(): void {
@@ -63,6 +69,11 @@ export class Persona implements OnInit, OnDestroy {
   }
   cargarEstadisticas(id: string, numero = this.solicitud): void {
     this.estadoEstadisticas = 'cargando'; this.estadisticas = null;
+    if (this.ejemplo) {
+      this.estadisticas = estadisticasEjemplo(id);
+      this.estadoEstadisticas = this.estadisticas ? 'listo' : 'error';
+      return;
+    }
     this.social.estadisticas(id).pipe(timeout(15000)).subscribe({
       next: res => { if (numero === this.solicitud) { this.estadisticas = res.datos; this.estadoEstadisticas = 'listo'; } },
       error: () => { if (numero === this.solicitud) this.estadoEstadisticas = 'error'; }

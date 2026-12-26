@@ -27,6 +27,15 @@ app-tarjeta-partido { display: block; margin: 10px 0; }
 .actividad-resumen { display: block; font-size: 13px; border-top: 1px solid #ffffff35; padding: 8px 0 2px; }
 .perfil-publico { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; }
 .identidad { min-width: 0; overflow-wrap: anywhere; }
+.perfil-indicadores { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin: 0 0 18px; }
+.indicador { min-width: 0; padding: 16px; border: 1px solid var(--fv-panel-line); border-radius: 16px; background: var(--fv-panel-bg); }
+.indicador strong, .indicador-titulo, .detalle-sesgo { display: block; }
+.indicador-titulo { color: var(--fv-text-muted); font-size: 13px; font-weight: 600; }
+.indicador strong { margin-top: 3px; font-size: 17px; }
+.rango-publico { display: flex; align-items: center; gap: 12px; }
+.rango-icono { display: grid; place-items: center; width: 42px; height: 42px; flex: none; border-radius: 12px; background: var(--fv-control-bg); font-size: 22px; }
+.detalle-sesgo { margin-top: 4px; color: var(--fv-text-muted); font-size: 13px; line-height: 1.4; }
+@media (max-width: 480px) { .perfil-indicadores { grid-template-columns: 1fr; gap: 8px; } }
 @media (max-width: 480px) {
   .perfil-publico { grid-template-columns: auto minmax(0, 1fr); gap: 12px; }
   .perfil-publico .accion { grid-column: 1 / -1; justify-self: start; }

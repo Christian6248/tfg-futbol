@@ -26,6 +26,7 @@ export interface EstadisticasPerfil {
   partidos: number; jugadores: number; arbitros: number;
   mediaPartidos: number | null; mediaJugadores: number | null; mediaArbitros: number | null;
   topPartidos: ClasificadoPerfil[]; topJugadores: ClasificadoPerfil[]; topClubes: ClasificadoPerfil[];
+  sesgo?: { mediaFavorito: number; mediaResto: number; indice: number; etiqueta: string; votosFavorito: number; votosResto: number } | null;
 }
 export interface JugadorValoracion {
   id_participacion: number; id_equipo: number; nombre: string; posicion: string | null;

@@ -14,23 +14,9 @@ import { EstadisticasPerfilComponent } from '../estadisticas-perfil/estadisticas
 import { RedPerfil } from '../red-perfil/red-perfil';
 import { agruparClubesPorPais, Club } from '../../utils/clubes';
 
-export interface RangoDef {
-  nivel: number;
-  nombre: string;
-  icono: string;
-  descripcion: string;
-  minPartidos: number;
-  minJugadores: number;
-  minArbitros: number;
-}
-
-export const ESCALERA_RANGOS: RangoDef[] = [
-  { nivel: 1, nombre: 'Banquillo', icono: '🪑', descripcion: 'Recién llegado a la grada', minPartidos: 0, minJugadores: 0, minArbitros: 0 },
-  { nivel: 2, nombre: 'Suplente de Lujo', icono: '🏃‍♂️', descripcion: 'Sumando minutos de análisis', minPartidos: 3, minJugadores: 35, minArbitros: 3 },
-  { nivel: 3, nombre: 'Titular Indiscutible', icono: '⚽', descripcion: 'Voz respetada en la afición', minPartidos: 8, minJugadores: 100, minArbitros: 8 },
-  { nivel: 4, nombre: 'Capitán de Grada', icono: '🪙', descripcion: 'Experto táctico de la comunidad', minPartidos: 18, minJugadores: 250, minArbitros: 18 },
-  { nivel: 5, nombre: 'Míster de Oro', icono: '👑', descripcion: 'Máxima distinción comunitaria', minPartidos: 30, minJugadores: 450, minArbitros: 30 }
-];
+import { ESCALERA_RANGOS, RangoDef, rangoPerfil } from '../../utils/rangos';
+export { ESCALERA_RANGOS } from '../../utils/rangos';
+export type { RangoDef } from '../../utils/rangos';
 
 @Component({
   selector: 'app-perfil',
@@ -205,20 +191,7 @@ export class Perfil implements OnInit {
 
   calcularRango(): void {
     // Buscamos el rango más alto que cumpla los 3 requisitos simultáneamente
-    let nivelAlcanzado = ESCALERA_RANGOS[0];
-    for (let i = ESCALERA_RANGOS.length - 1; i >= 0; i--) {
-      const r = ESCALERA_RANGOS[i];
-      if (
-        this.partidosVotados >= r.minPartidos &&
-        this.jugadoresVotados >= r.minJugadores &&
-        this.arbitrosVotados >= r.minArbitros
-      ) {
-        nivelAlcanzado = r;
-        break;
-      }
-    }
-
-    this.rangoActual = nivelAlcanzado;
+    this.rangoActual = rangoPerfil(this.partidosVotados, this.jugadoresVotados, this.arbitrosVotados);
 
     const idxActual = ESCALERA_RANGOS.findIndex(r => r.nivel === this.rangoActual.nivel);
     if (idxActual < ESCALERA_RANGOS.length - 1) {
