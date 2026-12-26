@@ -7,7 +7,7 @@ const obtenerJugadores = async (req, res) => {
     const datos = await leerPaginado(db, 'jugador', '*', 'id_jugador');
     res.json({ exito: true, total: datos.length, datos });
   } catch (error) {
-    res.status(500).json({ exito: false, mensaje: error.message });
+    res.status(500).json({ exito: false, mensaje: 'No se pudo completar la solicitud.' });
   }
 };
 
@@ -54,7 +54,7 @@ const obtenerDetalleJugador = async (req, res) => {
     } });
   } catch (error) {
     console.error('Error al obtener detalle del jugador:', error);
-    res.status(error.estado || 500).json({ exito: false, mensaje: error.message });
+    res.status(error.estado || 500).json({ exito: false, mensaje: error.estado >= 400 && error.estado < 500 ? error.message : 'No se pudo completar la solicitud.' });
   }
 };
 

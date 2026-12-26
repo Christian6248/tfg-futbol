@@ -41,8 +41,7 @@ const getRankingGoleadores = async (req, res) => {
         console.error("Error al obtener el ranking de goleadores: ", error.message);
         res.status(500).json({
             exito: false,
-            mensaje: "Error interno del servidor al calcular las estadisticas.",
-            detalle: error.message
+            mensaje: "Error interno del servidor al calcular las estadisticas."
         });
     }
 };
@@ -101,8 +100,7 @@ const getRankingTarjetas = async (req, res) => {
         console.error("❌ Error al obtener el ranking de tarjetas:", error.message);
         res.status(500).json({
             exito: false,
-            mensaje: "Error interno al calcular el ranking de tarjetas.",
-            detalle: error.message
+            mensaje: "Error interno al calcular el ranking de tarjetas."
         });
     }
 };
@@ -122,8 +120,7 @@ const sincronizarGolesYTarjetasExt = async (req, res) => {
     } catch (error) {
         res.status(500).json({
             exito: false,
-            mensaje: "Error al sincronizar datos con el proveedor externo",
-            detalle: error.message
+            mensaje: "Error al sincronizar datos con el proveedor externo"
         });
     }
 };
@@ -167,8 +164,7 @@ const getRankingAsistencias = async (req, res) => {
         console.error("Error al obtener el ranking de asistencias:", error.message);
         res.status(500).json({
             exito: false,
-            mensaje: "Error interno del servidor al calcular las asistencias.",
-            detalle: error.message
+            mensaje: "Error interno del servidor al calcular las asistencias."
         });
     }
 };

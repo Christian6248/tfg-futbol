@@ -138,10 +138,20 @@ async function partido(id) {
   ]);
   const notasPorParte = agrupar(votosJugador, 'id_participacion');
   const p = partidos[0];
+  const equiposPorJugador = new Map();
+  for (const parte of partes) {
+    const equiposJugador = equiposPorJugador.get(parte.id_jugador) || new Set();
+    equiposJugador.add(parte.id_equipo);
+    equiposPorJugador.set(parte.id_jugador, equiposJugador);
+  }
   return { id_partido: id, local: p.id_equipo_local, visitante: p.id_equipo_visitante, equipos,
     notas: resumenNotas(votos.map(v => v.nota_partido)), arbitro: resumenNotas(votos.map(v => v.nota_arbitro)),
     eventos: eventos.filter(e => TIPOS_EVENTO.has(e.tipo_evento)).sort((a, b) => a.minuto - b.minuto)
-      .map(e => ({ minuto: e.minuto, tipo: e.tipo_evento, nombre: nombres[e.id_jugador] || 'Jugador' })),
+      .map(e => {
+        const equiposJugador = equiposPorJugador.get(e.id_jugador);
+        return { minuto: e.minuto, tipo: e.tipo_evento, nombre: nombres[e.id_jugador] || 'Jugador',
+          id_equipo: equiposJugador?.size === 1 ? [...equiposJugador][0] : null };
+      }),
     marcadorEventos: eventos.filter(e => e.tipo_evento === 'GOL' || e.tipo_evento === 'GOL_PROPIA').length,
     golesEsperados: p.goles_local == null || p.goles_visitante == null ? null : Number(p.goles_local) + Number(p.goles_visitante),
     jugadores: partes.filter(x => x.titular).map(x => ({ ...x, nombre: nombres[x.id_jugador] || 'Jugador',

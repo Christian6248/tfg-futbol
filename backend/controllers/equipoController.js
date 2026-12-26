@@ -8,7 +8,7 @@ const obtenerEquipos = async (req, res) => {
     datos.sort((a, b) => a.nombre.localeCompare(b.nombre));
     res.json({ exito: true, datos });
   } catch (error) {
-    res.status(500).json({ exito: false, mensaje: error.message });
+    res.status(500).json({ exito: false, mensaje: 'No se pudo completar la solicitud.' });
   }
 };
 
@@ -69,7 +69,7 @@ const obtenerDetalleEquipo = async (req, res) => {
       ambitos: historial.ambitos, ambitoSeleccionado: historial.seleccionado } });
   } catch (error) {
     console.error('Error al obtener detalle del equipo:', error);
-    res.status(error.estado || 500).json({ exito: false, mensaje: error.message });
+    res.status(error.estado || 500).json({ exito: false, mensaje: error.estado >= 400 && error.estado < 500 ? error.message : 'No se pudo completar la solicitud.' });
   }
 };
 

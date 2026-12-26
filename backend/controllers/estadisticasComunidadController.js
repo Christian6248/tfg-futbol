@@ -184,7 +184,7 @@ const getMejoresJugadoresComunidad = async (req, res) => {
 
   } catch (error) {
     console.error("❌ Error grave en filtro relacional:", error.message);
-    return res.status(500).json({ exito: false, mensaje: error.message });
+    return res.status(500).json({ exito: false, mensaje: 'No se pudo completar la solicitud.' });
   }
 };
 
@@ -234,7 +234,7 @@ const getMejoresArbitrosComunidad = async (req, res) => {
     return res.status(200).json({ exito: true, datos: top20 });
   } catch (error) {
     console.error(" Error en ranking árbitros:", error.message);
-    return res.status(500).json({ exito: false, mensaje: error.message });
+    return res.status(500).json({ exito: false, mensaje: 'No se pudo completar la solicitud.' });
   }
 };
 
@@ -297,7 +297,7 @@ const getMejoresPartidosComunidad = async (req, res) => {
     return res.status(200).json({ exito: true, datos: top20 });
   } catch (error) {
     console.error(" Error en ranking partidos:", error.message);
-    return res.status(500).json({ exito: false, mensaje: error.message });
+    return res.status(500).json({ exito: false, mensaje: 'No se pudo completar la solicitud.' });
   }
 };
 
@@ -353,7 +353,7 @@ const getMejoresEquiposComunidad = async (req, res) => {
     return res.status(200).json({ exito: true, datos: top20 });
   } catch (error) {
     console.error(" Error en ranking equipos:", error.message);
-    return res.status(500).json({ exito: false, mensaje: error.message });
+    return res.status(500).json({ exito: false, mensaje: 'No se pudo completar la solicitud.' });
   }
 };
 
@@ -601,7 +601,7 @@ const getOnceIdealJornada = async (req, res) => {
 
   } catch (error) {
     console.error(" Error al generar el 11 Ideal:", error.message);
-    return res.status(500).json({ exito: false, mensaje: error.message });
+    return res.status(500).json({ exito: false, mensaje: 'No se pudo completar la solicitud.' });
   }
 };
 

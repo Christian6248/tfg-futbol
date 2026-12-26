@@ -66,8 +66,7 @@ const obtenerPartidos = async (req, res) => {
         console.error(" Error al obtener los partidos con escudos dinámicos:", error.message);
         res.status(500).json({
             exito: false,
-            mensaje: "Error al obtener los partidos",
-            detalle: error.message
+            mensaje: "Error al obtener los partidos"
         });
     }
 }
@@ -178,7 +177,7 @@ const obtenerDetallePartido = async (req, res) => {
 
     } catch (error) {
         console.error('Error al obtener el detalle del partido', error.message);
-        res.status(500).json({ exito: false, mensaje: "Error al obtener el detalle del partido", detalle: error.message });
+        res.status(500).json({ exito: false, mensaje: "Error al obtener el detalle del partido" });
     }
 };
 
@@ -312,7 +311,7 @@ const obtenerEstadisticasMediasPartido = async (req, res) => {
 
   } catch (error) {
     console.error("Error al calcular medias del partido:", error.message);
-    res.status(500).json({ exito: false, mensaje: error.message });
+    res.status(500).json({ exito: false, mensaje: 'No se pudo completar la solicitud.' });
   }
 };
 
@@ -558,7 +557,7 @@ const buscarPartidosFiltrados = async (req, res) => {
 
   } catch (error) {
     console.error(" Error en el buscador avanzado con cursor:", error.message);
-    res.status(500).json({ exito: false, mensaje: error.message });
+    res.status(500).json({ exito: false, mensaje: 'No se pudo completar la solicitud.' });
   }
 };
 
