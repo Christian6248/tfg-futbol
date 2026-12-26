@@ -16,7 +16,7 @@ El servidor verifica el token y usa la identidad verificada para guardar votos y
 
 Los orígenes permitidos se configuran mediante `FRONTEND_ORIGINS`, con una lista separada por comas. Por defecto se permiten los dos orígenes locales del puerto 4200. Configura los dominios reales antes de desplegar. Si se usa un proxy, hay que configurar su confianza según la infraestructura antes de basar los límites en la dirección del cliente.
 
-Angular se actualizó dentro de la versión 20 y Vite se fijó al parche 7.3.8 para corregir su aviso crítico. La auditoría de dependencias de producción del frontend y del backend no encontró avisos. La auditoría completa del frontend conserva avisos moderados de herramientas de desarrollo. Conviene actualizar el conjunto de herramientas en una revisión específica y mantener el servidor de desarrollo fuera de Internet.
+Angular se actualizó a la versión 22, con TypeScript 6 y Node 24 local para las herramientas de desarrollo. La migración adapta las plantillas y conserva la detección de cambios existente. La auditoría completa del frontend no devolvió avisos. Conviene mantener el servidor de desarrollo fuera de Internet.
 
 ## Verificación y límites
 
@@ -34,6 +34,20 @@ Supabase sigue indicando que la protección de contraseñas filtradas está desa
 
 Los rankings públicos aún leen y agregan votos en el servidor. Una caché local de 20 segundos reduce consultas repetidas. Para mayor volumen conviene trasladar el cálculo a agregados de base de datos o tareas programadas. La caché puede mostrar una media anterior durante ese intervalo.
 
-La auditoría completa de herramientas de desarrollo conserva 11 avisos moderados de Angular CLI y sus dependencias. No hay avisos altos o críticos en esa auditoría ni avisos en las dependencias de producción. Los parches de Vite, Beasties, Semver y Tar se fijan en `frontend/package.json` y se han comprobado con la compilación.
+La actualización a Angular 22 elimina los 11 avisos de herramientas de desarrollo observados anteriormente. Se retiraron las fijaciones específicas de dependencias de Angular 20. En el servidor, las herramientas de pruebas requerían versiones corregidas de `glob` y `minimatch`. Se fijaron en `backend/package.json` y se verificaron las pruebas con cobertura. Las auditorías completas de ambos proyectos devolvieron cero avisos. Conviene repetirlas al actualizar dependencias.
 
-El código actualizado necesita publicarse y desplegarse junto con el esquema. Los clientes anteriores que consulten las vistas antiguas dejarán de poder hacerlo. Las pruebas HTTP de sesión usan un Supabase simulado. Falta validar el inicio de sesión completo contra un entorno de Supabase de pruebas antes del despliegue.
+La prueba HTTP de sesión utiliza el cliente real de Supabase con un servicio simulado. La prueba `-Temporal` de Docker comprueba el registro, la sesión mediante cookies y los permisos con Auth y PostgreSQL locales. La configuración local exige 12 caracteres también al registrar cuentas directamente en Auth. La configuración del proyecto remoto permanece sin cambios.
+
+El servidor rechaza contraseñas muy previsibles al registrar desde FutVote. La estimación usa diccionarios locales en español e inglés y datos del perfil para detectar palabras personales. No consulta servicios externos ni comprueba si una contraseña concreta figura en una filtración. El registro directo en el Auth remoto sigue dependiendo de su configuración. Los créditos están en [Avisos de dependencias](backend/AVISOS_DEPENDENCIAS.md).
+
+El código sigue en desarrollo. Los clientes anteriores que consulten las vistas antiguas dejarán de poder hacerlo. El despliegue y la configuración del alojamiento se posponen hasta que se decida publicar.
+
+## Segunda auditoría del 24 de diciembre de 2026
+
+La revisión del proyecto compartido fue de solo lectura. Las 12 tablas públicas tienen RLS activado y el rol anónimo no puede insertar, actualizar ni borrar filas. Se confirmó que los correos y los identificadores de autores no son legibles por el rol anónimo. El correo tampoco es legible directamente por el rol autenticado. Las vistas antiguas usan `security_invoker` y no tienen lectura directa para esos roles. La función privilegiada del registro tiene permisos de ejecución restringidos y una ruta de búsqueda vacía.
+
+El analizador de seguridad no informó de alertas críticas. Advierte de objetos visibles en GraphQL porque el catálogo deportivo y determinadas notas se consultan públicamente, y porque la comunidad autenticada necesita consultar perfiles y actividad. Se mantienen los permisos de lectura previstos para esas funciones. La protección de contraseñas filtradas sigue desactivada en el proyecto compartido. La comprobación local de fortaleza no sustituye ese servicio.
+
+El analizador de rendimiento señaló cuatro claves foráneas sin índice de cobertura. Se preparó `20261224122737_indices_claves_foraneas.sql` y se comprobó su creación y repetición en PostgreSQL local. La migración no se ha aplicado al proyecto compartido. Al aplicarla conviene considerar el posible bloqueo temporal de escrituras durante la creación de índices. El índice de eventos señalado como no utilizado se conserva porque puede resultar útil con más datos y consultas. El analizador de salud no devolvió avisos.
+
+La API devuelve mensajes genéricos ante errores internos y respuestas controladas para JSON inválido o demasiado grande. Se comprobaron 74 pruebas de servidor, 76 de interfaz, las integraciones locales de PostgreSQL y Supabase Auth, la compilación y las auditorías de npm sin avisos. Estas comprobaciones no sustituyen una prueba de penetración independiente.

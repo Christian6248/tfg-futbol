@@ -592,7 +592,29 @@ Las estadísticas se calculan sobre las valoraciones existentes mediante consult
 - [x] Migrar las sesiones del navegador a cookies HttpOnly y revisar los avisos restantes de herramientas de desarrollo.
 - [x] Restringir los orígenes de las escrituras y las credenciales del cliente a la API propia. Añadir renovación de sesión y caché breve para rankings.
 - [x] Preparar la configuración de producción para servir la API bajo el mismo origen y documentar los requisitos de alojamiento.
-- [ ] Elegir alojamiento, desplegar el código actualizado junto con el esquema y probar el flujo autenticado de extremo a extremo.
-- [ ] Revisar los avisos moderados de herramientas de desarrollo y la protección de contraseñas filtradas cuando el plan de Supabase lo permita.
+- [ ] Elegir alojamiento y desplegar cuando se decida publicar. El usuario ha pospuesto el despliegue durante el desarrollo.
+- [x] Actualizar Angular 22 y corregir los avisos de dependencias de desarrollo del frontend y del backend.
+- [x] Probar el flujo autenticado con Supabase local temporal y añadir validación local de contraseñas previsibles.
+- [ ] Revisar la protección de contraseñas filtradas del proyecto remoto cuando su plan y la fase de publicación lo permitan.
 
 La revisión y las limitaciones se detallan en [Seguridad](SEGURIDAD.md).
+
+## Revisión durante el desarrollo
+
+- [x] Migrar Angular 20 a 22 por etapas, conservar la detección de cambios existente y añadir Node 24 local para las herramientas.
+- [x] Verificar 73 pruebas de servidor y auditorías de dependencias sin avisos.
+- [x] Resolver las diferencias visuales del feed, rankings y navegación. Las 76 pruebas de Chrome pasan con las comprobaciones del diseño actual.
+- [x] Compilar la aplicación con la configuración de producción tras la actualización.
+- [x] Verificar políticas, competiciones, importación histórica y sesiones con pruebas locales.
+- [x] Probar registro, cookies, renovación, cierre, votos y seguimiento con Supabase local en una instancia temporal independiente.
+- [x] Evitar reconstruir la base local persistente durante las pruebas temporales.
+- [ ] Revisar la configuración de Auth del proyecto remoto antes de publicar. No se ha modificado en esta revisión.
+
+## Segunda auditoría de seguridad y rendimiento
+
+- [x] Revisar en modo lectura los permisos, políticas, vistas y funciones del proyecto compartido.
+- [x] Corregir la exposición de errores internos de la API y añadir pruebas de solicitudes JSON inválidas y demasiado grandes.
+- [x] Preparar y probar localmente la migración de cuatro índices para las claves foráneas señaladas por Supabase.
+- [x] Repetir las pruebas de interfaz, servidor, sesiones y base de datos local, la compilación y las auditorías de dependencias.
+- [ ] Aplicar los índices al proyecto compartido cuando se autorice. La migración todavía es local.
+- [ ] Revisar la protección contra contraseñas filtradas antes de publicar. Sigue desactivada en Supabase remoto.
