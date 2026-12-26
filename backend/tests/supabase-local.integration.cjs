@@ -43,7 +43,8 @@ const puertoLibre = () => new Promise((resolve, reject) => {
 
 async function comprobar() {
   const puerto = await puertoLibre();
-  const entorno = { ...process.env, PORT: String(puerto) };
+  const entorno = { ...process.env, PORT: String(puerto), NODE_ENV: 'test', COOKIE_SECURE: 'false',
+    FRONTEND_ORIGINS: 'http://localhost:4200' };
   delete entorno.SUPABASE_SERVICE_ROLE_KEY;
   const servidor = spawn(process.execPath, ['server.js'], { cwd: __dirname + '/..', env: entorno, stdio: 'ignore' });
   const base = `http://127.0.0.1:${puerto}`;
@@ -85,6 +86,11 @@ async function comprobar() {
     assert.ok([401, 403].includes(escrituraAnonima.estado), 'Un visitante pudo escribir en el catálogo.');
     const correoAnonimo = await peticion('/rest/v1/usuario?select=email', { directa: true });
     assert.ok([401, 403].includes(correoAnonimo.estado), 'Un visitante pudo consultar correos.');
+    const registroDebil = await peticion('/auth/v1/signup', { directa: true, metodo: 'POST',
+      datos: { email: 'debil-' + randomUUID() + '@example.test', password: 'corta' } });
+    const idDebil = registroDebil.cuerpo?.user?.id || registroDebil.cuerpo?.id;
+    if (idDebil) usuarios.push(idDebil);
+    assert.ok(registroDebil.estado >= 400, 'Supabase local aceptó una contraseña demasiado corta.');
 
     for (const nombre of ['Ana', 'Bea']) {
       const email = `${nombre.toLowerCase()}-${randomUUID()}@example.test`;
@@ -99,6 +105,30 @@ async function comprobar() {
       assert.equal(login.datos.id, registro.datos.id);
       assert.equal(login.datos.id_equipo_favorito, 1);
       usuarios[usuarios.length - 1] = { id: registro.datos.id, token: login.token };
+      if (nombre === 'Ana') {
+        const navegador = (ruta, cookies = '', origen = 'http://localhost:4200', datos = {}) =>
+          fetch(base + ruta, { method: 'POST', headers: { Origin: origen, 'Content-Type': 'application/json',
+            ...(cookies ? { Cookie: cookies } : {}) }, body: JSON.stringify(datos) });
+        const extraer = respuesta => respuesta.headers.getSetCookie().map(c => c.split(';')[0]).join('; ');
+        const acceso = await navegador('/api/auth/login', '', 'http://localhost:4200', { email, password });
+        assert.equal(acceso.status, 200);
+        const cabeceras = acceso.headers.getSetCookie();
+        assert.equal(cabeceras.length, 2);
+        assert.ok(cabeceras.every(c => c.includes('HttpOnly') && c.includes('SameSite=Lax')));
+        assert.equal((await acceso.json()).token, undefined);
+        const cookies = extraer(acceso);
+        assert.equal((await navegador('/api/auth/sesion', cookies)).status, 200);
+        const soloRenovacion = cookies.split('; ').find(c => c.startsWith('futvote_refresh='));
+        assert.ok(soloRenovacion);
+        const renovacion = await navegador('/api/auth/sesion', soloRenovacion);
+        assert.equal(renovacion.status, 200);
+        assert.equal(renovacion.headers.getSetCookie().length, 2);
+        const nuevas = extraer(renovacion);
+        assert.equal((await navegador('/api/auth/logout', nuevas, 'https://otro.example')).status, 403);
+        const cierre = await navegador('/api/auth/logout', nuevas);
+        assert.equal(cierre.status, 200);
+        assert.ok(cierre.headers.getSetCookie().every(c => c.includes('1970')));
+      }
     }
     const [ana, bea] = usuarios;
     const correoAutenticado = await peticion('/rest/v1/usuario?select=email', { directa: true, token: ana.token });

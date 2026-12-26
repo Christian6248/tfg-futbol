@@ -54,6 +54,15 @@ app.get('/', (req, res) =>{
     res.send('¡Hola, mundo! El servidor está funcionando correctamente.');
 })
 
+// Los errores del lector JSON y los fallos no controlados no deben revelar datos internos.
+app.use((error, req, res, next) => {
+  if (res.headersSent) return next(error);
+  const estado = error.type === 'entity.too.large' ? 413 : error.type === 'entity.parse.failed' ? 400 : 500;
+  const mensaje = estado === 413 ? 'La solicitud es demasiado grande.'
+    : estado === 400 ? 'El contenido JSON no es válido.' : 'No se pudo completar la solicitud.';
+  return res.status(estado).json({ exito: false, mensaje });
+});
+
 //Encendemos el servidor en el puerto 4000
 const PORT = process.env.PORT || 4000;
 const HOST = process.env.HOST;

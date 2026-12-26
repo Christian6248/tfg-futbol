@@ -19,7 +19,7 @@ const registrarUsuario = async (req, res) => {
   try {
     const { email, password, nickname, id_equipo_favorito } = req.body;
     const validacion = validarRegistro({ email, password, nickname });
-    if (!validacion.valido) return res.status(400).json({ exito: false, mensaje: validacion.mensaje });
+    if (!validacion.valido) return res.status(400).json({ exito: false, mensaje: validacion.mensaje, campo: validacion.campo });
 
     const { data: version, error: errorSeguridad } = await supabase.rpc('seguridad_accesos_version');
     if (errorSeguridad || version !== 1) {
@@ -55,7 +55,11 @@ const registrarUsuario = async (req, res) => {
       ...entregarSesion(req, res, authData.session)
     });
   } catch (error) {
-    return res.status(500).json({ exito: false, mensaje: error.message });
+    if (error.status === 429) return res.status(429).json({ exito: false, mensaje: 'Demasiados intentos. Inténtalo más tarde.' });
+    if (error.status === 400 || error.status === 422) {
+      return res.status(400).json({ exito: false, mensaje: 'No se pudo completar el registro con esos datos.' });
+    }
+    return res.status(500).json({ exito: false, mensaje: 'No se pudo completar la solicitud.' });
   }
 };
 
@@ -170,7 +174,7 @@ const actualizarEquipoFavorito = async (req, res) => {
     });
 
   } catch (error) {
-    return res.status(500).json({ exito: false, mensaje: error.message });
+    return res.status(500).json({ exito: false, mensaje: 'No se pudo completar la solicitud.' });
   }
 };
 
@@ -277,7 +281,7 @@ const obtenerEstadisticasUsuario = async (req, res) => {
     });
 
   } catch (error) {
-    return res.status(500).json({ exito: false, mensaje: error.message });
+    return res.status(500).json({ exito: false, mensaje: 'No se pudo completar la solicitud.' });
   }
 };
 

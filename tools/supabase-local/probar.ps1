@@ -1,11 +1,14 @@
-param([switch]$Recrear)
+param([switch]$Recrear, [switch]$Temporal)
 
 $ErrorActionPreference = 'Stop'
+if ($Recrear -and $Temporal) { throw 'Usa -Temporal sin -Recrear.' }
 $raiz = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
-$directorio = Join-Path $raiz '.supabase-local'
+$idProyecto = if ($Temporal) { 'fv-test-' + [guid]::NewGuid().ToString('N').Substring(0, 12) } else { 'supabase-local' }
+$baseLocal = Join-Path $raiz '.supabase-local'
+$directorio = if ($Temporal) { Join-Path $baseLocal $idProyecto } else { $baseLocal }
 $config = Join-Path $directorio 'supabase\config.jsonc'
-$contenedor = 'supabase_db_supabase-local'
-$red = 'tfg-futbol-supabase-local'
+$contenedor = 'supabase_db_' + $idProyecto
+$red = if ($Temporal) { 'tfg-futbol-' + $idProyecto } else { 'tfg-futbol-supabase-local' }
 $archivos = [ordered]@{
   esquema = Join-Path $raiz 'tools\supabase-local\schema.sql'
   social = Join-Path $raiz 'supabase\migrations\20261216210226_perfiles_y_actividad_social.sql'
@@ -52,6 +55,21 @@ if ($LASTEXITCODE -ne 0) { throw 'Inicia Docker Desktop antes de ejecutar la pru
 New-Item -ItemType Directory -Path (Split-Path $config) -Force | Out-Null
 if (-not (Test-Path -LiteralPath $config)) {
   Copy-Item -LiteralPath (Join-Path $PSScriptRoot 'config.jsonc') -Destination $config
+  if ($Temporal) {
+    $plantilla = [System.IO.File]::ReadAllText($config)
+    $plantilla = $plantilla -replace '"project_id"\s*:\s*"supabase-local"', ('"project_id": "' + $idProyecto + '"')
+    [System.IO.File]::WriteAllText($config, $plantilla, [System.Text.UTF8Encoding]::new($false))
+  }
+}
+$contenidoConfig = [System.IO.File]::ReadAllText($config)
+$longitud = [regex]::Match($contenidoConfig, '"minimum_password_length"\s*:\s*(\d+)')
+if (-not $longitud.Success) { throw 'Falta la longitud mínima de contraseña en la configuración local.' }
+if ([int]$longitud.Groups[1].Value -lt 12) {
+  if (Confirmar-ContenedorPropio) {
+    throw 'La instancia local ya está activa con una contraseña mínima inferior a 12. Detén esa instancia antes de repetir la prueba.'
+  }
+  $contenidoConfig = $contenidoConfig -replace '("minimum_password_length"\s*:\s*)\d+', '${1}12'
+  [System.IO.File]::WriteAllText($config, $contenidoConfig, [System.Text.UTF8Encoding]::new($false))
 }
 
 function Invoke-PruebasLocales {
@@ -89,7 +107,7 @@ if ($Recrear) {
 }
 
 # Docker Desktop puede ignorar la dirección de enlace de la red puente.
-foreach ($servicio in @('supabase_kong_supabase-local', $contenedor, 'supabase_inbucket_supabase-local')) {
+foreach ($servicio in @(('supabase_kong_' + $idProyecto), $contenedor, ('supabase_inbucket_' + $idProyecto))) {
   $puertos = & docker inspect --format '{{json .NetworkSettings.Ports}}' $servicio | ConvertFrom-Json
   if ($LASTEXITCODE -ne 0) { throw 'No se pudieron comprobar los puertos locales.' }
   $publicos = $puertos.PSObject.Properties | ForEach-Object { $_.Value } |
@@ -133,7 +151,8 @@ try {
   if ($iniciadoAqui) {
     try {
       if (Confirmar-ContenedorPropio) {
-        Invoke-SupabaseLocal @('stop') | Out-Null
+        $argumentosParada = if ($Temporal) { @('stop', '--no-backup') } else { @('stop') }
+        Invoke-SupabaseLocal $argumentosParada | Out-Null
         Write-Output 'Supabase local detenido al finalizar las pruebas.'
       }
     } catch { Write-Warning "No se pudo detener Supabase local. Revisa Docker. $($_.Exception.Message)" }
@@ -141,4 +160,22 @@ try {
 }
 }
 
-Invoke-PruebasLocales
+try {
+  Invoke-PruebasLocales
+} finally {
+  if ($Temporal) {
+    $ruta = [System.IO.Path]::GetFullPath($directorio)
+    $padre = [System.IO.Path]::GetFullPath($baseLocal)
+    if ([System.IO.Path]::GetDirectoryName($ruta) -ne $padre -or
+        [System.IO.Path]::GetFileName($ruta) -notmatch '^fv-test-[0-9a-f]{12}$') {
+      throw 'La ruta temporal no es válida. No se eliminará ningún archivo.'
+    }
+    if (Confirmar-ContenedorPropio) {
+      Write-Warning "La instancia temporal sigue activa. Se conserva $ruta para poder detenerla."
+    } else {
+      if (Test-Path -LiteralPath $ruta) { Remove-Item -LiteralPath $ruta -Recurse -Force }
+      & docker network inspect $red 2>$null | Out-Null
+      if ($LASTEXITCODE -eq 0) { & docker network rm $red 2>$null | Out-Null }
+    }
+  }
+}

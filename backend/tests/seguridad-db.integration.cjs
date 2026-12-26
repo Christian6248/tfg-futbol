@@ -134,4 +134,25 @@ async function comprobarMvp() {
   }
 }
 
-comprobar().then(comprobarMvp).catch(error => { console.error(error); process.exitCode = 1; });
+async function comprobarIndices() {
+  const db = new PGlite();
+  try {
+    await db.exec(`create table public.evento_partido (id_jugador integer);
+      create table public.partido (id_arbitro integer);
+      create table public.seguimiento (id_seguido uuid);
+      create table public.usuario (id_equipo_favorito integer);`);
+    const migracion = fs.readFileSync(path.resolve(__dirname, '../../supabase/migrations/20261224122737_indices_claves_foraneas.sql'), 'utf8');
+    await db.exec(migracion);
+    await db.exec(migracion);
+    const indices = await db.query(`select indexname from pg_indexes where schemaname = 'public' order by indexname`);
+    assert.deepEqual(indices.rows.map(fila => fila.indexname), [
+      'evento_partido_id_jugador_idx', 'partido_id_arbitro_idx',
+      'seguimiento_id_seguido_idx', 'usuario_id_equipo_favorito_idx'
+    ]);
+    console.log('Correcto. Los cuatro índices se crean y la migración admite repetición.');
+  } finally {
+    await db.close();
+  }
+}
+
+comprobar().then(comprobarMvp).then(comprobarIndices).catch(error => { console.error(error); process.exitCode = 1; });
