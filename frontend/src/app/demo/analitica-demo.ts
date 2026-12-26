@@ -53,11 +53,11 @@ function partidoDemo(id: number) {
   const p = partidos.find(x => x.id_partido === id);
   if (!p) return null;
   const partes = participaciones.filter(x => x.id_partido === id);
-  const eventos: { minuto: number; tipo: string; nombre: string }[] = [];
+  const eventos: { minuto: number; tipo: string; nombre: string; id_equipo: number }[] = [];
   partes.forEach((j, i) => {
     for (const [tipo, n] of [['GOL', j.goles], ['ASISTENCIA', j.asistencias],
       ['TARJETA_AMARILLA', j.amarillas], ['TARJETA_ROJA', j.rojas]] as [string, number][]) {
-      for (let k = 0; k < n; k++) eventos.push({ minuto: Math.min(90, 8 + (i * 7 + k * 11) % 82), tipo, nombre: j.jugador.nombre });
+      for (let k = 0; k < n; k++) eventos.push({ minuto: Math.min(90, 8 + (i * 7 + k * 11) % 82), tipo, nombre: j.jugador.nombre, id_equipo: j.id_equipo });
     }
   });
   return { id_partido: id, local: p.id_equipo_local, visitante: p.id_equipo_visitante,

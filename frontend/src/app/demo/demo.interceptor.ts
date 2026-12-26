@@ -246,6 +246,7 @@ export const demoInterceptor: HttpInterceptorFn = (req, next) => {
   }
   if (path.startsWith('/estadisticas/')) return ok({ exito: true, datos: [] });
   const clubId = path.match(/^\/equipos\/(\d+)$/);
+  const historialDemo = { clave: '140:2022', etiqueta: 'Liga de ejemplo · Temporada 2022', competicion: 140, temporada: 2022 };
   if (clubId) {
     const club = clubes.find(c => c.id_equipo === Number(clubId[1]));
     if (!club) return error();
@@ -254,14 +255,14 @@ export const demoInterceptor: HttpInterceptorFn = (req, next) => {
     }));
     return ok({ exito: true, datos: { ...club, jugadores: plantilla, topJugadores: plantilla.slice(0, 3),
       partidos: partidos.filter(p => p.id_equipo_local === club.id_equipo || p.id_equipo_visitante === club.id_equipo),
-      nota_general: 7.8, total_votos: 24 } });
+      nota_general: 7.8, total_votos: 24, ambitos: [historialDemo], ambitoSeleccionado: historialDemo } });
   }
   const jugadorId = path.match(/^\/jugadores\/(\d+)$/);
   if (jugadorId) {
     const j = jugadores.find(x => x.id_jugador === Number(jugadorId[1]));
     if (!j) return error();
     return ok({ exito: true, datos: { ...j, club: clubes.find(c => c.id_equipo === j.id_equipo),
-      nota_general: j.notaMedia, total_votos: j.votos,
+      nota_general: j.notaMedia, total_votos: j.votos, ambitos: [historialDemo], ambitoSeleccionado: historialDemo,
       estadisticas: { goles: 2, asistencias: 1, amarillas: 1, rojas: 0 },
       rendimiento: Array.from({ length: 38 }, (_, i) => i > 30 ? Number((7 + (i % 5) * .3).toFixed(1)) : null)
     } });

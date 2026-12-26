@@ -1,4 +1,4 @@
-import { provideHttpClient, withInterceptors } from '@angular/common/http';
+import { provideHttpClient, withInterceptors, withXhr } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
@@ -11,7 +11,7 @@ describe('Recorrido social de la vista previa', () => {
     const restaurar = iniciarVistaPrevia();
     try {
       TestBed.configureTestingModule({ providers: [provideRouter(routes),
-        provideHttpClient(withInterceptors([vistaPreviaInterceptor]))] });
+        provideHttpClient(withXhr(), withInterceptors([vistaPreviaInterceptor]))] });
       const harness = await RouterTestingHarness.create('/app/feed?seccion=personas');
       const raiz = () => harness.routeNativeElement!;
       expect(raiz().textContent).toContain('Personas sugeridas');
@@ -40,7 +40,7 @@ describe('Recorrido social de la vista previa', () => {
     const restaurar = iniciarVistaPrevia();
     try {
       TestBed.configureTestingModule({ providers: [provideRouter(routes),
-        provideHttpClient(withInterceptors([vistaPreviaInterceptor]))] });
+        provideHttpClient(withXhr(), withInterceptors([vistaPreviaInterceptor]))] });
       const harness = await RouterTestingHarness.create('/app/perfil');
       const raiz = () => harness.routeNativeElement!;
       expect(raiz().querySelector('.estadisticas-perfil')?.textContent).toContain('Partidos');
@@ -65,7 +65,7 @@ describe('Recorrido social de la vista previa', () => {
     const marco = document.createElement('iframe');
     try {
       TestBed.configureTestingModule({ providers: [provideRouter(routes),
-        provideHttpClient(withInterceptors([vistaPreviaInterceptor]))] });
+        provideHttpClient(withXhr(), withInterceptors([vistaPreviaInterceptor]))] });
       const harness = await RouterTestingHarness.create('/app/perfil');
       marco.style.cssText = 'width:390px;height:700px;border:0;position:fixed;left:0;top:0;visibility:hidden';
       document.body.appendChild(marco);

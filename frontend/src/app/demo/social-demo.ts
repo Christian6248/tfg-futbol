@@ -93,6 +93,9 @@ export function buscarEjemplo(texto: string) {
 export function siguiendoEjemplo() {
   return buscarEjemplo('').filter(p => p.siguiendo);
 }
+export function seguidoresEjemplo() {
+  return buscarEjemplo('').filter(p => ['demo-ana', 'demo-lucia'].includes(p.id_usuario));
+}
 export function perfilEjemplo(id: string) {
   const p = perfiles.find(x => x.id_usuario === id);
   if (!p) return null;
@@ -114,6 +117,9 @@ export function responderSocialDemo(req: HttpRequest<unknown>, url: URL) {
   const ruta = url.pathname.replace('/api/social', '');
   const seguir = ruta.match(/^\/seguir\/([^/]+)$/);
   const ok = (datos: unknown) => of(new HttpResponse({ status: 200, body: datos }));
+  if (ruta === '/red/resumen' && req.method === 'GET') {
+    return ok({ exito: true, datos: { seguidores: seguidoresEjemplo().length, siguiendo: siguiendoEjemplo().length } });
+  }
   if (seguir && ['POST', 'DELETE'].includes(req.method)) {
     const id = seguir[1];
     if (!perfiles.some(p => p.id_usuario === id)) return null;
@@ -127,6 +133,11 @@ export function responderSocialDemo(req: HttpRequest<unknown>, url: URL) {
   }
   if (ruta === '/siguiendo' && req.method === 'GET') {
     const datos = siguiendoEjemplo();
+    const offset = Math.max(0, Number(url.searchParams.get('offset')) || 0);
+    return ok({ exito: true, datos: datos.slice(offset, offset + 20), total: datos.length, hayMas: datos.length > offset + 20 });
+  }
+  if (ruta === '/seguidores' && req.method === 'GET') {
+    const datos = seguidoresEjemplo();
     const offset = Math.max(0, Number(url.searchParams.get('offset')) || 0);
     return ok({ exito: true, datos: datos.slice(offset, offset + 20), total: datos.length, hayMas: datos.length > offset + 20 });
   }

@@ -1,4 +1,4 @@
-import { provideHttpClient, withInterceptors } from '@angular/common/http';
+import { provideHttpClient, withInterceptors, withXhr } from '@angular/common/http';
 import { TestBed } from '@angular/core/testing';
 import { provideRouter } from '@angular/router';
 import { RouterTestingHarness } from '@angular/router/testing';
@@ -11,12 +11,14 @@ describe('Pantallas reales en la vista previa', () => {
     const restaurar = iniciarVistaPrevia();
     try {
       TestBed.configureTestingModule({ providers: [
-        provideRouter(routes), provideHttpClient(withInterceptors([vistaPreviaInterceptor]))
+        provideRouter(routes), provideHttpClient(withXhr(), withInterceptors([vistaPreviaInterceptor]))
       ] });
       const harness = await RouterTestingHarness.create('/app/feed');
-      expect(harness.routeNativeElement?.querySelector('.feed-card .tarjeta-ondas')).toBeTruthy();
+      expect(harness.routeNativeElement?.querySelector('.feed-card .con-nota')).toBeTruthy();
 
       await harness.navigateByUrl('/app/partidos');
+      await harness.fixture.whenStable();
+      harness.fixture.detectChanges();
       expect(harness.routeNativeElement?.querySelector('.tarjeta-partido-principal')).toBeTruthy();
 
       await harness.navigateByUrl('/app/votaciones/9001');
@@ -31,7 +33,15 @@ describe('Pantallas reales en la vista previa', () => {
       expect(harness.routeNativeElement?.querySelector('.sheet-ratings .selected')?.textContent?.trim()).toBe('10');
 
       await harness.navigateByUrl('/app/ranking');
+      await harness.fixture.whenStable();
+      harness.fixture.detectChanges();
       expect(harness.routeNativeElement?.querySelector('.campo-once')).toBeTruthy();
+
+      await harness.navigateByUrl('/app/votaciones/9001?puntuar=arbitro');
+      await harness.fixture.whenStable();
+      harness.fixture.detectChanges();
+      expect(harness.routeNativeElement?.querySelector<HTMLDialogElement>('dialog')?.open).toBeTrue();
+      expect(harness.routeNativeElement?.querySelector('#sheet-title')?.textContent).toContain('Valorar árbitro');
 
       await harness.navigateByUrl('/login');
       expect(harness.routeNativeElement?.querySelector('.feed-card')).toBeTruthy();
@@ -43,7 +53,7 @@ describe('Pantallas reales en la vista previa', () => {
     document.documentElement.classList.add('vista-elementos');
     try {
       TestBed.configureTestingModule({ providers: [
-        provideRouter(routes), provideHttpClient(withInterceptors([vistaPreviaInterceptor]))
+        provideRouter(routes), provideHttpClient(withXhr(), withInterceptors([vistaPreviaInterceptor]))
       ] });
       const harness = await RouterTestingHarness.create('/app/votaciones/9001');
       const buscar = (selector: string) => harness.routeNativeElement!.querySelector<HTMLElement>(selector)!;
@@ -52,6 +62,8 @@ describe('Pantallas reales en la vista previa', () => {
       expect(buscar('.campo')).toBeTruthy();
 
       await harness.navigateByUrl('/app/ranking');
+      await harness.fixture.whenStable();
+      harness.fixture.detectChanges();
       expect(getComputedStyle(buscar('.once-ideal-seccion')).display).toBe('grid');
       expect(buscar('.campo-once')).toBeTruthy();
 
