@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 import { AuthService } from '../../services/auth';
@@ -16,6 +16,7 @@ interface Club {
   standalone: true,
   imports: [ReactiveFormsModule, RouterLink],
   templateUrl: './registro.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './registro.css',
 })
 export class Registro implements OnInit {
@@ -39,7 +40,7 @@ export class Registro implements OnInit {
     this.formRegistro = fb.group({
       nickname: ['', [Validators.required, Validators.minLength(3), Validators.pattern(/\S/)]],
       email: ['', [Validators.required, Validators.email]],
-      password: ['', [Validators.required, Validators.minLength(12)]],
+      password: ['', [Validators.required, Validators.minLength(12), Validators.maxLength(128)]],
       id_equipo_favorito: [null]
     });
   }
@@ -86,6 +87,7 @@ export class Registro implements OnInit {
     if (campo.hasError('minlength')) {
       return nombre === 'password' ? 'Usa al menos 12 caracteres.' : 'Usa al menos 3 caracteres.';
     }
+    if (campo.hasError('maxlength')) return 'Usa como máximo 128 caracteres.';
     return '';
   }
 
@@ -133,7 +135,7 @@ export class Registro implements OnInit {
       next: (res) => {
         this.enviando = false;
         if (!res?.exito) {
-          this.mensajeServidor = res?.mensaje || 'No se pudo crear la cuenta.';
+          this.mostrarErrorServidor(res);
           return;
         }
         if (!res.sesion || !res.datos?.id) {
@@ -146,8 +148,17 @@ export class Registro implements OnInit {
       },
       error: (err) => {
         this.enviando = false;
-        this.mensajeServidor = err.error?.mensaje || 'No se pudo conectar. Inténtalo de nuevo.';
+        this.mostrarErrorServidor(err.error);
       }
     });
+  }
+
+  private mostrarErrorServidor(error: { mensaje?: string; campo?: string } | null | undefined): void {
+    this.mensajeServidor = error?.mensaje || 'No se pudo conectar. Inténtalo de nuevo.';
+    if (error?.campo === 'password') {
+      this.paso = 1;
+      this.formRegistro.get('password')?.markAsTouched();
+      setTimeout(() => document.getElementById('password')?.focus());
+    }
   }
 }

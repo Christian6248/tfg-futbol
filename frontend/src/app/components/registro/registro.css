@@ -8,8 +8,8 @@
   color: var(--ink);
   min-height: 100vh;
   padding: 24px 28px 48px;
-  background: var(--fv-panel-bg, #e8f0f5);
-  font-family: Inter, "Segoe UI", Arial, sans-serif;
+  background: var(--fv-canvas, #f3f6fa);
+  font-family: var(--fuente-pwa);
 }
 .signup-page *, .signup-page *::before, .signup-page *::after { box-sizing: border-box; }
 .signup-header, .signup-layout { width: min(1060px, 100%); margin-inline: auto; }
@@ -127,4 +127,8 @@ button:focus-visible, a:focus-visible, input:focus-visible { outline: 3px solid 
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: .01ms !important; }
+}
+
+@media (max-width:760px) {
+  .signup-page input:not([type="checkbox"]):not([type="radio"]), .signup-page select { font-size:16px; }
 }

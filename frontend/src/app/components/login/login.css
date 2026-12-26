@@ -1,5 +1,5 @@
 :host { display: block; }
-.login-page { min-height: 100vh; padding: 24px 20px 48px; background: var(--fv-panel-bg, #e8f0f5); color: #17283a; font-family: Inter, "Segoe UI", Arial, sans-serif; }
+.login-page { min-height: 100vh; padding: 24px 20px 48px; background: var(--fv-canvas, #f3f6fa); color: #17283a; font-family: var(--fuente-pwa); }
 .login-page *, .login-page *::before, .login-page *::after { box-sizing: border-box; }
 .login-header { max-width: 1060px; margin: 0 auto 26px; display: flex; justify-content: space-between; align-items: center; }
 .login-brand { display: inline-flex; align-items: center; gap: 9px; font-size: 27px; font-weight: 800; letter-spacing: -1.6px; color: #17283a; text-decoration: none; }
@@ -41,4 +41,8 @@ button:focus-visible, a:focus-visible { outline: 3px solid #3182ce; outline-offs
   .login-card { margin-top: 0; border-radius: 20px; }
   .login-intro, .login-body { padding: 22px; }
   .login-intro h1 { font-size: 26px; }
+}
+
+@media (max-width:760px) {
+  .login-page input:not([type="checkbox"]):not([type="radio"]), .login-page select { font-size:16px; }
 }
