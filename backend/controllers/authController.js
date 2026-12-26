@@ -15,6 +15,11 @@ function entregarSesion(req, res, sesion) {
   return { sesion: true };
 }
 
+function responderRegistroExistente(res) {
+  return res.status(409).json({ exito: false, campo: 'email',
+    mensaje: 'No se pudo crear la cuenta. Si ya tienes una, inicia sesión con ese correo.' });
+}
+
 const registrarUsuario = async (req, res) => {
   try {
     const { email, password, nickname, id_equipo_favorito } = req.body;
@@ -46,6 +51,10 @@ const registrarUsuario = async (req, res) => {
     });
     if (authError) throw authError;
     if (!authData.user?.id) throw new Error('No se pudo obtener el ID del usuario registrado.');
+    // Auth puede devolver un usuario simulado para un correo ya confirmado.
+    if (Array.isArray(authData.user.identities) && authData.user.identities.length === 0) {
+      return responderRegistroExistente(res);
+    }
 
     // El perfil se crea mediante el disparador de Auth, incluso si hay confirmación de correo.
     return res.status(201).json({
@@ -55,7 +64,10 @@ const registrarUsuario = async (req, res) => {
       ...entregarSesion(req, res, authData.session)
     });
   } catch (error) {
+    if (['user_already_exists', 'email_exists'].includes(error.code)) return responderRegistroExistente(res);
     if (error.status === 429) return res.status(429).json({ exito: false, mensaje: 'Demasiados intentos. Inténtalo más tarde.' });
+    if (error.code === 'weak_password') return res.status(400).json({ exito: false, campo: 'password', mensaje: 'Elige una contraseña más segura.' });
+    if (error.code === 'email_address_invalid') return res.status(400).json({ exito: false, campo: 'email', mensaje: 'Revisa el correo electrónico.' });
     if (error.status === 400 || error.status === 422) {
       return res.status(400).json({ exito: false, mensaje: 'No se pudo completar el registro con esos datos.' });
     }

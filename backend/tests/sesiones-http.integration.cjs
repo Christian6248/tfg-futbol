@@ -35,7 +35,7 @@ async function puertoLibre() {
 
 async function comprobar() {
   let accesoCaducado = false;
-  const llamadas = { renovaciones: 0, cierres: 0 };
+  const llamadas = { renovaciones: 0, cierres: 0, registros: [] };
   const supabase = http.createServer(async (req, res) => {
     const url = new URL(req.url, 'http://localhost');
     let texto = '';
@@ -45,6 +45,19 @@ async function comprobar() {
       res.writeHead(estado, { 'Content-Type': 'application/json' });
       res.end(cuerpo === undefined ? undefined : JSON.stringify(cuerpo));
     };
+    if (url.pathname === '/rest/v1/rpc/seguridad_accesos_version') return responder(200, 1);
+    if (url.pathname === '/rest/v1/equipo') {
+      return responder(200, url.searchParams.get('id_equipo') === 'eq.1' ? { id_equipo: 1 } : null);
+    }
+    if (url.pathname === '/auth/v1/signup') {
+      llamadas.registros.push(datos);
+      if (datos.email === 'existente@example.test') {
+        return responder(422, { code: 'user_already_exists', error_code: 'user_already_exists', message: 'User already registered' });
+      }
+      if (datos.email === 'simulado@example.test') return responder(200, { ...usuario, identities: [] });
+      if (datos.email === 'confirmar@example.test') return responder(200, { ...usuario, identities: [{ id: 'identidad' }] });
+      return responder(200, sesion(1));
+    }
     if (url.pathname === '/auth/v1/token' && url.searchParams.get('grant_type') === 'password') {
       if (datos.email !== usuario.email || datos.password !== 'Prueba-local-123!') {
         return responder(400, { message: 'Credenciales incorrectas' });
@@ -105,6 +118,26 @@ async function comprobar() {
       body: JSON.stringify(cuerpo)
     });
     const cookies = respuesta => respuesta.headers.getSetCookie().map(c => c.split(';')[0]).join('; ');
+    const registro = email => ({ email, password: 'Nubes de cobre giran 582!', nickname: 'Aficionada', id_equipo_favorito: 1 });
+    const creada = await enviar('/api/auth/registro', registro('nueva@example.test'));
+    assert.equal(creada.status, 201);
+    assert.equal((await creada.json()).sesion, true);
+    assert.equal(creada.headers.getSetCookie().length, 2);
+    assert.equal(llamadas.registros[0].data.id_equipo_favorito, 1);
+    const confirmar = await enviar('/api/auth/registro', registro('confirmar@example.test'));
+    assert.equal(confirmar.status, 201);
+    assert.equal((await confirmar.json()).sesion, false);
+    assert.equal(confirmar.headers.getSetCookie().length, 0);
+    for (const email of ['existente@example.test', 'simulado@example.test']) {
+      const duplicada = await enviar('/api/auth/registro', registro(email));
+      assert.equal(duplicada.status, 409);
+      assert.equal((await duplicada.json()).campo, 'email');
+      assert.equal(duplicada.headers.getSetCookie().length, 0);
+    }
+    const antes = llamadas.registros.length;
+    const invalida = await enviar('/api/auth/registro', { ...registro('nueva@example.test'), id_equipo_favorito: -1 });
+    assert.equal(invalida.status, 400);
+    assert.equal(llamadas.registros.length, antes);
     const login = await enviar('/api/auth/login', { email: usuario.email, password: 'Prueba-local-123!' });
     assert.equal(login.status, 200);
     const cabeceras = login.headers.getSetCookie();
@@ -128,7 +161,7 @@ async function comprobar() {
     assert.equal(cierre.status, 200);
     assert.equal(llamadas.cierres, 1);
     assert.ok(cierre.headers.getSetCookie().every(c => c.includes('1970')));
-    console.log('Correcto. Inicio, restauración, renovación, origen y cierre comprobados por HTTP con Auth simulado.');
+    console.log('Correcto. Registro, confirmación, duplicados, inicio, sesiones y cierre comprobados por HTTP con Auth simulado.');
   } finally {
     if (servidor) servidor.kill();
     await cerrar(supabase);
