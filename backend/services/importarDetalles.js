@@ -6,7 +6,8 @@ function prepararDetalles(f, cobertura = {}) {
   const jugadores = new Map(), participaciones = [], eventos = [];
   function jugador(p) {
     if (!Number.isSafeInteger(p?.id) || p.id < 1 || !p.name) return false;
-    if (!jugadores.has(p.id)) jugadores.set(p.id, { id_jugador: p.id, nombre: p.name, posicion: p.pos || null });
+    // La posición de una alineación corresponde al partido, no al perfil habitual.
+    if (!jugadores.has(p.id)) jugadores.set(p.id, { id_jugador: p.id, nombre: p.name, posicion: null });
     return true;
   }
   const alineaciones = Array.isArray(f.lineups) && f.lineups.length === 2 &&

@@ -75,7 +75,7 @@ async function sincronizarParticipacionesReales() {
             loteJugadoresParaUpsert.push({
               id_jugador: item.player.id,
               nombre: item.player.name,
-              posicion: item.player.pos || 'Unknown'
+              posicion: null
             });
 
             loteParticipaciones.push({
@@ -104,7 +104,7 @@ async function sincronizarParticipacionesReales() {
       if (jugadoresUnicos.length > 0) {
         const { error: errJug } = await supabase
           .from('jugador')
-          .upsert(jugadoresUnicos, { onConflict: 'id_jugador' });
+          .upsert(jugadoresUnicos, { onConflict: 'id_jugador', ignoreDuplicates: true });
 
         if (errJug) {
           console.error(`    Error al registrar jugadores del partido ${idPartido}:`, errJug.message);
