@@ -30,6 +30,11 @@ coverage/
 *.ico
 *.svg
 !/frontend/public/logo.webp
+!/frontend/public/logo.png
+!/frontend/public/favicon.ico
+!/frontend/public/favicon-32x32.png
+!/frontend/public/apple-touch-icon.png
+!/frontend/public/icons/*.png
 !/frontend/src/textura-fondo.svg
 
 # Carpetas temporales y notas locales
