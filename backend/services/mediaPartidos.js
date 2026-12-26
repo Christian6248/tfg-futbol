@@ -1,4 +1,16 @@
-const { leerPaginado } = require('./competiciones');
+// PostgreSQL devuelve una fila por partido, sin transferir los votos individuales.
+async function obtenerResumenPartidos(db, identificadores) {
+  const ids = [...new Set(identificadores.filter(Number.isSafeInteger))];
+  const resumen = new Map();
+  for (let i = 0; i < ids.length; i += 300) {
+    const { data, error } = await db.rpc('medias_partidos_publicas', { p_ids: ids.slice(i, i + 300) });
+    if (error) throw error;
+    for (const fila of data || []) resumen.set(fila.id_partido, {
+      nota_media: Number(fila.nota_media), total_votos: Number(fila.total_votos), suma_notas: Number(fila.suma_notas)
+    });
+  }
+  return resumen;
+}
 
 function mediasPorPartido(votos) {
   const grupos = new Map();
@@ -12,20 +24,13 @@ function mediasPorPartido(votos) {
 }
 
 async function conMediaComunidad(db, entradas) {
-  const ids = [...new Set(entradas.map(e => e.id_partido).filter(Boolean))];
-  const votos = [];
   try {
-    for (let i = 0; i < ids.length; i += 100) {
-      const lote = ids.slice(i, i + 100);
-      votos.push(...await leerPaginado(db, 'votacion_partido', 'id_voto_partido,id_partido,nota_partido',
-        'id_voto_partido', q => q.in('id_partido', lote).not('nota_partido', 'is', null)));
-    }
-    const medias = mediasPorPartido(votos);
-    return entradas.map(e => ({ ...e, nota_media: medias.get(e.id_partido) ?? null }));
+    const resumen = await obtenerResumenPartidos(db, entradas.map(e => e.id_partido));
+    return entradas.map(e => ({ ...e, nota_media: resumen.get(e.id_partido)?.nota_media ?? null }));
   } catch (error) {
-    console.warn('No se pudieron cargar las medias de los partidos:', error.message);
+    console.warn('No se pudieron cargar las medias de los partidos:', error.code || error.message);
     return entradas.map(e => ({ ...e, nota_media: null }));
   }
 }
 
-module.exports = { mediasPorPartido, conMediaComunidad };
+module.exports = { obtenerResumenPartidos, mediasPorPartido, conMediaComunidad };

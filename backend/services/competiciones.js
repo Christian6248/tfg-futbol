@@ -6,7 +6,7 @@ function errorAmbito(mensaje, estado = 400) {
   return Object.assign(new Error(mensaje), { estado });
 }
 
-async function obtenerCatalogo(db) {
+async function consultarCatalogo(db) {
   const [competencias, temporadas, sinAsignar] = await Promise.all([
     db.from('competicion').select('id_competicion,nombre,pais,categoria').order('nombre'),
     db.from('competicion_temporada').select('id_competicion,temporada,fecha_inicio,fecha_fin,cobertura,sincronizada_en').order('temporada', { ascending: false }),
@@ -31,6 +31,20 @@ async function obtenerCatalogo(db) {
     : haySinAsignar ? { competicion: null, temporada: null }
     : primera ? { competicion: primera.id_competicion, temporada: primera.temporadas[0].temporada } : null;
   return { disponible: true, competiciones: lista, haySinAsignar, predeterminado };
+}
+
+// El catálogo es público y cambia al sincronizar competiciones, no al votar.
+const catalogos = new WeakMap();
+async function obtenerCatalogo(db) {
+  const anterior = catalogos.get(db);
+  if (anterior && anterior.hasta > Date.now()) return anterior.promesa;
+  const entrada = { hasta: Date.now() + 60000, promesa: consultarCatalogo(db) };
+  catalogos.set(db, entrada);
+  try { return await entrada.promesa; }
+  catch (error) {
+    if (catalogos.get(db) === entrada) catalogos.delete(db);
+    throw error;
+  }
 }
 
 function entero(valor) {

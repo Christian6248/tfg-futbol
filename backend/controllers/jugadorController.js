@@ -1,6 +1,7 @@
 const db = require('../config/supabaseClient');
 const { leerPaginado, fechaImportada, etiquetaRonda } = require('../services/competiciones');
 const { seleccionarHistorial, idNumerico } = require('../services/historialCompeticion');
+const { obtenerResumenJugadores } = require('../services/mediasJugadores');
 
 const obtenerJugadores = async (req, res) => {
   try {
@@ -18,12 +19,13 @@ const obtenerDetalleJugador = async (req, res) => {
     const { data: jugador, error } = await db.from('jugador').select('*').eq('id_jugador', id).single();
     if (error) throw error;
     const todos = await leerPaginado(db, 'participacion',
-      'id_participacion,id_partido,partido!id_partido(*),votacion_jugador(nota),equipo!id_equipo(id_equipo,nombre,logo_url)',
+      'id_participacion,id_partido,partido!id_partido(*),equipo!id_equipo(id_equipo,nombre,logo_url)',
       'id_participacion', q => q.eq('id_jugador', id));
     const historial = await seleccionarHistorial(db, todos.map(p => p.partido), req.query);
     const partes = todos.filter(p => historial.incluye(p.partido)).sort((a, b) =>
       String(a.partido.fecha).localeCompare(String(b.partido.fecha)) || a.id_partido - b.id_partido);
     const ids = [...new Set(partes.map(p => p.id_partido))];
+    const resumen = await obtenerResumenJugadores(db, partes.map(p => p.id_participacion));
     const eventos = [];
     for (let i = 0; i < ids.length; i += 100) {
       eventos.push(...await leerPaginado(db, 'evento_partido', 'id_evento,id_partido,tipo_evento', 'id_evento',
@@ -37,12 +39,11 @@ const obtenerDetalleJugador = async (req, res) => {
     let suma = 0, total = 0;
     const serie = [];
     for (const p of partes) {
-      const notas = (p.votacion_jugador || []).filter(v => v.nota != null).map(v => Number(v.nota));
-      const subtotal = notas.reduce((a, b) => a + b, 0);
-      suma += subtotal; total += notas.length;
-      if (notas.length) serie.push({ id_partido: p.id_partido, jornada: p.partido.jornada,
+      const { suma: subtotal = 0, count = 0 } = resumen.get(p.id_participacion) || {};
+      suma += subtotal; total += count;
+      if (count) serie.push({ id_partido: p.id_partido, jornada: p.partido.jornada,
         etiqueta: etiquetaRonda(p.partido), fecha: fechaImportada(p.partido.fecha, p.partido.id_competicion),
-        valor: Number((subtotal / notas.length).toFixed(2)) });
+        valor: Number((subtotal / count).toFixed(2)) });
     }
     res.json({ exito: true, datos: {
       id_jugador: jugador.id_jugador, nombre: jugador.nombre, posicion: jugador.posicion,

@@ -1,4 +1,4 @@
-require('dotenv').config();
+require('dotenv').config({ quiet: true });
 const express = require('express');// Importamos los servicios
 const cors = require('cors');
 const { limitarPeticiones } = require('./middleware/limitarPeticiones');
@@ -24,7 +24,14 @@ app.use(express.json({ limit: '100kb' }));
 app.use('/api', limitarPeticiones({ maximo: 300, ventanaMs: 60000 }));
 const limiteEstadisticas = limitarPeticiones({ maximo: 30, ventanaMs: 60000 });
 app.use(['/api/estadisticas-comunidad', '/api/analitica'], limiteEstadisticas);
-app.use('/api/estadisticas-comunidad', cacheRankings());
+const cacheComunidad = cacheRankings();
+app.use('/api/estadisticas-comunidad', cacheComunidad);
+app.use('/api/votaciones', (req, res, next) => {
+  if (req.method === 'POST' || req.method === 'PUT' || req.method === 'DELETE') {
+    res.on('finish', () => { if (res.statusCode >= 200 && res.statusCode < 300) cacheComunidad.invalidar(); });
+  }
+  next();
+});
 
 //importamos las rutas de partidos
 const partidoRoutes = require('./routes/partidoRoutes');
@@ -49,6 +56,18 @@ app.use('/api/social', socialRoutes);
 app.use('/api/analitica', analiticaRoutes);
 app.use('/api/competiciones', competicionesRoutes);
 
+app.get('/api/salud', async (req, res) => {
+  res.set('Cache-Control', 'no-store');
+  try {
+    const db = require('./config/supabaseClient');
+    const { error } = await db.from('competicion').select('id_competicion').limit(1);
+    if (error) throw error;
+    return res.json({ exito: true });
+  } catch {
+    return res.status(503).json({ exito: false, mensaje: 'La base de datos no está disponible.' });
+  }
+});
+
 //Ruta base de prueba 
 app.get('/', (req, res) =>{
     res.send('¡Hola, mundo! El servidor está funcionando correctamente.');
@@ -63,11 +82,12 @@ app.use((error, req, res, next) => {
   return res.status(estado).json({ exito: false, mensaje });
 });
 
-//Encendemos el servidor en el puerto 4000
-const PORT = process.env.PORT || 4000;
-const HOST = process.env.HOST;
-const alEscuchar = () => {
-    console.log(`Servidor escuchando en el puerto ${PORT}...`);
-};
-if (HOST) app.listen(PORT, HOST, alEscuchar);
-else app.listen(PORT, alEscuchar);
+module.exports = app;
+
+if (require.main === module) {
+  const PORT = process.env.PORT || 4000;
+  const HOST = process.env.HOST;
+  const alEscuchar = () => console.log(`Servidor escuchando en el puerto ${PORT}...`);
+  if (HOST) app.listen(PORT, HOST, alEscuchar);
+  else app.listen(PORT, alEscuchar);
+}

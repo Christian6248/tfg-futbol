@@ -1,13 +1,16 @@
 const supabase = require('../config/supabaseClient');
 const { aplicarAmbito, leerPaginado, fechaImportada } = require('../services/competiciones');
+const { obtenerResumenPartidos } = require('../services/mediaPartidos');
+const { obtenerResumenJugadores } = require('../services/mediasJugadores');
 
 // Función para obtener todos los partidos con Nombres y Escudos Reales
 const obtenerPartidos = async (req, res) => {
     try {
         console.log(" -> Petición recibida: GET /api/partidos | Generando escudos dinámicos");
 
-        const partidos = await leerPaginado(supabase, 'partido', '*, votacion_partido (nota_partido)',
+        const partidos = await leerPaginado(supabase, 'partido', '*',
             'id_partido', q => aplicarAmbito(q, req.ambito));
+        const resumen = await obtenerResumenPartidos(supabase, partidos.map(p => p.id_partido));
         const ids = [...new Set(partidos.flatMap(p => [p.id_equipo_local, p.id_equipo_visitante]).filter(Boolean))];
         const listaEquipos = [];
         for (let i = 0; i < ids.length; i += 200) {
@@ -32,12 +35,7 @@ const obtenerPartidos = async (req, res) => {
             const equipoLocal = mapaEquipos[p.id_equipo_local] || { nombre: 'Local', logo: '' };
             const equipoVisitante = mapaEquipos[p.id_equipo_visitante] || { nombre: 'Rival', logo: '' };
 
-            let nota_media = null;
-            const votos = (p.votacion_partido || []).filter(v => v.nota_partido != null);
-            if (votos.length > 0) {
-                const suma = votos.reduce((acc, v) => acc + (v.nota_partido || 0), 0);
-                nota_media = Number((suma / votos.length).toFixed(1));
-            }
+            const nota_media = resumen.get(p.id_partido)?.nota_media ?? null;
 
             return {
                 ...p,
@@ -269,19 +267,11 @@ const obtenerEstadisticasMediasPartido = async (req, res) => {
     // 5. Recuperar las notas de los jugadores filtrados
     const idsParticipacionesAptas = participacionesAptas.map(p => p.id_participacion);
     
-    const { data: notasJugadores, error: errNotas } = await supabase
-      .from('votacion_jugador')
-      .select('id_participacion, nota')
-      .in('id_participacion', idsParticipacionesAptas);
-
-    if (errNotas) throw errNotas;
+    const resumenJugadores = await obtenerResumenJugadores(supabase, idsParticipacionesAptas);
 
     // 6. Calcular las medias finales
     const estadisticasPlantilla = participacionesAptas.map(p => {
-      const votosDeEsteJugador = notasJugadores ? notasJugadores.filter(n => n.id_participacion === p.id_participacion) : [];
-      const totalVotos = votosDeEsteJugador.length;
-      
-      const sumaNotas = votosDeEsteJugador.reduce((acc, curr) => acc + curr.nota, 0);
+      const { count: totalVotos = 0, suma: sumaNotas = 0 } = resumenJugadores.get(p.id_participacion) || {};
       const media = totalVotos > 0 ? parseFloat((sumaNotas / totalVotos).toFixed(2)) : 0;
 
       return {
@@ -346,7 +336,7 @@ const buscarPartidosFiltrados = async (req, res) => {
 
     // --- BANDEJA DE PARTIDOS ---
     if (tipo === 'partidos') {
-      let consultaPartidos = aplicarAmbito(supabase.from('partido').select('*,votacion_partido(nota_partido)'), req.ambito);
+      let consultaPartidos = aplicarAmbito(supabase.from('partido').select('*'), req.ambito);
 
       if (ronda && typeof ronda === 'string' && ronda.length <= 200) {
         if (ronda.startsWith('r:') && req.ambito?.migrado) consultaPartidos = consultaPartidos.eq('ronda', ronda.slice(2));
@@ -392,11 +382,11 @@ const buscarPartidosFiltrados = async (req, res) => {
         .limit(sizeLimite + 1);
         
       if (errP) throw errP;
+      const resumen = await obtenerResumenPartidos(supabase, (partidos || []).map(p => p.id_partido));
       
       let partidosEnriquecidos = (partidos || []).map(p => {
         const eqLocal = mapaEquipos[p.id_equipo_local] || { nombre: 'Local', logo: '' };
         const eqVisitante = mapaEquipos[p.id_equipo_visitante] || { nombre: 'Rival', logo: '' };
-        const notas = (p.votacion_partido || []).filter(v => v.nota_partido != null).map(v => Number(v.nota_partido));
         return {
           id_partido: p.id_partido,
           jornada: p.jornada,
@@ -406,7 +396,7 @@ const buscarPartidosFiltrados = async (req, res) => {
           penaltis_local: p.penaltis_local ?? null,
           penaltis_visitante: p.penaltis_visitante ?? null,
           fecha: fechaImportada(p.fecha, p.id_competicion),
-          nota_media: notas.length ? Number((notas.reduce((a, b) => a + b, 0) / notas.length).toFixed(1)) : null,
+          nota_media: resumen.get(p.id_partido)?.nota_media ?? null,
           estado: p.estado,
           goles_local: p.goles_local,
           goles_visitante: p.goles_visitante,

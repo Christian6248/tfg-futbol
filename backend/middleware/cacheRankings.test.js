@@ -24,3 +24,32 @@ test('no guarda peticiones de escritura', () => {
   cacheRankings()({ method: 'POST' }, res, next);
   expect(next).toHaveBeenCalled();
 });
+
+test('comparte una consulta pendiente y elimina el resultado al invalidar', async () => {
+  const cache = cacheRankings();
+  const req = { method: 'GET', path: '/jugadores', query: {} };
+  const primero = { statusCode: 200, json: jest.fn() };
+  const segundo = { statusCode: 200, json: jest.fn() };
+  const next = jest.fn();
+  cache(req, primero, next);
+  const espera = cache(req, segundo, next);
+  expect(next).toHaveBeenCalledTimes(1);
+  primero.json({ datos: [1] });
+  await espera;
+  expect(segundo.json).toHaveBeenCalledWith({ datos: [1] });
+  cache.invalidar();
+  cache(req, { statusCode: 200, json: jest.fn() }, next);
+  expect(next).toHaveBeenCalledTimes(2);
+});
+
+test('una consulta anterior a la invalidación no vuelve a llenar el caché', () => {
+  const cache = cacheRankings();
+  const req = { method: 'GET', path: '/partidos', query: {} };
+  const res = { statusCode: 200, json: jest.fn() };
+  const next = jest.fn();
+  cache(req, res, next);
+  cache.invalidar();
+  res.json({ datos: ['anterior'] });
+  cache(req, { statusCode: 200, json: jest.fn() }, next);
+  expect(next).toHaveBeenCalledTimes(2);
+});
