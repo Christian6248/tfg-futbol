@@ -6,6 +6,8 @@ router.get('/feed', social.feed);
 router.get('/valoracion/:id', social.detalle);
 router.get('/perfiles', social.buscar);
 router.get('/siguiendo', social.siguiendo);
+router.get('/seguidores', social.seguidores);
+router.get('/red/resumen', social.resumenRed);
 router.get('/perfil/:id', social.perfil);
 router.get('/perfil/:id/estadisticas', social.estadisticas);
 router.post('/seguir/:id', social.seguir);

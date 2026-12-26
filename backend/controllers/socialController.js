@@ -84,6 +84,44 @@ const siguiendo = async (req, res) => {
   }
 };
 
+const seguidores = async (req, res) => {
+  const offset = Math.min(100000, Math.max(0, Number.parseInt(req.query.offset, 10) || 0));
+  try {
+    const { data, count, error } = await req.supabase.from('seguimiento')
+      .select('id_seguidor,created_at', { count: 'exact' }).eq('id_seguido', req.usuario.id)
+      .order('created_at', { ascending: false }).order('id_seguidor').range(offset, offset + 19);
+    if (error) throw error;
+    const ids = (data || []).map(s => s.id_seguidor);
+    if (!ids.length) return res.json({ exito: true, datos: [], total: count || 0, hayMas: false });
+    const [{ data: usuarios, error: err }, seguidos] = await Promise.all([
+      req.supabase.from('usuario').select(CAMPOS).in('id_usuario', ids),
+      seguidosDe(req.supabase, req.usuario.id)
+    ]);
+    if (err) throw err;
+    const mapa = new Map((usuarios || []).map(p => [p.id_usuario, p]));
+    const ordenados = ids.map(id => mapa.get(id)).filter(Boolean);
+    res.json({ exito: true, datos: await decorarPerfiles(req.supabase, ordenados, seguidos),
+      total: count || 0, hayMas: offset + ids.length < (count || 0) });
+  } catch (error) {
+    console.error('Error al cargar seguidores:', error.message);
+    res.status(500).json({ exito: false, mensaje: 'No se pudieron cargar tus seguidores.' });
+  }
+};
+
+const resumenRed = async (req, res) => {
+  try {
+    const [entrantes, salientes] = await Promise.all([
+      req.supabase.from('seguimiento').select('*', { count: 'exact', head: true }).eq('id_seguido', req.usuario.id),
+      req.supabase.from('seguimiento').select('*', { count: 'exact', head: true }).eq('id_seguidor', req.usuario.id)
+    ]);
+    if (entrantes.error || salientes.error) throw entrantes.error || salientes.error;
+    res.json({ exito: true, datos: { seguidores: entrantes.count || 0, siguiendo: salientes.count || 0 } });
+  } catch (error) {
+    console.error('Error al cargar el resumen de red:', error.message);
+    res.status(500).json({ exito: false, mensaje: 'No se pudo cargar tu red.' });
+  }
+};
+
 const detalle = async (req, res) => {
   if (!validarId(req.params.id)) return res.status(400).json({ exito: false, mensaje: 'Valoración no válida.' });
   try {
@@ -152,4 +190,4 @@ const estadisticas = async (req, res) => {
   }
 };
 
-module.exports = { feed, buscar, siguiendo, detalle, perfil, estadisticas, seguir: cambiarSeguimiento(true), dejarDeSeguir: cambiarSeguimiento(false) };
+module.exports = { feed, buscar, siguiendo, seguidores, resumenRed, detalle, perfil, estadisticas, seguir: cambiarSeguimiento(true), dejarDeSeguir: cambiarSeguimiento(false) };
