@@ -1,5 +1,5 @@
 <div class="buscar-partidos-container">
-  <div class="page-heading"><span class="eyebrow">Explorar</span><h1>Buscar</h1><p>Encuentra partidos, clubes y jugadores de la comunidad.</p></div>
+  <div class="page-heading"><h1>Buscar</h1></div>
 
   <div class="section-tabs" role="group" aria-label="Tipo de búsqueda">
     <button type="button" [class.active]="pestanaActiva === 'partidos'" [attr.aria-pressed]="pestanaActiva === 'partidos'" (click)="cambiarPestana('partidos')">Partidos</button>
@@ -7,130 +7,132 @@
     <button type="button" [class.active]="pestanaActiva === 'jugadores'" [attr.aria-pressed]="pestanaActiva === 'jugadores'" (click)="cambiarPestana('jugadores')">Jugadores</button>
   </div>
 
-  <app-selector-competicion *ngIf="pestanaActiva === 'partidos'" (ambitoChange)="cambiarAmbito($event)"></app-selector-competicion>
+
   <div class="panel-filtros">
     <div class="grupo-filtro busqueda-principal">
-      <label for="buscar-texto">Escribe tu búsqueda:</label>
-      <input 
-        id="buscar-texto"
-        type="text" 
-        [(ngModel)]="textoBusqueda" 
-        (input)="onInputTexto()" 
-        placeholder="Buscar club, futbolista..." 
-      />
+      <label for="buscar-texto">Buscar</label>
+      <input id="buscar-texto" type="search" [(ngModel)]="textoBusqueda" (input)="onInputTexto()"
+        [placeholder]="pestanaActiva === 'partidos' ? 'Buscar partido o club' : pestanaActiva === 'equipos' ? 'Buscar club' : 'Buscar jugador'">
     </div>
-
-    <div class="grupo-filtro" *ngIf="pestanaActiva === 'partidos'">
-      <label>Ronda</label>
-      <app-custom-select 
-        [opciones]="opcionesJornadas" 
-        [(valor)]="rondaSeleccionada"
-        (cambio)="ejecutarBusqueda(false)"
-        ariaLabel="Filtrar por ronda">
-      </app-custom-select>
-    </div>
-
-    <div class="grupo-filtro" *ngIf="pestanaActiva === 'partidos'">
-      <label>Estado:</label>
-      <app-custom-select 
-        [opciones]="opcionesEstados" 
-        [(valor)]="estadoPartidoSeleccionado" 
-        (cambio)="ejecutarBusqueda(false)"
-        ariaLabel="Filtrar por estado del partido">
-      </app-custom-select>
-    </div>
-
-    <div class="grupo-filtro" *ngIf="pestanaActiva === 'jugadores'">
-      <label>Demarcación:</label>
-      <app-custom-select 
-        [opciones]="opcionesPosiciones" 
-        [(valor)]="posicionSeleccionada" 
-        (cambio)="ejecutarBusqueda(false)"
-        ariaLabel="Filtrar por demarcación del jugador">
-      </app-custom-select>
-    </div>
-
-    <div class="grupo-filtro" *ngIf="pestanaActiva === 'jugadores'">
-      <label>Club:</label>
-      <app-custom-select 
-        [opciones]="opcionesClubes" 
-        [(valor)]="equipoJugadorSeleccionado" 
-        (cambio)="ejecutarBusqueda(false)"
-        ariaLabel="Filtrar por club o equipo">
-      </app-custom-select>
-    </div>
-
-    <button class="btn-reset-filtros" (click)="limpiarBuscador()"> Limpiar</button>
-  </div>
-
-  <div *ngIf="cargando && resultados.partidos.length === 0 && resultados.equipos.length === 0 && resultados.jugadores.length === 0" class="sin-datos-msg">
-    <span class="spinner-icon"><i class="fa-solid fa-spinner fa-spin"></i></span> Buscando registros en el archivo deportivo...
-  </div>
-
-  <div *ngIf="resultados.partidos.length > 0 || resultados.equipos.length > 0 || resultados.jugadores.length > 0">
-    
-    <div *ngIf="pestanaActiva === 'partidos'">
-      <div class="grid-partidos-buscar">
-        <app-tarjeta-partido *ngFor="let partido of resultados.partidos" [partido]="partido"></app-tarjeta-partido>
-      </div>
-    </div>
-
-    <div *ngIf="pestanaActiva === 'equipos'">
-      <div class="grid-generico-buscar">
-        <div class="tarjeta-entidad-buscar clickable" 
-             *ngFor="let eq of resultados.equipos"
-             [routerLink]="['/app/equipo', eq.id_equipo]">
-          <img [src]="eq.logo_url" alt="Escudo Club" class="escudo-club-listado" width="65" height="65" loading="lazy" decoding="async">
-          <div class="nombre-entidad">{{ eq.nombre }}</div>
-          <small class="tag-entidad">Club de LaLiga</small>
+    @if (pestanaActiva !== 'equipos') {
+      <button type="button" class="filtros-toggle" [attr.aria-expanded]="filtrosAbiertos"
+        aria-controls="filtros-adicionales" (click)="filtrosAbiertos = !filtrosAbiertos">
+        <i class="fa-solid fa-sliders" aria-hidden="true"></i> Filtros
+        <i class="fa-solid" [class.fa-chevron-up]="filtrosAbiertos" [class.fa-chevron-down]="!filtrosAbiertos" aria-hidden="true"></i>
+      </button>
+    }
+    <div id="filtros-adicionales" class="filtros-adicionales" [class.abiertos]="filtrosAbiertos"
+      [class.sin-filtros]="pestanaActiva === 'equipos'">
+      @if (pestanaActiva === 'partidos') {
+        <app-selector-competicion [compactoMovil]="false" (ambitoChange)="cambiarAmbito($event)"></app-selector-competicion>
+        <div class="grupo-filtro">
+          <span class="etiqueta-filtro">Ronda</span>
+          <app-custom-select [opciones]="opcionesJornadas" [(valor)]="rondaSeleccionada"
+            (cambio)="ejecutarBusqueda(false)" ariaLabel="Filtrar por ronda"></app-custom-select>
         </div>
-      </div>
+        <div class="grupo-filtro">
+          <span class="etiqueta-filtro">Estado</span>
+          <app-custom-select [opciones]="opcionesEstados" [(valor)]="estadoPartidoSeleccionado"
+            (cambio)="ejecutarBusqueda(false)" ariaLabel="Filtrar por estado del partido"></app-custom-select>
+        </div>
+      }
+      @if (pestanaActiva === 'jugadores') {
+        <div class="grupo-filtro">
+          <span class="etiqueta-filtro">Demarcación</span>
+          <app-custom-select [opciones]="opcionesPosiciones" [(valor)]="posicionSeleccionada"
+            (cambio)="ejecutarBusqueda(false)" ariaLabel="Filtrar por demarcación del jugador"></app-custom-select>
+        </div>
+        <div class="grupo-filtro">
+          <span class="etiqueta-filtro">Club</span>
+          <app-custom-select [opciones]="opcionesClubes" [(valor)]="equipoJugadorSeleccionado"
+            (cambio)="ejecutarBusqueda(false)" ariaLabel="Filtrar por club"></app-custom-select>
+        </div>
+      }
     </div>
+    @if (hayFiltrosActivos) {
+      <button type="button" class="btn-reset-filtros" (click)="limpiarBuscador()">Limpiar filtros</button>
+    }
+  </div>
 
-    <div *ngIf="pestanaActiva === 'jugadores'">
-      <div class="grid-generico-buscar">
-        <ng-container *ngFor="let jug of resultados.jugadores">
-          <div class="tarjeta-entidad-buscar tarjeta-jugador-posicionamiento clickable" 
-               *ngIf="equipoJugadorSeleccionado === '' || jug.id_equipo == equipoJugadorSeleccionado"
-               [routerLink]="['/app/jugador', jug.id_jugador]">
-            
-            <div class="avatar-jugador-vacio">
-              <span class="emoji-persona-texto"><i class="fa-solid fa-user"></i></span>
-            </div>
-            
-            <img *ngIf="jug.equipo_logo"
-                 [src]="jug.equipo_logo" 
-                 alt="Club" 
-                 class="escudo-club-miniatura-jugador" 
-                 [title]="jug.equipo"
-                 width="24"
-                 height="24"
-                 loading="lazy"
-                 decoding="async">
-            
-            <div class="nombre-entidad-jugador">{{ jug.nombre }}</div>
-            <div class="detalle-jugador-sub">
-              <span class="badge-demarcacion">{{ jug.posicion }}</span>
-              <div class="nombre-club-interno"><strong>{{ jug.equipo }}</strong></div>
+    @if (cargando && resultados.partidos.length === 0 && resultados.equipos.length === 0 && resultados.jugadores.length === 0) {
+      <app-estado-carga [tipo]="pestanaActiva === 'partidos' ? 'partidos' : 'filas'" mensaje="Buscando resultados…" />
+    }
+
+    @if (resultados.partidos.length > 0 || resultados.equipos.length > 0 || resultados.jugadores.length > 0) {
+      <div>
+        @if (pestanaActiva === 'partidos') {
+          <div>
+            <div class="grid-partidos-buscar">
+              @for (partido of resultados.partidos; track partido) {
+                <app-tarjeta-partido [partido]="partido"></app-tarjeta-partido>
+              }
             </div>
           </div>
-        </ng-container>
+        }
+        @if (pestanaActiva === 'equipos') {
+          <div>
+            <div class="grid-generico-buscar">
+              @for (eq of resultados.equipos; track eq) {
+                <a class="tarjeta-entidad-buscar clickable"
+                  [routerLink]="['/app/equipo', eq.id_equipo]">
+                  <img [src]="eq.logo_url" alt="Escudo Club" class="escudo-club-listado" width="65" height="65" loading="lazy" decoding="async">
+                  <div class="nombre-entidad">{{ eq.nombre }}</div>
+                  <small class="tag-entidad">Club de LaLiga</small>
+                </a>
+              }
+            </div>
+          </div>
+        }
+        @if (pestanaActiva === 'jugadores') {
+          <div>
+            <div class="grid-generico-buscar">
+              @for (jug of resultados.jugadores; track jug) {
+                @if (equipoJugadorSeleccionado === '' || jug.id_equipo == equipoJugadorSeleccionado) {
+                  <a class="tarjeta-entidad-buscar tarjeta-jugador-posicionamiento clickable"
+                    [routerLink]="['/app/jugador', jug.id_jugador]">
+                    <div class="avatar-jugador-vacio">
+                      <span class="emoji-persona-texto"><i class="fa-solid fa-user"></i></span>
+                    </div>
+                    @if (jug.equipo_logo) {
+                      <img
+                        [src]="jug.equipo_logo"
+                        alt="Club"
+                        class="escudo-club-miniatura-jugador"
+                        [title]="jug.equipo"
+                        width="24"
+                        height="24"
+                        loading="lazy"
+                        decoding="async">
+                    }
+                    <div class="nombre-entidad-jugador">{{ jug.nombre }}</div>
+                    <div class="detalle-jugador-sub">
+                      <span class="badge-demarcacion">{{ jug.posicion }}</span>
+                      <div class="nombre-club-interno"><strong>{{ jug.equipo }}</strong></div>
+                    </div>
+                  </a>
+                }
+              }
+            </div>
+          </div>
+        }
+        @if (hayMas && !cargando) {
+          <div class="paginacion-wrap" style="text-align: center; margin-top: 20px;">
+            <button type="button" class="btn-cargar-mas" (click)="ejecutarBusqueda(true)">
+              Cargar más resultados
+            </button>
+          </div>
+        }
+        @if (cargando) {
+          <div class="loading-scroll" style="text-align: center; margin-top: 20px;">
+            <span><i class="fa-solid fa-spinner fa-spin"></i> Cargando más resultados…</span>
+          </div>
+        }
       </div>
-    </div>
+    }
 
-    <div class="paginacion-wrap" *ngIf="hayMas && !cargando" style="text-align: center; margin-top: 20px;">
-      <button class="btn-cargar-mas" (click)="ejecutarBusqueda(true)">
-        Cargar más resultados
-      </button>
-    </div>
-
-    <div class="loading-scroll" *ngIf="cargando" style="text-align: center; margin-top: 20px;">
-      <span><i class="fa-solid fa-spinner fa-spin"></i> Descargando más registros...</span>
-    </div>
-
+    @if (!cargando && resultados.partidos.length === 0 && resultados.equipos.length === 0 && resultados.jugadores.length === 0) {
+      <div class="sin-datos-msg">
+        <span class="info-icon"><i class="fa-solid fa-triangle-exclamation"></i></span> No hay resultados con estos filtros. Prueba otra búsqueda o limpia los filtros.
+      </div>
+    }
   </div>
-
-  <div *ngIf="!cargando && resultados.partidos.length === 0 && resultados.equipos.length === 0 && resultados.jugadores.length === 0" class="sin-datos-msg">
-    <span class="info-icon"><i class="fa-solid fa-triangle-exclamation"></i></span> No se han encontrado registros coincidentes con los filtros seleccionados.
-  </div>
-</div>

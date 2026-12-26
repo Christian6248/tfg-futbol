@@ -1,5 +1,6 @@
-import { Component, Input } from '@angular/core';
+import { Component, Input, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule } from '@angular/common';
+import { colorSolidoNota } from '../../utils/color-nota';
 
 export interface PuntoSerie { etiqueta: string; valor: number; }
 
@@ -8,6 +9,7 @@ export interface PuntoSerie { etiqueta: string; valor: number; }
   standalone: true,
   imports: [CommonModule],
   templateUrl: './serie-analitica.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './serie-analitica.css'
 })
 export class SerieAnalitica {
@@ -15,6 +17,8 @@ export class SerieAnalitica {
   @Input() maximo = 10;
   @Input() invertida = false;
   @Input() descripcion = 'Evolución';
+  @Input() colorearNotas = false;
+  readonly colorSolidoNota = colorSolidoNota;
   get niveles(): number[] { return this.invertida ? [1, (this.maximo + 1) / 2, this.maximo] : [0, this.maximo / 2, this.maximo]; }
   x(i: number): number { return this.puntos.length < 2 ? 180 : 30 + 300 * i / (this.puntos.length - 1); }
   y(v: number): number {

@@ -2,21 +2,25 @@ import { API_FUTVOTE } from '../../../environments/api';
 import { almacenamiento } from '../../services/almacenamiento';
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
-import { Component, Input, OnChanges, OnDestroy, OnInit } from '@angular/core';
+import { Component, Input, OnChanges, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Subject, Subscription, debounceTime, distinctUntilChanged, of, switchMap, catchError } from 'rxjs';
-import { fondoNota } from '../../utils/color-nota';
+import { fondoNota, textoNota, colorSolidoNota } from '../../utils/color-nota';
 import { PuntoSerie, SerieAnalitica } from '../serie-analitica/serie-analitica';
 import { buscarJugadoresDemo, datosAnaliticaDemo } from '../../demo/analitica-demo';
 import { AmbitoCompeticion, parametrosAmbito } from '../../services/competiciones';
+import { EstadoCarga } from '../estado-carga/estado-carga';
 
 type TipoAnalitica = 'equipo' | 'jugador' | 'partido' | 'comunidad' | 'perfil';
+interface EventoCronologia { minuto: number; tipo: string; nombre: string; id_equipo: number | null; }
+interface GrupoCronologia { minuto: number; local: EventoCronologia[]; visitante: EventoCronologia[]; separacion: number; }
 
 @Component({
   selector: 'app-analitica',
   standalone: true,
-  imports: [CommonModule, RouterLink, SerieAnalitica],
+  imports: [CommonModule, RouterLink, SerieAnalitica, EstadoCarga],
   templateUrl: './analitica.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './analitica.css'
 })
 export class Analitica implements OnInit, OnChanges, OnDestroy {
@@ -41,6 +45,8 @@ export class Analitica implements OnInit, OnChanges, OnDestroy {
   private busquedaSub?: Subscription;
   private comparacionSub?: Subscription;
   readonly fondoNota = fondoNota;
+  readonly colorSolidoNota = colorSolidoNota;
+  readonly textoNota = textoNota;
   readonly posiciones = [
     { codigo: 'F', nombre: 'Delanteros' }, { codigo: 'M', nombre: 'Centrocampistas' },
     { codigo: 'D', nombre: 'Defensas' }, { codigo: 'G', nombre: 'Portero' }
@@ -152,6 +158,25 @@ export class Analitica implements OnInit, OnChanges, OnDestroy {
   porcentaje(valor: number | null): number { return Math.max(0, Math.min(100, Math.abs(valor || 0) * 10)); }
   get maxMinuto(): number { return Math.max(90, ...(this.datos?.eventos || []).map((e: any) => Number(e.minuto) || 0)); }
   minutoPorcentaje(minuto: number): number { return Math.min(100, Math.max(0, 100 * minuto / this.maxMinuto)); }
+  get gruposCronologia(): GrupoCronologia[] {
+    const grupos = new Map<number, GrupoCronologia>();
+    const grupo = (minuto: number) => {
+      if (!grupos.has(minuto)) grupos.set(minuto, { minuto, local: [], visitante: [], separacion: 0 });
+      return grupos.get(minuto)!;
+    };
+    grupo(90); grupo(0);
+    for (const evento of (this.datos?.eventos || []) as EventoCronologia[]) {
+      const lado = evento.id_equipo === this.datos.local ? 'local' : evento.id_equipo === this.datos.visitante ? 'visitante' : null;
+      if (lado && Number.isFinite(Number(evento.minuto))) grupo(Math.min(90, Math.max(0, Number(evento.minuto))))[lado].push(evento);
+    }
+    const ordenados = [...grupos.values()].sort((a, b) => b.minuto - a.minuto);
+    ordenados.forEach((g, i) => { if (i) g.separacion = Math.min(28, (ordenados[i - 1].minuto - g.minuto) * 0.8); });
+    return ordenados;
+  }
+  get eventosSinEquipo(): EventoCronologia[] {
+    return (this.datos?.eventos || []).filter((e: EventoCronologia) =>
+      e.id_equipo == null || (e.id_equipo !== this.datos.local && e.id_equipo !== this.datos.visitante));
+  }
   get maxTarjetas(): number {
     return Math.max(1, Math.ceil(Math.max(0, ...(this.datos?.arbitros || []).map((a: any) => a.tarjetasPorPartido || 0))));
   }

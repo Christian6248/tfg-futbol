@@ -1,90 +1,111 @@
-<div *ngIf="mensajeError" class="estado-ficha" role="alert">{{ mensajeError }}</div>
+@if (mensajeError) {
+  <div class="estado-ficha" role="alert">{{ mensajeError }}</div>
+}
 
-<div class="jugador-container" *ngIf="jugadorData">
-  <button class="btn-volver" type="button" (click)="volver()">
-    <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Volver
-  </button>
-
-  <header class="jugador-header">
-    <div class="retrato-jugador">
-      <img *ngIf="fotoDisponible" [src]="fotoDisponible" alt="" (error)="fotoFallida = true">
-      <span *ngIf="!fotoDisponible" aria-hidden="true">{{ iniciales }}</span>
-    </div>
-    <div class="identidad-jugador">
-      <span class="kicker">Ficha de jugador</span>
-      <h1>{{ jugadorData.nombre }}</h1>
-      <span class="posicion-jugador">{{ formatearPosicion(jugadorData.posicion) || 'Futbolista' }}</span>
-      <a class="club-asociado" *ngIf="jugadorData.club?.id_equipo; else sinClubLink"
-         [routerLink]="['/app/equipo', jugadorData.club.id_equipo]">
-        <img *ngIf="jugadorData.club?.logo_url" [src]="jugadorData.club.logo_url" alt="" width="24" height="24">
-        {{ jugadorData.club.nombre }} <i class="fa-solid fa-angle-right" aria-hidden="true"></i>
-      </a>
-      <ng-template #sinClubLink><span class="club-sin-datos" *ngIf="jugadorData.club?.nombre && jugadorData.club.nombre !== 'Sin Club'">{{ jugadorData.club.nombre }}</span></ng-template>
-    </div>
-    <div class="nota-jugador" *ngIf="jugadorData.nota_general != null">
-      <span class="nota-valor" [style.background-color]="obtenerColorNota(jugadorData.nota_general)">{{ jugadorData.nota_general | number:'1.1-1' }}</span>
-      <span>Nota media</span>
-    </div>
-  </header>
-
-  <app-selector-historial [ambitos]="jugadorData.ambitos || []" [seleccion]="jugadorData.ambitoSeleccionado"
+@if (jugadorData) {
+  <div class="jugador-container">
+    <button class="btn-volver" type="button" (click)="volver()">
+      <i class="fa-solid fa-arrow-left" aria-hidden="true"></i> Volver
+    </button>
+    <header class="jugador-header">
+      <div class="retrato-jugador">
+        @if (fotoDisponible) {
+          <img [src]="fotoDisponible" alt="" (error)="fotoFallida = true">
+        }
+        @if (!fotoDisponible) {
+          <span aria-hidden="true">{{ iniciales }}</span>
+        }
+      </div>
+      <div class="identidad-jugador">
+        <h1>{{ jugadorData.nombre }}</h1>
+        <span class="posicion-jugador">{{ formatearPosicion(jugadorData.posicion) || 'Futbolista' }}</span>
+        @if (jugadorData.club?.id_equipo) {
+          <a class="club-asociado"
+            [routerLink]="['/app/equipo', jugadorData.club.id_equipo]">
+            @if (jugadorData.club?.logo_url) {
+              <img [src]="jugadorData.club.logo_url" alt="" width="24" height="24">
+            }
+            {{ jugadorData.club.nombre }} <i class="fa-solid fa-angle-right" aria-hidden="true"></i>
+          </a>
+        } @else {
+          @if (jugadorData.club?.nombre && jugadorData.club.nombre !== 'Sin Club') {
+            <span class="club-sin-datos">{{ jugadorData.club.nombre }}</span>
+          }
+        }
+      </div>
+      @if (jugadorData.nota_general != null) {
+        <div class="nota-jugador">
+          <span class="nota-valor" [style.background-color]="obtenerColorNota(jugadorData.nota_general)" [style.color]="textoNota(jugadorData.nota_general)">{{ jugadorData.nota_general | number:'1.1-1' }}</span>
+          <span>Nota media</span>
+        </div>
+      }
+    </header>
+    <app-selector-historial [ambitos]="jugadorData.ambitos || []" [seleccion]="jugadorData.ambitoSeleccionado"
     (seleccionChange)="cargarDetalleJugador($event)"></app-selector-historial>
-  <section class="panel-rendimiento" aria-labelledby="titulo-estadisticas">
-    <div class="section-heading">
-      <div><span class="kicker">Estadísticas</span><h2 id="titulo-estadisticas">Aportación</h2></div>
-    </div>
-    <div class="panel-stats">
-      <div class="card-stat goles">
-        <span class="stat-icon"><i class="fa-solid fa-futbol" aria-hidden="true"></i></span>
-        <strong>{{ jugadorData.estadisticas.goles }}</strong><span>Goles</span>
+    <section class="panel-rendimiento" aria-labelledby="titulo-estadisticas">
+      <div class="section-heading">
+        <div><h2 id="titulo-estadisticas">Aportación</h2></div>
       </div>
-      <div class="card-stat asistencias">
-        <span class="stat-icon"><i class="fa-solid fa-shoe-prints" aria-hidden="true"></i></span>
-        <strong>{{ jugadorData.estadisticas.asistencias }}</strong><span>Asistencias</span>
+      <div class="panel-stats">
+        <div class="card-stat goles">
+          <span class="stat-icon"><i class="fa-solid fa-futbol" aria-hidden="true"></i></span>
+          <strong>{{ jugadorData.estadisticas.goles }}</strong><span>Goles</span>
+        </div>
+        <div class="card-stat asistencias">
+          <span class="stat-icon"><i class="fa-solid fa-shoe-prints" aria-hidden="true"></i></span>
+          <strong>{{ jugadorData.estadisticas.asistencias }}</strong><span>Asistencias</span>
+        </div>
+        <div class="card-stat amarillas">
+          <span class="stat-icon"><i class="fa-solid fa-square" aria-hidden="true"></i></span>
+          <strong>{{ jugadorData.estadisticas.amarillas }}</strong><span>Amarillas</span>
+        </div>
+        <div class="card-stat rojas">
+          <span class="stat-icon"><i class="fa-solid fa-square" aria-hidden="true"></i></span>
+          <strong>{{ jugadorData.estadisticas.rojas }}</strong><span>Rojas</span>
+        </div>
       </div>
-      <div class="card-stat amarillas">
-        <span class="stat-icon"><i class="fa-solid fa-square" aria-hidden="true"></i></span>
-        <strong>{{ jugadorData.estadisticas.amarillas }}</strong><span>Amarillas</span>
+      @if (jugadorData.coberturaEventos && jugadorData.coberturaEventos.disponibles < jugadorData.coberturaEventos.partidos) {
+        <p
+        class="estado-ficha">Eventos disponibles en {{ jugadorData.coberturaEventos.disponibles }} de {{ jugadorData.coberturaEventos.partidos }} partidos. Las cifras pueden estar incompletas.</p>
+      }
+    </section>
+    <section class="rendimiento-bloque" aria-labelledby="titulo-evolucion">
+      <div class="section-heading">
+        <div><h2 id="titulo-evolucion">Notas por partido</h2></div>
+        @if (notasDisponibles.length) {
+          <div class="rango-grafica" role="group" aria-label="Periodo de la gráfica">
+            <button type="button" [class.active]="!temporadaCompleta" [attr.aria-pressed]="!temporadaCompleta" (click)="cambiarRango(false)">Últimas 10</button>
+            <button type="button" [class.active]="temporadaCompleta" [attr.aria-pressed]="temporadaCompleta" (click)="cambiarRango(true)">Todas</button>
+          </div>
+        }
       </div>
-      <div class="card-stat rojas">
-        <span class="stat-icon"><i class="fa-solid fa-square" aria-hidden="true"></i></span>
-        <strong>{{ jugadorData.estadisticas.rojas }}</strong><span>Rojas</span>
-      </div>
-    </div>
-    <p *ngIf="jugadorData.coberturaEventos && jugadorData.coberturaEventos.disponibles < jugadorData.coberturaEventos.partidos"
-      class="estado-ficha">Eventos disponibles en {{ jugadorData.coberturaEventos.disponibles }} de {{ jugadorData.coberturaEventos.partidos }} partidos. Las cifras pueden estar incompletas.</p>
-  </section>
-
-  <section class="rendimiento-bloque" aria-labelledby="titulo-evolucion">
-    <div class="section-heading">
-      <div><span class="kicker">Rendimiento</span><h2 id="titulo-evolucion">Notas por partido</h2></div>
-      <div class="rango-grafica" *ngIf="notasDisponibles.length" role="group" aria-label="Periodo de la gráfica">
-        <button type="button" [class.active]="!temporadaCompleta" [attr.aria-pressed]="!temporadaCompleta" (click)="cambiarRango(false)">Últimas 10</button>
-        <button type="button" [class.active]="temporadaCompleta" [attr.aria-pressed]="temporadaCompleta" (click)="cambiarRango(true)">Todas</button>
-      </div>
-    </div>
-    <ng-container *ngIf="notasPeriodo.length; else sinNotas">
-      <div class="resumen-notas">
-        <div><span>Media del periodo</span><strong>{{ mediaPeriodo | number:'1.1-1' }}</strong></div>
-        <div><span>Mejor nota</span><strong>{{ maximaPeriodo | number:'1.1-1' }}</strong></div>
-        <div><span>Partidos con nota</span><strong>{{ notasPeriodo.length }}</strong></div>
-      </div>
-      <div class="grafica-jugador-contenedor">
-        <canvas id="canvasRendimientoJugador" role="img" aria-label="Evolución de la nota media por partido"></canvas>
-      </div>
-    </ng-container>
-    <ng-template #sinNotas><p class="estado-ficha">Todavía no hay notas para este jugador.</p></ng-template>
-  </section>
-
-  <app-analitica tipo="jugador" [id]="idJugador" [ambito]="jugadorData.ambitoSeleccionado"></app-analitica>
-
-  <section class="ultimas-notas" *ngIf="notasDisponibles.length">
-    <div class="section-heading"><div><span class="kicker">Actividad</span><h2>Últimas notas</h2></div></div>
-    <div class="lista-notas">
-      <div *ngFor="let nota of notasRecientes">
-        <span>{{ nota.etiqueta }}</span>
-        <strong [style.background-color]="obtenerColorNota(nota.valor)">{{ nota.valor | number:'1.1-1' }}</strong>
-      </div>
-    </div>
-  </section>
-</div>
+      @if (notasPeriodo.length) {
+        <div class="resumen-notas">
+          <div><span>Media del periodo</span><strong>{{ mediaPeriodo | number:'1.1-1' }}</strong></div>
+          <div><span>Mejor nota</span><strong>{{ maximaPeriodo | number:'1.1-1' }}</strong></div>
+          <div><span>Partidos con nota</span><strong>{{ notasPeriodo.length }}</strong></div>
+        </div>
+        <div class="grafica-jugador-contenedor">
+          <app-serie-analitica [puntos]="puntosGrafica" [colorearNotas]="true"
+            descripcion="Evolución de la nota media por partido"></app-serie-analitica>
+        </div>
+      } @else {
+        <p class="estado-ficha">Todavía no hay notas para este jugador.</p>
+      }
+    </section>
+    <app-analitica tipo="jugador" [id]="idJugador" [ambito]="jugadorData.ambitoSeleccionado"></app-analitica>
+    @if (notasDisponibles.length) {
+      <section class="ultimas-notas">
+        <div class="section-heading"><div><h2>Últimas notas</h2></div></div>
+        <div class="lista-notas">
+          @for (nota of notasRecientes; track nota) {
+            <div>
+              <span>{{ nota.etiqueta }}</span>
+              <strong [style.background-color]="obtenerColorNota(nota.valor)" [style.color]="textoNota(nota.valor)">{{ nota.valor | number:'1.1-1' }}</strong>
+            </div>
+          }
+        </div>
+      </section>
+    }
+  </div>
+}

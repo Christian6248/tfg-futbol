@@ -1,5 +1,5 @@
-import { Component, OnInit } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
+
 import { FormsModule } from '@angular/forms';
 import { Estadisticas } from '../../services/estadisticas';
 import { Router, RouterLink } from '@angular/router';
@@ -10,12 +10,14 @@ import { AmbitoCompeticion, CompeticionesService } from '../../services/competic
 import { etiquetaRonda } from '../../utils/rondas';
 import { Subscription } from 'rxjs';
 import { TarjetaPartido } from '../tarjeta-partido/tarjeta-partido';
+import { EstadoCarga } from '../estado-carga/estado-carga';
 
 @Component({
   selector: 'app-buscar',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, CustomSelect, SelectorCompeticion, TarjetaPartido],
+  imports: [FormsModule, RouterLink, CustomSelect, SelectorCompeticion, TarjetaPartido, EstadoCarga],
   templateUrl: './buscar.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './buscar.css',
 })
 export class Buscar implements OnInit {
@@ -25,6 +27,11 @@ export class Buscar implements OnInit {
   rondaSeleccionada = '';
   private cargaRondas?: Subscription;
   private busqueda?: Subscription;
+  filtrosAbiertos = false;
+  get hayFiltrosActivos(): boolean {
+    return !!(this.textoBusqueda.trim() || this.rondaSeleccionada || this.posicionSeleccionada ||
+      this.estadoPartidoSeleccionado || this.equipoJugadorSeleccionado);
+  }
   textoBusqueda: string = '';
   jornadaSeleccionada: string = '';
   posicionSeleccionada: string = '';
@@ -132,6 +139,7 @@ export class Buscar implements OnInit {
 
   cambiarPestana(pestana: 'partidos' | 'equipos' | 'jugadores'): void {
     this.pestanaActiva = pestana;
+    this.filtrosAbiertos = false;
     this.busqueda?.unsubscribe();
     if (pestana !== 'partidos') this.ejecutarBusqueda(false);
   }

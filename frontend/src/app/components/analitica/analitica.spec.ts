@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { provideHttpClient } from '@angular/common/http';
+import { provideHttpClient, withXhr } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideRouter } from '@angular/router';
 import { Analitica } from './analitica';
@@ -11,7 +11,7 @@ describe('Analitica', () => {
     spyOn(Storage.prototype, 'getItem').and.returnValue(null);
     TestBed.configureTestingModule({
       imports: [Analitica],
-      providers: [provideHttpClient(), provideHttpClientTesting(), provideRouter([])]
+      providers: [provideHttpClient(withXhr()), provideHttpClientTesting(), provideRouter([])]
     });
     http = TestBed.inject(HttpTestingController);
   });
@@ -53,6 +53,21 @@ describe('Analitica', () => {
     ficha.componentInstance.alternar({ target: { open: true } } as unknown as Event);
     expect(ficha.componentInstance.datos.notas.cantidad).toBeGreaterThan(0);
     http.expectNone(() => true);
+  });
+
+  it('ordena la cronología de 90 a 0 y separa los equipos sin asignar eventos desconocidos', () => {
+    const ficha = TestBed.createComponent(Analitica);
+    const componente = ficha.componentInstance;
+    componente.datos = { local: 1, visitante: 2, eventos: [
+      { minuto: 12, tipo: 'GOL', nombre: 'Local', id_equipo: 1 },
+      { minuto: 75, tipo: 'TARJETA_ROJA', nombre: 'Visitante', id_equipo: 2 },
+      { minuto: 94, tipo: 'ASISTENCIA', nombre: 'Prórroga', id_equipo: 1 },
+      { minuto: 40, tipo: 'GOL', nombre: 'Sin equipo', id_equipo: null }
+    ] };
+    expect(componente.gruposCronologia.map(g => g.minuto)).toEqual([90, 75, 12, 0]);
+    expect(componente.gruposCronologia[0].local[0].minuto).toBe(94);
+    expect(componente.gruposCronologia[1].visitante[0].nombre).toBe('Visitante');
+    expect(componente.eventosSinEquipo[0].nombre).toBe('Sin equipo');
   });
 
   it('representa las secciones de ejemplo y compara jugadores', () => {

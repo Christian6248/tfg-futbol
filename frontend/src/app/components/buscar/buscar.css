@@ -379,3 +379,22 @@
 @media (max-width: 520px) {
   .grupo-filtro.busqueda-principal { min-width: 0; }
 }
+
+/* Los filtros secundarios se despliegan bajo la búsqueda en móvil. */
+.filtros-adicionales { display:flex; flex:2 1 320px; flex-wrap:wrap; align-items:flex-end; gap:12px; min-width:0; }
+.filtros-adicionales > app-selector-competicion { flex:1 0 100%; }
+.filtros-adicionales.sin-filtros, .filtros-toggle { display:none; }
+.etiqueta-filtro { color:var(--fv-text-muted); font-size:13px; font-weight:600; }
+a.tarjeta-entidad-buscar { color:inherit; text-decoration:none; }
+@media (max-width: 600px) {
+  .buscar-partidos-container { padding:0 0 24px !important; }
+  .panel-filtros { display:grid; grid-template-columns:minmax(0, 1fr) auto; align-items:end; gap:10px; padding:12px; margin-bottom:18px; }
+  .grupo-filtro.busqueda-principal { min-width:0; }
+  .filtros-toggle { display:flex; align-items:center; justify-content:center; gap:7px; min-height:44px; padding:0 12px; border:1px solid var(--fv-panel-line); border-radius:11px; color:var(--fv-text-main); background:var(--fv-control); font:inherit; font-size:14px; font-weight:650; cursor:pointer; }
+  .filtros-adicionales { display:none; grid-column:1 / -1; }
+  .filtros-adicionales.abiertos:not(.sin-filtros) { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; padding-top:10px; border-top:1px solid var(--fv-panel-line); }
+  .filtros-adicionales > app-selector-competicion { grid-column:1 / -1; }
+  .filtros-adicionales .grupo-filtro { min-width:0; }
+  .panel-filtros > .btn-reset-filtros { grid-column:1 / -1; width:auto; justify-self:start; height:36px; padding:0 10px; }
+  .grid-partidos-buscar { grid-template-columns:minmax(0,1fr); gap:12px; margin-top:12px; }
+}

@@ -267,7 +267,7 @@
 .tabs { background: #e2eaf4; border-radius: 14px; max-width: 520px; }
 .tabs button.active { color: #195994; }
 .contenido-tab { border: 1px solid #dce5ef; border-radius: 20px; box-shadow: 0 3px 12px #203b5710; }
-.tarjeta-jugador-mini.con-nota { color: white; text-shadow: 0 1px 3px #10243a; }
+.tarjeta-jugador-mini.con-nota { color: var(--fv-text-main); text-shadow: none; }
 .tarjeta-jugador-mini.con-nota { background: var(--jugador-degradado); }
  .tarjeta-jugador-mini.con-nota .jugador-nombre, .tarjeta-jugador-mini.con-nota .jugador-posicion { color: inherit; }
 .grafica-seccion { margin-top: 24px; padding: 18px; border: 1px solid #8195aa55; border-radius: 18px; }
@@ -359,3 +359,10 @@
 .grafica-contenedor { height: clamp(190px, 35vw, 280px); }
 .grafica-vacia { text-align: center; padding: 22px 0; opacity: .75; }
 @media (prefers-reduced-motion: reduce) { .podio-visual { transition: none; } }
+
+.escudo-equipo-alternativo {
+  display:inline-grid; place-items:center; width:80px; height:80px; margin-bottom:8px;
+  border:1px solid var(--fv-panel-line); border-radius:20px; background:var(--fv-control);
+  color:var(--fv-text-accent); font-size:26px; font-weight:700;
+}
+.tabs button { min-height:44px; }

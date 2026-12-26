@@ -1,10 +1,10 @@
 import { API_FUTVOTE } from '../../../environments/api';
 import { fondoNota, fondoNotaSuave, textoNota } from '../../utils/color-nota';
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule, Location } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
-import { Chart } from 'chart.js/auto';
+import { PuntoSerie, SerieAnalitica } from '../serie-analitica/serie-analitica';
 import { Subscription } from 'rxjs';
 import { Analitica } from '../analitica/analitica';
 import { SelectorHistorial } from '../selector-historial/selector-historial';
@@ -15,8 +15,9 @@ interface NotaJugador { jornada: number | null; etiqueta: string; valor: number;
 @Component({
   selector: 'app-jugador-detalle',
   standalone: true,
-  imports: [CommonModule, RouterLink, Analitica, SelectorHistorial],
+  imports: [CommonModule, RouterLink, Analitica, SelectorHistorial, SerieAnalitica],
   templateUrl: './jugador-detalle.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './jugador-detalle.css',
 })
 
@@ -24,7 +25,9 @@ export class JugadorDetalle implements OnInit, OnDestroy {
   idJugador: number = 0;
   jugadorData: any = null;
   mensajeError: string = '';
-  chart: any = null;
+  puntosGrafica: PuntoSerie[] = [];
+  private rendimientoAnterior: unknown;
+  private notasAlternativas: NotaJugador[] = [];
   temporadaCompleta = false;
   fotoFallida = false;
   private routeSub!: Subscription;
@@ -52,8 +55,13 @@ export class JugadorDetalle implements OnInit, OnDestroy {
 
   get notasDisponibles(): NotaJugador[] {
     if (this.jugadorData?.serieRendimiento) return this.jugadorData.serieRendimiento;
-    return (this.jugadorData?.rendimiento || []).flatMap((valor: number | null, i: number) =>
-      valor != null && Number.isFinite(Number(valor)) ? [{ jornada: i + 1, etiqueta: 'Jornada ' + (i + 1), valor: Number(valor) }] : []);
+    const rendimiento = this.jugadorData?.rendimiento;
+    if (rendimiento !== this.rendimientoAnterior) {
+      this.rendimientoAnterior = rendimiento;
+      this.notasAlternativas = (rendimiento || []).flatMap((valor: number | null, i: number) =>
+        valor != null && Number.isFinite(Number(valor)) ? [{ jornada: i + 1, etiqueta: 'Jornada ' + (i + 1), valor: Number(valor) }] : []);
+    }
+    return this.notasAlternativas;
   }
 
   get notasPeriodo(): NotaJugador[] {
@@ -76,7 +84,7 @@ export class JugadorDetalle implements OnInit, OnDestroy {
   cambiarRango(completa: boolean): void {
     if (this.temporadaCompleta === completa) return;
     this.temporadaCompleta = completa;
-    setTimeout(() => this.renderizarGrafica(), 0);
+    this.actualizarSerie();
   }
 
   formatearPosicion(pos: string): string {
@@ -101,6 +109,7 @@ export class JugadorDetalle implements OnInit, OnDestroy {
       this.fotoFallida = false;
       this.temporadaCompleta = false;
       this.jugadorData = null;
+      this.puntosGrafica = [];
       this.cargarDetalleJugador();
     });
   }
@@ -108,7 +117,6 @@ export class JugadorDetalle implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     if (this.routeSub) this.routeSub.unsubscribe();
     this.cargaSub?.unsubscribe();
-    if (this.chart) this.chart.destroy();
   }
 
   cargarDetalleJugador(ambito?: AmbitoCompeticion): void {
@@ -118,7 +126,7 @@ export class JugadorDetalle implements OnInit, OnDestroy {
       next: (res: any) => {
         if (res.exito) {
           this.jugadorData = res.datos;
-          setTimeout(() => this.renderizarGrafica(), 100);
+          this.actualizarSerie();
         }
       },
       error: (err) => {
@@ -127,74 +135,9 @@ export class JugadorDetalle implements OnInit, OnDestroy {
     });
   }
 
-  renderizarGrafica(): void {
-    if (this.chart) this.chart.destroy();
-
-    const canvas = document.getElementById('canvasRendimientoJugador') as HTMLCanvasElement;
-    if (!canvas || !this.jugadorData || !this.notasPeriodo.length) return;
-
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
-
-    const gradient = ctx.createLinearGradient(0, 0, 0, 220);
-    gradient.addColorStop(0, 'rgba(59, 130, 246, 0.25)');
-    gradient.addColorStop(1, 'rgba(59, 130, 246, 0.00)');
-
-    const notas = this.notasPeriodo;
-    const datos = notas.map(n => n.valor);
-    const labelsJornadas = notas.map(n => n.jornada != null ? 'J' + n.jornada : n.etiqueta);
-
-    this.chart = new Chart(canvas, {
-      type: 'line',
-      data: {
-        labels: labelsJornadas,
-        datasets: [{
-          label: 'Nota media',
-          data: datos,
-          borderColor: '#3b82f6',
-          backgroundColor: gradient,
-          fill: true,
-          borderWidth: 3,
-          tension: 0.4,
-          spanGaps: false,
-          pointRadius: 4,
-          pointBackgroundColor: datos.map(n => fondoNota(n)),
-          pointBorderColor: '#ffffff',
-          pointBorderWidth: 1,
-          pointHoverRadius: 6
-        }]
-      },
-      options: {
-        responsive: true,
-        maintainAspectRatio: false,
-        layout: { padding: { top: 10, bottom: 5, left: 5, right: 15 } },
-        scales: {
-          y: {
-            min: 0,
-            max: 10,
-            border: { display: false },
-            ticks: { stepSize: 2, color: '#94a3b8', font: { family: 'Segoe UI', size: 11 } },
-            grid: { color: 'rgba(148, 163, 184, 0.16)' }
-          },
-          x: {
-            border: { display: false },
-            ticks: { maxTicksLimit: 7, color: '#94a3b8', font: { family: 'Segoe UI', size: 11 } },
-            grid: { display: false }
-          }
-        },
-        plugins: {
-          legend: { display: false },
-          tooltip: {
-            backgroundColor: '#0f172a',
-            padding: 10,
-            cornerRadius: 8,
-            callbacks: {
-              title: items => notas[items[0].dataIndex]?.etiqueta || '',
-              label: (context) => ` Nota: ${context.parsed.y}`
-            }
-          }
-        }
-      }
-    });
+  private actualizarSerie(): void {
+    this.puntosGrafica = this.notasPeriodo.map(n => ({
+      etiqueta: n.jornada != null ? 'J' + n.jornada : n.etiqueta, valor: n.valor
+    }));
   }
 }

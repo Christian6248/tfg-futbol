@@ -1,8 +1,8 @@
 import { fondoNota, textoNota } from '../../utils/color-nota';
-import { Component } from '@angular/core';
-import { CommonModule } from '@angular/common';
+import { Component, ChangeDetectionStrategy } from '@angular/core';
+
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { Estadisticas } from '../../services/estadisticas';
 import { RankingsService } from '../../services/rankings';
 import { CustomSelect, OpcionSelect } from '../custom-select/custom-select';
@@ -17,8 +17,9 @@ type PestanaRanking = 'once-ideal' | 'goleadores' | 'asistencias' | 'tarjetas' |
 @Component({
   selector: 'app-ranking',
   standalone: true,
-  imports: [CommonModule, FormsModule, CustomSelect, Analitica, SelectorCompeticion],
+  imports: [FormsModule, RouterLink, CustomSelect, Analitica, SelectorCompeticion],
   templateUrl: './ranking.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './ranking.css',
 })
 export class Ranking {
@@ -44,7 +45,7 @@ export class Ranking {
 
   pestanaActiva: PestanaRanking = 'once-ideal';
   mensajeError: string = '';
-  dropdownAbierto: boolean = false;
+  filtrosJugadoresAbiertos = false;
 
   posicionSeleccionada: string = '';
   equipoSeleccionado: string = '';
@@ -80,6 +81,13 @@ export class Ranking {
     { id: 'arbitros', label: 'Top Árbitros', icon: 'fa-solid fa-scale-balanced' },
     { id: 'partidos', label: 'Top Partidos', icon: 'fa-solid fa-trophy' }
   ];
+
+  get resumenFiltrosJugadores(): string {
+    const posicion = this.opcionesPosicionesRanking.find(o => o.valor === this.posicionSeleccionada)?.etiqueta;
+    return [posicion, this.equipoSeleccionado || 'Todos los equipos'].filter(Boolean).join(' · ');
+  }
+
+  readonly opcionesCategoriasMovil: OpcionSelect[] = this.opcionesCategorias.map(c => ({ valor: c.id, etiqueta: c.label }));
 
   constructor(
     private estadisticasService: Estadisticas,
@@ -223,7 +231,7 @@ export class Ranking {
 
   cambiarPestana(pestana: string): void {
     this.pestanaActiva = pestana as PestanaRanking;
-    this.dropdownAbierto = false;
+    this.filtrosJugadoresAbiertos = false;
     this.cargarDatosPestana(this.pestanaActiva);
   }
 
@@ -257,20 +265,8 @@ export class Ranking {
     }
   }
 
-  toggleDropdown(): void {
-    this.dropdownAbierto = !this.dropdownAbierto;
-  }
-
-  seleccionarCategoria(idCategoria: string): void {
-    this.cambiarPestana(idCategoria);
-  }
-
-  obtenerLabelActivo(): string {
-    const categoria = this.opcionesCategorias.find(o => o.id === this.pestanaActiva);
-    return categoria ? categoria.label : 'Seleccionar categoría';
-  }
-
   readonly textoNota = textoNota;
+  notaEnCampo(nota: number): string { return String(Math.round(nota * 10) / 10); }
   obtenerColorNota(nota: number | null | undefined): string { return fondoNota(nota); }
 
   private manejarError(err: any): void {

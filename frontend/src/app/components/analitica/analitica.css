@@ -64,6 +64,23 @@ input { width:100%; box-sizing:border-box; border:1px solid var(--fv-panel-line,
 .evento.ASISTENCIA { background:#3b9866; }.evento.TARJETA_AMARILLA { background:#d49b40; }.evento.TARJETA_ROJA { background:#c85b59; }
 .lista-eventos { display:flex; flex-wrap:wrap; gap:6px; padding:0; margin:16px 0 0; list-style:none; }
 .lista-eventos li { background:var(--fv-control-bg, #dce7f1); border-radius:8px; padding:5px 8px; font-size:.76rem; }
+.evento.GOL_PROPIA { background:#3987e3; }
+.cronologia-equipos { display:grid; grid-template-columns:1fr 1fr; gap:48px; margin:22px 0 8px; color:var(--fv-text-muted, #52677e); font-size:.8rem; font-weight:650; }
+.cronologia-equipos span:last-child { text-align:right; }
+.cronologia-vertical { position:relative; isolation:isolate; display:grid; list-style:none; margin:0; padding:0; }
+.cronologia-vertical::before { content:''; position:absolute; z-index:-1; left:50%; top:13px; bottom:13px; width:2px; transform:translateX(-50%); background:var(--fv-panel-line, #b8cadd); }
+.cronologia-minuto { display:grid; grid-template-columns:minmax(0, 1fr) 44px minmax(0, 1fr); align-items:start; gap:5px; }
+.marca-minuto { justify-self:center; padding:4px 5px; border:1px solid var(--fv-panel-line, #c5d5e3); border-radius:12px; background:var(--fv-panel-bg, #e8f0f5); color:var(--fv-text-main, #172e47); font-size:.72rem; white-space:nowrap; }
+.eventos-local, .eventos-visitante { display:grid; gap:5px; min-width:0; }
+.eventos-local { justify-items:end; }
+.detalle-evento { --evento-color:#3987e3; display:grid; gap:3px; min-width:0; max-width:100%; padding:7px 9px; border:1px solid var(--fv-panel-line, #c5d5e3); border-inline-start:3px solid var(--evento-color); border-radius:9px; background:var(--fv-panel-bg, #e8f0f5); overflow-wrap:anywhere; }
+.eventos-local .detalle-evento { text-align:right; border-inline-start:1px solid var(--fv-panel-line, #c5d5e3); border-inline-end:3px solid var(--evento-color); }
+.detalle-evento.ASISTENCIA { --evento-color:#3b9866; }
+.detalle-evento.TARJETA_AMARILLA { --evento-color:#d49b40; }
+.detalle-evento.TARJETA_ROJA { --evento-color:#c85b59; }
+.detalle-evento .tipo-evento { color:var(--fv-text-muted, #52677e); font-size:.7rem; }
+.detalle-evento strong { font-size:.8rem; font-weight:650; }
+.eventos-sin-equipo { display:grid; gap:6px; margin-top:14px; }
 .campo-mapa { display:grid; gap:12px; padding:14px 5px; margin-top:12px; border-radius:13px; border:1px solid #53876f; background:repeating-linear-gradient(0deg,#246e4e 0%,#246e4e 24%,#287653 24%,#287653 48%); color:white; }
 .fila-campo { display:flex; justify-content:space-evenly; gap:3px; }
 .jugador-mapa { flex:1 1 0; max-width:110px; min-width:0; display:grid; justify-items:center; align-content:start; gap:4px; text-align:center; }

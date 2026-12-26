@@ -1,6 +1,6 @@
-import { colorNota, degradadoTarjetaNota, fondoNota, fondoNotaSuave, textoNota } from '../../utils/color-nota';
+import { colorNota, superficieNota, fondoNota, fondoNotaSuave, textoNota } from '../../utils/color-nota';
 import { TarjetaPartido } from '../tarjeta-partido/tarjeta-partido';
-import { Component, OnInit, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 import { CommonModule, Location } from '@angular/common';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { EquiposService } from '../../services/equipos';
@@ -16,11 +16,13 @@ import { etiquetaRonda } from '../../utils/rondas';
   standalone: true,
   imports: [TarjetaPartido, CommonModule, RouterLink, Analitica, SelectorHistorial],
   templateUrl: './equipo-detalle.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './equipo-detalle.css',
 })
 export class EquipoDetalle implements OnInit, OnDestroy {
   idEquipo: number = 0;
   equipoData: any = null;
+  logoFallido = false;
   activeTab: 'datos' | 'partidos' | 'jugadores' = 'datos';
   mensajeError: string = '';
   chart: any = null;
@@ -41,6 +43,7 @@ export class EquipoDetalle implements OnInit, OnDestroy {
     this.routeSub = this.route.paramMap.subscribe(params => {
       this.idEquipo = Number(params.get('idEquipo'));
       this.equipoData = null;
+      this.logoFallido = false;
       this.cargarDetalleEquipo();
     });
   }
@@ -53,6 +56,11 @@ export class EquipoDetalle implements OnInit, OnDestroy {
     if (this.chart) {
       this.chart.destroy();
     }
+  }
+
+  inicialesEquipo(nombre: string | null | undefined): string {
+    const palabras = (nombre?.trim() || 'Club').split(/\s+/);
+    return (palabras[0][0] + (palabras.length > 1 ? palabras[palabras.length - 1][0] : '')).toUpperCase();
   }
 
   cargarDetalleEquipo(ambito?: AmbitoCompeticion): void {
@@ -104,7 +112,7 @@ export class EquipoDetalle implements OnInit, OnDestroy {
   readonly textoNota = textoNota;
   readonly etiquetaRonda = etiquetaRonda;
   readonly colorNota = colorNota;
-  readonly degradadoNota = degradadoTarjetaNota;
+  readonly superficieNota = superficieNota;
   get resumenTemporada() {
     const resumen = { victorias: 0, empates: 0, derrotas: 0, favor: 0, contra: 0, total: 0 };
     for (const p of this.equipoData?.partidos || []) {

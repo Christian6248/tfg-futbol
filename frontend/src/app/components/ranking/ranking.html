@@ -1,304 +1,373 @@
 <div class="ranking-container">
-  <div class="page-heading"><span class="eyebrow">Estadísticas</span><h1>Rankings</h1><p>Consulta las mejores valoraciones y el once ideal de cada jornada.</p></div>
+  <div class="page-heading"><h1>Rankings</h1></div>
   <app-selector-competicion (ambitoChange)="cambiarAmbito($event)"></app-selector-competicion>
-  <p class="info-vacio" *ngIf="ambito && ambito.competicion != null && ambito.temporada == null">Esta competición todavía no tiene temporadas importadas.</p>
+  @if (ambito && ambito.competicion != null && ambito.temporada == null) {
+    <p class="info-vacio">Esta competición todavía no tiene temporadas importadas.</p>
+  }
 
-  <!-- CONTROL DESPLEGABLE PERSONALIZADO PARA MÓVILES -->
-  <div class="custom-dropdown mobile-only">
-    <button class="dropdown-trigger" (click)="toggleDropdown()">
-      <span>{{ obtenerLabelActivo() }}</span>
-      <span class="dropdown-flecha" [class.rotada]="dropdownAbierto">▼</span>
-    </button>
-    <div class="dropdown-menu" *ngIf="dropdownAbierto">
-      <div class="dropdown-item"
-           *ngFor="let cat of opcionesCategorias"
-           [class.active]="pestanaActiva === cat.id"
-           (click)="seleccionarCategoria(cat.id)">
-        <i [class]="cat.icon" style="margin-right: 6px;"></i>{{ cat.label }}
-      </div>
-    </div>
+  <div class="mobile-only ranking-selector">
+    <app-custom-select [opciones]="opcionesCategoriasMovil" [valor]="pestanaActiva"
+      (cambio)="cambiarPestana($event)" ariaLabel="Categoría de ranking"></app-custom-select>
   </div>
 
   <!-- TABS PARA TABLET Y PANTALLAS GRANDES -->
   <div class="tabs-container desktop-only">
-    <button class="tab-btn" *ngFor="let cat of opcionesCategorias" [class.active]="pestanaActiva === cat.id" (click)="cambiarPestana(cat.id)">
-      <i [class]="cat.icon" style="margin-right: 6px;"></i>{{ cat.label }}
-    </button>
+    @for (cat of opcionesCategorias; track cat) {
+      <button type="button" class="tab-btn" [attr.aria-pressed]="pestanaActiva === cat.id" [class.active]="pestanaActiva === cat.id" (click)="cambiarPestana(cat.id)">
+        <i [class]="cat.icon" style="margin-right: 6px;"></i>{{ cat.label }}
+      </button>
+    }
   </div>
 
-  <div *ngIf="mensajeError" class="error-box">
-    {{ mensajeError }}
-  </div>
+  @if (mensajeError) {
+    <div class="error-box">
+      {{ mensajeError }}
+    </div>
+  }
 
   <!-- SECCIÓN 11 IDEAL DE LA JORNADA -->
-  <div class="once-ideal-seccion" *ngIf="pestanaActiva === 'once-ideal'">
-
-    <!-- Filtro de jornada -->
-    <div class="panel-filtros-once" *ngIf="opcionesRondasOnce.length">
-      <label>Ronda</label>
-      <app-custom-select
-        [opciones]="opcionesRondasOnce"
-        [(valor)]="rondaSeleccionadaOnce"
-        (cambio)="cambiarJornadaOnce()"
-        ariaLabel="Seleccionar ronda para el 11 ideal">
-      </app-custom-select>
-    </div>
-
-    <!-- Indicador de carga -->
-    <div *ngIf="cargandoOnceIdeal" class="info-vacio">
-      <i class="fa-solid fa-spinner fa-spin"></i> Cargando el 11 ideal…
-    </div>
-
-    <!-- Banner MVP de la jornada -->
-    <button type="button" class="banner-mvp-jornada" *ngIf="!cargandoOnceIdeal && mvpOnceIdeal" (click)="irAJugador(mvpOnceIdeal.id_jugador)">
-      <span class="info-mvp-jornada">
-        <span class="sub-mvp-tag">
-          <span class="corona-mvp-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 20" fill="none">
-              <path d="M3 6.5 8 10l4-7 4 7 5-3.5-2 9H5L3 6.5Z" fill="currentColor" stroke="currentColor" stroke-linejoin="round"/>
-              <path d="M5.5 17.5h13" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
-              <circle cx="3" cy="5.5" r="1.5" fill="currentColor"/><circle cx="12" cy="2.5" r="1.5" fill="currentColor"/><circle cx="21" cy="5.5" r="1.5" fill="currentColor"/>
-            </svg>
-          </span>
-          MVP · {{ etiquetaRondaOnce }}
-        </span>
-        <span class="nombre-mvp-destacado">{{ mvpOnceIdeal.nombre }} · {{ mvpOnceIdeal.equipo }}</span>
-      </span>
-      <span class="nota-mvp-badge" [style.background-color]="obtenerColorNota(mvpOnceIdeal.notaMedia)" [style.color]="textoNota(mvpOnceIdeal.notaMedia)">
-        {{ mvpOnceIdeal.notaMedia }}
-      </span>
-    </button>
-
-    <!-- Terreno de juego con los 11 jugadores -->
-    <div class="campo-wrapper-once" *ngIf="!cargandoOnceIdeal && listadoOnceIdeal.length > 0">
-      <div class="campo-once" aria-label="Once ideal de la jornada">
-        <div class="lineas-campo" aria-hidden="true">
-          <span class="medio"></span><span class="circulo"></span>
-          <span class="area superior"></span><span class="area inferior"></span>
-          <span class="area-pequena superior"></span><span class="area-pequena inferior"></span>
+  @if (pestanaActiva === 'once-ideal') {
+    <div class="once-ideal-seccion">
+      <!-- Filtro de jornada -->
+      @if (opcionesRondasOnce.length) {
+        <div class="panel-filtros-once">
+          <label>Ronda</label>
+          <app-custom-select
+            [opciones]="opcionesRondasOnce"
+            [(valor)]="rondaSeleccionadaOnce"
+            (cambio)="cambiarJornadaOnce()"
+            ariaLabel="Seleccionar ronda para el 11 ideal">
+          </app-custom-select>
         </div>
-        <button type="button" class="jugador-once" *ngFor="let j of listadoOnceIdeal"
-          [style.left.%]="j.posX" [style.top.%]="j.posY" (click)="irAJugador(j.id_jugador)"
-          [attr.aria-label]="j.nombre + ', ' + j.posLabel + ', nota ' + j.notaMedia + (j.esMvp ? ', MVP' : '')">
-          <span class="nota-once" [class.es-mvp]="j.esMvp" [style.background-color]="obtenerColorNota(j.notaMedia)">
-            {{ j.notaMedia }}
-            <img *ngIf="j.equipo_logo" class="escudo-once" [src]="j.equipo_logo" alt="" loading="lazy" decoding="async">
-            <span *ngIf="j.esMvp" class="moneda-once" aria-hidden="true">MVP</span>
-          </span>
-          <span class="nombre-once">{{ j.nombre }}</span>
-        </button>
-      </div>
-    </div>
-
-    <!-- Si no hay jugadores votados aún para esta jornada -->
-    <div *ngIf="!cargandoOnceIdeal && listadoOnceIdeal.length === 0" class="info-vacio">
-      <i class="fa-solid fa-circle-info"></i> Aún no hay suficientes valoraciones para formar el 11 ideal de {{ etiquetaRondaOnce }}.
-    </div>
-
-    <!-- Listado detallado de los 11 jugadores -->
-    <div class="ranking-lista-bloque once-detalle-lista" *ngIf="!cargandoOnceIdeal && listadoOnceIdeal.length > 0">
-      <h3 class="titulo-once-lista">Los 11 protagonistas de la ronda</h3>
-      <div class="ranking-item-fila clickable-fila" *ngFor="let j of listadoOnceIdeal" (click)="irAJugador(j.id_jugador)">
-        <div class="col-pos posicion-destacada">
-          <span class="pos-badge-linea" [class.pos-por]="j.linea === 'POR'" [class.pos-def]="j.linea === 'DEF'" [class.pos-med]="j.linea === 'MED'" [class.pos-del]="j.linea === 'DEL'">{{ j.posLabel }}</span>
+      }
+      <!-- Indicador de carga -->
+      @if (cargandoOnceIdeal) {
+        <div class="info-vacio">
+          <i class="fa-solid fa-spinner fa-spin"></i> Cargando el 11 ideal…
         </div>
-        <div class="col-info-meta club-layout-col">
-          <img *ngIf="j.equipo_logo" [src]="j.equipo_logo" class="escudo-ranking-min" alt="Club" width="26" height="26" loading="lazy" decoding="async">
-          <div class="flex-column-left">
-            <div class="nombre-con-mvp">
-              <span class="nombre-entidad">{{ j.nombre }}</span>
-              <span *ngIf="j.esMvp" class="corona-mvp-icon corona-lista" title="MVP de la jornada" aria-label="MVP de la jornada">
-                <svg viewBox="0 0 24 20" fill="none" aria-hidden="true">
+      }
+      <!-- Banner MVP de la jornada -->
+      @if (!cargandoOnceIdeal && mvpOnceIdeal) {
+        <button type="button" class="banner-mvp-jornada" (click)="irAJugador(mvpOnceIdeal.id_jugador)">
+          <span class="info-mvp-jornada">
+            <span class="sub-mvp-tag">
+              <span class="corona-mvp-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 20" fill="none">
                   <path d="M3 6.5 8 10l4-7 4 7 5-3.5-2 9H5L3 6.5Z" fill="currentColor" stroke="currentColor" stroke-linejoin="round"/>
                   <path d="M5.5 17.5h13" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                  <circle cx="3" cy="5.5" r="1.5" fill="currentColor"/><circle cx="12" cy="2.5" r="1.5" fill="currentColor"/><circle cx="21" cy="5.5" r="1.5" fill="currentColor"/>
                 </svg>
               </span>
+              MVP · {{ etiquetaRondaOnce }}
+            </span>
+            <span class="nombre-mvp-destacado">{{ mvpOnceIdeal.nombre }} · {{ mvpOnceIdeal.equipo }}</span>
+          </span>
+          <span class="nota-mvp-badge" [style.background-color]="obtenerColorNota(mvpOnceIdeal.notaMedia)" [style.color]="textoNota(mvpOnceIdeal.notaMedia)">
+            {{ mvpOnceIdeal.notaMedia }}
+          </span>
+        </button>
+      }
+      <!-- Terreno de juego con los 11 jugadores -->
+      @if (!cargandoOnceIdeal && listadoOnceIdeal.length > 0) {
+        <div class="campo-wrapper-once">
+          <div class="campo-once" aria-label="Once ideal de la jornada">
+            <div class="lineas-campo" aria-hidden="true">
+              <span class="medio"></span><span class="circulo"></span>
+              <span class="area superior"></span><span class="area inferior"></span>
+              <span class="area-pequena superior"></span><span class="area-pequena inferior"></span>
             </div>
-            <span class="subtexto-demarcacion">{{ j.equipo }}</span>
+            @for (j of listadoOnceIdeal; track j) {
+              <button type="button" class="jugador-once"
+                [style.left.%]="j.posX" [style.top.%]="j.posY" (click)="irAJugador(j.id_jugador)"
+                [attr.aria-label]="j.nombre + ', ' + j.posLabel + ', nota ' + j.notaMedia + (j.esMvp ? ', MVP' : '')">
+                <span class="nota-once" [class.es-mvp]="j.esMvp" [style.background-color]="obtenerColorNota(j.notaMedia)" [style.color]="textoNota(j.notaMedia)" [attr.title]="'Nota media: ' + j.notaMedia">
+                  {{ notaEnCampo(j.notaMedia) }}
+                  @if (j.equipo_logo) {
+                    <img class="escudo-once" [src]="j.equipo_logo" alt="" loading="lazy" decoding="async">
+                  }
+                  @if (j.esMvp) {
+                    <span class="moneda-once" aria-hidden="true">MVP</span>
+                  }
+                </span>
+                <span class="nombre-once">{{ j.nombre }}</span>
+              </button>
+            }
           </div>
         </div>
-        <div class="col-valor flex-end-row">
-          <span class="texto-votos-badge" *ngIf="j.votos > 0">{{ j.votos }} v</span>
-          <span class="ranking-nota-oval" [style.background-color]="obtenerColorNota(j.notaMedia)" [style.color]="textoNota(j.notaMedia)">{{ j.notaMedia }}</span>
+      }
+      <!-- Si no hay jugadores votados aún para esta jornada -->
+      @if (!cargandoOnceIdeal && listadoOnceIdeal.length === 0) {
+        <div class="info-vacio">
+          <i class="fa-solid fa-circle-info"></i> Aún no hay suficientes valoraciones para formar el 11 ideal de {{ etiquetaRondaOnce }}.
         </div>
-      </div>
-    </div>
-
-  </div>
-
-  <div class="ranking-lista-bloque" *ngIf="pestanaActiva === 'goleadores'">
-    <div *ngIf="listadoGoleadores.length > 0; else sinDatosGoles">
-      <div class="ranking-cabecera-fila">
-        <span class="col-pos">POS</span>
-        <span class="col-info">JUGADOR</span>
-        <span class="col-valor text-right">GOLES</span>
-      </div>
-      <div class="ranking-item-fila clickable-fila" *ngFor="let jugador of listadoGoleadores; let i = index" (click)="irAJugador(jugador.id_jugador)">
-        <div class="col-pos posicion-destacada">#{{ i + 1 }}</div>
-        <div class="col-info-meta">
-          <span class="nombre-entidad">{{ jugador.nombre }}</span>
-          <span class="subtexto-demarcacion">{{ jugador.posicion }}</span>
+      }
+      <!-- Listado detallado de los 11 jugadores -->
+      @if (!cargandoOnceIdeal && listadoOnceIdeal.length > 0) {
+        <div class="ranking-lista-bloque once-detalle-lista">
+          <h3 class="titulo-once-lista">Los 11 protagonistas de la ronda</h3>
+          @for (j of listadoOnceIdeal; track j) {
+            <a class="ranking-item-fila clickable-fila" [routerLink]="['/app/jugador', j.id_jugador]">
+              <div class="col-pos posicion-destacada">
+                <span class="pos-badge-linea" [class.pos-por]="j.linea === 'POR'" [class.pos-def]="j.linea === 'DEF'" [class.pos-med]="j.linea === 'MED'" [class.pos-del]="j.linea === 'DEL'">{{ j.posLabel }}</span>
+              </div>
+              <div class="col-info-meta club-layout-col">
+                @if (j.equipo_logo) {
+                  <img [src]="j.equipo_logo" class="escudo-ranking-min" alt="Club" width="26" height="26" loading="lazy" decoding="async">
+                }
+                <div class="flex-column-left">
+                  <div class="nombre-con-mvp">
+                    <span class="nombre-entidad">{{ j.nombre }}</span>
+                    @if (j.esMvp) {
+                      <span class="corona-mvp-icon corona-lista" title="MVP de la jornada" aria-label="MVP de la jornada">
+                        <svg viewBox="0 0 24 20" fill="none" aria-hidden="true">
+                          <path d="M3 6.5 8 10l4-7 4 7 5-3.5-2 9H5L3 6.5Z" fill="currentColor" stroke="currentColor" stroke-linejoin="round"/>
+                          <path d="M5.5 17.5h13" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+                        </svg>
+                      </span>
+                    }
+                  </div>
+                  <span class="subtexto-demarcacion">{{ j.equipo }}</span>
+                </div>
+              </div>
+              <div class="col-valor flex-end-row">
+                @if (j.votos > 0) {
+                  <span class="texto-votos-badge">{{ j.votos }} v</span>
+                }
+                <span class="ranking-nota-oval" [style.background-color]="obtenerColorNota(j.notaMedia)" [style.color]="textoNota(j.notaMedia)">{{ j.notaMedia }}</span>
+              </div>
+            </a>
+          }
         </div>
-        <div class="col-valor text-right goles-celda"><i class="fa-solid fa-futbol" style="margin-right: 4px;"></i> {{ jugador.goles }}</div>
-      </div>
+      }
     </div>
-    <ng-template #sinDatosGoles><p class="sin-datos-msg">Aún no hay goles registrados.</p></ng-template>
-  </div>
+  }
 
-  <div class="ranking-lista-bloque" *ngIf="pestanaActiva === 'asistencias'">
-    <div *ngIf="listadoAsistencias.length > 0; else sinDatosAsistencias">
-      <div class="ranking-cabecera-fila">
-        <span class="col-pos">POS</span>
-        <span class="col-info">JUGADOR</span>
-        <span class="col-valor text-right">ASISTENCIAS</span>
-      </div>
-      <div class="ranking-item-fila clickable-fila" *ngFor="let jugador of listadoAsistencias; let i = index" (click)="irAJugador(jugador.id_jugador)">
-        <div class="col-pos posicion-destacada">#{{ i + 1 }}</div>
-        <div class="col-info-meta">
-          <span class="nombre-entidad">{{ jugador.nombre }}</span>
-          <span class="subtexto-demarcacion">{{ jugador.posicion }}</span>
-        </div>
-        <div class="col-valor text-right asistencias-celda"><i class="fa-solid fa-shoe-prints" style="margin-right: 4px;"></i> {{ jugador.asistencias }}</div>
-      </div>
-    </div>
-    <ng-template #sinDatosAsistencias><p class="sin-datos-msg">Aún no hay asistencias registradas.</p></ng-template>
-  </div>
-
-  <div class="ranking-lista-bloque" *ngIf="pestanaActiva === 'tarjetas'">
-    <div *ngIf="listadoTarjetas.length > 0; else sinDatosTarjetas">
-      <div class="ranking-cabecera-fila">
-        <span class="col-pos">POS</span>
-        <span class="col-info">JUGADOR</span>
-        <span class="col-valor-tarjetas text-right">TARJETAS / PTS</span>
-      </div>
-      <div class="ranking-item-fila clickable-fila" *ngFor="let jugador of listadoTarjetas; let i = index" (click)="irAJugador(jugador.id_jugador)">
-        <div class="col-pos posicion-destacada">#{{ i + 1 }}</div>
-        <div class="col-info-meta">
-          <span class="nombre-entidad">{{ jugador.nombre }}</span>
-          <span class="subtexto-demarcacion">{{ jugador.posicion }}</span>
-        </div>
-        <div class="col-valor-tarjetas text-right grid-valores-sub">
-          <span class="text-amarilla"><i class="fa-solid fa-square" style="color: #eab308; margin-right: 2px;"></i> {{ jugador.amarillas }}</span>
-          <span class="text-roja"><i class="fa-solid fa-square" style="color: #ef4444; margin-right: 2px;"></i> {{ jugador.rojas }}</span>
-          <span class="pts-celda">{{ jugador.puntos_penalizacion }} pts</span>
-        </div>
-      </div>
-    </div>
-    <ng-template #sinDatosTarjetas><p class="sin-datos-msg">Aún no hay tarjetas registradas.</p></ng-template>
-  </div>
-
-  <div *ngIf="pestanaActiva === 'jugadores'">
-    <div class="panel-filtros">
-      <div class="grupo-filtro">
-        <label>Demarcación:</label>
-        <app-custom-select
-          [opciones]="opcionesPosicionesRanking"
-          [(valor)]="posicionSeleccionada"
-          (cambio)="filtrarJugadoresComunidad()"
-          ariaLabel="Filtrar por demarcación">
-        </app-custom-select>
-      </div>
-
-      <div class="grupo-filtro">
-        <label>Club / Equipo:</label>
-        <app-custom-select
-          [opciones]="opcionesEquiposRanking"
-          [(valor)]="equipoSeleccionado"
-          (cambio)="filtrarJugadoresComunidad()"
-          ariaLabel="Filtrar por club o equipo">
-        </app-custom-select>
-      </div>
-
-      <button class="btn-reset-filtros" (click)="limpiarFiltrosJugadores()"> Limpiar</button>
-    </div>
-
+  @if (pestanaActiva === 'goleadores') {
     <div class="ranking-lista-bloque">
-      <div *ngIf="listadoMejoresJugadores.length > 0; else sinJugadoresComunidad">
-        <div class="ranking-cabecera-fila">
-          <span class="col-pos">POS</span>
-          <span class="col-info">FUTBOLISTA</span>
-          <span class="col-valor text-right">NOTA</span>
-        </div>
-        <div class="ranking-item-fila clickable-fila" *ngFor="let j of listadoMejoresJugadores; let i = index" (click)="irAJugador(j.id_jugador)">
-          <div class="col-pos posicion-destacada">#{{ i + 1 }}</div>
-          <div class="col-info-meta">
-            <span class="nombre-entidad">{{ j.nombre }}</span>
-            <span class="subtexto-demarcacion">{{ j.equipo }} • {{ j.posicion }}</span>
+      @if (listadoGoleadores.length > 0) {
+        <div>
+          <div class="ranking-cabecera-fila">
+            <span class="col-pos">POS</span>
+            <span class="col-info">JUGADOR</span>
+            <span class="col-valor text-right">GOLES</span>
           </div>
-          <div class="col-valor flex-end-row">
-            <span class="texto-votos-badge">{{ j.votosEmitidos }} v</span>
-            <span class="ranking-nota-oval" [style.background-color]="obtenerColorNota(j.notaMedia)" [style.color]="textoNota(j.notaMedia)">{{ j.notaMedia }}</span>
+          @for (jugador of listadoGoleadores; track jugador; let i = $index) {
+            <a class="ranking-item-fila clickable-fila" [routerLink]="['/app/jugador', jugador.id_jugador]">
+              <div class="col-pos posicion-destacada">#{{ i + 1 }}</div>
+              <div class="col-info-meta">
+                <span class="nombre-entidad">{{ jugador.nombre }}</span>
+                <span class="subtexto-demarcacion">{{ jugador.posicion }}</span>
+              </div>
+              <div class="col-valor text-right goles-celda"><i class="fa-solid fa-futbol" style="margin-right: 4px;"></i> {{ jugador.goles }}</div>
+            </a>
+          }
+        </div>
+      } @else {
+        <p class="sin-datos-msg">Aún no hay goles registrados.</p>
+      }
+    </div>
+  }
+
+  @if (pestanaActiva === 'asistencias') {
+    <div class="ranking-lista-bloque">
+      @if (listadoAsistencias.length > 0) {
+        <div>
+          <div class="ranking-cabecera-fila">
+            <span class="col-pos">POS</span>
+            <span class="col-info">JUGADOR</span>
+            <span class="col-valor text-right">ASISTENCIAS</span>
           </div>
+          @for (jugador of listadoAsistencias; track jugador; let i = $index) {
+            <a class="ranking-item-fila clickable-fila" [routerLink]="['/app/jugador', jugador.id_jugador]">
+              <div class="col-pos posicion-destacada">#{{ i + 1 }}</div>
+              <div class="col-info-meta">
+                <span class="nombre-entidad">{{ jugador.nombre }}</span>
+                <span class="subtexto-demarcacion">{{ jugador.posicion }}</span>
+              </div>
+              <div class="col-valor text-right asistencias-celda"><i class="fa-solid fa-shoe-prints" style="margin-right: 4px;"></i> {{ jugador.asistencias }}</div>
+            </a>
+          }
         </div>
-      </div>
-      <ng-template #sinJugadoresComunidad><p class="sin-datos-msg">No hay jugadores que cumplan los criterios de filtrado.</p></ng-template>
+      } @else {
+        <p class="sin-datos-msg">Aún no hay asistencias registradas.</p>
+      }
     </div>
-  </div>
+  }
 
-  <div class="ranking-lista-bloque" *ngIf="pestanaActiva === 'equipos'">
-    <div *ngIf="listadoMejoresEquipos.length > 0; else sinEquipos">
-      <div class="ranking-cabecera-fila">
-        <span class="col-pos">POS</span>
-        <span class="col-info">CLUB</span>
-        <span class="col-valor text-right">RENDIMIENTO</span>
-      </div>
-      <div class="ranking-item-fila clickable-fila" *ngFor="let e of listadoMejoresEquipos; let i = index" (click)="irAEquipo(e.id_equipo)">
-        <div class="col-pos posicion-destacada">#{{ i + 1 }}</div>
-        <div class="col-info-meta club-layout-col">
-          <img *ngIf="e.logo_url" [src]="e.logo_url" class="escudo-ranking-min" alt="Escudo" width="26" height="26" loading="lazy" decoding="async">
-          <div class="flex-column-left">
-            <span class="nombre-entidad">{{ e.nombre }}</span>
+  @if (pestanaActiva === 'tarjetas') {
+    <div class="ranking-lista-bloque">
+      @if (listadoTarjetas.length > 0) {
+        <div>
+          <div class="ranking-cabecera-fila">
+            <span class="col-pos">POS</span>
+            <span class="col-info">JUGADOR</span>
+            <span class="col-valor-tarjetas text-right">TARJETAS / PTS</span>
           </div>
+          @for (jugador of listadoTarjetas; track jugador; let i = $index) {
+            <a class="ranking-item-fila clickable-fila" [routerLink]="['/app/jugador', jugador.id_jugador]">
+              <div class="col-pos posicion-destacada">#{{ i + 1 }}</div>
+              <div class="col-info-meta">
+                <span class="nombre-entidad">{{ jugador.nombre }}</span>
+                <span class="subtexto-demarcacion">{{ jugador.posicion }}</span>
+              </div>
+              <div class="col-valor-tarjetas text-right grid-valores-sub">
+                <span class="text-amarilla"><i class="fa-solid fa-square" style="color: #eab308; margin-right: 2px;"></i> {{ jugador.amarillas }}</span>
+                <span class="text-roja"><i class="fa-solid fa-square" style="color: #ef4444; margin-right: 2px;"></i> {{ jugador.rojas }}</span>
+                <span class="pts-celda">{{ jugador.puntos_penalizacion }} pts</span>
+              </div>
+            </a>
+          }
         </div>
-        <div class="col-valor flex-end-row">
-          <span class="ranking-nota-oval" [style.background-color]="obtenerColorNota(e.notaMedia)" [style.color]="textoNota(e.notaMedia)">{{ e.notaMedia }}</span>
-        </div>
-      </div>
+      } @else {
+        <p class="sin-datos-msg">Aún no hay tarjetas registradas.</p>
+      }
     </div>
-    <ng-template #sinEquipos><p class="sin-datos-msg">Aún no hay puntuaciones para los clubes.</p></ng-template>
-  </div>
+  }
 
-  <div class="ranking-lista-bloque" *ngIf="pestanaActiva === 'arbitros'">
-    <div *ngIf="listadoMejoresArbitros.length > 0; else sinArbitros">
-      <div class="ranking-cabecera-fila">
-        <span class="col-pos">POS</span>
-        <span class="col-info">COLEGIADO</span>
-        <span class="col-valor text-right">NOTA COMUNIDAD</span>
+  @if (pestanaActiva === 'jugadores') {
+    <div>
+      <button type="button" class="filtros-ranking-toggle" [attr.aria-expanded]="filtrosJugadoresAbiertos"
+        aria-controls="filtros-jugadores-ranking" (click)="filtrosJugadoresAbiertos = !filtrosJugadoresAbiertos">
+        <span><strong>Filtros</strong><small>{{ resumenFiltrosJugadores }}</small></span>
+        <span class="flecha" aria-hidden="true">⌄</span>
+      </button>
+      <div id="filtros-jugadores-ranking" class="panel-filtros filtros-jugadores-ranking" [class.abiertos]="filtrosJugadoresAbiertos">
+        <div class="grupo-filtro">
+          <span class="etiqueta-filtro">Demarcación</span>
+          <app-custom-select
+            [opciones]="opcionesPosicionesRanking"
+            [(valor)]="posicionSeleccionada"
+            (cambio)="filtrarJugadoresComunidad()"
+            ariaLabel="Filtrar por demarcación">
+          </app-custom-select>
+        </div>
+        <div class="grupo-filtro">
+          <span class="etiqueta-filtro">Club</span>
+          <app-custom-select
+            [opciones]="opcionesEquiposRanking"
+            [(valor)]="equipoSeleccionado"
+            (cambio)="filtrarJugadoresComunidad()"
+            ariaLabel="Filtrar por club o equipo">
+          </app-custom-select>
+        </div>
+        <button type="button" class="btn-reset-filtros" (click)="limpiarFiltrosJugadores()"> Limpiar</button>
       </div>
-      <div class="ranking-item-fila" *ngFor="let a of listadoMejoresArbitros; let i = index">
-        <div class="col-pos posicion-destacada">#{{ i + 1 }}</div>
-        <div class="col-info-meta">
-          <span class="nombre-entidad">{{ a.nombre }}</span>
-          <span class="subtexto-demarcacion">{{ a.votosEmitidos }} partidos evaluados</span>
-        </div>
-        <div class="col-valor flex-end-row">
-          <span class="ranking-nota-oval" [style.background-color]="obtenerColorNota(a.notaMedia)" [style.color]="textoNota(a.notaMedia)">{{ a.notaMedia }}</span>
-        </div>
+      <div class="ranking-lista-bloque">
+        @if (listadoMejoresJugadores.length > 0) {
+          <div>
+            <div class="ranking-cabecera-fila">
+              <span class="col-pos">POS</span>
+              <span class="col-info">FUTBOLISTA</span>
+              <span class="col-valor text-right">NOTA</span>
+            </div>
+            @for (j of listadoMejoresJugadores; track j; let i = $index) {
+              <a class="ranking-item-fila clickable-fila" [routerLink]="['/app/jugador', j.id_jugador]">
+                <div class="col-pos posicion-destacada">#{{ i + 1 }}</div>
+                <div class="col-info-meta">
+                  <span class="nombre-entidad">{{ j.nombre }}</span>
+                  <span class="subtexto-demarcacion">{{ j.equipo }} • {{ j.posicion }}</span>
+                </div>
+                <div class="col-valor flex-end-row">
+                  <span class="texto-votos-badge">{{ j.votosEmitidos }} v</span>
+                  <span class="ranking-nota-oval" [style.background-color]="obtenerColorNota(j.notaMedia)" [style.color]="textoNota(j.notaMedia)">{{ j.notaMedia }}</span>
+                </div>
+              </a>
+            }
+          </div>
+        } @else {
+          <p class="sin-datos-msg">No hay jugadores que cumplan los criterios de filtrado.</p>
+        }
       </div>
     </div>
-    <ng-template #sinArbitros><p class="sin-datos-msg">Ningún árbitro ha recibido votos todavía.</p></ng-template>
-  </div>
+  }
 
-  <div class="ranking-lista-bloque" *ngIf="pestanaActiva === 'partidos'">
-    <div *ngIf="listadoMejoresPartidos.length > 0; else sinPartidos">
-      <div class="ranking-cabecera-fila">
-        <span class="col-pos">POS</span>
-        <span class="col-info">ENCUENTRO</span>
-        <span class="col-valor text-right">ESPECTÁCULO</span>
-      </div>
-      <div class="ranking-item-fila clickable-fila" *ngFor="let p of listadoMejoresPartidos; let i = index" (click)="irAPartido(p.id_partido)">
-        <div class="col-pos posicion-destacada">#{{ i + 1 }}</div>
-        <div class="col-info-meta">
-          <span class="nombre-entidad text-ellipsis">{{ p.partido }}</span>
-          <span class="subtexto-demarcacion">{{ etiquetaRonda(p) }}</span>
+  @if (pestanaActiva === 'equipos') {
+    <div class="ranking-lista-bloque">
+      @if (listadoMejoresEquipos.length > 0) {
+        <div>
+          <div class="ranking-cabecera-fila">
+            <span class="col-pos">POS</span>
+            <span class="col-info">CLUB</span>
+            <span class="col-valor text-right">RENDIMIENTO</span>
+          </div>
+          @for (e of listadoMejoresEquipos; track e; let i = $index) {
+            <a class="ranking-item-fila clickable-fila" [routerLink]="['/app/equipo', e.id_equipo]">
+              <div class="col-pos posicion-destacada">#{{ i + 1 }}</div>
+              <div class="col-info-meta club-layout-col">
+                @if (e.logo_url) {
+                  <img [src]="e.logo_url" class="escudo-ranking-min" alt="Escudo" width="26" height="26" loading="lazy" decoding="async">
+                }
+                <div class="flex-column-left">
+                  <span class="nombre-entidad">{{ e.nombre }}</span>
+                </div>
+              </div>
+              <div class="col-valor flex-end-row">
+                <span class="ranking-nota-oval" [style.background-color]="obtenerColorNota(e.notaMedia)" [style.color]="textoNota(e.notaMedia)">{{ e.notaMedia }}</span>
+              </div>
+            </a>
+          }
         </div>
-        <div class="col-valor flex-end-row">
-          <span class="badge-resultado">{{ p.resultado }}</span>
-          <span class="ranking-nota-oval" [style.background-color]="obtenerColorNota(p.notaMedia)" [style.color]="textoNota(p.notaMedia)">{{ p.notaMedia }}</span>
-        </div>
-      </div>
+      } @else {
+        <p class="sin-datos-msg">Aún no hay puntuaciones para los clubes.</p>
+      }
     </div>
-    <ng-template #sinPartidos><p class="sin-datos-msg">No hay histórico de partidos valorados.</p></ng-template>
-  </div>
+  }
+
+  @if (pestanaActiva === 'arbitros') {
+    <div class="ranking-lista-bloque">
+      @if (listadoMejoresArbitros.length > 0) {
+        <div>
+          <div class="ranking-cabecera-fila">
+            <span class="col-pos">POS</span>
+            <span class="col-info">COLEGIADO</span>
+            <span class="col-valor text-right">NOTA COMUNIDAD</span>
+          </div>
+          @for (a of listadoMejoresArbitros; track a; let i = $index) {
+            <div class="ranking-item-fila">
+              <div class="col-pos posicion-destacada">#{{ i + 1 }}</div>
+              <div class="col-info-meta">
+                <span class="nombre-entidad">{{ a.nombre }}</span>
+                <span class="subtexto-demarcacion">{{ a.votosEmitidos }} partidos evaluados</span>
+              </div>
+              <div class="col-valor flex-end-row">
+                <span class="ranking-nota-oval" [style.background-color]="obtenerColorNota(a.notaMedia)" [style.color]="textoNota(a.notaMedia)">{{ a.notaMedia }}</span>
+              </div>
+            </div>
+          }
+        </div>
+      } @else {
+        <p class="sin-datos-msg">Ningún árbitro ha recibido votos todavía.</p>
+      }
+    </div>
+  }
+
+  @if (pestanaActiva === 'partidos') {
+    <div class="ranking-lista-bloque">
+      @if (listadoMejoresPartidos.length > 0) {
+        <div>
+          <div class="ranking-cabecera-fila">
+            <span class="col-pos">POS</span>
+            <span class="col-info">ENCUENTRO</span>
+            <span class="col-valor text-right">ESPECTÁCULO</span>
+          </div>
+          @for (p of listadoMejoresPartidos; track p; let i = $index) {
+            <a class="ranking-item-fila clickable-fila" [routerLink]="['/app/votaciones', p.id_partido]">
+              <div class="col-pos posicion-destacada">#{{ i + 1 }}</div>
+              <div class="col-info-meta">
+                <span class="nombre-entidad text-ellipsis">{{ p.partido }}</span>
+                <span class="subtexto-demarcacion">{{ etiquetaRonda(p) }}</span>
+              </div>
+              <div class="col-valor flex-end-row">
+                <span class="badge-resultado">{{ p.resultado }}</span>
+                <span class="ranking-nota-oval" [style.background-color]="obtenerColorNota(p.notaMedia)" [style.color]="textoNota(p.notaMedia)">{{ p.notaMedia }}</span>
+              </div>
+            </a>
+          }
+        </div>
+      } @else {
+        <p class="sin-datos-msg">No hay histórico de partidos valorados.</p>
+      }
+    </div>
+  }
   <app-analitica tipo="comunidad"></app-analitica>
 </div>

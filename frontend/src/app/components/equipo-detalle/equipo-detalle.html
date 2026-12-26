@@ -1,137 +1,158 @@
-<div *ngIf="mensajeError" class="sin-datos-msg" style="color: #ef4444; text-align: center; margin-top: 50px; font-weight: 600;">
-  {{ mensajeError }}
-</div>
+@if (mensajeError) {
+  <div class="sin-datos-msg" style="color: #ef4444; text-align: center; margin-top: 50px; font-weight: 600;">
+    {{ mensajeError }}
+  </div>
+}
 
-<div class="equipo-container" *ngIf="equipoData">
-  <button class="btn-volver" (click)="volver()">
-    <i class="fa-solid fa-arrow-left"></i> Volver
-  </button>
-
-  <header class="equipo-header">
-    <img [src]="equipoData.logo_url" [alt]="equipoData.nombre" class="escudo-grande" width="100" height="100" loading="lazy" decoding="async">
-    <h1>{{ equipoData.nombre }}</h1>
-
-    <div class="nota-general-badge-wrap" *ngIf="equipoData.nota_general !== null && equipoData.nota_general !== undefined">
-      <span class="nota-general-circulo" [style.background-color]="obtenerColorNota(equipoData.nota_general)" [style.color]="textoNota(equipoData.nota_general)">
-        {{ equipoData.nota_general }}
-      </span>
-      <span class="nota-general-texto">Nota Media del Club</span>
-    </div>
-  </header>
-
-  <app-selector-historial [ambitos]="equipoData.ambitos || []" [seleccion]="equipoData.ambitoSeleccionado"
+@if (equipoData) {
+  <div class="equipo-container">
+    <button type="button" class="btn-volver" (click)="volver()">
+      <i class="fa-solid fa-arrow-left"></i> Volver
+    </button>
+    <header class="equipo-header">
+      @if (equipoData.logo_url && !logoFallido) {
+        <img [src]="equipoData.logo_url" alt="" class="escudo-grande" width="100" height="100" (error)="logoFallido = true">
+      } @else {
+        <span class="escudo-equipo-alternativo" aria-hidden="true">{{ inicialesEquipo(equipoData.nombre) }}</span>
+      }
+      <h1>{{ equipoData.nombre }}</h1>
+      @if (equipoData.nota_general !== null && equipoData.nota_general !== undefined) {
+        <div class="nota-general-badge-wrap">
+          <span class="nota-general-circulo" [style.background-color]="obtenerColorNota(equipoData.nota_general)" [style.color]="textoNota(equipoData.nota_general)">
+            {{ equipoData.nota_general }}
+          </span>
+          <span class="nota-general-texto">Nota Media del Club</span>
+        </div>
+      }
+    </header>
+    <app-selector-historial [ambitos]="equipoData.ambitos || []" [seleccion]="equipoData.ambitoSeleccionado"
     (seleccionChange)="cargarDetalleEquipo($event)"></app-selector-historial>
-  <nav class="tabs">
-    <button [class.active]="activeTab === 'datos'" (click)="changeTab('datos')">Datos</button>
-    <button [class.active]="activeTab === 'partidos'" (click)="changeTab('partidos')">Partidos</button>
-    <button [class.active]="activeTab === 'jugadores'" (click)="changeTab('jugadores')">Jugadores</button>
-  </nav>
-
-  <main class="contenido-tab">
-
-    <div *ngIf="activeTab === 'datos'">
-      <section class="resumen-temporada">
-        <div class="section-heading">
-          <div><span class="section-kicker">Balance</span><h2>Resumen de la temporada</h2></div>
-          <span class="total-partidos">{{ resumenTemporada.total }} partidos</span>
-        </div>
-        <div class="balance-visual">
-          <div class="balance-ring" role="img"
-            [style.--victorias-fin]="porcentaje(resumenTemporada.victorias, resumenTemporada.total) + '%'"
-            [style.--empates-fin]="porcentaje(resumenTemporada.victorias + resumenTemporada.empates, resumenTemporada.total) + '%'"
-            [class.sin-resultados]="!resumenTemporada.total"
-            [attr.aria-label]="porcentaje(resumenTemporada.victorias, resumenTemporada.total) + '% de victorias'">
-            <div class="balance-centro">
-              <strong>{{ porcentaje(resumenTemporada.victorias, resumenTemporada.total) | number:'1.0-0' }}%</strong>
-              <span>Victorias</span>
+    <nav class="tabs" aria-label="Secciones del club">
+      <button type="button" [attr.aria-pressed]="activeTab === 'datos'" [class.active]="activeTab === 'datos'" (click)="changeTab('datos')">Datos</button>
+      <button type="button" [attr.aria-pressed]="activeTab === 'partidos'" [class.active]="activeTab === 'partidos'" (click)="changeTab('partidos')">Partidos</button>
+      <button type="button" [attr.aria-pressed]="activeTab === 'jugadores'" [class.active]="activeTab === 'jugadores'" (click)="changeTab('jugadores')">Jugadores</button>
+    </nav>
+    <main class="contenido-tab">
+      @if (activeTab === 'datos') {
+        <div>
+          <section class="resumen-temporada">
+            <div class="section-heading">
+              <div><span class="section-kicker">Balance</span><h2>Resumen de la temporada</h2></div>
+              <span class="total-partidos">{{ resumenTemporada.total }} partidos</span>
             </div>
+            <div class="balance-visual">
+              <div class="balance-ring" role="img"
+                [style.--victorias-fin]="porcentaje(resumenTemporada.victorias, resumenTemporada.total) + '%'"
+                [style.--empates-fin]="porcentaje(resumenTemporada.victorias + resumenTemporada.empates, resumenTemporada.total) + '%'"
+                [class.sin-resultados]="!resumenTemporada.total"
+                [attr.aria-label]="porcentaje(resumenTemporada.victorias, resumenTemporada.total) + '% de victorias'">
+                <div class="balance-centro">
+                  <strong>{{ porcentaje(resumenTemporada.victorias, resumenTemporada.total) | number:'1.0-0' }}%</strong>
+                  <span>Victorias</span>
+                </div>
+              </div>
+              <div class="balance-datos">
+                <div><i class="punto victorias"></i><span>Victorias</span><strong>{{ resumenTemporada.victorias }}</strong></div>
+                <div><i class="punto empates"></i><span>Empates</span><strong>{{ resumenTemporada.empates }}</strong></div>
+                <div><i class="punto derrotas"></i><span>Derrotas</span><strong>{{ resumenTemporada.derrotas }}</strong></div>
+              </div>
+            </div>
+            <div class="goles-resumen">
+              <div class="goles-titulo"><strong>Goles</strong><span>Diferencia {{ resumenTemporada.favor - resumenTemporada.contra > 0 ? '+' : '' }}{{ resumenTemporada.favor - resumenTemporada.contra }}</span></div>
+              <div class="goles-cifras">
+                <div><strong>{{ resumenTemporada.favor }}</strong><span>A favor</span></div>
+                <div><strong>{{ resumenTemporada.contra }}</strong><span>En contra</span></div>
+              </div>
+              <div class="goles-barra" aria-hidden="true">
+                <i class="favor" [style.width.%]="porcentaje(resumenTemporada.favor, resumenTemporada.favor + resumenTemporada.contra)"></i>
+                <i class="contra" [style.width.%]="porcentaje(resumenTemporada.contra, resumenTemporada.favor + resumenTemporada.contra)"></i>
+              </div>
+            </div>
+          </section>
+          @if (equipoData.topJugadores?.length) {
+            <section class="podio-seccion">
+              <div class="section-heading"><div><span class="section-kicker">Protagonistas</span><h2>Jugadores mejor valorados</h2></div></div>
+              <div class="podio-nuevo">
+                @for (jugador of equipoData.topJugadores; track jugador; let i = $index) {
+                  <a class="podio-visual"
+                    [class.primero]="i === 0" [class.segundo]="i === 1" [class.tercero]="i === 2"
+                    [routerLink]="['/app/jugador', jugador.id_jugador]">
+                    <span class="podio-medalla" [style.background-color]="obtenerColorNota(jugador.media)" [style.color]="textoNota(jugador.media)">{{ jugador.media }}</span>
+                    <strong>{{ jugador.nombre }}</strong>
+                    <span class="podio-posicion">{{ formatearPosicion(jugador.posicion) || 'Jugador' }}</span>
+                    <span class="podio-escalon">{{ i + 1 }}.º</span>
+                  </a>
+                }
+              </div>
+            </section>
+          }
+          <section class="grafica-seccion">
+            <div class="section-heading">
+              <div><span class="section-kicker">Rendimiento</span><h2>Notas por partido</h2></div>
+              <div class="rango-grafica" role="group" aria-label="Periodo de la gráfica">
+                <button type="button" [class.active]="!temporadaCompleta" [attr.aria-pressed]="!temporadaCompleta" (click)="cambiarRango(false)">Últimas 10</button>
+                <button type="button" [class.active]="temporadaCompleta" [attr.aria-pressed]="temporadaCompleta" (click)="cambiarRango(true)">Temporada</button>
+              </div>
+            </div>
+            @if (estadisticasNotas; as notas) {
+              <div class="grafica-resumen">
+                <div><span>Media</span><strong>{{ notas.media | number:'1.1-1' }}</strong></div>
+                <div><span>Máxima</span><strong>{{ notas.maxima | number:'1.1-1' }}</strong></div>
+                <div><span>Partidos valorados</span><strong>{{ notas.cantidad }}</strong></div>
+              </div>
+            }
+            @if (estadisticasNotas; as notas) {
+              <div class="grafica-contenedor">
+                <canvas id="canvasRendimiento" role="img" aria-label="Gráfica de notas del partido por jornada"></canvas>
+              </div>
+            } @else {
+              <p class="grafica-vacia">Todavía no hay notas para este periodo.</p>
+            }
+          </section>
+          <app-analitica tipo="equipo" [id]="idEquipo" [ambito]="equipoData.ambitoSeleccionado"></app-analitica>
+        </div>
+      }
+      @if (activeTab === 'partidos') {
+        <div>
+          <!-- PARTIDO MEJOR VALORADO (DESTACADO ARRIBA DEL TODO) -->
+          @if (obtenerMejorPartido(); as mejorPartido) {
+            <section class="seccion-mejor-partido">
+              <div class="subtitulo-destacado"><i class="fa-solid fa-star" aria-hidden="true"></i> Partido mejor valorado</div>
+              <app-tarjeta-partido [partido]="mejorPartido"></app-tarjeta-partido>
+            </section>
+          }
+          <!-- HISTORIAL DE TODOS LOS PARTIDOS -->
+          <h2 class="titulo-seccion" style="margin-top: 18px;">Historial de Partidos</h2>
+          <div class="lista-partidos-principal">
+            @for (partido of equipoData.partidos; track partido) {
+              <app-tarjeta-partido [partido]="partido"></app-tarjeta-partido>
+            }
           </div>
-          <div class="balance-datos">
-            <div><i class="punto victorias"></i><span>Victorias</span><strong>{{ resumenTemporada.victorias }}</strong></div>
-            <div><i class="punto empates"></i><span>Empates</span><strong>{{ resumenTemporada.empates }}</strong></div>
-            <div><i class="punto derrotas"></i><span>Derrotas</span><strong>{{ resumenTemporada.derrotas }}</strong></div>
+        </div>
+      }
+      @if (activeTab === 'jugadores') {
+        <div>
+          <h2 class="titulo-seccion">Plantilla Oficial</h2>
+          <div class="grid-jugadores-equipo">
+            @for (jug of equipoData.jugadores; track jug) {
+              <a class="tarjeta-jugador-mini" [style.background]="jug.media != null ? superficieNota(jug.media) : null" [class.con-nota]="jug.media != null" [style.--nota-rgb]="colorNota(jug.media)" [routerLink]="['/app/jugador', jug.id_jugador]">
+                <div class="jugador-info-wrap">
+                  <div class="avatar-jugador-vacio"><i class="fa-solid fa-user"></i></div>
+                  <div class="jugador-info">
+                    <div class="jugador-nombre">{{ jug.nombre }}</div>
+                    <div class="jugador-posicion">{{ formatearPosicion(jug.posicion) || 'Jugador' }}</div>
+                  </div>
+                </div>
+                @if (jug.media !== null && jug.media !== undefined) {
+                  <span class="badge-nota-plantilla" [style.background-color]="obtenerColorNota(jug.media)" [style.color]="textoNota(jug.media)">
+                    {{ jug.media }}
+                  </span>
+                }
+              </a>
+            }
           </div>
         </div>
-        <div class="goles-resumen">
-          <div class="goles-titulo"><strong>Goles</strong><span>Diferencia {{ resumenTemporada.favor - resumenTemporada.contra > 0 ? '+' : '' }}{{ resumenTemporada.favor - resumenTemporada.contra }}</span></div>
-          <div class="goles-cifras">
-            <div><strong>{{ resumenTemporada.favor }}</strong><span>A favor</span></div>
-            <div><strong>{{ resumenTemporada.contra }}</strong><span>En contra</span></div>
-          </div>
-          <div class="goles-barra" aria-hidden="true">
-            <i class="favor" [style.width.%]="porcentaje(resumenTemporada.favor, resumenTemporada.favor + resumenTemporada.contra)"></i>
-            <i class="contra" [style.width.%]="porcentaje(resumenTemporada.contra, resumenTemporada.favor + resumenTemporada.contra)"></i>
-          </div>
-        </div>
-      </section>
-
-      <section class="podio-seccion" *ngIf="equipoData.topJugadores?.length">
-        <div class="section-heading"><div><span class="section-kicker">Protagonistas</span><h2>Jugadores mejor valorados</h2></div></div>
-        <div class="podio-nuevo">
-          <a class="podio-visual" *ngFor="let jugador of equipoData.topJugadores; let i = index"
-             [class.primero]="i === 0" [class.segundo]="i === 1" [class.tercero]="i === 2"
-             [routerLink]="['/app/jugador', jugador.id_jugador]">
-            <span class="podio-medalla" [style.background-color]="obtenerColorNota(jugador.media)">{{ jugador.media }}</span>
-            <strong>{{ jugador.nombre }}</strong>
-            <span class="podio-posicion">{{ formatearPosicion(jugador.posicion) || 'Jugador' }}</span>
-            <span class="podio-escalon">{{ i + 1 }}.º</span>
-          </a>
-        </div>
-      </section>
-
-      <section class="grafica-seccion">
-        <div class="section-heading">
-          <div><span class="section-kicker">Rendimiento</span><h2>Notas por partido</h2></div>
-          <div class="rango-grafica" role="group" aria-label="Periodo de la gráfica">
-            <button type="button" [class.active]="!temporadaCompleta" [attr.aria-pressed]="!temporadaCompleta" (click)="cambiarRango(false)">Últimas 10</button>
-            <button type="button" [class.active]="temporadaCompleta" [attr.aria-pressed]="temporadaCompleta" (click)="cambiarRango(true)">Temporada</button>
-          </div>
-        </div>
-        <div class="grafica-resumen" *ngIf="estadisticasNotas as notas">
-          <div><span>Media</span><strong>{{ notas.media | number:'1.1-1' }}</strong></div>
-          <div><span>Máxima</span><strong>{{ notas.maxima | number:'1.1-1' }}</strong></div>
-          <div><span>Partidos valorados</span><strong>{{ notas.cantidad }}</strong></div>
-        </div>
-        <div class="grafica-contenedor" *ngIf="estadisticasNotas as notas; else sinNotas">
-          <canvas id="canvasRendimiento" role="img" aria-label="Gráfica de notas del partido por jornada"></canvas>
-        </div>
-        <ng-template #sinNotas><p class="grafica-vacia">Todavía no hay notas para este periodo.</p></ng-template>
-      </section>
-      <app-analitica tipo="equipo" [id]="idEquipo" [ambito]="equipoData.ambitoSeleccionado"></app-analitica>
-    </div>
-
-    <div *ngIf="activeTab === 'partidos'">
-
-      <!-- PARTIDO MEJOR VALORADO (DESTACADO ARRIBA DEL TODO) -->
-      <section class="seccion-mejor-partido" *ngIf="obtenerMejorPartido() as mejorPartido">
-        <div class="subtitulo-destacado"><i class="fa-solid fa-star" aria-hidden="true"></i> Partido mejor valorado</div>
-        <app-tarjeta-partido [partido]="mejorPartido"></app-tarjeta-partido>
-      </section>
-
-      <!-- HISTORIAL DE TODOS LOS PARTIDOS -->
-      <h2 class="titulo-seccion" style="margin-top: 18px;">Historial de Partidos</h2>
-      <div class="lista-partidos-principal">
-        <app-tarjeta-partido *ngFor="let partido of equipoData.partidos" [partido]="partido"></app-tarjeta-partido>
-      </div>
-    </div>
-
-    <div *ngIf="activeTab === 'jugadores'">
-       <h2 class="titulo-seccion">Plantilla Oficial</h2>
-       <div class="grid-jugadores-equipo">
-         <div class="tarjeta-jugador-mini" *ngFor="let jug of equipoData.jugadores" [style.background]="jug.media != null ? degradadoNota(jug.media) : null" [class.con-nota]="jug.media != null" [class.tarjeta-ondas]="jug.media != null" [style.--nota-rgb]="colorNota(jug.media)" [routerLink]="['/app/jugador', jug.id_jugador]">
-           <div class="jugador-info-wrap">
-             <div class="avatar-jugador-vacio"><i class="fa-solid fa-user"></i></div>
-             <div class="jugador-info">
-               <div class="jugador-nombre">{{ jug.nombre }}</div>
-               <div class="jugador-posicion">{{ formatearPosicion(jug.posicion) || 'Jugador' }}</div>
-             </div>
-           </div>
-           <span *ngIf="jug.media !== null && jug.media !== undefined" class="badge-nota-plantilla" [style.background-color]="obtenerColorNota(jug.media)" [style.color]="textoNota(jug.media)">
-             {{ jug.media }}
-           </span>
-         </div>
-       </div>
-    </div>
-
-  </main>
-</div>
+      }
+    </main>
+  </div>
+}
