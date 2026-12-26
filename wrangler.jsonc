@@ -1,7 +1,15 @@
 {
   "name": "tfg-futbol",
   "compatibility_date": "2026-12-26",
-  "main": "./cloudflare/worker.mjs",
+  "main": "./cloudflare/entrada.mjs",
+  "compatibility_flags": ["nodejs_compat"],
+  "keep_vars": true,
+  "build": {
+    "command": "node cloudflare/preparar-backend.cjs"
+  },
+  "ratelimits": [
+    { "name": "LIMITE_ACCESO", "namespace_id": "21346137", "simple": { "limit": 10, "period": 60 } }
+  ],
   "assets": {
     "directory": "./frontend/dist/frontend/browser",
     "binding": "ASSETS",
