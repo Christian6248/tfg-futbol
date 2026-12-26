@@ -3,6 +3,7 @@ const { resumenNotas, resultadoPartido, clasificacionPorJornada, compararVotos, 
 const { aplicarAmbito, etiquetaRonda } = require('./competiciones');
 
 const CAMPOS_PARTIDO = '*';
+const CAMPOS_CLASIFICACION = 'id_partido,id_equipo_local,id_equipo_visitante,jornada,ronda,fecha,goles_local,goles_visitante';
 const CAMPOS_EVENTO = 'id_evento,id_partido,id_jugador,tipo_evento,minuto';
 const TIPOS_EVENTO = new Set(['GOL', 'GOL_PROPIA', 'ASISTENCIA', 'TARJETA_AMARILLA', 'TARJETA_ROJA']);
 
@@ -46,14 +47,17 @@ async function mapaNombres(tabla, clave, ids) {
 async function equipo(id, ambito) {
   const ficha = await leer('equipo', 'id_equipo,nombre', 'id_equipo', q => q.eq('id_equipo', id));
   if (!ficha.length) return null;
-  const partidos = await leer('partido', CAMPOS_PARTIDO, 'id_partido',
+  const partidos = await leer('partido', CAMPOS_CLASIFICACION, 'id_partido',
     q => aplicarAmbito(q.or('id_equipo_local.eq.' + id + ',id_equipo_visitante.eq.' + id), ambito));
-  const votos = await porIds('votacion_partido', 'id_voto_partido,id_partido,nota_partido', 'id_voto_partido',
+  const votos = await porIds('resumen_votos_partido', 'id_partido,suma_partido,votos_partido', 'id_partido',
     'id_partido', partidos.map(p => p.id_partido));
   const votosMap = agrupar(votos, 'id_partido');
   const resultados = partidos.map(p => resultadoPartido(p, id)).filter(Boolean)
     .sort((a, b) => String(a.fecha).localeCompare(String(b.fecha)) || a.id_partido - b.id_partido);
-  resultados.forEach(p => p.nota = resumenNotas((votosMap.get(p.id_partido) || []).map(v => v.nota_partido)).media);
+  resultados.forEach(p => {
+    const resumen = votosMap.get(p.id_partido)?.[0];
+    p.nota = Number(resumen?.votos_partido) > 0 ? redondear(Number(resumen.suma_partido) / Number(resumen.votos_partido)) : null;
+  });
   const balance = [true, false].map(local => {
     const grupo = resultados.filter(p => p.local === local);
     const notas = grupo.filter(p => p.nota != null).map(p => p.nota);
@@ -72,7 +76,7 @@ async function equipo(id, ambito) {
   const { count, error } = await aplicarAmbito(db.from('partido').select('id_partido', { count: 'exact', head: true }), ambito);
   if (error) throw error;
   if (count && count <= 2000) {
-    const todos = await leer('partido', CAMPOS_PARTIDO, 'id_partido', q => aplicarAmbito(q, ambito));
+    const todos = await leer('partido', CAMPOS_CLASIFICACION, 'id_partido', q => aplicarAmbito(q, ambito));
     const ids = todos.flatMap(p => [p.id_equipo_local, p.id_equipo_visitante]);
     const nombres = await mapaNombres('equipo', 'id_equipo', ids);
     clasificacion = clasificacionPorJornada(todos, id, nombres);

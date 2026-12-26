@@ -8,7 +8,7 @@
     }
     <polygon [attr.points]="area" class="area"/>
     <polyline [attr.points]="linea" class="linea"/>
-    @for (p of puntos; track p; let i = $index) {
+    @for (p of puntos; track $index; let i = $index) {
       <g>
         <circle [attr.cx]="x(i)" [attr.cy]="y(p.valor)" r="4" class="punto" tabindex="0"
           [style.fill]="colorearNotas ? colorSolidoNota(p.valor) : null"

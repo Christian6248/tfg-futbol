@@ -9,7 +9,7 @@ export interface PuntoSerie { etiqueta: string; valor: number; }
   standalone: true,
   imports: [CommonModule],
   templateUrl: './serie-analitica.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './serie-analitica.css'
 })
 export class SerieAnalitica {

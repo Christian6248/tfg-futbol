@@ -74,23 +74,12 @@ const obtenerDetallePartido = async (req, res) => {
     try {
         const id = req.params.id || req.params.id_partido;
 
-        const { data: listaEquipos, error: errEq } = await supabase
-            .from('equipo')
-            .select('id_equipo, nombre');
-        if (errEq) throw errEq;
-
-        const mapaEquipos = {};
-        listaEquipos.forEach(eq => {
-            mapaEquipos[eq.id_equipo] = {
-                nombre: eq.nombre,
-                logo: `https://media.api-sports.io/football/teams/${eq.id_equipo}.png`
-            };
-        });
-
-        const { data, error } = await supabase
+        const [partidoConsulta, eventosConsulta] = await Promise.all([supabase
             .from('partido')
             .select(`
                 *,
+                local_equipo:equipo!partido_id_equipo_local_fkey(id_equipo,nombre,logo_url),
+                visitante_equipo:equipo!partido_id_equipo_visitante_fkey(id_equipo,nombre,logo_url),
                 participacion (
                     id_participacion,
                     titular,
@@ -105,16 +94,15 @@ const obtenerDetallePartido = async (req, res) => {
                 )
             `)
             .eq('id_partido', id)
-            .single();
+            .single(), supabase.from('evento_partido').select('id_jugador, tipo_evento, minuto').eq('id_partido', id)]);
+        const { data, error } = partidoConsulta;
 
         if (error) throw error;
         if (!data) return res.status(404).json({ exito: false, mensaje: "Partido no encontrado" });
 
         // Recuperar eventos del partido (Goles, Asistencias, Tarjetas)
-        const { data: eventosPartido } = await supabase
-            .from('evento_partido')
-            .select('id_jugador, tipo_evento, minuto')
-            .eq('id_partido', id);
+        const { data: eventosPartido, error: errorEventos } = eventosConsulta;
+        if (errorEventos) throw errorEventos;
 
         const mapaEventosJugador = {};
         const idsJugadoresConEventos = new Set();
@@ -159,8 +147,10 @@ const obtenerDetallePartido = async (req, res) => {
             };
         });
 
-        const equipoLocal      = mapaEquipos[data.id_equipo_local]      || { nombre: 'Local',     logo: '' };
-        const equipoVisitante  = mapaEquipos[data.id_equipo_visitante]  || { nombre: 'Visitante', logo: '' };
+        const equipoVisual = (equipo, nombre) => ({ nombre: equipo?.nombre || nombre,
+          logo: equipo?.logo_url || (equipo?.id_equipo ? `https://media.api-sports.io/football/teams/${equipo.id_equipo}.png` : '') });
+        const equipoLocal = equipoVisual(data.local_equipo, 'Local');
+        const equipoVisitante = equipoVisual(data.visitante_equipo, 'Visitante');
 
         res.status(200).json({
             exito: true,

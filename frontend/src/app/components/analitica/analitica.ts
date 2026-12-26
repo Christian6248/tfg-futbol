@@ -2,7 +2,7 @@ import { API_FUTVOTE } from '../../../environments/api';
 import { almacenamiento } from '../../services/almacenamiento';
 import { CommonModule } from '@angular/common';
 import { HttpClient } from '@angular/common/http';
-import { Component, Input, OnChanges, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
+import { ChangeDetectorRef, Component, Input, OnChanges, OnDestroy, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Subject, Subscription, debounceTime, distinctUntilChanged, of, switchMap, catchError } from 'rxjs';
 import { fondoNota, textoNota, colorSolidoNota } from '../../utils/color-nota';
@@ -20,7 +20,7 @@ interface GrupoCronologia { minuto: number; local: EventoCronologia[]; visitante
   standalone: true,
   imports: [CommonModule, RouterLink, SerieAnalitica, EstadoCarga],
   templateUrl: './analitica.html',
-  changeDetection: ChangeDetectionStrategy.Eager,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   styleUrl: './analitica.css'
 })
 export class Analitica implements OnInit, OnChanges, OnDestroy {
@@ -39,6 +39,8 @@ export class Analitica implements OnInit, OnChanges, OnDestroy {
   comparacion: any[] = [];
   comparando = false;
   errorComparacion = '';
+  forma: PuntoSerie[] = [];
+  tabla: PuntoSerie[] = [];
   private readonly base = API_FUTVOTE + 'analitica';
   private readonly consultas = new Subject<string>();
   private carga?: Subscription;
@@ -54,18 +56,18 @@ export class Analitica implements OnInit, OnChanges, OnDestroy {
   readonly tiposEvento: Record<string, string> = {
     GOL: 'Gol', GOL_PROPIA: 'Gol en propia puerta', ASISTENCIA: 'Asistencia', TARJETA_AMARILLA: 'Amarilla', TARJETA_ROJA: 'Roja'
   };
-  constructor(private http: HttpClient) {}
+  constructor(private http: HttpClient, private cdr: ChangeDetectorRef) {}
 
   ngOnInit(): void {
     this.busquedaSub = this.consultas.pipe(debounceTime(300), distinctUntilChanged(),
       switchMap(q => q.length < 2 ? of({ datos: [] }) :
         this.http.get<any>(this.base + '/buscar-jugadores', { params: { q } }).pipe(catchError(() => of({ datos: [] })))))
-      .subscribe(r => this.resultados = r.datos || []);
+      .subscribe(r => { this.resultados = r.datos || []; this.cdr.markForCheck(); });
   }
   ngOnChanges(): void {
     this.carga?.unsubscribe();
     this.comparacionSub?.unsubscribe();
-    this.datos = null; this.estado = 'inicial'; this.completo = false;
+    this.asignarDatos(null); this.estado = 'inicial'; this.completo = false;
     this.elegido = null; this.comparacion = []; this.busqueda = ''; this.resultados = [];
     this.comparando = false; this.errorComparacion = ''; this.equipoCampo = 'local';
     if (this.abierto) this.cargar();
@@ -77,12 +79,14 @@ export class Analitica implements OnInit, OnChanges, OnDestroy {
   alternar(event: Event): void {
     this.abierto = (event.target as HTMLDetailsElement).open;
     if (this.abierto && this.estado === 'inicial') this.cargar();
+    this.cdr.markForCheck();
   }
   get simulado(): boolean { return this.ejemplo || almacenamiento().getItem('futvote_demo') === 'true'; }
   cargar(): void {
     if (this.simulado) {
-      this.datos = datosAnaliticaDemo(this.tipo, this.id);
+      this.asignarDatos(datosAnaliticaDemo(this.tipo, this.id));
       this.estado = this.datos ? 'listo' : 'error';
+      this.cdr.markForCheck();
       return;
     }
     const rutas: Record<TipoAnalitica, string> = {
@@ -90,21 +94,31 @@ export class Analitica implements OnInit, OnChanges, OnDestroy {
       comunidad: '/comunidad', perfil: '/mi-perfil'
     };
     this.estado = 'cargando';
+    this.cdr.markForCheck();
     this.carga = this.http.get<any>(this.base + rutas[this.tipo], { params: parametrosAmbito(this.ambito || undefined) }).subscribe({
-      next: r => { this.datos = r.datos; this.estado = 'listo'; },
-      error: () => { this.estado = 'error'; }
+      next: r => { this.asignarDatos(r.datos); this.estado = 'listo'; this.cdr.markForCheck(); },
+      error: () => { this.estado = 'error'; this.cdr.markForCheck(); }
     });
   }
   get titulo(): string {
     return { equipo: 'Análisis del equipo', jugador: 'Análisis del jugador', partido: 'Datos del partido',
       comunidad: 'Análisis de la comunidad', perfil: 'Tu opinión y la comunidad' }[this.tipo];
   }
-  get forma(): PuntoSerie[] {
-    const a = this.datos?.forma || [];
-    return (this.completo ? a : a.slice(-10)).map((p: any) => ({ etiqueta: p.etiqueta || 'J' + p.jornada, valor: p.puntos }));
+  private asignarDatos(datos: any): void {
+    this.datos = datos;
+    this.tabla = (datos?.clasificacion || []).map((p: any) => ({ etiqueta: 'J' + p.jornada, valor: p.posicion }));
+    this.actualizarForma();
   }
-  get tabla(): PuntoSerie[] {
-    return (this.datos?.clasificacion || []).map((p: any) => ({ etiqueta: 'J' + p.jornada, valor: p.posicion }));
+
+  cambiarPeriodo(completo: boolean): void {
+    if (this.completo === completo) return;
+    this.completo = completo;
+    this.actualizarForma();
+  }
+
+  private actualizarForma(): void {
+    const a = this.datos?.forma || [];
+    this.forma = (this.completo ? a : a.slice(-10)).map((p: any) => ({ etiqueta: p.etiqueta || 'J' + p.jornada, valor: p.puntos }));
   }
   get maxPosicion(): number { return Math.max(2, this.datos?.clasificacion?.[0]?.totalEquipos || 2); }
   altura(cantidad: number, distribucion: number[]): number {
@@ -130,8 +144,8 @@ export class Analitica implements OnInit, OnChanges, OnDestroy {
     this.comparacionSub = this.http.get<any>(this.base + '/comparar', {
       params: parametrosAmbito(this.ambito || undefined).set('ids', this.id + ',' + this.elegido.id_jugador)
     }).subscribe({
-      next: r => { this.comparacion = r.datos; this.comparando = false; },
-      error: () => { this.errorComparacion = 'No se pudo cargar la comparación.'; this.comparando = false; }
+      next: r => { this.comparacion = r.datos; this.comparando = false; this.cdr.markForCheck(); },
+      error: () => { this.errorComparacion = 'No se pudo cargar la comparación.'; this.comparando = false; this.cdr.markForCheck(); }
     });
   }
   // Los ejes de aportación se limitan a un evento por participación.

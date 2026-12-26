@@ -25,8 +25,8 @@
             <div class="cabecera-bloque">
               <div><h3>Evolución de forma</h3><p>Puntos en los últimos cinco partidos de cada fecha.</p></div>
               <div class="selector" role="group" aria-label="Periodo de forma">
-                <button type="button" [class.activo]="!completo" [attr.aria-pressed]="!completo" (click)="completo = false">10</button>
-                <button type="button" [class.activo]="completo" [attr.aria-pressed]="completo" (click)="completo = true">Todos</button>
+                <button type="button" [class.activo]="!completo" [attr.aria-pressed]="!completo" (click)="cambiarPeriodo(false)">10</button>
+                <button type="button" [class.activo]="completo" [attr.aria-pressed]="completo" (click)="cambiarPeriodo(true)">Todos</button>
               </div>
             </div>
             <app-serie-analitica [puntos]="forma" [maximo]="15" descripcion="Puntos en los últimos cinco partidos"></app-serie-analitica>

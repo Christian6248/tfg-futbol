@@ -50,3 +50,24 @@ test('limita los intentos de acceso antes de invocar la API', async () => {
   });
   assert.equal(respuesta.status, 429);
 });
+
+test('reutiliza el catálogo y los partidos públicos sin guardar datos sociales', async () => {
+  const guardadas = new Map(), tareas = [];
+  const cache = { async match(req) { return guardadas.get(req.url)?.clone(); },
+    async put(req, res) { guardadas.set(req.url, res); } };
+  let consultas = 0;
+  const api = { async fetch(req) {
+    consultas++;
+    assert.equal(req.headers.get('cookie'), null);
+    return Response.json({ exito: true });
+  } };
+  const worker = crearEnrutador(async () => api, () => cache);
+  const ctx = { waitUntil: p => tareas.push(p) };
+  for (const ruta of ['/api/equipos', '/api/partidos?temporada=2024&competicion=140', '/api/analitica/equipos/541?competicion=140']) {
+    const r = await worker.fetch(new Request(origen + ruta, { headers: { cookie: 'sesion=abc' } }), {}, ctx);
+    assert.match(r.headers.get('cache-control'), /public/);
+    await Promise.all(tareas);
+    await worker.fetch(new Request(origen + ruta), {}, ctx);
+  }
+  assert.equal(consultas, 3);
+});
