@@ -1,8 +1,8 @@
 import { almacenamiento, esVistaPrevia } from './services/almacenamiento';
-import { Component, signal } from '@angular/core';
+import { Component, signal, ChangeDetectionStrategy } from '@angular/core';
 import { RouterOutlet, Router, NavigationEnd, RouterLink } from '@angular/router';
 import { Navbar } from './components/navbar/navbar';
-import { CommonModule } from '@angular/common';
+
 import { filter } from 'rxjs';
 import { AuthService } from './services/auth';
 import { TemaService } from './services/tema';
@@ -10,8 +10,9 @@ import { LANDING_URL } from './enlaces-publicos';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet, RouterLink, Navbar, CommonModule],
+  imports: [RouterOutlet, RouterLink, Navbar],
   templateUrl: './app.html',
+  changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './app.css'
 })
 export class App {

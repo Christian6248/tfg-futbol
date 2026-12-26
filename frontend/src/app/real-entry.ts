@@ -1,8 +1,9 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, ChangeDetectionStrategy } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { AuthService } from './services/auth';
 
-@Component({ selector: 'app-real-entry', template: '' })
+@Component({ selector: 'app-real-entry', changeDetection: ChangeDetectionStrategy.Eager,
+ template: '' })
 export class RealEntry {
   private readonly auth = inject(AuthService);
   private readonly router = inject(Router);

@@ -2,7 +2,7 @@ import { ApplicationConfig, inject, provideAppInitializer, provideBrowserGlobalE
 import { AuthService } from './services/auth';
 import { firstValueFrom } from 'rxjs';
 import { provideRouter, withViewTransitions } from '@angular/router';
-import { provideHttpClient, withInterceptors } from '@angular/common/http';
+import { provideHttpClient, withInterceptors, withXhr } from '@angular/common/http';
 
 import { routes } from './app.routes';
 import { provideServiceWorker } from '@angular/service-worker';
@@ -17,13 +17,14 @@ export const appConfig: ApplicationConfig = {
     provideBrowserGlobalErrorListeners(),
     provideAppInitializer(() => firstValueFrom(inject(AuthService).restaurarSesion())),
     provideZoneChangeDetection({ eventCoalescing: true }),
-    provideRouter(routes, withViewTransitions({
+    // Los iframes de la landing pueden estar fuera de pantalla al navegar.
+    provideRouter(routes, ...(!esVistaPrevia() ? [withViewTransitions({
       skipInitialTransition: true,
       onViewTransitionCreated: ({ transition }) => {
         if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) transition.skipTransition();
       }
-    })),
-    provideHttpClient(withInterceptors([vistaPreviaInterceptor, escudosInterceptor, demoInterceptor, authInterceptor])),
+    })] : [])),
+    provideHttpClient(withXhr(), withInterceptors([vistaPreviaInterceptor, escudosInterceptor, demoInterceptor, authInterceptor])),
     provideServiceWorker('ngsw-worker.js', {
             enabled: !isDevMode() && !esVistaPrevia(),
             registrationStrategy: 'registerWhenStable:30000'

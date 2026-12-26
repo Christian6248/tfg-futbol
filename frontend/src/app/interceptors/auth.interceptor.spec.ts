@@ -1,5 +1,5 @@
 import { TestBed } from '@angular/core/testing';
-import { HttpClient, provideHttpClient, withInterceptors } from '@angular/common/http';
+import { HttpClient, provideHttpClient, withInterceptors, withXhr } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { API_FUTVOTE } from '../../environments/api';
 import { authInterceptor } from './auth.interceptor';
@@ -12,7 +12,7 @@ describe('Sesiones del navegador', () => {
   let pruebas: HttpTestingController;
   beforeEach(() => {
     limpiarPerfilSesion();
-    TestBed.configureTestingModule({ providers: [provideHttpClient(withInterceptors([authInterceptor])), provideHttpClientTesting()] });
+    TestBed.configureTestingModule({ providers: [provideHttpClient(withXhr(), withInterceptors([authInterceptor])), provideHttpClientTesting()] });
     http = TestBed.inject(HttpClient);
     pruebas = TestBed.inject(HttpTestingController);
   });
