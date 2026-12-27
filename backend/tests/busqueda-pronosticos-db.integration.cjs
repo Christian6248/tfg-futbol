@@ -25,7 +25,7 @@ test('búsqueda, grupos, cierre histórico y comparación de criterios', async (
       create schema auth;
       create function auth.uid() returns uuid language sql stable as
         $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
-      create table usuario(id_usuario uuid primary key, nickname text);
+      create table usuario(id_usuario uuid primary key, nickname text, id_equipo_favorito integer);
       create table equipo(id_equipo integer primary key, nombre text, logo_url text, pais text);
       create table competicion(id_competicion integer primary key, nombre text, pais text, categoria text);
       create table jugador(id_jugador integer primary key, nombre text, posicion text);
@@ -45,8 +45,9 @@ test('búsqueda, grupos, cierre histórico y comparación de criterios', async (
     const mantenimiento = leer('mantenimiento_historial_y_perfiles');
     await db.exec(mantenimiento.replace(/^select cron\.schedule\(.*$/gm, ''));
     await db.exec(leer('distinguir_clubes_y_selecciones'));
+    await db.exec(leer('gestion_grupos_e_invitaciones'));
     await db.exec(`
-      insert into usuario values ('${a}','Ana'),('${b}','Bea'),('${c}','Cris');
+      insert into usuario(id_usuario,nickname) values ('${a}','Ana'),('${b}','Bea'),('${c}','Cris');
       insert into equipo values (1,'Madrid',null,'España'),(2,'Arsenal',null,'Inglaterra'),(3,'Brasil',null,'Brasil');
       insert into competicion values (10,'Liga','España','liga'),(20,'Premier','Inglaterra','liga'),(30,'Mundial','Internacional','selecciones');
       insert into jugador values (11,'Rodrygo','F'),(12,'Jugador','D');
@@ -102,5 +103,34 @@ test('búsqueda, grupos, cierre histórico y comparación de criterios', async (
     assert.equal(cerrado.pronosticos.find(p => p.usuario === b).puntos, 90);
     await usuario(c);
     await assert.rejects(() => consulta('select comparar_criterios_v1($1)', [a]), /seguimiento mutuo/);
+    const gestion = async (nombre, datos = {}) => (await consulta(
+      'select grupos_v2($1,$2::jsonb) as dato', [nombre, JSON.stringify(datos)]))[0].dato;
+    await usuario(a);
+    const nuevo = (await gestion('crear', { nombre: 'Porra', usuarios: [b] })).id;
+    await gestion('crear_reto', { grupo: nuevo, partido: 1 });
+    await assert.rejects(() => gestion('crear_reto', { grupo: nuevo, partido: 1 }), /ya tiene un reto/);
+    assert.equal((await gestion('detalle', { grupo: nuevo })).pendientes[0].id, b);
+    assert.equal((await gestion('buscar', { grupo: nuevo, texto: 'Bea' }))[0].estado, 'pendiente');
+    await gestion('enlace_crear', { grupo: nuevo });
+    const token = (await gestion('detalle', { grupo: nuevo })).enlace.token;
+    await usuario(b);
+    await assert.rejects(() => gestion('detalle', { grupo: nuevo }), /No perteneces/);
+    await gestion('responder', { grupo: nuevo, aceptar: true });
+    assert.equal((await gestion('detalle', { grupo: nuevo })).enlace, null);
+    await assert.rejects(() => gestion('expulsar', { grupo: nuevo, usuario: a }), /Solo quien/);
+    await usuario(c);
+    assert.equal((await gestion('enlace_ver', { token })).nombre, 'Porra');
+    await gestion('enlace_unirse', { token });
+    await usuario(a);
+    await gestion('expulsar', { grupo: nuevo, usuario: c });
+    await usuario(c);
+    await assert.rejects(() => gestion('enlace_ver', { token }), /Enlace no válido/);
+    await usuario(a);
+    await gestion('transferir', { grupo: nuevo, usuario: b });
+    await gestion('salir', { grupo: nuevo });
+    await usuario(b);
+    assert.equal((await gestion('detalle', { grupo: nuevo })).creador, b);
+    await gestion('eliminar', { grupo: nuevo, confirmacion: 'Porra' });
+    assert.equal((await gestion('listar')).grupos.some(g => g.id === nuevo), false);
   } finally { await db.close(); }
 });

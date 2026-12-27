@@ -10,7 +10,11 @@ La base incluye perfiles históricos sin nacionalidad confirmada. El script `bac
 
 ## Reglas de los retos
 
-Desde Comunidad, una persona puede crear un grupo e invitar a otras por su nombre público. Cada invitación debe aceptarse. Quien crea el grupo puede elegir un partido próximo del catálogo y los miembros pueden modificar su pronóstico hasta el inicio.
+Desde Comunidad se accede a los grupos y a las invitaciones pendientes. Al crear un grupo se pueden seleccionar hasta 20 personas de la red o buscarlas por su nombre público. Las invitaciones directas requieren aceptación. También se puede compartir un enlace privado, válido durante siete días y revocable desde Miembros. Cualquier persona con el enlace puede unirse tras iniciar sesión.
+
+La administración se encuentra en Miembros. Quien administra puede retirar invitaciones, quitar miembros, transferir la administración o eliminar el grupo. La transferencia y la expulsión revocan el enlace anterior. Los miembros pueden salir del grupo. Los pronósticos aún abiertos se eliminan al salir o ser expulsado.
+
+Quien administra puede elegir un partido próximo del catálogo y los miembros pueden modificar su pronóstico hasta el inicio. La clasificación y los miembros tienen sus propias pestañas.
 
 La nota objetivo es la media de los votos del partido disponibles exactamente 24 horas después del inicio registrado. Se conserva el historial necesario para que una edición posterior no cambie el resultado. La tarea de cierre se ejecuta cada minuto y también al consultar los retos. Las predicciones ajenas permanecen ocultas hasta el inicio. Si no hay votos, no se conceden puntos. Si se cancela o aplaza el encuentro, el reto se cancela. Una reprogramación anterior al inicio actualiza el horario del reto.
 

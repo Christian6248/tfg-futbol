@@ -1,13 +1,17 @@
 const router = require('express').Router();
 const verificarToken = require('../middleware/authMiddleware');
 router.use(verificarToken);
-const acciones = new Set(['listar', 'crear', 'responder', 'detalle', 'invitar', 'crear_reto', 'pronosticar', 'partidos']);
+const gestion = new Set(['listar', 'crear', 'responder', 'detalle', 'invitar', 'buscar', 'revocar', 'salir',
+  'expulsar', 'transferir', 'eliminar', 'enlace_crear', 'enlace_revocar', 'enlace_ver', 'enlace_unirse', 'crear_reto']);
+const acciones = new Set([...gestion, 'crear_reto', 'pronosticar', 'partidos']);
 const errores = new Set([
   'Sesión requerida', 'El nombre debe tener entre 2 y 60 caracteres', 'Grupo no válido', 'Grupo requerido',
   'Invitación no disponible', 'No perteneces a este grupo', 'Solo quien creó el grupo puede hacer esto',
   'Usuario no disponible', 'Esta persona ya pertenece al grupo', 'Partido no válido', 'El partido ya no está disponible',
   'Pronóstico no válido', 'La predicción debe estar entre 0 y 10 con un decimal como máximo',
-  'El plazo del pronóstico ha terminado', 'Acción desconocida'
+  'El plazo del pronóstico ha terminado', 'Acción desconocida', 'Enlace no válido o caducado',
+  'Persona no válida', 'Selecciona hasta 20 personas', 'Transfiere la propiedad o elimina el grupo antes de salir',
+  'El nombre de confirmación no coincide', 'Este partido ya tiene un reto en el grupo'
 ]);
 router.post('/accion', async (req, res) => {
   const { accion, datos = {} } = req.body || {};
@@ -23,7 +27,7 @@ router.post('/accion', async (req, res) => {
     llamada = req.supabase.rpc('partidos_para_retos_v1', {
       p_texto: (datos.texto || '').slice(0, 80), p_desde: datos.desde || null, p_hasta: datos.hasta || null
     });
-  } else llamada = req.supabase.rpc('pronosticos_v1', { p_accion: accion, p_datos: datos });
+  } else llamada = req.supabase.rpc(gestion.has(accion) ? 'grupos_v2' : 'pronosticos_v1', { p_accion: accion, p_datos: datos });
   const { data, error } = await llamada;
   if (error) {
     const estado = error.code === '42501' ? 403 : error.code === '22023' || error.code === '22P02' ? 400 : 503;
