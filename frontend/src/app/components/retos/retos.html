@@ -1,0 +1,109 @@
+<section class="retos">
+  <a class="volver" routerLink="/app/feed">← Comunidad</a>
+  <header><h1>Retos con amigos</h1></header>
+  @if (auth.esDemo()) {
+    <p class="panel">Los retos privados están disponibles con una cuenta real.</p>
+  } @else {
+    @if (error) { <p class="mensaje error" role="alert">{{ error }}</p> }
+    @if (aviso) { <p class="mensaje" role="status">{{ aviso }}</p> }
+    @if (ocupado) { <p role="status">Cargando…</p> }
+    @if (!grupo) {
+      @if (lista.invitaciones.length) {
+        <section class="panel">
+          <h2>Invitaciones</h2>
+          @for (i of lista.invitaciones; track i.id) {
+            <div class="fila"><strong>{{ i.nombre }}</strong><div class="acciones">
+              <button [disabled]="ocupado" (click)="responder(i.id, true)">Aceptar</button>
+              <button class="secundario" [disabled]="ocupado" (click)="responder(i.id, false)">Rechazar</button>
+            </div></div>
+          }
+        </section>
+      }
+      <section class="panel">
+        <h2>Mis grupos</h2>
+        @for (g of lista.grupos; track g.id) {
+          <button type="button" class="grupo-link" (click)="abrirGrupo(g.id)">
+            <span><strong>{{ g.nombre }}</strong><small>{{ g.miembros }} miembros · {{ g.puntos }} puntos</small></span><span aria-hidden="true">→</span>
+          </button>
+        } @empty { @if (!ocupado) { <p>Aún no perteneces a ningún grupo.</p> } }
+      </section>
+      <form class="panel" (ngSubmit)="crearGrupo()">
+        <h2>Crear grupo</h2>
+        <label for="nombre-grupo">Nombre del grupo</label>
+        <div class="acciones"><input id="nombre-grupo" name="nombre" [(ngModel)]="nombreGrupo" minlength="2" maxlength="60" required>
+          <button [disabled]="ocupado || nombreGrupo.trim().length < 2">Crear</button></div>
+      </form>
+    } @else {
+      <button class="secundario" type="button" (click)="volver()">← Mis grupos</button>
+      <section class="panel">
+        <h2>{{ grupo.nombre }}</h2>
+        <h3>Clasificación</h3>
+        @for (m of clasificacion; track m.id) {
+          <div class="fila"><a [routerLink]="['/app/persona', m.id]">{{ m.nombre }}</a><strong>{{ m.puntos }} pts</strong></div>
+        }
+        @if (soyCreador) {
+          <form class="formulario" (ngSubmit)="invitar()">
+            <label for="invitar-nombre">Invitar por nombre público</label>
+            <div class="acciones"><input id="invitar-nombre" name="invitado" [(ngModel)]="nombreInvitado" maxlength="50" required>
+              <button [disabled]="ocupado || !nombreInvitado.trim()">Invitar</button></div>
+          </form>
+          <div class="formulario">
+            <h3>Nuevo reto</h3>
+            <button type="button" class="secundario" (click)="cargarPartidos()" [disabled]="cargandoPartidos">
+              {{ cargandoPartidos ? 'Cargando…' : 'Consultar próximos partidos' }}</button>
+            @if (partidosConsultados) {
+              <form class="filtros-partidos" (ngSubmit)="cargarPartidos()">
+                <label for="buscar-partido">Club o competición</label>
+                <input id="buscar-partido" name="texto" type="search" [(ngModel)]="textoPartido" maxlength="80">
+                <label for="fecha-partido">Fecha</label>
+                <input id="fecha-partido" name="fecha" type="date" [(ngModel)]="fechaPartido">
+                <button class="secundario" [disabled]="cargandoPartidos">Buscar partidos</button>
+              </form>
+            }
+            @if (partidos.length) {
+              <form class="acciones" (ngSubmit)="crearReto()">
+                <select aria-label="Partido del reto" name="partido" [(ngModel)]="partidoSeleccionado" required>
+                  <option value="">Elige un partido</option>
+                  @for (p of partidos; track p.id_partido) {
+                    <option [value]="p.id_partido">{{ p.local }} – {{ p.visitante }} · {{ p.inicio | date:'dd/MM HH:mm' }} · {{ p.competicion }}</option>
+                  }
+                </select>
+                <button [disabled]="ocupado || !partidoSeleccionado">Crear reto</button>
+              </form>
+            } @else if (!cargandoPartidos && partidosConsultados) { <p>No hay partidos próximos programados en el catálogo.</p> }
+          </div>
+        }
+      </section>
+      <section class="panel">
+        <h2>Retos</h2>
+        <p>La nota objetivo es la media de la comunidad al cumplirse 24 horas desde el inicio. El pronóstico se cierra al comenzar el partido.</p>
+        @for (r of grupo.retos; track r.id) {
+          <article class="reto">
+            <h3>{{ r.local }} – {{ r.visitante }}</h3>
+            <small>Inicio {{ r.inicio | date:'dd/MM/yyyy HH:mm' }} · Cierre {{ r.cierre | date:'dd/MM/yyyy HH:mm' }}</small>
+            @if (abierto(r) && !r.resuelto) {
+              <form class="acciones" (ngSubmit)="guardarPronostico(r)">
+                <label [for]="'nota-' + r.id">Tu pronóstico</label>
+                <input class="nota" type="number" [id]="'nota-' + r.id" name="nota" min="0" max="10" step="0.1" [(ngModel)]="valores[r.id]" required>
+                <button [disabled]="ocupado">Guardar</button>
+              </form>
+            } @else if (r.resuelto) {
+              @if (r.objetivo != null) { <p><strong>Nota objetivo {{ r.objetivo }}</strong> · {{ r.votos }} votos</p> }
+              @else if (r.votos == null) { <p>Reto cancelado por un cambio en el partido.</p> }
+              @else { <p>Sin votos al cierre. No se asignaron premios.</p> }
+            } @else { <p>Pronósticos cerrados. Esperando la nota objetivo.</p> }
+            @if (!abierto(r)) {
+              @for (p of r.pronosticos; track p.usuario) {
+                <div class="fila"><span>{{ p.nombre }} · {{ p.valor }}</span>
+                  @if (p.ganador) { <strong class="premio">🏆 Mejor pronóstico</strong> }
+                  @else if (p.puntos != null) { <small>{{ p.puntos }} pts</small> }
+                </div>
+              }
+            }
+          </article>
+        } @empty { <p>Este grupo todavía no tiene retos.</p> }
+      </section>
+      <p class="reglas">Cada pronóstico resuelto da hasta 100 puntos. Se descuentan 20 por cada punto de distancia, con un mínimo de 0. Quienes queden más cerca comparten el distintivo de ganador.</p>
+    }
+  }
+</section>

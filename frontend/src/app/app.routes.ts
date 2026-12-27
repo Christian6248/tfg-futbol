@@ -20,6 +20,7 @@ export const routes: Routes = [
       { path: 'perfil', loadComponent: () => import('./components/perfil/perfil').then(m => m.Perfil) },
       { path: 'perfil/red/:lista', loadComponent: () => import('./components/red-detalle/red-detalle').then(m => m.RedDetalle) },
       { path: 'feed', loadComponent: () => import('./components/feed/feed').then(m => m.Feed) },
+      { path: 'retos', loadComponent: () => import('./components/retos/retos').then(m => m.Retos) },
       { path: 'persona/:id', loadComponent: () => import('./components/persona/persona').then(m => m.Persona) },
       { path: 'feed/valoracion/:id', loadComponent: () => import('./components/valoracion-social/valoracion-social').then(m => m.ValoracionSocial) },
       { path: 'votaciones/:idPartido', loadComponent: () => import('./components/votaciones/votaciones').then(m => m.Votaciones) },

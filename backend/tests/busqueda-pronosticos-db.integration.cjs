@@ -1,0 +1,106 @@
+const { test } = require('node:test');
+const assert = require('node:assert/strict');
+const fs = require('node:fs');
+const path = require('node:path');
+const { PGlite } = require('@electric-sql/pglite');
+const carpeta = path.resolve(__dirname, '../../supabase/migrations');
+const leer = nombre => {
+  const archivo = fs.readdirSync(carpeta).find(f => f.endsWith('_' + nombre + '.sql'));
+  if (!archivo) throw new Error('Migración no encontrada ' + nombre);
+  return fs.readFileSync(path.join(carpeta, archivo), 'utf8');
+};
+
+test('búsqueda, grupos, cierre histórico y comparación de criterios', async () => {
+  const db = new PGlite();
+  const consulta = async (sql, params = []) => (await db.query(sql, params)).rows;
+  const accion = async (nombre, datos = {}) => (await consulta(
+    'select public.pronosticos_v1($1, $2::jsonb) as dato', [nombre, JSON.stringify(datos)]))[0].dato;
+  const usuario = async id => db.exec("select set_config('request.jwt.claim.sub', '" + id + "', false)");
+  const a = '00000000-0000-0000-0000-000000000001';
+  const b = '00000000-0000-0000-0000-000000000002';
+  const c = '00000000-0000-0000-0000-000000000003';
+  try {
+    await db.exec(`
+      create role anon; create role authenticated;
+      create schema auth;
+      create function auth.uid() returns uuid language sql stable as
+        $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
+      create table usuario(id_usuario uuid primary key, nickname text);
+      create table equipo(id_equipo integer primary key, nombre text, logo_url text, pais text);
+      create table competicion(id_competicion integer primary key, nombre text, pais text, categoria text);
+      create table jugador(id_jugador integer primary key, nombre text, posicion text);
+      create table partido(id_partido integer primary key, fecha timestamp, estado integer, estado_proveedor text,
+        id_competicion integer, id_equipo_local integer, id_equipo_visitante integer);
+      create table participacion(id_participacion integer primary key, id_jugador integer,
+        id_equipo integer, id_partido integer);
+      create table votacion_partido(id_usuario uuid, id_partido integer, nota_partido smallint,
+        nota_arbitro smallint, primary key(id_usuario,id_partido));
+      create table votacion_jugador(id_usuario uuid, id_participacion integer, nota smallint,
+        primary key(id_usuario,id_participacion));
+      create table seguimiento(id_seguidor uuid, id_seguido uuid);
+    `);
+    await db.exec(leer('buscador_fichas_y_pronosticos'));
+    // PGlite no incluye pg_cron. El planificador se verifica en Supabase.
+    await db.exec(leer('grupos_pronosticos_y_criterios').split('-- El cierre se ejecuta')[0]);
+    const mantenimiento = leer('mantenimiento_historial_y_perfiles');
+    await db.exec(mantenimiento.replace(/^select cron\.schedule\(.*$/gm, ''));
+    await db.exec(leer('distinguir_clubes_y_selecciones'));
+    await db.exec(`
+      insert into usuario values ('${a}','Ana'),('${b}','Bea'),('${c}','Cris');
+      insert into equipo values (1,'Madrid',null,'España'),(2,'Arsenal',null,'Inglaterra'),(3,'Brasil',null,'Brasil');
+      insert into competicion values (10,'Liga','España','liga'),(20,'Premier','Inglaterra','liga'),(30,'Mundial','Internacional','selecciones');
+      insert into jugador values (11,'Rodrygo','F'),(12,'Jugador','D');
+      update jugador set nacionalidad = 'Brasil' where id_jugador = 11;
+      insert into partido(id_partido,fecha,estado,id_competicion,id_equipo_local,id_equipo_visitante)
+        values (1,now() at time zone 'UTC' + interval '2 days',0,10,1,2),
+          (2,now() at time zone 'UTC' - interval '2 days',1,20,2,1),
+          (3,now() at time zone 'UTC' - interval '1 day',1,30,3,2);
+      insert into participacion values (101,11,1,2),(102,12,2,2),(103,11,3,3);
+    `);
+    assert.equal((await consulta("select * from buscar_equipos_v2('', 'España', 10)")).length, 1);
+    const jugadores = await consulta("select * from buscar_jugadores_v2('', 'Brasil', 20, 1)");
+    assert.equal(jugadores[0].equipo, 'Madrid');
+    assert.equal((await consulta("select * from buscar_jugadores_v2('', 'Brasil', 30)"))[0].equipo, 'Madrid');
+    assert.equal((await consulta("select * from buscar_jugadores_v2('', 'Brasil', null, 2)")).length, 0);
+    assert.equal((await consulta("select * from partidos_para_retos_v1('Madrid')")).length, 1);
+    assert.equal((await consulta("select * from partidos_para_retos_v1('no existe')")).length, 0);
+    assert.equal((await consulta("select has_function_privilege('anon','public.pronosticos_v1(text,jsonb)','execute') as permiso"))[0].permiso, false);
+    await usuario(a);
+    const grupo = (await accion('crear', { nombre: 'Amigos' })).id;
+    await accion('invitar', { grupo, nombre: 'Bea' });
+    await accion('crear_reto', { grupo, partido: 1 });
+    const reto = (await accion('detalle', { grupo })).retos[0].id;
+    await db.exec("update partido set fecha = fecha + interval '1 hour' where id_partido = 1");
+    const inicioReprogramado = (await consulta('select inicio from futvote_privado.reto where id = $1', [reto]))[0].inicio;
+    assert.equal(new Date(inicioReprogramado).getTime() > Date.now(), true);
+    await accion('pronosticar', { grupo, reto, valor: 7.5 });
+    await usuario(c);
+    await assert.rejects(() => accion('detalle', { grupo }), /No perteneces/);
+    await usuario(b);
+    await accion('responder', { grupo, aceptar: true });
+    assert.equal((await accion('detalle', { grupo })).retos[0].pronosticos.length, 0);
+    await accion('pronosticar', { grupo, reto, valor: 7 });
+    await db.exec(`
+      insert into votacion_partido values ('${a}',1,7,8),('${b}',1,8,6);
+      insert into votacion_jugador values ('${a}',101,9),('${b}',101,6);
+    `);
+    const comparacion = (await consulta('select comparar_criterios_v1($1) as dato', [a]))[0].dato;
+    assert.equal(comparacion.cantidad, 3);
+    assert.equal(comparacion.suma, 6);
+    assert.equal(comparacion.media, 2);
+    await db.exec(`
+      update futvote_privado.reto set inicio = now() - interval '25 hours';
+      update futvote_privado.historial_nota set instante = now() - interval '2 hours';
+      update votacion_partido set nota_partido = 10 where id_usuario = '${a}' and id_partido = 1;
+    `);
+    await assert.rejects(() => accion('pronosticar', { grupo, reto, valor: 9 }), /plazo/);
+    const cerrado = (await accion('detalle', { grupo })).retos[0];
+    assert.equal(cerrado.objetivo, 7.5);
+    assert.equal(cerrado.votos, 2);
+    assert.equal(cerrado.pronosticos.find(p => p.usuario === a).ganador, true);
+    assert.equal(cerrado.pronosticos.find(p => p.usuario === a).puntos, 100);
+    assert.equal(cerrado.pronosticos.find(p => p.usuario === b).puntos, 90);
+    await usuario(c);
+    await assert.rejects(() => consulta('select comparar_criterios_v1($1)', [a]), /seguimiento mutuo/);
+  } finally { await db.close(); }
+});

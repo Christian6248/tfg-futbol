@@ -46,6 +46,7 @@ const analiticaRoutes = require('./routes/analiticaRoutes');
 const competicionesRoutes = require('./routes/competicionesRoutes');
 const inicioRoutes = require('./routes/inicioRoutes');
 const busquedaRoutes = require('./routes/busquedaRoutes');
+const gruposRoutes = require('./routes/gruposRoutes');
 
 app.use('/api/partidos', partidoRoutes);
 app.use('/api/equipos', equipoRoutes);
@@ -59,6 +60,7 @@ app.use('/api/analitica', analiticaRoutes);
 app.use('/api/competiciones', competicionesRoutes);
 app.use('/api/inicio', inicioRoutes);
 app.use('/api/busqueda', busquedaRoutes);
+app.use('/api/grupos', gruposRoutes);
 
 app.get('/api/salud', async (req, res) => {
   res.set('Cache-Control', 'no-store');

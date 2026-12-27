@@ -1,0 +1,34 @@
+const router = require('express').Router();
+const verificarToken = require('../middleware/authMiddleware');
+router.use(verificarToken);
+const acciones = new Set(['listar', 'crear', 'responder', 'detalle', 'invitar', 'crear_reto', 'pronosticar', 'partidos']);
+const errores = new Set([
+  'Sesión requerida', 'El nombre debe tener entre 2 y 60 caracteres', 'Grupo no válido', 'Grupo requerido',
+  'Invitación no disponible', 'No perteneces a este grupo', 'Solo quien creó el grupo puede hacer esto',
+  'Usuario no disponible', 'Esta persona ya pertenece al grupo', 'Partido no válido', 'El partido ya no está disponible',
+  'Pronóstico no válido', 'La predicción debe estar entre 0 y 10 con un decimal como máximo',
+  'El plazo del pronóstico ha terminado', 'Acción desconocida'
+]);
+router.post('/accion', async (req, res) => {
+  const { accion, datos = {} } = req.body || {};
+  if (!acciones.has(accion) || !datos || typeof datos !== 'object' || Array.isArray(datos)) {
+    return res.status(400).json({ exito: false, mensaje: 'Solicitud no válida.' });
+  }
+  let llamada;
+  if (accion === 'partidos') {
+    const fechaValida = v => v == null || (typeof v === 'string' && v.length <= 32 && Number.isFinite(Date.parse(v)));
+    if (!fechaValida(datos.desde) || !fechaValida(datos.hasta) || typeof (datos.texto ?? '') !== 'string') {
+      return res.status(400).json({ exito: false, mensaje: 'Filtros de fecha no válidos.' });
+    }
+    llamada = req.supabase.rpc('partidos_para_retos_v1', {
+      p_texto: (datos.texto || '').slice(0, 80), p_desde: datos.desde || null, p_hasta: datos.hasta || null
+    });
+  } else llamada = req.supabase.rpc('pronosticos_v1', { p_accion: accion, p_datos: datos });
+  const { data, error } = await llamada;
+  if (error) {
+    const estado = error.code === '42501' ? 403 : error.code === '22023' || error.code === '22P02' ? 400 : 503;
+    return res.status(estado).json({ exito: false, mensaje: errores.has(error.message) ? error.message : 'No se pudo completar la operación.' });
+  }
+  return res.json({ exito: true, datos: data });
+});
+module.exports = router;
