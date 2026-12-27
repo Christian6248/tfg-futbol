@@ -28,7 +28,7 @@
             <option value="">Sin importar</option>
           }
           @for (t of temporadas; track t) {
-            <option [value]="t.temporada">{{ t.temporada }}</option>
+            <option [value]="t.temporada">{{ formatearTemporada(t.temporada) }}</option>
           }
         </select>
       </label>

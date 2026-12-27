@@ -1,6 +1,7 @@
 
 import { Component, EventEmitter, Input, Output, ChangeDetectionStrategy } from '@angular/core';
 import { AmbitoCompeticion } from '../../services/competiciones';
+import { formatearTemporada } from '../../utils/temporada';
 
 export interface HistorialCompeticion extends AmbitoCompeticion {
   clave: string;
@@ -26,7 +27,7 @@ export interface HistorialCompeticion extends AmbitoCompeticion {
         <span>Temporada</span>
         <select [value]="seleccion?.clave || ''" (change)="cambiar($any($event.target).value)">
           @for (a of temporadas; track a.clave) {
-            <option [value]="a.clave">{{ a.temporada ?? 'Sin temporada asignada' }}</option>
+            <option [value]="a.clave">{{ formatearTemporada(a.temporada) }}</option>
           }
         </select>
       </label>
@@ -44,6 +45,7 @@ export interface HistorialCompeticion extends AmbitoCompeticion {
   `]
 })
 export class SelectorHistorial {
+  readonly formatearTemporada = formatearTemporada;
   @Input() ambitos: HistorialCompeticion[] = [];
   @Input() seleccion?: HistorialCompeticion | null;
   @Output() seleccionChange = new EventEmitter<AmbitoCompeticion>();
@@ -57,7 +59,7 @@ export class SelectorHistorial {
       .sort((a, b) => (b.temporada ?? 0) - (a.temporada ?? 0));
   }
   nombreCompeticion(a: HistorialCompeticion): string {
-    return a.competicion == null ? 'Sin competición asignada' : a.etiqueta.replace(/\s*·\s*Temporada\s+\d+\s*$/i, '');
+    return a.competicion == null ? 'Sin competición asignada' : a.etiqueta.replace(/\s*·\s*Temporada\s+\d+(?:\/\d+)?\s*$/i, '');
   }
   cambiarCompeticion(clave: string): void {
     const elegido = this.ambitos.filter(a => this.clave(a) === clave)

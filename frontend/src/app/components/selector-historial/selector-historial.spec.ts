@@ -14,6 +14,8 @@ describe('SelectorHistorial', () => {
     const [competicion, select] = Array.from(fixture.nativeElement.querySelectorAll('select')) as HTMLSelectElement[];
     expect(competicion.options.length).toBe(2);
     expect(select.options.length).toBe(2);
+    expect(select.options[0].textContent?.trim()).toBe('2023/24');
+    expect(select.options[1].textContent?.trim()).toBe('2022/23');
     select.value = anterior.clave;
     select.dispatchEvent(new Event('change'));
     expect(emitir).toHaveBeenCalledOnceWith(anterior);

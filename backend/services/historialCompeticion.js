@@ -16,7 +16,7 @@ async function seleccionarHistorial(db, partidos, parametros = {}) {
     const clave = claveAmbito(competicion, temporada);
     const grupo = grupos.get(clave) || { clave, competicion, temporada,
       etiqueta: clave === 'legado' ? 'Historial sin competición asignada'
-        : (nombres.get(competicion) || 'Competición ' + competicion) + ' · Temporada ' + temporada,
+        : (nombres.get(competicion) || 'Competición ' + competicion) + ' · Temporada ' + temporada + '/' + String((temporada + 1) % 100).padStart(2, '0'),
       ultimaFecha: '' };
     if (p.fecha && String(p.fecha) > grupo.ultimaFecha) grupo.ultimaFecha = String(p.fecha);
     grupos.set(clave, grupo);

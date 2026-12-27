@@ -4,6 +4,7 @@ import { Component, DestroyRef, EventEmitter, Input, OnInit, Output, ChangeDetec
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { asapScheduler, observeOn } from 'rxjs';
 import { AmbitoCompeticion, CatalogoCompeticiones, CompeticionesService, Temporada } from '../../services/competiciones';
+import { formatearTemporada } from '../../utils/temporada';
 
 @Component({
   selector: 'app-selector-competicion',
@@ -22,6 +23,7 @@ export class SelectorCompeticion implements OnInit {
   catalogo?: CatalogoCompeticiones;
   seleccion: AmbitoCompeticion = { competicion: null, temporada: null };
   error = false;
+  readonly formatearTemporada = formatearTemporada;
   constructor(private service: CompeticionesService, private destroyRef: DestroyRef) {}
 
   ngOnInit(): void {
@@ -45,7 +47,7 @@ export class SelectorCompeticion implements OnInit {
   get etiquetaSeleccion(): string {
     const nombre = this.catalogo?.competiciones.find(c => c.id_competicion === this.seleccion.competicion)?.nombre
       ?? 'Sin asignar';
-    return this.seleccion.temporada != null ? nombre + ' · ' + this.seleccion.temporada : nombre;
+    return this.seleccion.temporada != null ? nombre + ' · ' + formatearTemporada(this.seleccion.temporada) : nombre;
   }
 
   get temporadas(): Temporada[] {
