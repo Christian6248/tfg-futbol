@@ -3,7 +3,7 @@
 .install-page { min-height: 100svh; padding: 28px 20px 60px; background: #f3f6fa; color: #172e47; }
 .install-brand { display: flex; align-items: center; justify-content: flex-start; gap: 8px; width: min(1060px, 100%); margin: 0 auto 30px; text-decoration: none; color: #195994; font-size: 27px; font-weight: 700; }
 .install-logo { position: relative; display: block; width: 43px; height: 43px; overflow: hidden; }
-.install-logo img { position: absolute; width: 250%; height: 250%; max-width: none; left: -75%; top: -56.5%; }
+.install-logo img { display: block; width: 100%; height: 100%; }
 .install-card { max-width: 700px; margin-inline: auto; padding: clamp(24px, 5vw, 48px); border: 1px solid #bacfdd; border-radius: 26px; background: #fff; box-shadow: 0 3px 12px #203b5710; }
 .install-kicker { color: #195994; font-size: 11px; font-weight: 700; letter-spacing: .13em; }
 h1 { margin: 17px 0; font-size: clamp(32px, 6vw, 46px); line-height: 1.07; letter-spacing: -.04em; }

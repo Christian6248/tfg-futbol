@@ -30,6 +30,7 @@ coverage/
 *.ico
 *.svg
 !/frontend/public/logo.webp
+!/frontend/public/logo.svg
 !/frontend/public/logo.png
 !/frontend/public/favicon.ico
 !/frontend/public/favicon-32x32.png
