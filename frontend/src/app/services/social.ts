@@ -28,6 +28,10 @@ export interface EstadisticasPerfil {
   topPartidos: ClasificadoPerfil[]; topJugadores: ClasificadoPerfil[]; topClubes: ClasificadoPerfil[];
   sesgo?: { mediaFavorito: number; mediaResto: number; indice: number; etiqueta: string; votosFavorito: number; votosResto: number } | null;
 }
+export interface ComparacionCriterios {
+  cantidad: number; suma: number; media: number | null;
+  categorias: { tipo: 'partidos' | 'arbitros' | 'jugadores'; cantidad: number; suma: number; media: number }[];
+}
 export interface JugadorValoracion {
   id_participacion: number; id_equipo: number; nombre: string; posicion: string | null;
   grid: string | null; titular: boolean; nota: number | null;
@@ -54,6 +58,9 @@ export class SocialService {
   }
   estadisticas(id: string): Observable<{ datos: EstadisticasPerfil }> {
     return this.http.get<{ datos: EstadisticasPerfil }>(this.url + '/perfil/' + encodeURIComponent(id) + '/estadisticas');
+  }
+  comparar(id: string): Observable<{ datos: ComparacionCriterios }> {
+    return this.http.get<{ datos: ComparacionCriterios }>(this.url + '/comparar/' + encodeURIComponent(id));
   }
   buscar(q = '', offset = 0): Observable<{ datos: PerfilSocial[]; hayMas: boolean; total: number }> {
     return this.http.get<{ datos: PerfilSocial[]; hayMas: boolean; total: number }>(this.url + '/perfiles', { params: { q, offset } });

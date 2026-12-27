@@ -3,7 +3,7 @@ import { Component, OnDestroy, OnInit, isDevMode, ChangeDetectionStrategy } from
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { Subscription, timeout } from 'rxjs';
 import { AuthService } from '../../services/auth';
-import { PerfilPublico, SocialService } from '../../services/social';
+import { ComparacionCriterios, PerfilPublico, SocialService } from '../../services/social';
 import { estadisticasEjemplo, perfilEjemplo, seguirEjemplo } from '../../demo/social-demo';
 import { colorNota, superficieNota } from '../../utils/color-nota';
 import { resumenFeed } from '../../utils/resumen-feed';
@@ -31,6 +31,11 @@ export class Persona implements OnInit, OnDestroy {
   id = '';
   error = '';
   aviso = '';
+  comparacion: ComparacionCriterios | null = null;
+  mostrandoComparacion = false;
+  cargandoComparacion = false;
+  errorComparacion = '';
+  readonly etiquetasComparacion = { partidos: 'Partidos', arbitros: 'Árbitros', jugadores: 'Jugadores' };
   readonly resumen = resumenFeed;
   readonly colorNota = colorNota;
   readonly superficie = superficieNota;
@@ -55,6 +60,7 @@ export class Persona implements OnInit, OnDestroy {
   cargar(id: string): void {
     const numero = ++this.solicitud;
     this.cargando = true; this.error = ''; this.aviso = ''; this.perfil = null; this.cargandoMas = false;
+    this.comparacion = null; this.mostrandoComparacion = false; this.cargandoComparacion = false; this.errorComparacion = '';
     this.cargarEstadisticas(id, numero);
     if (this.ejemplo) {
       this.perfil = perfilEjemplo(id);
@@ -104,6 +110,20 @@ export class Persona implements OnInit, OnDestroy {
     this.social.seguir(p.id_usuario, !p.siguiendo).pipe(timeout(10000)).subscribe({
       next: res => confirmar(res.siguiendo),
       error: () => { this.pendiente = false; this.aviso = 'No se pudo actualizar el seguimiento.'; }
+    });
+  }
+  comparar(): void {
+    this.mostrandoComparacion = !this.mostrandoComparacion;
+    if (!this.mostrandoComparacion || this.comparacion || this.cargandoComparacion || this.ejemplo) return;
+    const numero = this.solicitud;
+    this.cargandoComparacion = true; this.errorComparacion = '';
+    this.social.comparar(this.id).pipe(timeout(15000)).subscribe({
+      next: r => { if (numero === this.solicitud) { this.comparacion = r.datos; this.cargandoComparacion = false; } },
+      error: e => {
+        if (numero !== this.solicitud) return;
+        this.cargandoComparacion = false;
+        this.errorComparacion = e?.error?.mensaje || 'No se pudo comparar el criterio.';
+      }
     });
   }
 }

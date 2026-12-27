@@ -40,3 +40,6 @@ app-tarjeta-partido { display: block; margin: 10px 0; }
   .perfil-publico { grid-template-columns: auto minmax(0, 1fr); gap: 12px; }
   .perfil-publico .accion { grid-column: 1 / -1; justify-self: start; }
 }
+.comparacion { background:var(--fv-panel-bg); border:1px solid var(--fv-panel-line); border-radius:16px; padding:16px; margin:0 0 16px; }
+.comparacion p { color:var(--fv-text-muted); }
+.comparacion-fila { display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; padding:9px 0; border-top:1px solid var(--fv-panel-line); }

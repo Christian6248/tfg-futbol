@@ -1,0 +1,25 @@
+# Búsqueda y retos con amigos
+
+## Equipos y jugadores
+
+El buscador filtra clubes por país y competición. Para jugadores permite filtrar por nacionalidad, competición, último club registrado y demarcación. La búsqueda se pagina en PostgreSQL y el club mostrado procede de la última participación pasada disponible. Esa información puede quedar desactualizada si el catálogo no se sincroniza.
+
+Las nacionalidades y las fotos verificadas proceden de API-Football. Cuando falta una foto se intenta la imagen pública asociada al identificador y se muestra un avatar si falla. Los nombres de país se mantienen visibles si la bandera no carga. Las banderas se sirven desde [Flagcdn](https://flagcdn.com/).
+
+La base incluye perfiles históricos sin nacionalidad confirmada. El script `backend/scripts/generar-perfiles-jugadores.cjs` prepara SQL con perfiles públicos y reutiliza su caché local. La opción `--catalogo` consulta el catálogo del proveedor con una reserva mínima de 50 solicitudes diarias. `--peticiones=N` permite completar páginas de las ligas configuradas. El SQL generado requiere revisión y una migración aplicada por un administrador. No se escriben claves en el código ni se concede acceso de escritura al navegador.
+
+## Reglas de los retos
+
+Desde Comunidad, una persona puede crear un grupo e invitar a otras por su nombre público. Cada invitación debe aceptarse. Quien crea el grupo puede elegir un partido próximo del catálogo y los miembros pueden modificar su pronóstico hasta el inicio.
+
+La nota objetivo es la media de los votos del partido disponibles exactamente 24 horas después del inicio registrado. Se conserva el historial necesario para que una edición posterior no cambie el resultado. La tarea de cierre se ejecuta cada minuto y también al consultar los retos. Las predicciones ajenas permanecen ocultas hasta el inicio. Si no hay votos, no se conceden puntos. Si se cancela o aplaza el encuentro, el reto se cancela. Una reprogramación anterior al inicio actualiza el horario del reto.
+
+Cada acierto obtiene 100 puntos. Se descuentan 20 puntos por cada punto de distancia, hasta un mínimo de cero. Las personas más cercanas comparten el distintivo de mejor pronóstico. Los puntos se acumulan en la clasificación del grupo y no tienen valor monetario.
+
+La comparación de criterios aparece en el perfil de otra persona cuando existe seguimiento mutuo o un grupo compartido. Suma las diferencias absolutas entre notas compartidas de partidos, árbitros y jugadores. También muestra la media y el desglose por categoría. Cada valoración comparable cuenta una vez.
+
+## Datos disponibles
+
+El catálogo de partida contiene encuentros históricos. Para crear retos reales hay que sincronizar partidos futuros de una competición y temporada disponibles en el proveedor. El plan gratuito de API-Football consultado solo permite las temporadas 2022–2024. La sincronización existente está documentada en el script `backend/scripts/sincronizar-competicion.cjs` y requiere las credenciales privadas de sincronización.
+
+Las migraciones habilitan dos tareas de Supabase Cron para resolver retos y eliminar historial antiguo que ya no afecta a retos pendientes. Los grupos y el historial se mantienen en un esquema privado. Las operaciones expuestas comprueban la identidad y la pertenencia al grupo.

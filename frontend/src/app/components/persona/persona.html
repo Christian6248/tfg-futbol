@@ -32,6 +32,25 @@
     @if (aviso) {
       <p class="mensaje" role="status">{{ aviso }}</p>
     }
+    @if (!p.propio && !ejemplo) {
+      <section class="comparacion">
+        <button type="button" class="accion siguiendo" [attr.aria-expanded]="mostrandoComparacion" (click)="comparar()">Comparar criterios</button>
+        @if (mostrandoComparacion) {
+          @if (cargandoComparacion) { <p role="status">Calculando diferencias…</p> }
+          @if (errorComparacion) { <p role="alert">{{ errorComparacion }}</p> }
+          @if (comparacion; as c) {
+            @if (c.cantidad) {
+              <p><strong>{{ c.media }} puntos</strong> de diferencia media en {{ c.cantidad }} valoraciones compartidas.</p>
+              <p>Diferencia acumulada {{ c.suma }} puntos.</p>
+              @for (categoria of c.categorias; track categoria.tipo) {
+                <div class="comparacion-fila"><span>{{ etiquetasComparacion[categoria.tipo] }} · {{ categoria.cantidad }}</span>
+                  <strong>{{ categoria.media }} pts de media</strong></div>
+              }
+            } @else { <p>Aún no tenéis valoraciones en común.</p> }
+          }
+        }
+      </section>
+    }
     @if (estadoEstadisticas === 'listo' && rango; as nivel) {
       <section class="perfil-indicadores" aria-label="Categoría y sesgo">
         <div class="indicador rango-publico">
