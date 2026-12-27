@@ -19,6 +19,12 @@
       <div class="identidad-jugador">
         <h1>{{ jugadorData.nombre }}</h1>
         <span class="posicion-jugador">{{ formatearPosicion(jugadorData.posicion) || 'Futbolista' }}</span>
+        <span class="nacionalidad-jugador">
+          @if (urlBanderaPais(jugadorData.nacionalidad); as bandera) {
+            <img class="bandera" [src]="bandera" alt="" width="20" height="14" (error)="$any($event.target).hidden = true">
+          }
+          {{ jugadorData.nacionalidad || 'Nacionalidad sin indicar' }}
+        </span>
         @if (jugadorData.club?.id_equipo) {
           <a class="club-asociado"
             [routerLink]="['/app/equipo', jugadorData.club.id_equipo]">

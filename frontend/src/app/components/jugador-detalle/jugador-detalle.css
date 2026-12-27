@@ -76,3 +76,6 @@
   .stat-icon { width: 27px; height: 27px; }
 }
 
+.nacionalidad-jugador { display:block; margin:5px 0; color:var(--fv-text-muted); font-size:14px; }
+.bandera { display:inline-block; object-fit:cover; vertical-align:middle; border-radius:2px; box-shadow:0 0 0 1px #00000018; }
+.bandera[hidden] { display:none; }

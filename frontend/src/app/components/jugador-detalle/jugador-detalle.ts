@@ -9,6 +9,7 @@ import { Subscription } from 'rxjs';
 import { Analitica } from '../analitica/analitica';
 import { SelectorHistorial } from '../selector-historial/selector-historial';
 import { AmbitoCompeticion, parametrosAmbito } from '../../services/competiciones';
+import { urlBanderaPais } from '../../utils/bandera-pais';
 
 interface NotaJugador { jornada: number | null; etiqueta: string; valor: number; }
 
@@ -22,6 +23,7 @@ interface NotaJugador { jornada: number | null; etiqueta: string; valor: number;
 })
 
 export class JugadorDetalle implements OnInit, OnDestroy {
+  readonly urlBanderaPais = urlBanderaPais;
   idJugador: number = 0;
   jugadorData: any = null;
   mensajeError: string = '';

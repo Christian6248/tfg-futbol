@@ -14,15 +14,24 @@
       <input id="buscar-texto" type="search" [(ngModel)]="textoBusqueda" (input)="onInputTexto()"
         [placeholder]="pestanaActiva === 'partidos' ? 'Buscar partido o club' : pestanaActiva === 'equipos' ? 'Buscar club' : 'Buscar jugador'">
     </div>
-    @if (pestanaActiva !== 'equipos') {
-      <button type="button" class="filtros-toggle" [attr.aria-expanded]="filtrosAbiertos"
+    <button type="button" class="filtros-toggle" [attr.aria-expanded]="filtrosAbiertos"
         aria-controls="filtros-adicionales" (click)="filtrosAbiertos = !filtrosAbiertos">
         <i class="fa-solid fa-sliders" aria-hidden="true"></i> Filtros
         <i class="fa-solid" [class.fa-chevron-up]="filtrosAbiertos" [class.fa-chevron-down]="!filtrosAbiertos" aria-hidden="true"></i>
-      </button>
-    }
-    <div id="filtros-adicionales" class="filtros-adicionales" [class.abiertos]="filtrosAbiertos"
-      [class.sin-filtros]="pestanaActiva === 'equipos'">
+    </button>
+    <div id="filtros-adicionales" class="filtros-adicionales" [class.abiertos]="filtrosAbiertos">
+      @if (pestanaActiva !== 'partidos') {
+        <div class="grupo-filtro">
+          <span class="etiqueta-filtro">{{ pestanaActiva === 'equipos' ? 'País del club' : 'Nacionalidad' }}</span>
+          <app-custom-select [opciones]="opcionesPaises" [(valor)]="paisSeleccionado"
+            (cambio)="ejecutarBusqueda(false)" ariaLabel="Filtrar por país"></app-custom-select>
+        </div>
+        <div class="grupo-filtro">
+          <span class="etiqueta-filtro">Competición</span>
+          <app-custom-select [opciones]="opcionesCompeticiones" [(valor)]="competicionSeleccionada"
+            (cambio)="ejecutarBusqueda(false)" ariaLabel="Filtrar por competición"></app-custom-select>
+        </div>
+      }
       @if (pestanaActiva === 'partidos') {
         <app-selector-competicion [compactoMovil]="false" (ambitoChange)="cambiarAmbito($event)"></app-selector-competicion>
         <div class="grupo-filtro">
@@ -77,7 +86,12 @@
                   [routerLink]="['/app/equipo', eq.id_equipo]">
                   <img [src]="eq.logo_url" alt="Escudo Club" class="escudo-club-listado" width="65" height="65" loading="lazy" decoding="async">
                   <div class="nombre-entidad">{{ eq.nombre }}</div>
-                  <small class="tag-entidad">Club de LaLiga</small>
+                  <small class="tag-entidad">
+                    @if (urlBanderaPais(eq.pais); as bandera) {
+                      <img class="bandera" [src]="bandera" alt="" width="20" height="14" loading="lazy" (error)="$any($event.target).hidden = true">
+                    }
+                    {{ eq.pais || 'País sin indicar' }}
+                  </small>
                 </a>
               }
             </div>
@@ -87,12 +101,14 @@
           <div>
             <div class="grid-generico-buscar">
               @for (jug of resultados.jugadores; track jug) {
-                @if (equipoJugadorSeleccionado === '' || jug.id_equipo == equipoJugadorSeleccionado) {
                   <a class="tarjeta-entidad-buscar tarjeta-jugador-posicionamiento clickable"
                     [routerLink]="['/app/jugador', jug.id_jugador]">
-                    <div class="avatar-jugador-vacio">
-                      <span class="emoji-persona-texto"><i class="fa-solid fa-user"></i></span>
-                    </div>
+                    @if (jug.foto_url && !imagenesFallidas.has(jug.id_jugador)) {
+                      <img class="foto-jugador" [src]="jug.foto_url" alt="" width="68" height="68"
+                        loading="lazy" decoding="async" (error)="imagenesFallidas.add(jug.id_jugador)">
+                    } @else {
+                      <div class="avatar-jugador-vacio" aria-hidden="true"><i class="fa-solid fa-user"></i></div>
+                    }
                     @if (jug.equipo_logo) {
                       <img
                         [src]="jug.equipo_logo"
@@ -107,10 +123,15 @@
                     <div class="nombre-entidad-jugador">{{ jug.nombre }}</div>
                     <div class="detalle-jugador-sub">
                       <span class="badge-demarcacion">{{ jug.posicion }}</span>
+                      <div class="nacionalidad-jugador">
+                        @if (urlBanderaPais(jug.nacionalidad); as bandera) {
+                          <img class="bandera" [src]="bandera" alt="" width="20" height="14" loading="lazy" (error)="$any($event.target).hidden = true">
+                        }
+                        {{ jug.nacionalidad || 'Nacionalidad sin indicar' }}
+                      </div>
                       <div class="nombre-club-interno"><strong>{{ jug.equipo }}</strong></div>
                     </div>
                   </a>
-                }
               }
             </div>
           </div>
@@ -130,7 +151,10 @@
       </div>
     }
 
-    @if (!cargando && resultados.partidos.length === 0 && resultados.equipos.length === 0 && resultados.jugadores.length === 0) {
+    @if (errorBusqueda) {
+      <p class="sin-datos-msg" role="alert">{{ errorBusqueda }} <button type="button" (click)="ejecutarBusqueda(false)">Reintentar</button></p>
+    }
+    @if (!errorBusqueda && !cargando && resultados.partidos.length === 0 && resultados.equipos.length === 0 && resultados.jugadores.length === 0) {
       <div class="sin-datos-msg">
         <span class="info-icon"><i class="fa-solid fa-triangle-exclamation"></i></span> No hay resultados con estos filtros. Prueba otra búsqueda o limpia los filtros.
       </div>

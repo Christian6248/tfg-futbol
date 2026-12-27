@@ -24,6 +24,13 @@ const obtenerDetalleJugador = async (req, res) => {
     const historial = await seleccionarHistorial(db, todos.map(p => p.partido), req.query);
     const partes = todos.filter(p => historial.incluye(p.partido)).sort((a, b) =>
       String(a.partido.fecha).localeCompare(String(b.partido.fecha)) || a.id_partido - b.id_partido);
+    const { data: selecciones, error: errorSelecciones } = await db.from('competicion')
+      .select('id_competicion').eq('categoria', 'selecciones');
+    if (errorSelecciones) throw errorSelecciones;
+    const idsSelecciones = new Set((selecciones || []).map(c => c.id_competicion));
+    const ultimoClub = [...todos].filter(p => p.partido?.fecha && !idsSelecciones.has(p.partido.id_competicion) &&
+      String(p.partido.fecha) <= new Date().toISOString().slice(0, 19))
+      .sort((a, b) => String(b.partido.fecha).localeCompare(String(a.partido.fecha)) || b.id_partido - a.id_partido)[0]?.equipo;
     const ids = [...new Set(partes.map(p => p.id_partido))];
     const resumen = await obtenerResumenJugadores(db, partes.map(p => p.id_participacion));
     const eventos = [];
@@ -47,8 +54,11 @@ const obtenerDetalleJugador = async (req, res) => {
     }
     res.json({ exito: true, datos: {
       id_jugador: jugador.id_jugador, nombre: jugador.nombre, posicion: jugador.posicion,
-      foto_url: jugador.foto_url || jugador.foto || null,
-      club: partes.at(-1)?.equipo || { nombre: 'Sin Club', logo_url: '' },
+      nacionalidad: jugador.nacionalidad || null,
+      foto_url: jugador.foto_url || `https://media.api-sports.io/football/players/${id}.png`,
+      club: ultimoClub ? { ...ultimoClub, logo_url: ultimoClub.logo_url ||
+        `https://media.api-sports.io/football/teams/${ultimoClub.id_equipo}.png` }
+        : { nombre: 'Sin club registrado', logo_url: '' },
       nota_general: total ? Number((suma / total).toFixed(1)) : null, total_votos: total,
       estadisticas, coberturaEventos: { disponibles: partidosConEventos.size, partidos: ids.length },
       serieRendimiento: serie, ambitos: historial.ambitos, ambitoSeleccionado: historial.seleccionado

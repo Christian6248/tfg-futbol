@@ -13,6 +13,14 @@ export class Estadisticas {
 
   constructor(private http: HttpClient) {}
 
+  filtrosBusqueda(): Observable<any> {
+    return this.http.get<any>(API_FUTVOTE + 'busqueda/filtros');
+  }
+
+  buscarEntidades(tipo: 'equipos' | 'jugadores', filtros: Record<string, string>): Observable<any> {
+    return this.http.get<any>(API_FUTVOTE + 'busqueda/' + tipo, { params: filtros });
+  }
+
   obtenerRankingGoleadores(ambito?: AmbitoCompeticion): Observable<any> {
     return this.http.get<any>(`${this.apiUrl}/goleadores`, { params: parametrosAmbito(ambito) });
   }
