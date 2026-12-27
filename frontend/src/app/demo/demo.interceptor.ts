@@ -138,6 +138,19 @@ export const demoInterceptor: HttpInterceptorFn = (req, next) => {
   if ((vistaEjemplo || vistaPublica) && !/^\/(partidos\/(9001|9002)(\/medias)?|votaciones\/(partido|jugadores\/masiva|usuario\/[^/]+\/partido\/(9001|9002)))$/.test(path)) {
     return error();
   }
+  if (path === '/inicio' && req.method === 'GET') {
+    let seguidas: number[] = [];
+    try { seguidas = JSON.parse(almacenamiento().getItem('futvote_competiciones_demo') || '[]'); } catch { /* Lista vacía. */ }
+    const favorito = clubes.find(c => c.id_equipo === Number(almacenamiento().getItem('id_equipo_favorito'))) || null;
+    const partidoClub = favorito ? partidos.find(p => p.id_equipo_local === favorito.id_equipo || p.id_equipo_visitante === favorito.id_equipo) : null;
+    const grupos = [
+      ...(favorito ? [{ tipo: 'club', id: favorito.id_equipo, nombre: favorito.nombre, logo_url: favorito.logo_url,
+        temporada: 2022, partidos: partidoClub ? [{ ...partidoClub, competicion_nombre: 'Liga de ejemplo' }] : [] }] : []),
+      ...(seguidas.includes(140) ? [{ tipo: 'competicion', id: 140, nombre: 'Liga de ejemplo', temporada: 2022,
+        partidos: partidos.filter(p => p.id_partido !== partidoClub?.id_partido), omitido: !!partidoClub }] : [])
+    ];
+    return ok({ exito: true, datos: { favorito, seguidas, grupos } });
+  }
   if (path === '/competiciones' && req.method === 'GET') return ok({
     disponible: true, haySinAsignar: false, predeterminado: { competicion: 140, temporada: 2022 },
     competiciones: [{ id_competicion: 140, nombre: 'Liga de ejemplo', pais: 'Ejemplo', categoria: 'liga',

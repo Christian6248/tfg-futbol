@@ -10,6 +10,7 @@
     "sincronizar:competicion": "node scripts/sincronizar-competicion.cjs",
     "test:competiciones-db": "node tests/competiciones-db.integration.cjs",
     "test:rankings-db": "node tests/rankings-db.integration.cjs",
+    "test:preferencias-db": "node tests/preferencias-competiciones.integration.cjs",
     "test:importacion-historica-db": "node tests/importacion-historica.integration.cjs",
     "descargar:historico": "node scripts/descargar-historico.cjs"
   },

@@ -1,6 +1,94 @@
 <div class="partidos-container">
   <div class="page-heading"><h1>Partidos</h1></div>
 
+  <div class="vistas-partidos" role="group" aria-label="Vista de partidos">
+    <button type="button" [class.activo]="modo === 'inicio'" [attr.aria-pressed]="modo === 'inicio'" (click)="modo = 'inicio'">Tu inicio</button>
+    <button type="button" [class.activo]="modo === 'explorar'" [attr.aria-pressed]="modo === 'explorar'" (click)="modo = 'explorar'">Explorar</button>
+  </div>
+
+  @if (modo === 'inicio') {
+    <div class="gestion-cabecera">
+      <button type="button" class="boton-gestionar" [attr.aria-expanded]="gestionAbierta" aria-controls="gestion-competiciones"
+        [disabled]="!datosInicio" (click)="abrirGestion()">
+        <i class="fa-solid fa-sliders" aria-hidden="true"></i> Competiciones seguidas
+        <span>{{ datosInicio?.seguidas?.length || 0 }}</span>
+      </button>
+    </div>
+    @if (gestionAbierta) {
+      <section id="gestion-competiciones" class="gestion-competiciones" aria-label="Gestionar competiciones seguidas">
+        <h2>Competiciones seguidas</h2>
+        @if (errorCatalogo) {
+          <p role="alert">No se pudo cargar el catálogo. <button type="button" (click)="cargarCatalogo()">Reintentar</button></p>
+        }
+        @if (borrador.length) {
+          <ol class="orden-seguidas" aria-label="Orden de las competiciones">
+            @for (id of borrador; track id; let i = $index) {
+              <li>
+                <span>{{ nombreCompeticion(id) }}</span>
+                <div class="acciones-orden">
+                  <button type="button" [disabled]="i === 0" [attr.aria-label]="'Subir ' + nombreCompeticion(id)" (click)="moverCompeticion(id, -1)">↑</button>
+                  <button type="button" [disabled]="i === borrador.length - 1" [attr.aria-label]="'Bajar ' + nombreCompeticion(id)" (click)="moverCompeticion(id, 1)">↓</button>
+                </div>
+              </li>
+            }
+          </ol>
+        }
+        <div class="opciones-competiciones" aria-label="Elegir competiciones">
+          @for (c of catalogo?.competiciones; track c.id_competicion) {
+            <label>
+              <input type="checkbox" [checked]="borrador.includes(c.id_competicion)" (change)="alternarCompeticion(c.id_competicion)">
+              <span>{{ c.nombre }}</span>
+            </label>
+          }
+        </div>
+        @if (errorPreferencias) { <p class="error-preferencias" role="alert">{{ errorPreferencias }}</p> }
+        <div class="acciones-gestion">
+          <button type="button" [disabled]="guardando || errorCatalogo || !catalogo" (click)="guardarPreferencias()">{{ guardando ? 'Guardando…' : 'Guardar' }}</button>
+          <button type="button" [disabled]="guardando" (click)="abrirGestion()">Cancelar</button>
+        </div>
+      </section>
+    }
+    @if (cargandoInicio) { <app-estado-carga tipo="partidos" mensaje="Cargando tu inicio…" /> }
+    @if (errorInicio) {
+      <p class="msg-error" role="alert">No se pudo cargar tu inicio. <button type="button" (click)="cargarInicio()">Reintentar</button></p>
+    }
+    @if (datosInicio && !cargandoInicio) {
+      @if (!datosInicio.grupos.length) {
+        <div class="info-vacio">Sigue competiciones o elige un club favorito en tu perfil para ver sus partidos aquí.</div>
+      }
+      @for (grupo of datosInicio.grupos; track grupo.tipo + ':' + grupo.id) {
+        <section class="grupo-partidos">
+          <header class="grupo-cabecera">
+            @if (!logosFallidos.has(grupo.tipo + ':' + grupo.id) && (grupo.tipo === 'club' || grupo.nombre !== 'Liga de ejemplo')) {
+              <img [src]="grupo.tipo === 'club' ? (grupo.logo_url || 'https://media.api-sports.io/football/teams/' + grupo.id + '.png') : logoCompeticion(grupo.id)"
+                alt="" (error)="logosFallidos.add(grupo.tipo + ':' + grupo.id)">
+            } @else {
+              <span class="logo-alternativo" aria-hidden="true">{{ grupo.nombre.charAt(0) }}</span>
+            }
+            <div>
+              <h2>{{ grupo.nombre }}</h2>
+              @if (grupo.tipo === 'club') {
+                <span>Tu club favorito @if (grupo.partidos[0]?.competicion_nombre) { · {{ grupo.partidos[0].competicion_nombre }} }</span>
+              } @else if (grupo.temporada != null) {
+                <span>Temporada {{ formatearTemporada(grupo.temporada) }}</span>
+              }
+            </div>
+          </header>
+          @if (grupo.partidos.length) {
+            <div class="lista-partidos-principal">
+              @for (partido of grupo.partidos; track partido.id_partido) {
+                <app-tarjeta-partido [partido]="partido" [idEquipoFavorito]="idEquipoFavorito" />
+              }
+            </div>
+          } @else {
+            <p class="grupo-vacio">{{ grupo.omitido ? 'El partido de tu club aparece arriba.' : 'No hay partidos disponibles para este grupo.' }}</p>
+          }
+        </section>
+      }
+    }
+  }
+
+  @if (modo === 'explorar') {
   <button type="button" class="filtros-movil-toggle" aria-controls="filtros-partidos"
     [attr.aria-expanded]="filtrosAbiertos" (click)="filtrosAbiertos = !filtrosAbiertos">
     <span class="filtros-movil-icono" aria-hidden="true">
@@ -55,5 +143,6 @@
         [idEquipoFavorito]="idEquipoFavorito"></app-tarjeta-partido>
       }
     </div>
+  }
   }
 </div>
