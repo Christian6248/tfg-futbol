@@ -1,34 +1,64 @@
-import { TestBed } from '@angular/core/testing';
-import { provideRouter } from '@angular/router';
+import { ComponentFixture, TestBed } from '@angular/core/testing';
+import { provideRouter, Router } from '@angular/router';
 import { of } from 'rxjs';
 import { AuthService } from '../../services/auth';
-import { GruposService } from '../../services/grupos';
+import { GruposService, PersonaInvitable } from '../../services/grupos';
 import { Retos } from './retos';
 
-describe('Retos con amigos', () => {
-  it('abre un grupo y guarda una predicción antes del inicio', async () => {
-    const grupo = { id: 'grupo', nombre: 'Amigos', creador: 'ana', miembros: [], retos: [{
-      id: 'reto', partido: 1, local: 'Madrid', visitante: 'Arsenal',
-      inicio: '2099-01-01T19:00:00Z', cierre: '2099-01-02T19:00:00Z', objetivo: null, votos: null,
-      resuelto: false, pronosticos: []
-    }] };
-    const accion = jasmine.createSpy('accion').and.callFake((nombre: string) => {
-      if (nombre === 'listar') return of({ datos: { grupos: [], invitaciones: [] } });
-      if (nombre === 'detalle') return of({ datos: grupo });
-      return of({ datos: { ok: true } });
-    });
-    await TestBed.configureTestingModule({ imports: [Retos], providers: [provideRouter([]),
-      { provide: AuthService, useValue: { esDemo: () => false, obtenerIdUsuario: () => 'ana' } },
-      { provide: GruposService, useValue: { accion } }
-    ] }).compileComponents();
-    const fixture = TestBed.createComponent(Retos);
+describe('Retos', () => {
+  let fixture: ComponentFixture<Retos>;
+  let componente: Retos;
+  const persona: PersonaInvitable = {
+    id: 'persona-1', nombre: 'Ana', club: 'Madrid', logo_url: null, siguiendo: true, estado: 'disponible'
+  };
+  const api = {
+    accion: jasmine.createSpy('accion').and.callFake((accion: string) => {
+      if (accion === 'buscar') return of({ datos: [persona] });
+      if (accion === 'crear') return of({ datos: { id: 'grupo-1' } });
+      return of({ datos: { grupos: [], invitaciones: [] } });
+    })
+  };
+  beforeEach(async () => {
+    await TestBed.configureTestingModule({
+      imports: [Retos],
+      providers: [provideRouter([]), { provide: GruposService, useValue: api },
+        { provide: AuthService, useValue: {
+          isSessionActive: () => true, esDemo: () => false, obtenerIdUsuario: () => 'yo'
+        } }]
+    }).compileComponents();
+    api.accion.calls.reset();
+    fixture = TestBed.createComponent(Retos);
+    componente = fixture.componentInstance;
     fixture.detectChanges();
-    fixture.componentInstance.abrirGrupo('grupo');
-    fixture.detectChanges();
-    expect(fixture.nativeElement.textContent).toContain('Madrid');
-    fixture.componentInstance.valores['reto'] = 7.5;
-    fixture.componentInstance.guardarPronostico(grupo.retos[0]);
-    expect(accion).toHaveBeenCalledWith('pronosticar', { grupo: 'grupo', reto: 'reto', valor: 7.5 });
-    fixture.destroy();
+  });
+  afterEach(() => fixture.destroy());
+
+  it('selecciona personas y crea el grupo con sus identificadores', () => {
+    spyOn(TestBed.inject(Router), 'navigate').and.resolveTo(true);
+    componente.abrirModal('crear');
+    componente.nombreGrupo = 'La porra';
+    componente.alternarPersona(persona);
+    componente.guardarGrupo();
+    expect(api.accion).toHaveBeenCalledWith('crear', { nombre: 'La porra', usuarios: ['persona-1'] });
+    expect(TestBed.inject(Router).navigate).toHaveBeenCalledWith(['/app/retos'], { queryParams: { grupo: 'grupo-1' } });
+  });
+  it('impide seleccionar miembros o invitaciones pendientes', () => {
+    componente.alternarPersona({ ...persona, estado: 'miembro' });
+    componente.alternarPersona({ ...persona, estado: 'pendiente' });
+    expect(componente.seleccion.size).toBe(0);
+    componente.alternarPersona(persona);
+    componente.alternarPersona(persona);
+    expect(componente.seleccion.size).toBe(0);
+  });
+  it('valida la precisión del pronóstico antes de enviarlo', () => {
+    componente.grupo = { id: 'g', nombre: 'Grupo', creador: 'yo', miembros: [], retos: [], pendientes: [], enlace: null };
+    componente.retoActivo = { id: 'r', partido: 1, inicio: '', cierre: '', local: 'A', visitante: 'B',
+      objetivo: null, votos: null, resuelto: false, pronosticos: [] };
+    componente.valor = 7.25;
+    componente.guardarPronostico();
+    expect(componente.error).toContain('decimal');
+    componente.valor = 7.5;
+    componente.guardarPronostico();
+    expect(api.accion).toHaveBeenCalledWith('pronosticar', { grupo: 'g', reto: 'r', valor: 7.5 });
   });
 });

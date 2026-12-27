@@ -13,6 +13,7 @@ import { estadoPartido, etiquetasEstado } from '../estado-partido/estado-partido
 import { TarjetaPartido } from '../tarjeta-partido/tarjeta-partido';
 import { PartidoSocialPipe } from '../../utils/partido-social';
 import { EstadoCarga } from '../estado-carga/estado-carga';
+import { GruposService, ListaGrupos } from '../../services/grupos';
 
 @Component({
   selector: 'app-feed',
@@ -32,6 +33,7 @@ export class Feed implements OnInit, OnDestroy {
   readonly superficieNota = superficieNota;
   readonly resumenFeed = resumenFeed;
   readonly logosFallidos = new Set<string>();
+  invitacionesGrupo = 0;
   marcarLogoFallido(url: string | null | undefined): void { if (url) this.logosFallidos.add(url); }
   iniciales(nombre: string): string { return nombre.trim().split(/\s+/).slice(0, 2).map(p => p[0]?.toUpperCase() || '').join(''); }
   entradas: EntradaFeed[] = [];
@@ -58,11 +60,19 @@ export class Feed implements OnInit, OnDestroy {
   private solicitudPersonas = 0;
   private temporizador?: ReturnType<typeof setTimeout>;
   private rutaSub?: Subscription;
+  private gruposSub?: Subscription;
 
-  constructor(private social: SocialService, public auth: AuthService, private route: ActivatedRoute) {}
+  constructor(private social: SocialService, public auth: AuthService, private route: ActivatedRoute,
+    private grupos: GruposService) {}
   get permiteEjemplos(): boolean { return isDevMode() || this.auth.esDemo(); }
   ngOnInit(): void {
     if (this.auth.esDemo()) this.mostrarEjemplos();
+    if (this.auth.isSessionActive() && !this.auth.esDemo()) {
+      this.gruposSub = this.grupos.accion<ListaGrupos>('listar').pipe(timeout(10000)).subscribe({
+        next: r => this.invitacionesGrupo = r.datos.invitaciones?.length || 0,
+        error: () => { /* El feed sigue disponible si los grupos no responden. */ }
+      });
+    }
     this.rutaSub = this.route.queryParamMap.subscribe(params => {
       if (params.get('seccion') === 'personas' && (this.auth.isSessionActive() || this.modoEjemplo)) {
         this.listaPersonas = params.get('lista') === 'siguiendo' ? 'siguiendo' : 'descubrir';
@@ -74,7 +84,7 @@ export class Feed implements OnInit, OnDestroy {
   }
   ngOnDestroy(): void {
     this.solicitud++; this.solicitudPersonas++;
-    clearTimeout(this.temporizador); this.rutaSub?.unsubscribe();
+    clearTimeout(this.temporizador); this.rutaSub?.unsubscribe(); this.gruposSub?.unsubscribe();
   }
   cambiarOrigen(seguidos: boolean): void {
     if (this.vista === 'actividad' && this.seguidos === seguidos) return;

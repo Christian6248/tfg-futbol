@@ -3,7 +3,11 @@
     <h1>Feed social</h1>
   </div>
   @if (auth.isSessionActive() && !modoEjemplo) {
-    <a class="enlace-retos" routerLink="/app/retos">Retos con amigos <span aria-hidden="true">→</span></a>
+    <a class="enlace-retos" routerLink="/app/retos" [queryParams]="invitacionesGrupo ? { vista: 'invitaciones' } : null">
+      Retos con amigos
+      @if (invitacionesGrupo) { <span class="invitaciones-retos">{{ invitacionesGrupo }} {{ invitacionesGrupo === 1 ? 'invitación' : 'invitaciones' }}</span> }
+      <span aria-hidden="true">→</span>
+    </a>
   }
   @if (!auth.isSessionActive() && !modoEjemplo) {
     <div class="feed-empty">

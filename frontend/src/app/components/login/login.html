@@ -46,7 +46,7 @@
           <div class="login-actions">
             <button type="button" class="guest-btn" (click)="entrarComoInvitado()">Entrar como invitado</button>
             <a class="demo-link" routerLink="/demo">Probar con perfil de demostración</a>
-            <p>¿No tienes cuenta? <a routerLink="/registro">Crear cuenta</a></p>
+            <p>¿No tienes cuenta? <a routerLink="/registro" [fragment]="invitacion || ''">Crear cuenta</a></p>
           </div>
         </div>
       </main>

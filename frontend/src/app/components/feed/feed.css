@@ -159,3 +159,4 @@ app-tarjeta-partido { display: block; margin-top: 6px; }
 .activity-label { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; }
 .activity-label b { border-radius: 6px; padding: 2px 6px; text-shadow:none; }
 .enlace-retos { display:inline-flex; align-items:center; gap:8px; padding:10px 14px; margin-bottom:14px; color:var(--fv-text-main); background:var(--fv-control); border:1px solid var(--fv-panel-line); border-radius:12px; text-decoration:none; font-weight:650; }
+.invitaciones-retos { padding:3px 8px; border-radius:20px; background:var(--fv-accent, #2864c5); color:white; font-size:.75rem; }

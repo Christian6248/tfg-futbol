@@ -1,98 +1,243 @@
 import { CommonModule } from '@angular/common';
-import { ChangeDetectionStrategy, ChangeDetectorRef, Component, OnDestroy, OnInit } from '@angular/core';
+import { AfterViewInit, ChangeDetectionStrategy, ChangeDetectorRef, Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { Subscription } from 'rxjs';
 import { AuthService } from '../../services/auth';
-import { GrupoDetalle, GruposService, ListaGrupos, PartidoProximo, Reto } from '../../services/grupos';
+import { GrupoDetalle, GruposService, ListaGrupos, MiembroGrupo, PartidoProximo, PersonaInvitable, Reto, VistaEnlace } from '../../services/grupos';
+
+type Modal = 'crear' | 'invitar' | 'enlace' | 'reto' | 'pronostico' | 'miembro' | 'salir' | 'eliminar' | 'unirse' | 'reglas';
+type Seccion = 'retos' | 'clasificacion' | 'miembros';
 
 @Component({
   selector: 'app-retos', standalone: true, imports: [CommonModule, FormsModule, RouterLink],
   templateUrl: './retos.html', styleUrl: './retos.css', changeDetection: ChangeDetectionStrategy.Eager
 })
-export class Retos implements OnInit, OnDestroy {
+export class Retos implements OnInit, AfterViewInit, OnDestroy {
+  @ViewChild('panel', { static: true }) panel!: ElementRef<HTMLDialogElement>;
   lista: ListaGrupos = { grupos: [], invitaciones: [] };
   grupo: GrupoDetalle | null = null;
-  partidos: PartidoProximo[] = [];
-  nombreGrupo = '';
-  nombreInvitado = '';
-  partidoSeleccionado = '';
-  valores: Record<string, number | null> = {};
+  seccion: Seccion = 'retos';
+  vistaLista: 'grupos' | 'invitaciones' = 'grupos';
+  modal: Modal | null = null;
+  cargando = false;
   ocupado = false;
   error = '';
   aviso = '';
-  cargandoPartidos = false;
-  partidosConsultados = false;
+  nombreGrupo = '';
+  textoPersona = '';
+  personas: PersonaInvitable[] = [];
+  seleccion = new Map<string, PersonaInvitable>();
+  buscandoPersonas = false;
+  partidos: PartidoProximo[] = [];
   textoPartido = '';
   fechaPartido = '';
-  private temporizador?: ReturnType<typeof setInterval>;
+  buscandoPartidos = false;
+  retoActivo: Reto | null = null;
+  valor = 0;
+  miembroActivo: MiembroGrupo | null = null;
+  accionMiembro: 'expulsar' | 'transferir' | null = null;
+  confirmacion = '';
+  vistaEnlace: VistaEnlace | null = null;
+  tokenInvitacion = '';
+  private rutaSub?: Subscription;
+  private personasSub?: Subscription;
+  private timerBusqueda?: ReturnType<typeof setTimeout>;
+  private timerActualizacion?: ReturnType<typeof setInterval>;
+  private numeroGrupo = 0;
   private activo = true;
-  constructor(private api: GruposService, public auth: AuthService, private cd: ChangeDetectorRef) {}
+
+  constructor(private api: GruposService, public auth: AuthService, private route: ActivatedRoute,
+    private router: Router, private cd: ChangeDetectorRef) {}
+  get sesion(): boolean { return this.auth.isSessionActive() && !this.auth.esDemo(); }
   get soyCreador(): boolean { return !!this.grupo && this.grupo.creador === this.auth.obtenerIdUsuario(); }
-  get clasificacion() { return [...(this.grupo?.miembros || [])].sort((a, b) => b.puntos - a.puntos || a.nombre.localeCompare(b.nombre)); }
-  abierto(r: Reto): boolean { return Date.now() < new Date(r.inicio).getTime(); }
+  get clasificacion(): MiembroGrupo[] {
+    return [...(this.grupo?.miembros || [])].sort((a, b) => b.puntos - a.puntos || a.nombre.localeCompare(b.nombre));
+  }
+  get fragmentoInvitacion(): string | null { return this.tokenInvitacion ? 'invitar=' + this.tokenInvitacion : null; }
+  get urlInvitacion(): string {
+    const token = this.grupo?.enlace?.token;
+    return token ? window.location.origin + this.router.serializeUrl(
+      this.router.createUrlTree(['/app/retos'], { fragment: 'invitar=' + token })) : '';
+  }
+  abierto(r: Reto): boolean { return !r.resuelto && Date.now() < new Date(r.inicio).getTime(); }
   miValor(r: Reto): number | null {
     return r.pronosticos.find(p => p.usuario === this.auth.obtenerIdUsuario())?.valor ?? null;
   }
   ngOnInit(): void {
-    if (this.auth.esDemo()) return;
-    this.cargarLista();
-    this.temporizador = setInterval(() => {
-      if (this.grupo?.retos.some(r => !r.resuelto && Date.now() >= new Date(r.cierre).getTime()) && !this.ocupado) {
-        this.abrirGrupo(this.grupo.id, false);
+    const fragmento = this.route.snapshot.fragment || '';
+    const token = fragmento.match(/^invitar=([0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/i);
+    this.tokenInvitacion = token?.[1] || '';
+    if (!this.sesion) return;
+    this.rutaSub = this.route.queryParamMap.subscribe(params => {
+      const id = params.get('grupo');
+      this.vistaLista = params.get('vista') === 'invitaciones' ? 'invitaciones' : 'grupos';
+      this.grupo = null; this.error = ''; this.seccion = 'retos';
+      if (id) this.cargarGrupo(id);
+      else { this.numeroGrupo++; this.cargarLista(); }
+    });
+    this.timerActualizacion = setInterval(() => {
+      if (this.grupo?.retos.some(r => !r.resuelto && Date.now() >= new Date(r.cierre).getTime())) {
+        this.cargarGrupo(this.grupo.id, false);
       }
     }, 60000);
   }
-  ngOnDestroy(): void { this.activo = false; clearInterval(this.temporizador); }
-  private fallar(e: any): void {
+  ngAfterViewInit(): void {
+    if (this.sesion && this.tokenInvitacion) this.verEnlace();
+  }
+  ngOnDestroy(): void {
+    this.activo = false; this.rutaSub?.unsubscribe(); this.personasSub?.unsubscribe();
+    clearTimeout(this.timerBusqueda); clearInterval(this.timerActualizacion);
+  }
+  private fallo(e: any): void {
     if (!this.activo) return;
-    this.ocupado = false; this.cargandoPartidos = false;
+    this.cargando = false; this.ocupado = false; this.buscandoPersonas = false; this.buscandoPartidos = false;
     this.error = e?.error?.mensaje || 'No se pudo completar la operación. Inténtalo de nuevo.';
     this.cd.markForCheck();
   }
   cargarLista(): void {
-    this.ocupado = true; this.error = '';
+    this.cargando = true; this.error = '';
     this.api.accion<ListaGrupos>('listar').subscribe({
-      next: r => { if (!this.activo) return; this.lista = r.datos; this.ocupado = false; this.cd.markForCheck(); },
-      error: e => this.fallar(e)
+      next: r => { if (!this.activo) return; this.lista = r.datos; this.cargando = false; this.cd.markForCheck(); },
+      error: e => this.fallo(e)
     });
   }
-  volver(): void { this.grupo = null; this.aviso = ''; this.cargarLista(); }
-  abrirGrupo(id: string, mostrarCarga = true): void {
-    if (mostrarCarga) { this.ocupado = true; this.error = ''; this.aviso = ''; }
+  cargarGrupo(id: string, mostrarCarga = true): void {
+    const numero = ++this.numeroGrupo;
+    if (mostrarCarga) this.cargando = true;
     this.api.accion<GrupoDetalle>('detalle', { grupo: id }).subscribe({
       next: r => {
-        if (!this.activo) return;
-        this.grupo = r.datos; this.ocupado = false;
-        for (const reto of r.datos.retos) this.valores[reto.id] = this.miValor(reto);
-        this.cd.markForCheck();
-      }, error: e => this.fallar(e)
+        if (!this.activo || numero !== this.numeroGrupo) return;
+        this.grupo = r.datos; this.cargando = false; this.cd.markForCheck();
+      }, error: e => { if (numero === this.numeroGrupo) this.fallo(e); }
     });
   }
-  private ejecutar(accion: string, datos: Record<string, unknown>, alGuardar: (r: any) => void): void {
+  irGrupo(id: string): void {
+    this.router.navigate(['/app/retos'], { queryParams: { grupo: id } });
+  }
+  volver(): void {
+    this.router.navigate(['/app/retos']);
+  }
+  abrirModal(tipo: Modal): void {
+    this.modal = tipo; this.error = ''; this.aviso = ''; this.confirmacion = ''; this.accionMiembro = null;
+    if (tipo === 'crear' || tipo === 'invitar') {
+      this.nombreGrupo = ''; this.textoPersona = ''; this.seleccion.clear(); this.personas = [];
+      this.buscarPersonas();
+    }
+    if (tipo === 'reto') {
+      this.textoPartido = ''; this.fechaPartido = ''; this.partidos = []; this.cargarPartidos();
+    }
+    if (!this.panel.nativeElement.open) this.panel.nativeElement.showModal();
+    setTimeout(() => this.panel.nativeElement.querySelector<HTMLElement>('[data-foco]')?.focus());
+  }
+  cerrarModal(): void {
+    if (this.ocupado) return;
+    this.panel.nativeElement.close();
+  }
+  alCerrar(): void {
+    const eraEnlace = this.modal === 'unirse';
+    this.modal = null; this.error = ''; this.personasSub?.unsubscribe(); clearTimeout(this.timerBusqueda);
+    if (eraEnlace && this.tokenInvitacion) {
+      this.tokenInvitacion = '';
+      this.router.navigate(['/app/retos'], { replaceUrl: true });
+    }
+    this.cd.markForCheck();
+  }
+  cancelarDialogo(event: Event): void { if (this.ocupado) event.preventDefault(); }
+  fondoDialogo(event: MouseEvent): void { if (event.target === this.panel.nativeElement) this.cerrarModal(); }
+  private ejecutar<T>(accion: string, datos: Record<string, unknown>, listo: (r: T) => void): void {
     if (this.ocupado) return;
     this.ocupado = true; this.error = ''; this.aviso = '';
-    this.api.accion<any>(accion, datos).subscribe({
-      next: r => { if (!this.activo) return; this.ocupado = false; alGuardar(r.datos); this.cd.markForCheck(); },
-      error: e => this.fallar(e)
+    this.api.accion<T>(accion, datos).subscribe({
+      next: r => {
+        if (!this.activo) return;
+        this.ocupado = false; listo(r.datos); this.cd.markForCheck();
+      }, error: e => this.fallo(e)
     });
   }
-  crearGrupo(): void {
+  textoCambiado(): void {
+    this.personasSub?.unsubscribe(); clearTimeout(this.timerBusqueda);
+    this.buscandoPersonas = true;
+    this.timerBusqueda = setTimeout(() => this.buscarPersonas(), 300);
+  }
+  buscarPersonas(): void {
+    this.personasSub?.unsubscribe();
+    this.buscandoPersonas = true;
+    const datos: Record<string, unknown> = { texto: this.textoPersona.trim() };
+    if (this.modal === 'invitar' && this.grupo) datos['grupo'] = this.grupo.id;
+    this.personasSub = this.api.accion<PersonaInvitable[]>('buscar', datos).subscribe({
+      next: r => { if (!this.activo) return; this.personas = r.datos; this.buscandoPersonas = false; this.cd.markForCheck(); },
+      error: e => this.fallo(e)
+    });
+  }
+  alternarPersona(p: PersonaInvitable): void {
+    if (p.estado !== 'disponible') return;
+    if (this.seleccion.has(p.id)) this.seleccion.delete(p.id);
+    else if (this.seleccion.size < 20) this.seleccion.set(p.id, p);
+  }
+  guardarGrupo(): void {
     if (this.nombreGrupo.trim().length < 2) return;
-    this.ejecutar('crear', { nombre: this.nombreGrupo.trim() }, r => {
-      this.nombreGrupo = ''; this.abrirGrupo(r.id);
+    this.ejecutar<{ id: string }>('crear', { nombre: this.nombreGrupo.trim(), usuarios: [...this.seleccion.keys()] }, r => {
+      this.cerrarModal(); this.aviso = 'Grupo creado.'; this.irGrupo(r.id);
+    });
+  }
+  enviarInvitaciones(): void {
+    if (!this.grupo || !this.seleccion.size) return;
+    const grupo = this.grupo.id;
+    this.ejecutar('invitar', { grupo, usuarios: [...this.seleccion.keys()] }, () => {
+      this.cerrarModal(); this.aviso = 'Invitaciones enviadas.'; this.cargarGrupo(grupo, false);
     });
   }
   responder(id: string, aceptar: boolean): void {
-    this.ejecutar('responder', { grupo: id, aceptar }, () => { this.aviso = aceptar ? 'Invitación aceptada.' : 'Invitación rechazada.'; this.cargarLista(); });
-  }
-  invitar(): void {
-    if (!this.grupo || !this.nombreInvitado.trim()) return;
-    this.ejecutar('invitar', { grupo: this.grupo.id, nombre: this.nombreInvitado.trim() }, () => {
-      this.nombreInvitado = ''; this.aviso = 'Invitación enviada.';
+    this.ejecutar('responder', { grupo: id, aceptar }, () => {
+      this.aviso = aceptar ? 'Invitación aceptada.' : 'Invitación rechazada.';
+      if (aceptar) this.irGrupo(id); else this.cargarLista();
     });
   }
+  gestion(accion: string, extra: Record<string, unknown> = {}, cerrar = true): void {
+    if (!this.grupo) return;
+    const id = this.grupo.id;
+    this.ejecutar(accion, { grupo: id, ...extra }, () => {
+      if (cerrar) this.cerrarModal();
+      this.aviso = 'Cambios guardados.';
+      if (accion === 'salir' || accion === 'eliminar') this.volver(); else this.cargarGrupo(id, false);
+    });
+  }
+  abrirMiembro(m: MiembroGrupo): void { this.miembroActivo = m; this.abrirModal('miembro'); }
+  crearEnlace(): void { this.gestion('enlace_crear', {}, false); }
+  async compartirEnlace(): Promise<void> {
+    if (!this.urlInvitacion) return;
+    if (navigator.share) {
+      try { await navigator.share({ title: 'Grupo de FutVote', url: this.urlInvitacion }); return; }
+      catch (e: any) { if (e?.name === 'AbortError') return; }
+    }
+    await this.copiarEnlace();
+  }
+  async copiarEnlace(): Promise<void> {
+    try { await navigator.clipboard.writeText(this.urlInvitacion); this.aviso = 'Enlace copiado.'; }
+    catch { this.error = 'Selecciona el enlace y cópialo desde el campo.'; }
+    this.cd.markForCheck();
+  }
+  private verEnlace(): void {
+    this.api.accion<VistaEnlace>('enlace_ver', { token: this.tokenInvitacion }).subscribe({
+      next: r => {
+        if (!this.activo) return;
+        this.vistaEnlace = r.datos; this.abrirModal('unirse'); this.cd.markForCheck();
+      }, error: e => this.fallo(e)
+    });
+  }
+  unirse(): void {
+    this.ejecutar<{ id: string }>('enlace_unirse', { token: this.tokenInvitacion }, r => {
+      this.tokenInvitacion = ''; this.cerrarModal(); this.irGrupo(r.id);
+    });
+  }
+  abrirGrupoEnlace(): void {
+    if (!this.vistaEnlace) return;
+    const id = this.vistaEnlace.grupo;
+    this.tokenInvitacion = ''; this.cerrarModal(); this.irGrupo(id);
+  }
   cargarPartidos(): void {
-    this.cargandoPartidos = true; this.error = '';
+    this.buscandoPartidos = true; this.error = '';
     let desde: string | null = null, hasta: string | null = null;
     if (this.fechaPartido) {
       const inicio = new Date(this.fechaPartido + 'T00:00:00');
@@ -100,25 +245,28 @@ export class Retos implements OnInit, OnDestroy {
       if (Number.isFinite(inicio.getTime())) { desde = inicio.toISOString(); hasta = fin.toISOString(); }
     }
     this.api.accion<PartidoProximo[]>('partidos', { texto: this.textoPartido.trim(), desde, hasta }).subscribe({
-      next: r => { if (!this.activo) return; this.partidos = r.datos; this.partidosConsultados = true; this.cargandoPartidos = false; this.cd.markForCheck(); },
-      error: e => this.fallar(e)
+      next: r => { if (!this.activo) return; this.partidos = r.datos; this.buscandoPartidos = false; this.cd.markForCheck(); },
+      error: e => this.fallo(e)
     });
   }
-  crearReto(): void {
-    if (!this.grupo || !this.partidoSeleccionado) return;
-    const grupo = this.grupo.id;
-    this.ejecutar('crear_reto', { grupo, partido: Number(this.partidoSeleccionado) }, () => {
-      this.partidoSeleccionado = ''; this.aviso = 'Reto creado.'; this.abrirGrupo(grupo, false);
+  crearReto(p: PartidoProximo): void {
+    if (!this.grupo) return;
+    const id = this.grupo.id;
+    this.ejecutar('crear_reto', { grupo: id, partido: p.id_partido }, () => {
+      this.cerrarModal(); this.aviso = 'Reto creado.'; this.cargarGrupo(id, false);
     });
   }
-  guardarPronostico(r: Reto): void {
-    const valor = this.valores[r.id];
-    if (!this.grupo || valor == null || !Number.isFinite(valor) || valor < 0 || valor > 10 || Math.abs(Math.round(valor * 10) - valor * 10) > 0.000001) {
+  abrirPronostico(r: Reto): void {
+    this.retoActivo = r; this.valor = this.miValor(r) ?? 7; this.abrirModal('pronostico');
+  }
+  guardarPronostico(): void {
+    if (!this.grupo || !this.retoActivo || !Number.isFinite(this.valor) || this.valor < 0 || this.valor > 10 ||
+      Math.abs(Math.round(this.valor * 10) - this.valor * 10) > .000001) {
       this.error = 'Introduce una nota entre 0 y 10 con un decimal como máximo.'; return;
     }
-    const grupo = this.grupo.id;
-    this.ejecutar('pronosticar', { grupo, reto: r.id, valor }, () => {
-      this.aviso = 'Pronóstico guardado.'; this.abrirGrupo(grupo, false);
+    const id = this.grupo.id;
+    this.ejecutar('pronosticar', { grupo: id, reto: this.retoActivo.id, valor: this.valor }, () => {
+      this.cerrarModal(); this.aviso = 'Pronóstico guardado.'; this.cargarGrupo(id, false);
     });
   }
 }

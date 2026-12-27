@@ -2,7 +2,8 @@ import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { AuthService } from '../../services/auth';
 import { CommonModule } from '@angular/common';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { fragmentoInvitacion } from '../../utils/invitacion-grupo';
 
 @Component({
   selector: 'app-login',
@@ -17,11 +18,13 @@ export class Login {
   formLogin: FormGroup;
   mensajeServidor: string = '';
   errorServidor: boolean = false;
+  get invitacion(): string | null { return fragmentoInvitacion(this.route.snapshot.fragment); }
 
   constructor(
     private fb: FormBuilder,
     private authService: AuthService,
-    private router: Router
+    private router: Router,
+    private route: ActivatedRoute
   ) {
     // Inicializamos el formulario de login
     this.formLogin = this.fb.group({
@@ -38,8 +41,10 @@ export class Login {
           this.mensajeServidor = 'Inicio de sesión correcto';
           console.log('ID del usuario guardado: ', this.authService.obtenerIdUsuario());
 
-          // Redirigir al historial de partidos tras el éxito
-          this.router.navigate(['/app/partidos']);
+          const invitacion = this.invitacion;
+          if (invitacion) {
+            this.router.navigate(['/app/retos'], { fragment: invitacion });
+          } else this.router.navigate(['/app/partidos']);
         },
         error: (err) => {
           this.errorServidor = true;

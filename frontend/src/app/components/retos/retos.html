@@ -1,109 +1,250 @@
 <section class="retos">
-  <a class="volver" routerLink="/app/feed">← Comunidad</a>
-  <header><h1>Retos con amigos</h1></header>
-  @if (auth.esDemo()) {
-    <p class="panel">Los retos privados están disponibles con una cuenta real.</p>
+  <a class="volver" routerLink="/app/feed"><span aria-hidden="true">←</span> Comunidad</a>
+  <header class="cabecera">
+    <div><p class="eyebrow">Comunidad</p><h1>Retos con amigos</h1></div>
+    <button type="button" class="icono-ayuda" (click)="abrirModal('reglas')" aria-label="Cómo funcionan los retos">?</button>
+  </header>
+  @if (!sesion) {
+    <div class="vacio"><h2>Participa con tu cuenta</h2><p>Inicia sesión para crear grupos y aceptar invitaciones.</p>
+      <a class="primario" routerLink="/login" [fragment]="fragmentoInvitacion || ''">Iniciar sesión</a></div>
   } @else {
-    @if (error) { <p class="mensaje error" role="alert">{{ error }}</p> }
-    @if (aviso) { <p class="mensaje" role="status">{{ aviso }}</p> }
-    @if (ocupado) { <p role="status">Cargando…</p> }
+    @if (error && !modal) { <p class="mensaje error" role="alert">{{ error }}</p> }
+    @if (aviso && !modal) { <p class="mensaje" role="status">{{ aviso }}</p> }
+    @if (cargando) { <p class="estado" role="status">Cargando…</p> }
     @if (!grupo) {
-      @if (lista.invitaciones.length) {
-        <section class="panel">
-          <h2>Invitaciones</h2>
-          @for (i of lista.invitaciones; track i.id) {
-            <div class="fila"><strong>{{ i.nombre }}</strong><div class="acciones">
-              <button [disabled]="ocupado" (click)="responder(i.id, true)">Aceptar</button>
-              <button class="secundario" [disabled]="ocupado" (click)="responder(i.id, false)">Rechazar</button>
-            </div></div>
+      <div class="acciones-principales">
+        <button type="button" class="primario" (click)="abrirModal('crear')">＋ Crear grupo</button>
+      </div>
+      <nav class="pestanas" aria-label="Grupos e invitaciones">
+        <button type="button" [class.activa]="vistaLista === 'grupos'" [attr.aria-pressed]="vistaLista === 'grupos'" (click)="vistaLista = 'grupos'">Mis grupos</button>
+        <button type="button" [class.activa]="vistaLista === 'invitaciones'" [attr.aria-pressed]="vistaLista === 'invitaciones'" (click)="vistaLista = 'invitaciones'">
+          Invitaciones @if (lista.invitaciones.length) { <span class="contador">{{ lista.invitaciones.length }}</span> }
+        </button>
+      </nav>
+      @if (vistaLista === 'grupos') {
+        <div class="lista-tarjetas">
+          @for (g of lista.grupos; track g.id) {
+            <button type="button" class="tarjeta-grupo" (click)="irGrupo(g.id)">
+              <span class="insignia" aria-hidden="true">{{ g.nombre.charAt(0).toUpperCase() }}</span>
+              <span class="identidad"><strong>{{ g.nombre }}</strong><small>{{ g.miembros }} miembros · {{ g.puntos }} puntos</small></span>
+              <span class="flecha" aria-hidden="true">›</span>
+            </button>
+          } @empty {
+            @if (!cargando) { <div class="vacio"><h2>Tu primer grupo</h2><p>Crea un grupo, invita a tus amigos y empezad a pronosticar juntos.</p>
+              <button type="button" class="secundario" (click)="abrirModal('crear')">Crear grupo</button></div> }
           }
-        </section>
+        </div>
+      } @else {
+        <div class="lista-tarjetas">
+          @for (i of lista.invitaciones; track i.id) {
+            <article class="tarjeta">
+              <h2>{{ i.nombre }}</h2><p>{{ i.creador }} te ha invitado a su grupo.</p>
+              <div class="acciones">
+                <button type="button" class="primario" [disabled]="ocupado" (click)="responder(i.id, true)">Aceptar</button>
+                <button type="button" class="secundario" [disabled]="ocupado" (click)="responder(i.id, false)">Rechazar</button>
+              </div>
+            </article>
+          } @empty { @if (!cargando) { <div class="vacio"><h2>Sin invitaciones pendientes</h2><p>Las invitaciones que recibas aparecerán aquí.</p></div> } }
+        </div>
       }
-      <section class="panel">
-        <h2>Mis grupos</h2>
-        @for (g of lista.grupos; track g.id) {
-          <button type="button" class="grupo-link" (click)="abrirGrupo(g.id)">
-            <span><strong>{{ g.nombre }}</strong><small>{{ g.miembros }} miembros · {{ g.puntos }} puntos</small></span><span aria-hidden="true">→</span>
-          </button>
-        } @empty { @if (!ocupado) { <p>Aún no perteneces a ningún grupo.</p> } }
-      </section>
-      <form class="panel" (ngSubmit)="crearGrupo()">
-        <h2>Crear grupo</h2>
-        <label for="nombre-grupo">Nombre del grupo</label>
-        <div class="acciones"><input id="nombre-grupo" name="nombre" [(ngModel)]="nombreGrupo" minlength="2" maxlength="60" required>
-          <button [disabled]="ocupado || nombreGrupo.trim().length < 2">Crear</button></div>
-      </form>
     } @else {
-      <button class="secundario" type="button" (click)="volver()">← Mis grupos</button>
-      <section class="panel">
-        <h2>{{ grupo.nombre }}</h2>
-        <h3>Clasificación</h3>
-        @for (m of clasificacion; track m.id) {
-          <div class="fila"><a [routerLink]="['/app/persona', m.id]">{{ m.nombre }}</a><strong>{{ m.puntos }} pts</strong></div>
-        }
+      <button type="button" class="volver-grupos" (click)="volver()">← Mis grupos</button>
+      <div class="cabecera-grupo">
+        <span class="insignia grande" aria-hidden="true">{{ grupo.nombre.charAt(0).toUpperCase() }}</span>
+        <div class="identidad"><h2>{{ grupo.nombre }}</h2><small>{{ grupo.miembros.length }} miembros · Grupo privado</small></div>
+      </div>
+      <div class="acciones grupo-acciones">
         @if (soyCreador) {
-          <form class="formulario" (ngSubmit)="invitar()">
-            <label for="invitar-nombre">Invitar por nombre público</label>
-            <div class="acciones"><input id="invitar-nombre" name="invitado" [(ngModel)]="nombreInvitado" maxlength="50" required>
-              <button [disabled]="ocupado || !nombreInvitado.trim()">Invitar</button></div>
-          </form>
-          <div class="formulario">
-            <h3>Nuevo reto</h3>
-            <button type="button" class="secundario" (click)="cargarPartidos()" [disabled]="cargandoPartidos">
-              {{ cargandoPartidos ? 'Cargando…' : 'Consultar próximos partidos' }}</button>
-            @if (partidosConsultados) {
-              <form class="filtros-partidos" (ngSubmit)="cargarPartidos()">
-                <label for="buscar-partido">Club o competición</label>
-                <input id="buscar-partido" name="texto" type="search" [(ngModel)]="textoPartido" maxlength="80">
-                <label for="fecha-partido">Fecha</label>
-                <input id="fecha-partido" name="fecha" type="date" [(ngModel)]="fechaPartido">
-                <button class="secundario" [disabled]="cargandoPartidos">Buscar partidos</button>
-              </form>
-            }
-            @if (partidos.length) {
-              <form class="acciones" (ngSubmit)="crearReto()">
-                <select aria-label="Partido del reto" name="partido" [(ngModel)]="partidoSeleccionado" required>
-                  <option value="">Elige un partido</option>
-                  @for (p of partidos; track p.id_partido) {
-                    <option [value]="p.id_partido">{{ p.local }} – {{ p.visitante }} · {{ p.inicio | date:'dd/MM HH:mm' }} · {{ p.competicion }}</option>
-                  }
-                </select>
-                <button [disabled]="ocupado || !partidoSeleccionado">Crear reto</button>
-              </form>
-            } @else if (!cargandoPartidos && partidosConsultados) { <p>No hay partidos próximos programados en el catálogo.</p> }
-          </div>
+          <button type="button" class="primario" (click)="abrirModal('reto')">＋ Nuevo reto</button>
+          <button type="button" class="secundario" (click)="abrirModal('invitar')">Invitar amigos</button>
         }
-      </section>
-      <section class="panel">
-        <h2>Retos</h2>
-        <p>La nota objetivo es la media de la comunidad al cumplirse 24 horas desde el inicio. El pronóstico se cierra al comenzar el partido.</p>
-        @for (r of grupo.retos; track r.id) {
-          <article class="reto">
-            <h3>{{ r.local }} – {{ r.visitante }}</h3>
-            <small>Inicio {{ r.inicio | date:'dd/MM/yyyy HH:mm' }} · Cierre {{ r.cierre | date:'dd/MM/yyyy HH:mm' }}</small>
-            @if (abierto(r) && !r.resuelto) {
-              <form class="acciones" (ngSubmit)="guardarPronostico(r)">
-                <label [for]="'nota-' + r.id">Tu pronóstico</label>
-                <input class="nota" type="number" [id]="'nota-' + r.id" name="nota" min="0" max="10" step="0.1" [(ngModel)]="valores[r.id]" required>
-                <button [disabled]="ocupado">Guardar</button>
-              </form>
-            } @else if (r.resuelto) {
-              @if (r.objetivo != null) { <p><strong>Nota objetivo {{ r.objetivo }}</strong> · {{ r.votos }} votos</p> }
-              @else if (r.votos == null) { <p>Reto cancelado por un cambio en el partido.</p> }
-              @else { <p>Sin votos al cierre. No se asignaron premios.</p> }
-            } @else { <p>Pronósticos cerrados. Esperando la nota objetivo.</p> }
-            @if (!abierto(r)) {
-              @for (p of r.pronosticos; track p.usuario) {
-                <div class="fila"><span>{{ p.nombre }} · {{ p.valor }}</span>
-                  @if (p.ganador) { <strong class="premio">🏆 Mejor pronóstico</strong> }
-                  @else if (p.puntos != null) { <small>{{ p.puntos }} pts</small> }
+      </div>
+      <nav class="pestanas" aria-label="Secciones del grupo">
+        <button type="button" [class.activa]="seccion === 'retos'" [attr.aria-pressed]="seccion === 'retos'" (click)="seccion = 'retos'">Retos</button>
+        <button type="button" [class.activa]="seccion === 'clasificacion'" [attr.aria-pressed]="seccion === 'clasificacion'" (click)="seccion = 'clasificacion'">Clasificación</button>
+        <button type="button" [class.activa]="seccion === 'miembros'" [attr.aria-pressed]="seccion === 'miembros'" (click)="seccion = 'miembros'">Miembros</button>
+      </nav>
+      @if (seccion === 'retos') {
+        <div class="lista-tarjetas">
+          @for (r of grupo.retos; track r.id) {
+            <article class="tarjeta">
+              <span class="estado-reto">{{ r.resuelto ? (r.votos == null ? 'Cancelado' : 'Resuelto') : abierto(r) ? 'Pronósticos abiertos' : 'Esperando resultado' }}</span>
+              <h2>{{ r.local }} – {{ r.visitante }}</h2>
+              <p>Inicio {{ r.inicio | date:'dd/MM/yyyy HH:mm' }} · Resultado {{ r.cierre | date:'dd/MM HH:mm' }}</p>
+              @if (abierto(r)) {
+                <div class="acciones">
+                  @if (miValor(r) != null) { <strong>Tu pronóstico {{ miValor(r) }}</strong> }
+                  <button type="button" class="primario" (click)="abrirPronostico(r)">{{ miValor(r) == null ? 'Pronosticar' : 'Editar pronóstico' }}</button>
                 </div>
+              } @else {
+                @if (r.objetivo != null) { <p><strong>Nota objetivo {{ r.objetivo }}</strong> · {{ r.votos }} votos</p> }
+                @else if (r.resuelto) { <p>{{ r.votos == null ? 'El partido cambió y el reto fue cancelado.' : 'Sin votos al cierre.' }}</p> }
+                @for (p of r.pronosticos; track p.usuario) {
+                  <div class="fila"><span>{{ p.nombre }} · {{ p.valor }}</span>
+                    @if (p.ganador) { <strong>🏆 Mejor pronóstico</strong> } @else if (p.puntos != null) { <small>{{ p.puntos }} pts</small> }
+                  </div>
+                }
               }
-            }
-          </article>
-        } @empty { <p>Este grupo todavía no tiene retos.</p> }
-      </section>
-      <p class="reglas">Cada pronóstico resuelto da hasta 100 puntos. Se descuentan 20 por cada punto de distancia, con un mínimo de 0. Quienes queden más cerca comparten el distintivo de ganador.</p>
+            </article>
+          } @empty {
+            <div class="vacio"><h2>Aún no hay retos</h2><p>{{ soyCreador ? 'Elige un partido próximo para abrir el primer pronóstico.' : 'Quien administra el grupo puede crear el primer reto.' }}</p>
+              @if (soyCreador) { <button type="button" class="secundario" (click)="abrirModal('reto')">Elegir partido</button> }</div>
+          }
+        </div>
+      } @else if (seccion === 'clasificacion') {
+        <div class="tarjeta">
+          <h2>Clasificación del grupo</h2>
+          @for (m of clasificacion; track m.id; let i = $index) {
+            <div class="fila"><span><b class="puesto">{{ i + 1 }}</b> {{ m.nombre }}</span><strong>{{ m.puntos }} pts</strong></div>
+          }
+          <button type="button" class="enlace-texto" (click)="abrirModal('reglas')">Ver sistema de puntos</button>
+        </div>
+      } @else {
+        <div class="tarjeta">
+          <div class="titulo-fila"><h2>Miembros</h2>
+            @if (soyCreador) { <button type="button" class="secundario" (click)="abrirModal('invitar')">Invitar</button> }
+          </div>
+          @for (m of grupo.miembros; track m.id) {
+            <div class="fila"><a [routerLink]="['/app/persona', m.id]">{{ m.nombre }}</a>
+              @if (m.id === grupo.creador) { <small>Administrador</small> }
+              @else if (soyCreador) { <button type="button" class="secundario" (click)="abrirMiembro(m)">Gestionar</button> }
+            </div>
+          }
+        </div>
+        @if (soyCreador) {
+          <div class="tarjeta">
+            <h2>Invitaciones pendientes</h2>
+            @for (i of grupo.pendientes; track i.id) {
+              <div class="fila"><span>{{ i.nombre }}</span><button type="button" class="secundario" [disabled]="ocupado" (click)="gestion('revocar', { usuario: i.id }, false)">Retirar</button></div>
+            } @empty { <p>No hay invitaciones pendientes.</p> }
+            <button type="button" class="secundario" (click)="abrirModal('enlace')">Enlace de invitación</button>
+          </div>
+          <button type="button" class="peligro" (click)="abrirModal('eliminar')">Eliminar grupo</button>
+        } @else { <button type="button" class="peligro" (click)="abrirModal('salir')">Salir del grupo</button> }
+      }
     }
   }
 </section>
+
+<dialog #panel class="panel-dialogo" aria-labelledby="titulo-dialogo" (close)="alCerrar()"
+  (cancel)="cancelarDialogo($event)" (click)="fondoDialogo($event)">
+  <div class="contenido-dialogo">
+    <div class="cabecera-dialogo">
+      <h2 id="titulo-dialogo">
+        @switch (modal) {
+          @case ('crear') { Crear grupo } @case ('invitar') { Invitar amigos } @case ('enlace') { Enlace de invitación }
+          @case ('reto') { Nuevo reto } @case ('pronostico') { Tu pronóstico } @case ('miembro') { Gestionar miembro }
+          @case ('salir') { Salir del grupo } @case ('eliminar') { Eliminar grupo } @case ('unirse') { Invitación al grupo }
+          @case ('reglas') { Cómo funcionan los retos }
+        }
+      </h2>
+      <button type="button" class="cerrar" aria-label="Cerrar" [disabled]="ocupado" (click)="cerrarModal()">×</button>
+    </div>
+    @if (error) { <p class="mensaje error" role="alert">{{ error }}</p> }
+    @if (aviso) { <p class="mensaje" role="status">{{ aviso }}</p> }
+    @if (modal === 'crear' || modal === 'invitar') {
+      @if (modal === 'crear') {
+        <label for="nombre-grupo">Nombre del grupo</label>
+        <input id="nombre-grupo" data-foco [(ngModel)]="nombreGrupo" maxlength="60" placeholder="Por ejemplo, La porra del domingo">
+      }
+      <label for="buscar-persona">Buscar personas</label>
+      <input id="buscar-persona" type="search" [(ngModel)]="textoPersona" (ngModelChange)="textoCambiado()" maxlength="80"
+        [attr.data-foco]="modal === 'invitar' ? '' : null" placeholder="Nombre público">
+      <p class="ayuda">Se muestran las personas de tu red. Escribe al menos dos letras para buscar en la comunidad.</p>
+      @if (seleccion.size) {
+        <div class="chips">
+          @for (p of seleccion.values(); track p.id) {
+            <button type="button" class="chip" (click)="alternarPersona(p)" [attr.aria-label]="'Quitar a ' + p.nombre">{{ p.nombre }} ×</button>
+          }
+        </div>
+      }
+      <div class="resultados-personas">
+        @if (buscandoPersonas) { <p role="status">Buscando…</p> }
+        @else {
+          @for (p of personas; track p.id) {
+            <button type="button" class="persona-opcion" [disabled]="p.estado !== 'disponible' || (!seleccion.has(p.id) && seleccion.size >= 20)"
+              [attr.aria-pressed]="seleccion.has(p.id)" (click)="alternarPersona(p)">
+              <span class="avatar" aria-hidden="true">{{ p.nombre.charAt(0).toUpperCase() }}</span>
+              <span class="identidad"><strong>{{ p.nombre }}</strong><small>{{ p.club || (p.siguiendo ? 'Siguiendo' : 'Comunidad') }}</small></span>
+              <span class="estado-persona">{{ p.estado === 'miembro' ? 'Miembro' : p.estado === 'pendiente' ? 'Pendiente' : seleccion.has(p.id) ? '✓' : '＋' }}</span>
+            </button>
+          } @empty { <p class="ayuda">No hay resultados. Prueba otro nombre.</p> }
+        }
+      </div>
+      <div class="pie-dialogo">
+        @if (modal === 'crear') {
+          <button type="button" class="primario" [disabled]="ocupado || nombreGrupo.trim().length < 2" (click)="guardarGrupo()">Crear grupo{{ seleccion.size ? ' e invitar' : '' }}</button>
+        } @else {
+          <button type="button" class="secundario" (click)="abrirModal('enlace')">Usar enlace</button>
+          <button type="button" class="primario" [disabled]="ocupado || !seleccion.size" (click)="enviarInvitaciones()">Enviar invitaciones</button>
+        }
+      </div>
+    } @else if (modal === 'enlace') {
+      <p>Quien tenga el enlace podrá unirse al grupo después de iniciar sesión. Caduca a los 7 días.</p>
+      @if (grupo?.enlace; as enlace) {
+        <label for="url-grupo">Enlace privado</label>
+        <input id="url-grupo" readonly [value]="urlInvitacion" (focus)="$any($event.target).select()">
+        <small>Caduca {{ enlace.caduca_en | date:'dd/MM/yyyy HH:mm' }}</small>
+        <div class="pie-dialogo">
+          <button type="button" class="primario" (click)="compartirEnlace()">Compartir</button>
+          <button type="button" class="secundario" (click)="copiarEnlace()">Copiar</button>
+          <button type="button" class="enlace-texto" [disabled]="ocupado" (click)="gestion('enlace_revocar', {}, false)">Revocar enlace</button>
+        </div>
+      } @else { <button type="button" class="primario" [disabled]="ocupado" (click)="crearEnlace()">Crear enlace</button> }
+    } @else if (modal === 'reto') {
+      <label for="partido-texto">Club o competición</label>
+      <input id="partido-texto" data-foco type="search" [(ngModel)]="textoPartido" maxlength="80" placeholder="Buscar partido">
+      <label for="partido-fecha">Fecha</label>
+      <input id="partido-fecha" type="date" [(ngModel)]="fechaPartido">
+      <button type="button" class="secundario" [disabled]="buscandoPartidos" (click)="cargarPartidos()">Buscar partidos</button>
+      <div class="resultados-personas">
+        @if (buscandoPartidos) { <p role="status">Buscando…</p> }
+        @else {
+          @for (p of partidos; track p.id_partido) {
+            <button type="button" class="partido-opcion" [disabled]="ocupado" (click)="crearReto(p)">
+              <strong>{{ p.local }} – {{ p.visitante }}</strong><small>{{ p.competicion }} · {{ p.inicio | date:'dd/MM HH:mm' }}</small>
+            </button>
+          } @empty { <p class="ayuda">No hay partidos próximos con estos filtros.</p> }
+        }
+      </div>
+    } @else if (modal === 'pronostico' && retoActivo) {
+      <h3>{{ retoActivo.local }} – {{ retoActivo.visitante }}</h3>
+      <p>Elige la nota media que crees que tendrá el partido al cumplirse 24 horas desde el inicio.</p>
+      <label for="valor-pronostico">Tu nota prevista</label>
+      <input id="valor-pronostico" data-foco type="number" min="0" max="10" step="0.1" [(ngModel)]="valor">
+      <div class="pie-dialogo"><button type="button" class="primario" [disabled]="ocupado" (click)="guardarPronostico()">Guardar pronóstico</button></div>
+    } @else if (modal === 'miembro' && miembroActivo) {
+      <h3>{{ miembroActivo.nombre }}</h3>
+      @if (!accionMiembro) {
+        <div class="acciones">
+          <button type="button" class="secundario" (click)="accionMiembro = 'transferir'">Transferir administración</button>
+          <button type="button" class="peligro" (click)="accionMiembro = 'expulsar'">Quitar del grupo</button>
+        </div>
+      } @else {
+        <p>{{ accionMiembro === 'transferir' ? 'La otra persona pasará a administrar el grupo. El enlace anterior quedará revocado.' : 'Se quitará a esta persona y sus pronósticos aún abiertos. El enlace de invitación quedará revocado.' }}</p>
+        <div class="pie-dialogo">
+          <button type="button" class="secundario" (click)="accionMiembro = null">Volver</button>
+          <button type="button" class="peligro" [disabled]="ocupado" (click)="gestion(accionMiembro, { usuario: miembroActivo.id })">Confirmar</button>
+        </div>
+      }
+    } @else if (modal === 'salir') {
+      <p>Dejarás el grupo y se quitarán tus pronósticos que aún estén abiertos.</p>
+      <button type="button" class="peligro" [disabled]="ocupado" (click)="gestion('salir')">Salir del grupo</button>
+    } @else if (modal === 'eliminar' && grupo) {
+      <p>Se eliminarán el grupo y todos sus retos. Escribe su nombre para confirmar.</p>
+      <label for="confirmar-grupo">{{ grupo.nombre }}</label>
+      <input id="confirmar-grupo" data-foco [(ngModel)]="confirmacion">
+      <div class="pie-dialogo"><button type="button" class="peligro" [disabled]="ocupado || confirmacion !== grupo.nombre"
+        (click)="gestion('eliminar', { confirmacion })">Eliminar definitivamente</button></div>
+    } @else if (modal === 'unirse' && vistaEnlace) {
+      <h3>{{ vistaEnlace.nombre }}</h3>
+      <p>{{ vistaEnlace.creador }} comparte contigo un grupo privado.</p>
+      <button type="button" class="primario" [disabled]="ocupado" (click)="vistaEnlace.miembro ? abrirGrupoEnlace() : unirse()">
+        {{ vistaEnlace.miembro ? 'Abrir grupo' : 'Unirme al grupo' }}
+      </button>
+    } @else if (modal === 'reglas') {
+      <p>Pronostica la nota del partido antes de que empiece. La nota objetivo se fija con los votos de la comunidad 24 horas después del inicio.</p>
+      <p>El pronóstico exacto suma 100 puntos. Se descuentan 20 por cada punto de distancia, hasta un mínimo de cero. Los más cercanos comparten el distintivo.</p>
+    }
+  </div>
+</dialog>

@@ -11,8 +11,14 @@ export interface Reto {
   id: string; partido: number; inicio: string; local: string; visitante: string; cierre: string; objetivo: number | null; votos: number | null;
   resuelto: boolean; pronosticos: Pronostico[];
 }
-export interface GrupoDetalle { id: string; nombre: string; creador: string; miembros: MiembroGrupo[]; retos: Reto[]; }
-export interface ListaGrupos { grupos: GrupoResumen[]; invitaciones: { id: string; nombre: string }[]; }
+export interface PersonaInvitable { id: string; nombre: string; club: string | null; logo_url: string | null;
+  siguiendo: boolean; estado: 'disponible' | 'pendiente' | 'miembro'; }
+export interface InvitacionPendiente { id: string; nombre: string; creada_en: string; }
+export interface EnlaceGrupo { token: string; caduca_en: string; }
+export interface VistaEnlace { grupo: string; nombre: string; creador: string; caduca_en: string; miembro: boolean; }
+export interface GrupoDetalle { id: string; nombre: string; creador: string; miembros: MiembroGrupo[]; retos: Reto[];
+  pendientes: InvitacionPendiente[]; enlace: EnlaceGrupo | null; }
+export interface ListaGrupos { grupos: GrupoResumen[]; invitaciones: { id: string; nombre: string; creador: string }[]; }
 
 @Injectable({ providedIn: 'root' })
 export class GruposService {

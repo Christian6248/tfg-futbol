@@ -1,6 +1,7 @@
 import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
+import { fragmentoInvitacion } from '../../utils/invitacion-grupo';
 import { AuthService } from '../../services/auth';
 import { guardarPerfilSesion } from '../../services/sesion-local';
 import { EquiposService } from '../../services/equipos';
@@ -20,6 +21,7 @@ export class Registro implements OnInit {
   verPassword = false;
   enviando = false;
   completado = false;
+  get invitacion(): string | null { return fragmentoInvitacion(this.route.snapshot.fragment); }
   mensajeServidor = '';
   listaEquipos: Club[] = [];
   busqueda = '';
@@ -33,7 +35,8 @@ export class Registro implements OnInit {
     fb: FormBuilder,
     private authService: AuthService,
     private equiposService: EquiposService,
-    private router: Router
+    private router: Router,
+    private route: ActivatedRoute
   ) {
     this.formRegistro = fb.group({
       nickname: ['', [Validators.required, Validators.minLength(3), Validators.pattern(/\S/)]],
@@ -161,7 +164,8 @@ export class Registro implements OnInit {
           return;
         }
         guardarPerfilSesion(res.datos);
-        this.router.navigate(['/app/partidos']);
+        if (this.invitacion) this.router.navigate(['/app/retos'], { fragment: this.invitacion });
+        else this.router.navigate(['/app/partidos']);
       },
       error: (err) => {
         this.enviando = false;
