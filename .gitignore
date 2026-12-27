@@ -35,6 +35,7 @@ coverage/
 !/frontend/public/favicon-32x32.png
 !/frontend/public/apple-touch-icon.png
 !/frontend/public/icons/*.png
+!/frontend/public/competiciones/*.png
 !/frontend/src/textura-fondo.svg
 
 # Carpetas temporales y notas locales
