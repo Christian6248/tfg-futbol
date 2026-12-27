@@ -115,7 +115,10 @@ export function estadisticasEjemplo(id: string): EstadisticasPerfil | null {
   const a = media(favorito), b = media(resto);
   return { partidos: partidos.length, jugadores: notas.length, arbitros: arbitros.length,
     mediaPartidos: media(partidos), mediaJugadores: media(notas), mediaArbitros: media(arbitros),
-    topPartidos: [], topJugadores: [], topClubes: [],
+    topPartidos: entradas.flatMap(e => e.nota_partido == null ? [] : [{
+      id: e.id_partido, nombre: e.local + ' – ' + e.visitante, nota: e.nota_partido
+    }]).sort((a, b) => b.nota - a.nota).slice(0, 3),
+    topJugadores: [], topClubes: [],
     sesgo: a != null && b != null && resto.length >= 5 ? { mediaFavorito: a, mediaResto: b,
       indice: Number((a - b).toFixed(1)), etiqueta: 'Analista Neutral', votosFavorito: favorito.length, votosResto: resto.length } : null };
 }
