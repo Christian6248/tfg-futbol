@@ -8,6 +8,7 @@ import { AuthService } from '../../services/auth';
 import { almacenamiento, esVistaPrevia, iniciarVistaPrevia } from '../../services/almacenamiento';
 import { CompeticionesService, Competicion } from '../../services/competiciones';
 import { InicioService } from '../../services/inicio';
+import { PersonalizacionService } from '../../services/personalizacion';
 import { SeguimientoCompeticiones } from '../../services/seguimiento-competiciones';
 import { agruparClubesPorPais, Club } from '../../utils/clubes';
 import { Personalizacion } from '../personalizacion/personalizacion';
@@ -60,7 +61,7 @@ export class Ajustes implements OnInit, OnDestroy {
   constructor(
     public auth: AuthService, private http: HttpClient, private ruta: ActivatedRoute,
     private router: Router, private inicio: InicioService, private catalogo: CompeticionesService,
-    private seguimiento: SeguimientoCompeticiones
+    private seguimiento: SeguimientoCompeticiones, public personalizacion: PersonalizacionService
   ) {}
 
   get tieneCuenta(): boolean { return !!this.auth.obtenerIdUsuario() && !this.auth.esInvitado(); }

@@ -1,11 +1,11 @@
 <section class="personalizacion" id="personalizacion" aria-labelledby="titulo-personalizacion">
   <header>
     <div><h2 id="titulo-personalizacion">Colección de FutVote</h2><p>{{ servicio.ilimitados() ? 'Tienes acceso a toda la colección.' : 'Desbloquea estilos con los puntos de tus retos.' }}</p></div>
-    <span class="puntos">{{ servicio.ilimitados() ? '∞ puntos' : servicio.puntos() + ' puntos' }}</span>
+    <span class="puntos" role="status">{{ servicio.etiquetaSaldo() }}</span>
   </header>
   @if (servicio.cargando()) { <p role="status">Cargando tus recompensas…</p> }
   @if (servicio.error()) {
-    <p role="alert">{{ servicio.error() }} <button type="button" (click)="servicio.sincronizarCuenta()">Reintentar</button></p>
+    <p role="alert">{{ servicio.error() }} @if (servicio.estadoSaldo() === 'error') { <button type="button" (click)="servicio.sincronizarCuenta(true)">Reintentar</button> }</p>
   }
   <div class="vista-campo" [attr.data-app-palette]="temaPrevisualizado" [attr.data-field]="preferencias.campo"
     [attr.data-ornament]="adornoVista" aria-label="Vista previa del campo">

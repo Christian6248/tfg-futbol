@@ -15,7 +15,7 @@
       <section class="panel-personal">
         <div class="titulo-fila">
           <div><h2>Mis pronósticos</h2><p>Tu actividad en todos los grupos.</p></div>
-          <a class="puntos-enlace" routerLink="/app/ajustes/apariencia">{{ personalizacion.ilimitados() ? '∞' : personalizacion.puntos() }} pts · Apariencia →</a>
+          <a class="puntos-enlace" routerLink="/app/ajustes/apariencia">{{ personalizacion.etiquetaSaldo() }} · Apariencia →</a>
         </div>
         @if (estadoPanel === 'cargando') { <p role="status">Cargando pronósticos…</p> }
         @if (estadoPanel === 'error') { <p role="alert">No se pudo cargar el panel. <button type="button" class="secundario" (click)="cargarPanel()">Reintentar</button></p> }

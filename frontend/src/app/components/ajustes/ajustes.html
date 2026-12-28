@@ -37,6 +37,12 @@
                 <div><strong>Correo electrónico</strong><p>{{ email }}</p></div>
                 @if (cuentaReal) { <a routerLink="/app/ajustes/seguridad">Cambiar</a> }
               </div>
+              @if (cuentaReal) {
+                <div class="fila">
+                  <div><strong>Recompensas</strong><p role="status">{{ personalizacion.etiquetaSaldo() }}</p></div>
+                  <a routerLink="/app/ajustes/apariencia">Ver colección</a>
+                </div>
+              }
             }
           }
         </section>

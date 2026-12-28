@@ -45,6 +45,19 @@ describe('Personalización', () => {
       datos: { puntos: 20, ilimitados: true, preferencias: PREFERENCIAS_INICIALES }
     });
     expect(servicio.puntos()).toBe(20);
+    expect(servicio.etiquetaSaldo()).toBe('Puntos ilimitados');
+    expect(servicio.puedeUsar(3500)).toBeTrue();
+  });
+  it('muestra el fallo de carga y permite recuperar el acceso al reintentar', () => {
+    servicio.sincronizarCuenta();
+    expect(servicio.etiquetaSaldo()).toBe('Cargando puntos…');
+    http.expectOne(r => r.body.accion === 'obtener').flush({}, { status: 503, statusText: 'Unavailable' });
+    expect(servicio.etiquetaSaldo()).toBe('Puntos no disponibles');
+    servicio.sincronizarCuenta(true);
+    http.expectOne(r => r.body.accion === 'obtener').flush({
+      datos: { puntos: 0, ilimitados: true, preferencias: PREFERENCIAS_INICIALES }
+    });
+    expect(servicio.etiquetaSaldo()).toBe('Puntos ilimitados');
     expect(servicio.puedeUsar(3500)).toBeTrue();
   });
 });
