@@ -176,6 +176,8 @@ html[data-app-theme="dark"]:root:root:root:root app-root app-analitica .detalle-
 }
 html[data-app-theme="dark"]:root:root:root:root app-root app-analitica .detalle-evento .tipo-evento { color:var(--fv-text-muted, #b3b3b3)
 }
+html[data-app-theme="dark"]:root:root:root:root app-root app-analitica .asistencia-evento { color:var(--fv-text-muted, #b3b3b3)
+}
 html[data-app-theme="dark"]:root:root:root:root app-root app-analitica .campo-mapa { background:repeating-linear-gradient(0deg,#143a2a 0%,#143a2a 24%,#153b2a 24%,#153b2a 48%)
 }
 html[data-app-theme="dark"]:root:root:root:root app-root app-analitica .jugador-mapa strong { border:1px solid #346f4a

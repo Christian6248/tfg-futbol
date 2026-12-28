@@ -2,7 +2,9 @@ import { TestBed } from '@angular/core/testing';
 import { provideHttpClient, withXhr } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { provideRouter } from '@angular/router';
-import { Analitica } from './analitica';
+import { Analitica, agruparAsistencias } from './analitica';
+import { datosAnaliticaDemo } from '../../demo/analitica-demo';
+import { partidos } from '../../demo/demo.interceptor';
 
 describe('Analitica', () => {
   let http: HttpTestingController;
@@ -68,6 +70,24 @@ describe('Analitica', () => {
     expect(componente.gruposCronologia[0].local[0].minuto).toBe(94);
     expect(componente.gruposCronologia[1].visitante[0].nombre).toBe('Visitante');
     expect(componente.eventosSinEquipo[0].nombre).toBe('Sin equipo');
+  });
+
+  it('muestra al asistente dentro del gol y conserva separados los casos ambiguos', () => {
+    const gol = { minuto: 42, tipo: 'GOL', nombre: 'Goleador', id_equipo: 1 };
+    const asistencia = { minuto: 42, tipo: 'ASISTENCIA', nombre: 'Asistente', id_equipo: 1 };
+    expect(agruparAsistencias([gol, asistencia])).toEqual([{ ...gol, asistencia: 'Asistente' }]);
+    const otroGol = { ...gol, nombre: 'Otro goleador' };
+    expect(agruparAsistencias([gol, otroGol, asistencia])).toEqual([gol, otroGol, asistencia]);
+    expect(agruparAsistencias([gol, { ...asistencia, id_equipo: 2 }]).length).toBe(2);
+    expect(agruparAsistencias([{ ...gol, tipo: 'GOL_PROPIA' }, asistencia]).length).toBe(2);
+  });
+
+  it('incluye goles con asistencia asociada en los datos de ejemplo', () => {
+    const hayAsistencia = partidos.some(p => {
+      const datos = datosAnaliticaDemo('partido', p.id_partido);
+      return agruparAsistencias(datos.eventos).some(e => !!e.asistencia);
+    });
+    expect(hayAsistencia).toBeTrue();
   });
 
   it('representa las secciones de ejemplo y compara jugadores', () => {

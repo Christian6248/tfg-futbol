@@ -12,8 +12,29 @@ import { AmbitoCompeticion, parametrosAmbito } from '../../services/competicione
 import { EstadoCarga } from '../estado-carga/estado-carga';
 
 type TipoAnalitica = 'equipo' | 'jugador' | 'partido' | 'comunidad' | 'perfil';
-interface EventoCronologia { minuto: number; tipo: string; nombre: string; id_equipo: number | null; }
+interface EventoCronologia { minuto: number; tipo: string; nombre: string; id_equipo: number | null; asistencia?: string; }
 interface GrupoCronologia { minuto: number; local: EventoCronologia[]; visitante: EventoCronologia[]; separacion: number; }
+
+/** Agrupa solo cuando el minuto y el equipo permiten identificar el gol sin ambigüedad. */
+export function agruparAsistencias(eventos: EventoCronologia[]): EventoCronologia[] {
+  const goles = eventos.filter(e => e.tipo === 'GOL' || e.tipo === 'GOL_PROPIA');
+  const asistencias = eventos.filter(e => e.tipo === 'ASISTENCIA');
+  const candidatas = new Map<EventoCronologia, EventoCronologia[]>();
+  const usos = new Map<EventoCronologia, number>();
+  for (const asistencia of asistencias) {
+    const posibles = goles.filter(g => g.minuto === asistencia.minuto &&
+      (g.id_equipo == null || asistencia.id_equipo == null || g.id_equipo === asistencia.id_equipo));
+    candidatas.set(asistencia, posibles);
+    for (const gol of posibles) usos.set(gol, (usos.get(gol) || 0) + 1);
+  }
+  const enlaces = new Map<EventoCronologia, EventoCronologia>();
+  for (const [asistencia, posibles] of candidatas) {
+    const gol = posibles[0];
+    if (posibles.length === 1 && gol.tipo === 'GOL' && usos.get(gol) === 1) enlaces.set(gol, asistencia);
+  }
+  const asociadas = new Set(enlaces.values());
+  return eventos.filter(e => !asociadas.has(e)).map(e => enlaces.has(e) ? { ...e, asistencia: enlaces.get(e)!.nombre } : e);
+}
 
 @Component({
   selector: 'app-analitica',
@@ -179,7 +200,7 @@ export class Analitica implements OnInit, OnChanges, OnDestroy {
       return grupos.get(minuto)!;
     };
     grupo(90); grupo(0);
-    for (const evento of (this.datos?.eventos || []) as EventoCronologia[]) {
+    for (const evento of agruparAsistencias(this.datos?.eventos || [])) {
       const lado = evento.id_equipo === this.datos.local ? 'local' : evento.id_equipo === this.datos.visitante ? 'visitante' : null;
       if (lado && Number.isFinite(Number(evento.minuto))) grupo(Math.min(90, Math.max(0, Number(evento.minuto))))[lado].push(evento);
     }
@@ -188,7 +209,7 @@ export class Analitica implements OnInit, OnChanges, OnDestroy {
     return ordenados;
   }
   get eventosSinEquipo(): EventoCronologia[] {
-    return (this.datos?.eventos || []).filter((e: EventoCronologia) =>
+    return agruparAsistencias(this.datos?.eventos || []).filter((e: EventoCronologia) =>
       e.id_equipo == null || (e.id_equipo !== this.datos.local && e.id_equipo !== this.datos.visitante));
   }
   get maxTarjetas(): number {

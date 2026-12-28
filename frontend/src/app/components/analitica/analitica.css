@@ -80,6 +80,8 @@ input { width:100%; box-sizing:border-box; border:1px solid var(--fv-panel-line,
 .detalle-evento.TARJETA_ROJA { --evento-color:#c85b59; }
 .detalle-evento .tipo-evento { color:var(--fv-text-muted, #52677e); font-size:.7rem; }
 .detalle-evento strong { font-size:.8rem; font-weight:650; }
+.asistencia-evento { color:var(--fv-text-muted, #52677e); font-size:.7rem; font-weight:400; }
+.detalle-evento.ASISTENCIA strong { font-weight:500; }
 .eventos-sin-equipo { display:grid; gap:6px; margin-top:14px; }
 .campo-mapa { display:grid; gap:12px; padding:14px 5px; margin-top:12px; border-radius:13px; border:1px solid #53876f; background:repeating-linear-gradient(0deg,#246e4e 0%,#246e4e 24%,#287653 24%,#287653 48%); color:white; }
 .fila-campo { display:flex; justify-content:space-evenly; gap:3px; }

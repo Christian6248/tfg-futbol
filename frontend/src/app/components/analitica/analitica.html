@@ -179,6 +179,7 @@
               <div [class]="'detalle-evento ' + e.tipo">
                 <span class="tipo-evento">{{ e.minuto }}′ · {{ tiposEvento[e.tipo] || e.tipo }}</span>
                 <strong>{{ e.nombre }}</strong>
+                @if (e.asistencia) { <span class="asistencia-evento">Asistencia de {{ e.asistencia }}</span> }
               </div>
             </ng-template>
             @if (eventosSinEquipo.length) {
