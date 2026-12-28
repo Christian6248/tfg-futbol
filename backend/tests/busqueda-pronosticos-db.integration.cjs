@@ -21,7 +21,7 @@ test('búsqueda, grupos, cierre histórico y comparación de criterios', async (
   const c = '00000000-0000-0000-0000-000000000003';
   try {
     await db.exec(`
-      create role anon; create role authenticated;
+      create role anon; create role authenticated; create role service_role;
       create schema auth;
       create function auth.uid() returns uuid language sql stable as
         $$ select nullif(current_setting('request.jwt.claim.sub', true), '')::uuid $$;
@@ -48,6 +48,8 @@ test('búsqueda, grupos, cierre histórico y comparación de criterios', async (
     await db.exec(leer('gestion_grupos_e_invitaciones'));
     await db.exec(leer('buscar_invitables_por_seguimiento'));
     await db.exec(leer('recompensas_y_personalizacion'));
+    await db.exec(leer('preferencias_competiciones'));
+    await db.exec(leer('seleccion_y_limite_semanal_retos'));
     await db.exec(`
       insert into usuario(id_usuario,nickname) values ('${a}','Ana'),('${b}','Bea'),('${c}','Cris');
       insert into equipo values (1,'Madrid',null,'España'),(2,'Arsenal',null,'Inglaterra'),(3,'Brasil',null,'Brasil');
@@ -168,5 +170,39 @@ test('búsqueda, grupos, cierre histórico y comparación de criterios', async (
     assert.equal((await gestion('detalle', { grupo: nuevo })).creador, b);
     await gestion('eliminar', { grupo: nuevo, confirmacion: 'Porra' });
     assert.equal((await gestion('listar')).grupos.some(g => g.id === nuevo), false);
+
+    await usuario(a);
+    const grupoSugerencias = (await gestion('crear', { nombre: 'Sugerencias', usuarios: [b] })).id;
+    await usuario(b);
+    await gestion('responder', { grupo: grupoSugerencias, aceptar: true });
+    await db.exec(`insert into usuario_competicion_seguida values
+      ('${a}',10,1),('${a}',20,2),('${b}',10,1),('${b}',30,2);
+      insert into partido(id_partido,fecha,estado,id_competicion,id_equipo_local,id_equipo_visitante) values
+      (4,now() at time zone 'UTC' + interval '3 days',0,20,1,2),
+      (5,now() at time zone 'UTC' + interval '4 days',0,30,3,2),
+      (6,now() at time zone 'UTC' + interval '5 days',0,20,2,1);`);
+    const opciones = async (g, texto = '', modo = 'sugeridos', offset = 0, fecha = null) => (await consulta(
+      'select opciones_retos_v2($1,$2,$3::date,$4,$5) as dato', [g, texto, fecha, modo, offset]))[0].dato;
+    await assert.rejects(() => opciones(grupoSugerencias), /Solo quien/);
+    await usuario(a);
+    const sugeridos = await opciones(grupoSugerencias);
+    assert.deepEqual(sugeridos.partidos.map(p => p.motivo), ['compartida','propia','propia','grupo']);
+    assert.equal(sugeridos.cupo.restantes, 2);
+    assert.equal((await opciones(grupoSugerencias, 'Premier', 'todos')).partidos.length, 2);
+    assert.equal((await opciones(grupoSugerencias, 'inexistente', 'todos')).partidos.length, 0);
+    await gestion('crear_reto', { grupo: grupoSugerencias, partido: 1 });
+    assert.equal((await opciones(grupoSugerencias, '', 'cupo')).cupo.restantes, 1);
+    await gestion('crear_reto', { grupo: grupoSugerencias, partido: 4 });
+    assert.equal((await opciones(grupoSugerencias, '', 'cupo')).cupo.restantes, 0);
+    await assert.rejects(() => gestion('crear_reto', { grupo: grupoSugerencias, partido: 5 }), /dos retos esta semana/);
+    await assert.rejects(() => accion('crear_reto', { grupo: grupoSugerencias, partido: 6 }), /dos retos esta semana/);
+    await db.exec(`update futvote_privado.reto set creado_en = creado_en - interval '8 days' where grupo = '${grupoSugerencias}'`);
+    await gestion('crear_reto', { grupo: grupoSugerencias, partido: 5 });
+    await usuario(c);
+    const sinPreferencias = (await gestion('crear', { nombre: 'Sin preferencias' })).id;
+    assert.equal((await opciones(sinPreferencias)).partidos.every(p => p.motivo === 'general'), true);
+    const semana = (await consulta("select futvote_privado.cupo_retos($1,'2027-03-28 12:00Z') as dato", [sinPreferencias]))[0].dato;
+    assert.equal(semana.desde, '2027-03-21T23:00:00+00:00');
+    assert.equal(semana.hasta, '2027-03-28T22:00:00+00:00');
   } finally { await db.close(); }
 });

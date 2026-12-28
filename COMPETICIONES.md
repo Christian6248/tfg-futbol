@@ -1,5 +1,13 @@
 # Competiciones y temporadas
 
+## Calendario para retos de grupo
+
+Los retos solo muestran partidos futuros con estado pendiente y competición asignada. Las sugerencias ordenan primero las competiciones seguidas por todos los miembros, después las del administrador y las de otros miembros. Si nadie sigue competiciones, se muestran los próximos partidos disponibles del catálogo. La búsqueda permite consultar todas las competiciones por club, país, nombre o fecha en España.
+
+Cada grupo puede crear dos retos por semana natural, de lunes a las 00:00 al lunes siguiente en horario de Madrid. El cupo se aplica a la fecha de creación y se comprueba en la base de datos. Los retos antiguos sin fecha de creación se contabilizan según su inicio, limitado a la fecha de migración.
+
+Si el catálogo solo contiene temporadas históricas, no habrá sugerencias ni partidos en la búsqueda. Para habilitarlos hay que sincronizar una temporada futura con el procedimiento de importación de esta guía y una cuenta del proveedor con acceso a esa temporada. El plan gratuito consultado no permite la temporada 2026. Conviene actualizar regularmente los horarios y estados de los partidos.
+
 FutVote puede separar los partidos, rankings y estadísticas por competición y temporada. El catálogo inicial incluye LaLiga, Premier League, Serie A, Bundesliga, Ligue 1, Champions League, Europa League, Conference League, Libertadores, Mundial, Eurocopa, Liga de Naciones UEFA y Copa América.
 
 ## Cómo se organiza
