@@ -71,6 +71,47 @@ export class Votaciones implements OnInit, OnDestroy {
     return this.jugadorHoja?.notaSeleccionada ?? null;
   }
 
+  private titularesEquipo(equipo: 'local' | 'visitante'): any[] {
+    const id = equipo === 'local' ? this.idEquipoLocal : this.idEquipoVisitante;
+    const fila = (p: any) => Math.round((108 - (Number.isFinite(p.posY) ? p.posY : 50)) / 20);
+    return this.listaParticipaciones.filter(p => p.id_equipo === id).sort((a, b) =>
+      fila(a) - fila(b) || (a.posX ?? 50) - (b.posX ?? 50) ||
+      Number(a.id_participacion) - Number(b.id_participacion));
+  }
+
+  private suplentesEquipo(equipo: 'local' | 'visitante'): any[] {
+    const id = equipo === 'local' ? this.idEquipoLocal : this.idEquipoVisitante;
+    return this.listaSuplentes.filter(p => p.id_equipo === id).sort((a, b) =>
+      (a.minuto ?? Infinity) - (b.minuto ?? Infinity) ||
+      Number(a.id_participacion) - Number(b.id_participacion));
+  }
+
+  private get ordenHojas() {
+    const equipos = ['local', 'visitante'] as const;
+    return equipos.flatMap(equipo => [
+      ...this.titularesEquipo(equipo).map((jugador, indice) => ({ equipo, tipo: 'titular' as const, indice, jugador })),
+      ...this.suplentesEquipo(equipo).map((jugador, indice) => ({ equipo, tipo: 'suplente' as const, indice, jugador }))
+    ]);
+  }
+
+  get posicionHoja(): number {
+    return this.ordenHojas.findIndex(p => p.equipo === this.equipoSeleccionado &&
+      p.tipo === this.hojaTipo && p.indice === this.hojaIndice);
+  }
+  get totalHojas(): number { return this.ordenHojas.length; }
+  get hayAnterior(): boolean { return this.posicionHoja > 0; }
+  get haySiguiente(): boolean { return this.posicionHoja >= 0 && this.posicionHoja < this.totalHojas - 1; }
+
+  private moverHoja(desplazamiento: number): void {
+    const posicion = this.posicionHoja;
+    if (posicion < 0) return;
+    const destino = this.ordenHojas[posicion + desplazamiento];
+    if (!destino) return;
+    this.equipoSeleccionado = destino.equipo;
+    this.hojaTipo = destino.tipo;
+    this.hojaIndice = destino.indice;
+  }
+
   abrirHoja(tipo: 'titular' | 'suplente' | 'partido' | 'arbitro', indice = 0): void {
     if (!this.idUsuario) { this.irAlLogin(); return; }
     if ((tipo === 'titular' || tipo === 'suplente') &&
@@ -88,10 +129,10 @@ export class Votaciones implements OnInit, OnDestroy {
   }
 
   siguienteHoja(): void {
-    if (this.hojaTipo === 'titular' && this.hojaIndice < this.participacionesFiltradas.length - 1) {
-      this.hojaIndice++;
-    } else this.cerrarHoja();
+    if (this.haySiguiente) this.moverHoja(1);
+    else this.cerrarHoja();
   }
+  anteriorHoja(): void { this.moverHoja(-1); }
 
   cerrarHoja(): void { this.panelJugador.nativeElement.close(); this.restablecerHoja(); }
   restablecerHoja(): void { if (!this.panelJugador.nativeElement.open) this.hojaTipo = null; }
@@ -368,17 +409,11 @@ export class Votaciones implements OnInit, OnDestroy {
   }
 
   get participacionesFiltradas(): any[] {
-    const idEquipo = this.equipoSeleccionado === 'local'
-      ? this.idEquipoLocal
-      : this.idEquipoVisitante;
-    return this.listaParticipaciones.filter(p => p.id_equipo === idEquipo);
+    return this.titularesEquipo(this.equipoSeleccionado);
   }
 
   get suplentesFiltrados(): any[] {
-    const idEquipo = this.equipoSeleccionado === 'local'
-      ? this.idEquipoLocal
-      : this.idEquipoVisitante;
-    return this.listaSuplentes.filter(p => p.id_equipo === idEquipo);
+    return this.suplentesEquipo(this.equipoSeleccionado);
   }
 
   cargarMediasComunidad(): void {

@@ -23,6 +23,28 @@ describe('Votaciones', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
   });
+  it('recorre las filas de abajo arriba y de izquierda a derecha sin saltar suplentes ni equipos', () => {
+    component.idEquipoLocal = 1;
+    component.idEquipoVisitante = 2;
+    component.listaParticipaciones = [
+      { id_equipo: 1, id_participacion: 3, posY: 28, posX: 50 },
+      { id_equipo: 1, id_participacion: 2, posY: 68, posX: 75 },
+      { id_equipo: 2, id_participacion: 5, posY: 88, posX: 50 },
+      { id_equipo: 1, id_participacion: 1, posY: 68, posX: 25 }
+    ];
+    component.listaSuplentes = [{ id_equipo: 1, id_participacion: 4, minuto: 65 }];
+    component.hojaTipo = 'titular';
+    const ids: number[] = [];
+    for (let i = 0; i < 5; i++) {
+      ids.push(component.jugadorHoja.id_participacion);
+      if (component.haySiguiente) component.siguienteHoja();
+    }
+    expect(ids).toEqual([1, 2, 3, 4, 5]);
+    expect(component.equipoSeleccionado).toBe('visitante');
+    component.anteriorHoja();
+    expect(component.jugadorHoja.id_participacion).toBe(4);
+    expect(component.hojaTipo).toBe('suplente');
+  });
 
   it('adapta la alineación al ancho y permite valorar con un botón nativo', () => {
     component.partidoCargado = true;

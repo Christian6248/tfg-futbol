@@ -50,7 +50,7 @@
   position: relative;
   width: 100%;
   padding-top: 140%;
-  background: repeating-linear-gradient(180deg, #27834b 0%, #27834b 10%, #329153 10%, #329153 20%);
+  background: repeating-linear-gradient(180deg, var(--campo-a, #27834b) 0%, var(--campo-a, #27834b) 10%, var(--campo-b, #329153) 10%, var(--campo-b, #329153) 20%);
   border: 1px solid #ffffff50;
   border-radius: 19px;
   overflow: visible;
@@ -61,7 +61,7 @@
 /* Líneas del campo */
 .linea {
   position: absolute;
-  border: 1.5px solid rgba(255,255,255,0.22);
+  border: 1.5px solid var(--campo-linea, rgba(255,255,255,0.22));
   pointer-events: none;
 }
 .linea-medio      { top: 50%; left: 8%; right: 8%; height: 0; }
