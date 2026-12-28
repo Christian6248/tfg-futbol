@@ -1,7 +1,7 @@
 <section class="personalizacion" id="personalizacion" aria-labelledby="titulo-personalizacion">
   <header>
-    <div><h2 id="titulo-personalizacion">Colección de FutVote</h2><p>Desbloquea estilos con los puntos de tus retos.</p></div>
-    <span class="puntos">{{ servicio.puntos() }} puntos</span>
+    <div><h2 id="titulo-personalizacion">Colección de FutVote</h2><p>{{ servicio.ilimitados() ? 'Tienes acceso a toda la colección.' : 'Desbloquea estilos con los puntos de tus retos.' }}</p></div>
+    <span class="puntos">{{ servicio.ilimitados() ? '∞ puntos' : servicio.puntos() + ' puntos' }}</span>
   </header>
   @if (servicio.cargando()) { <p role="status">Cargando tus recompensas…</p> }
   @if (servicio.error()) {
@@ -16,35 +16,37 @@
     @for (t of temas; track t.id) {
       <button type="button" [attr.aria-pressed]="temaPrevisualizado === t.id" (click)="previsualizarTema(t.id)">
         <span class="muestra-tema" [attr.data-app-palette]="t.id"><i></i><i></i><i></i></span>
-        <strong>{{ t.nombre }}</strong><small>{{ preferencias.tema === t.id ? 'Aplicado' : servicio.puntos() < t.puntos ? t.puntos + ' puntos' : 'Disponible' }}</small>
+        <strong>{{ t.nombre }}</strong><small>{{ preferencias.tema === t.id ? 'Aplicado' : !servicio.puedeUsar(t.puntos) ? t.puntos + ' puntos' : 'Disponible' }}</small>
       </button>
     }
   </div>
   @if (temaVista && temaVista !== preferencias.tema) {
-    <button class="aplicar-tema" type="button" [disabled]="servicio.guardando() || servicio.cargando() || servicio.puntos() < minimoTema"
+    <button class="aplicar-tema" type="button" [disabled]="servicio.guardando() || servicio.cargando() || !servicio.puedeUsar(minimoTema)"
       (click)="elegirTema(temaVista)">
-      {{ servicio.puntos() < minimoTema ? 'Faltan ' + (minimoTema - servicio.puntos()) + ' puntos' : 'Aplicar tema' }}
+      {{ !servicio.puedeUsar(minimoTema) ? 'Faltan ' + (minimoTema - servicio.puntos()) + ' puntos' : 'Aplicar tema' }}
     </button>
   }
   <h3>Color del campo</h3>
   <div class="opciones">
     @for (c of campos; track c.id) {
-      <button type="button" [disabled]="servicio.guardando() || servicio.cargando() || servicio.puntos() < c.puntos"
+      <button type="button" [disabled]="servicio.guardando() || servicio.cargando() || !servicio.puedeUsar(c.puntos)"
         [attr.aria-pressed]="preferencias.campo === c.id" (click)="elegirCampo(c.id)">
         <span class="muestra-color" [attr.data-field]="c.id"></span>
-        <strong>{{ c.nombre }}</strong><small>{{ c.puntos ? c.puntos + ' puntos' : 'Disponible' }}</small>
+        <strong>{{ c.nombre }}</strong><small>{{ !servicio.puedeUsar(c.puntos) ? c.puntos + ' puntos' : 'Disponible' }}</small>
       </button>
     }
   </div>
   <h3>Adornos de jugadores</h3>
   <div class="opciones">
     @for (a of adornos; track a.id) {
-      <button type="button" [disabled]="servicio.guardando() || servicio.cargando() || servicio.puntos() < a.puntos"
+      <button type="button" [disabled]="servicio.guardando() || servicio.cargando() || !servicio.puedeUsar(a.puntos)"
         [attr.aria-pressed]="preferencias.adorno === a.id" (click)="elegirAdorno(a.id)">
         <span [attr.data-ornament]="a.id" class="muestra-jugador">8</span>
-        <strong>{{ a.nombre }}</strong><small>{{ a.puntos ? a.puntos + ' puntos' : 'Disponible' }}</small>
+        <strong>{{ a.nombre }}</strong><small>{{ !servicio.puedeUsar(a.puntos) ? a.puntos + ' puntos' : 'Disponible' }}</small>
       </button>
     }
   </div>
-  <p>Consigue puntos en los <a routerLink="/app/retos">retos con amigos</a>. Cada partido cuenta una sola vez.</p>
+  @if (!servicio.ilimitados()) {
+    <p>Consigue puntos en los <a routerLink="/app/retos">retos con amigos</a>. Cada partido cuenta una sola vez.</p>
+  }
 </section>

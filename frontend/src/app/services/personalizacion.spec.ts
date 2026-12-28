@@ -39,4 +39,12 @@ describe('Personalización', () => {
     expect(tema.establecer).not.toHaveBeenCalled();
     expect(servicio.error()).toBe('Bloqueada');
   });
+  it('reconoce el acceso ilimitado sin modificar los puntos ganados', () => {
+    servicio.sincronizarCuenta();
+    http.expectOne(r => r.body.accion === 'obtener').flush({
+      datos: { puntos: 20, ilimitados: true, preferencias: PREFERENCIAS_INICIALES }
+    });
+    expect(servicio.puntos()).toBe(20);
+    expect(servicio.puedeUsar(3500)).toBeTrue();
+  });
 });

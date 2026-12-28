@@ -2,7 +2,7 @@ export type TemaId = 'claro' | 'oscuro' | 'estadio' | 'aurora' | 'matrix' | 'are
 export type CampoId = 'automatico' | 'carbon' | 'azul';
 export type AdornoId = 'ninguno' | 'nieve' | 'telarana' | 'flores' | 'sol';
 export interface PreferenciasPersonalizacion { tema: TemaId; campo: CampoId; adorno: AdornoId; }
-export interface EstadoPersonalizacion { puntos: number; preferencias: PreferenciasPersonalizacion; }
+export interface EstadoPersonalizacion { puntos: number; ilimitados?: boolean; preferencias: PreferenciasPersonalizacion; }
 export const PREFERENCIAS_INICIALES: PreferenciasPersonalizacion = { tema: 'claro', campo: 'automatico', adorno: 'ninguno' };
 export const CATALOGO_TEMAS: { id: TemaId; nombre: string; puntos: number; oscuro: boolean }[] = [
   { id: 'claro', nombre: 'Claro', puntos: 0, oscuro: false },

@@ -9,6 +9,7 @@ import { EstadoPersonalizacion, PREFERENCIAS_INICIALES, PreferenciasPersonalizac
 @Injectable({ providedIn: 'root' })
 export class PersonalizacionService {
   readonly puntos = signal(0);
+  readonly ilimitados = signal(false);
   readonly cargando = signal(false);
   readonly guardando = signal(false);
   readonly error = signal('');
@@ -22,7 +23,7 @@ export class PersonalizacionService {
     if (id === this.cuenta) return;
     const anterior = this.cuenta;
     this.carga?.unsubscribe(); this.guardado?.unsubscribe();
-    this.cuenta = id; this.puntos.set(0); this.error.set(''); this.guardando.set(false); this.cargando.set(false);
+    this.cuenta = id; this.puntos.set(0); this.ilimitados.set(false); this.error.set(''); this.guardando.set(false); this.cargando.set(false);
     if (!id) {
       if (anterior) this.tema.establecer(PREFERENCIAS_INICIALES);
       return;
@@ -30,7 +31,7 @@ export class PersonalizacionService {
     this.cargando.set(true);
     this.carga = this.http.post<{ datos: EstadoPersonalizacion }>(API_FUTVOTE + 'personalizacion/accion', { accion: 'obtener' })
       .subscribe({
-        next: r => { this.puntos.set(r.datos.puntos); this.tema.establecer(r.datos.preferencias); this.cargando.set(false); },
+        next: r => { this.puntos.set(r.datos.puntos); this.ilimitados.set(r.datos.ilimitados === true); this.tema.establecer(r.datos.preferencias); this.cargando.set(false); },
         error: () => { this.cargando.set(false); this.error.set('No se pudo cargar tu personalización.'); this.cuenta = null; }
       });
   }
@@ -45,7 +46,7 @@ export class PersonalizacionService {
     this.guardando.set(true);
     this.guardado = this.http.post<{ datos: EstadoPersonalizacion }>(API_FUTVOTE + 'personalizacion/accion',
       { accion: 'guardar', preferencias }).subscribe({
-      next: r => { this.puntos.set(r.datos.puntos); this.tema.establecer(r.datos.preferencias); this.guardando.set(false); },
+      next: r => { this.puntos.set(r.datos.puntos); this.ilimitados.set(r.datos.ilimitados === true); this.tema.establecer(r.datos.preferencias); this.guardando.set(false); },
       error: e => { this.guardando.set(false); this.error.set(e.error?.mensaje || 'No se pudo guardar la personalización.'); }
     });
   }
@@ -59,6 +60,8 @@ export class PersonalizacionService {
     if (!this.cuenta || this.cargando() || this.guardando()) return;
     const cuenta = this.cuenta;
     this.http.post<{ datos: EstadoPersonalizacion }>(API_FUTVOTE + 'personalizacion/accion', { accion: 'obtener' })
-      .subscribe({ next: r => { if (this.cuenta === cuenta) this.puntos.set(r.datos.puntos); }, error: () => {} });
+      .subscribe({ next: r => { if (this.cuenta === cuenta) { this.puntos.set(r.datos.puntos); this.ilimitados.set(r.datos.ilimitados === true); } }, error: () => {} });
   }
+
+  puedeUsar(puntos: number): boolean { return this.ilimitados() || this.puntos() >= puntos; }
 }

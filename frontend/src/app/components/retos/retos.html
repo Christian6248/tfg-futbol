@@ -15,7 +15,7 @@
       <section class="panel-personal">
         <div class="titulo-fila">
           <div><h2>Mis pronósticos</h2><p>Tu actividad en todos los grupos.</p></div>
-          <a class="puntos-enlace" routerLink="/app/temas">{{ personalizacion.puntos() }} pts · Temas →</a>
+          <a class="puntos-enlace" routerLink="/app/ajustes/apariencia">{{ personalizacion.ilimitados() ? '∞' : personalizacion.puntos() }} pts · Apariencia →</a>
         </div>
         @if (estadoPanel === 'cargando') { <p role="status">Cargando pronósticos…</p> }
         @if (estadoPanel === 'error') { <p role="alert">No se pudo cargar el panel. <button type="button" class="secundario" (click)="cargarPanel()">Reintentar</button></p> }
@@ -40,7 +40,7 @@
       </section>
       <div class="acciones-principales">
         <button type="button" class="primario" (click)="abrirModal('crear')">＋ Crear grupo</button>
-        <a class="enlace-texto" routerLink="/app/temas">Recompensas y temas →</a>
+        <a class="enlace-texto" routerLink="/app/ajustes/apariencia">Recompensas y temas →</a>
       </div>
       <nav class="pestanas" aria-label="Grupos e invitaciones">
         <button type="button" [class.activa]="vistaLista === 'grupos'" [attr.aria-pressed]="vistaLista === 'grupos'" (click)="vistaLista = 'grupos'">Mis grupos</button>
