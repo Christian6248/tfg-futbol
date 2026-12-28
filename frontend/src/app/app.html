@@ -17,21 +17,10 @@
         @if (auth.esDemo()) {
           <span class="demo-indicator"><span></span> Modo prueba</span>
         }
-        <a class="theme-library" routerLink="/app/temas" aria-label="Temas y personalización" title="Temas y personalización">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18h1a2.5 2.5 0 0 0 1.7-4.3 1.5 1.5 0 0 1 1-2.6H18a3 3 0 0 0 3-3A9 9 0 0 0 12 3Z"/><circle cx="8" cy="10" r="1"/><circle cx="12" cy="7" r="1"/><circle cx="16" cy="10" r="1"/></svg>
-          <span>Temas</span>
+        <a class="settings-link" routerLink="/app/ajustes" aria-label="Abrir ajustes" title="Ajustes">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-1.6 2.77-.08-.03a1.7 1.7 0 0 0-1.8.65l-.05.07h-3.2l-.02-.08a1.7 1.7 0 0 0-1.6-1.12 1.7 1.7 0 0 0-1.6 1.12l-.02.08h-3.2l-.05-.07a1.7 1.7 0 0 0-1.8-.65l-.08.03-1.6-2.77.06-.06A1.7 1.7 0 0 0 4.5 15l-.04-.07-2.8-1.6v-3.2l.08-.03a1.7 1.7 0 0 0 1.12-1.6 1.7 1.7 0 0 0-1.12-1.6l-.08-.02 1.6-2.77.08.03a1.7 1.7 0 0 0 1.8-.65l.05-.07h3.2l.02.08a1.7 1.7 0 0 0 1.6 1.12 1.7 1.7 0 0 0 1.6-1.12l.02-.08h3.2l.05.07a1.7 1.7 0 0 0 1.8.65l.08-.03 1.6 2.77-.06.06a1.7 1.7 0 0 0-.34 1.88l.04.07 2.8 1.6v3.2l-.08.03A1.7 1.7 0 0 0 19.4 15Z"/></svg>
+          <span>Ajustes</span>
         </a>
-        <button type="button" class="theme-toggle" (click)="personalizacion.alternar()"
-          [attr.aria-label]="tema.tema() === 'oscuro' ? 'Activar tema claro' : 'Activar tema oscuro'"
-          [attr.title]="tema.tema() === 'oscuro' ? 'Activar tema claro' : 'Activar tema oscuro'">
-          @if (tema.tema() === 'claro') {
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5Z"/></svg>
-          }
-          @if (tema.tema() === 'oscuro') {
-            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M19 5l-1.5 1.5m-11 11L5 19"/></svg>
-          }
-          <span>{{ tema.tema() === 'oscuro' ? 'Tema claro' : 'Tema oscuro' }}</span>
-        </button>
         <a class="workspace-user" routerLink="/app/perfil" aria-label="Abrir mi perfil">
           <span class="user-initial">{{ inicialUsuario() }}</span><span class="user-name">{{ nombreUsuario() }}</span>
         </a>

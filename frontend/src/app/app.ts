@@ -47,7 +47,7 @@ export class App {
     const secciones: Record<string, string> = {
       partidos: 'Partidos', buscar: 'Buscar', ranking: 'Rankings', perfil: 'Mi perfil', feed: 'Feed social',
       votaciones: 'Valorar partido', equipo: 'Ficha de club', jugador: 'Ficha de jugador',
-      temas: 'Temas', retos: 'Retos', competicion: 'Competición', competiciones: 'Competiciones'
+      ajustes: 'Ajustes', temas: 'Apariencia', retos: 'Retos', competicion: 'Competición', competiciones: 'Competiciones'
     };
     this.seccionActual.set(secciones[limpia.split('/')[2]] || 'Partidos');
   }

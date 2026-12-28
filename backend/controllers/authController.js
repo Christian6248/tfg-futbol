@@ -1,6 +1,7 @@
 const supabase = require('../config/supabaseClient');
 const { calcularSesgo } = require('../utils/calculos');
 const { validarRegistro } = require('../utils/validaciones');
+const { puntuacionPassword } = require('../utils/fuerzaPassword');
 const { validarCredencialesLogin } = require('../utils/seguridad');
 const { crearClienteAuth } = require('../config/supabaseAuthClient');
 const { leerPaginado } = require('../services/competiciones');
@@ -208,6 +209,70 @@ const actualizarNickname = async (req, res) => {
   }
 };
 
+const obtenerCuenta = async (req, res) => {
+  try {
+    const { data, error } = await req.supabase.from('usuario')
+      .select('nickname,id_equipo_favorito').eq('id_usuario', req.usuario.id).single();
+    if (error || !data) throw error || new Error('Perfil no disponible');
+    return res.json({ exito: true, cuenta: { ...data, email: req.usuario.email } });
+  } catch {
+    return res.status(500).json({ exito: false, mensaje: 'No se pudo cargar la cuenta.' });
+  }
+};
+
+const actualizarCredenciales = async (req, res) => {
+  const { tipo, actual, nuevo } = req.body || {};
+  if (!['email', 'password'].includes(tipo) || typeof actual !== 'string' ||
+      !actual.length || actual.length > 128 || typeof nuevo !== 'string') {
+    return res.status(400).json({ exito: false, mensaje: 'Revisa los datos de acceso.' });
+  }
+  const valor = tipo === 'email' ? nuevo.trim().toLowerCase() : nuevo;
+  if (tipo === 'email' && (valor.length > 254 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(valor) ||
+      valor === req.usuario.email?.toLowerCase())) {
+    return res.status(400).json({ exito: false, mensaje: 'Introduce un correo diferente y válido.' });
+  }
+  if (tipo === 'password' && (valor.length < 12 || valor.length > 128 ||
+      puntuacionPassword(valor, { email: req.usuario.email }) < 2)) {
+    return res.status(400).json({ exito: false, mensaje: 'Usa una contraseña segura de 12 a 128 caracteres.' });
+  }
+  let cliente, sesion, completado = false;
+  try {
+    // Una sesión independiente comprueba la contraseña actual antes del cambio.
+    cliente = crearClienteAuth();
+    const acceso = await cliente.auth.signInWithPassword({ email: req.usuario.email, password: actual });
+    sesion = acceso.data?.session;
+    if (acceso.error || !sesion || acceso.data?.user?.id !== req.usuario.id) {
+      if (acceso.error?.status >= 500 || acceso.error?.status === 429) {
+        return res.status(503).json({ exito: false, mensaje: 'No se pudo comprobar el acceso.' });
+      }
+      return res.status(400).json({ exito: false, mensaje: 'La contraseña actual no es correcta.' });
+    }
+    const cambios = tipo === 'email' ? { email: valor } : { password: valor, current_password: actual };
+    const { data, error } = await cliente.auth.updateUser(cambios);
+    if (error) {
+      const estado = error.status === 429 ? 429 : error.status >= 500 ? 503 : 400;
+      return res.status(estado).json({ exito: false, mensaje: 'No se pudo actualizar el acceso. Inténtalo de nuevo.' });
+    }
+    let actualizada = sesion;
+    try { actualizada = (await cliente.auth.getSession()).data?.session || sesion; } catch { /* Se conserva la sesión recién creada. */ }
+    const tokenAnterior = /^Bearer [^\s]+$/.test(req.headers.authorization || '')
+      ? req.headers.authorization.slice(7) : leerCookies(req)[ACCESO];
+    if (tokenAnterior && tokenAnterior !== actualizada.access_token) {
+      try { await crearClienteAuth().auth.admin.signOut(tokenAnterior, 'local'); } catch { /* La nueva sesión sigue siendo válida. */ }
+    }
+    completado = true;
+    return res.json({ exito: true, email: data.user?.email || req.usuario.email,
+      emailPendiente: tipo === 'email' && data.user?.email?.toLowerCase() !== valor,
+      ...entregarSesion(req, res, actualizada) });
+  } catch {
+    return res.status(503).json({ exito: false, mensaje: 'No se pudo actualizar el acceso.' });
+  } finally {
+    if (sesion && !completado) {
+      try { await crearClienteAuth().auth.admin.signOut(sesion.access_token, 'local'); } catch { /* Limpieza de la sesión temporal. */ }
+    }
+  }
+};
+
 const obtenerEstadisticasUsuario = async (req, res) => {
   try {
     const id_usuario = req.usuario.id;
@@ -297,12 +362,14 @@ const obtenerEstadisticasUsuario = async (req, res) => {
   }
 };
 
-module.exports = { 
-  registrarUsuario, 
-  loginUsuario, 
+module.exports = {
+  registrarUsuario,
+  loginUsuario,
   restaurarSesion,
   cerrarSesion,
-  actualizarEquipoFavorito, 
+  actualizarEquipoFavorito,
   actualizarNickname,
-  obtenerEstadisticasUsuario 
+  obtenerCuenta,
+  actualizarCredenciales,
+  obtenerEstadisticasUsuario
 };

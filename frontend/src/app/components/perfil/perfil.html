@@ -15,21 +15,8 @@
             <p class="user-subtext">{{ emailUsuario }}</p>
           }
         </div>
-        @if (!editandoNombre) {
-          <button type="button" class="editar-nombre" (click)="editarNombre()">Editar nombre</button>
-        }
-        @if (editandoNombre) {
-          <form class="form-nombre" (ngSubmit)="guardarNombre()">
-            <label for="nombre-perfil">Nombre público</label>
-            <div><input id="nombre-perfil" name="nombre" [(ngModel)]="nombreEditado" maxlength="50" required autocomplete="nickname">
-              <button type="submit" [disabled]="guardandoNombre || !nombreEditado.trim()">{{ guardandoNombre ? 'Guardando…' : 'Guardar' }}</button>
-              <button type="button" (click)="cancelarNombre()" [disabled]="guardandoNombre">Cancelar</button></div>
-            </form>
-          }
-          @if (mensajeNombre) {
-            <p class="nombre-estado" role="status">{{ mensajeNombre }}</p>
-          }
-        </div>
+        <a class="enlace-ajustes-perfil" routerLink="/app/ajustes/cuenta">Ajustes de cuenta</a>
+      </div>
         <!-- TARJETA DE RANGO Y PROGRESIÓN -->
         <div class="seccion-rango-gamificacion">
           <div class="rango-cabecera">
@@ -110,37 +97,8 @@
           }
         </div>
         <app-red-perfil class="seccion-red-perfil" />
-        <a class="acceso-temas" routerLink="/app/temas"><i class="fa-solid fa-palette" aria-hidden="true"></i><span><strong>Temas y personalización</strong><small>Elige tu aspecto y los adornos del campo</small></span><b aria-hidden="true">›</b></a>
         <app-estadisticas-perfil class="estadisticas-propias" [datos]="estadisticas" [estado]="estadoEstadisticas"
         (reintentar)="cargarEstadisticasPerfil()"></app-estadisticas-perfil>
-        <hr class="divisor-perfil">
-        <div class="seccion-club-favorito">
-          <h4>Tu club favorito</h4>
-          <p class="club-ayuda">Elige un club para priorizar sus partidos.</p>
-          @if (idEquipoFavorito) {
-            <a class="escudo-favorito-container clickable" [routerLink]="['/app/equipo', idEquipoFavorito]" style="cursor: pointer;" title="Ver perfil de tu club">
-              <img [src]="logoFavorito()"
-                alt="Escudo de tu club"
-                class="escudo-perfil-gigante"
-                width="75"
-                height="75"
-                loading="lazy"
-                decoding="async">
-              </a>
-            }
-            <div class="selector-club-block">
-              <app-custom-select
-                [opciones]="opcionesClubes"
-                [(valor)]="idEquipoFavorito"
-                (cambio)="guardarEquipoFavorito()"
-                placeholder="Ninguno - Seleccionar club"
-                ariaLabel="Seleccionar equipo favorito">
-              </app-custom-select>
-            </div>
-            @if (mensajeClub) {
-              <p class="club-feedback" role="status">{{ mensajeClub }}</p>
-            }
-          </div>
           @if (sesgoUsuario && sesgoUsuario.mediaFavorito > 0) {
             <hr class="divisor-perfil">
           }
@@ -176,9 +134,6 @@
             </div>
           }
           <app-analitica tipo="perfil"></app-analitica>
-          <button type="button" class="btn-cerrar-sesion" (click)="cerrarSesion()">
-            {{ vistaPrevia ? 'Reiniciar vista previa' : 'Cerrar Sesión Segura' }}
-          </button>
         </div>
       }
 

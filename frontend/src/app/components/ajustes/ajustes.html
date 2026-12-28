@@ -1,0 +1,124 @@
+<main class="ajustes">
+  <header class="cabecera">
+    <a class="volver" routerLink="/app/perfil">← Mi perfil</a>
+    <h1>Ajustes</h1>
+  </header>
+  <div class="distribucion">
+    <nav class="secciones" aria-label="Secciones de ajustes">
+      @for (s of secciones; track s.id) {
+        <a [routerLink]="['/app/ajustes', s.id]" [class.activa]="seccion === s.id"
+          [attr.aria-current]="seccion === s.id ? 'page' : null">
+          <i class="fa-solid" [class]="s.icono" aria-hidden="true"></i>{{ s.nombre }}
+        </a>
+      }
+    </nav>
+    <div class="contenido">
+      @if (mensaje) { <p class="aviso" role="status">{{ mensaje }}</p> }
+      @if (error) { <p class="fallo" role="alert">{{ error }}</p> }
+      @if (seccion === 'apariencia') {
+        <h2>Apariencia</h2>
+        <app-personalizacion />
+      }
+      @if (seccion === 'cuenta') {
+        <section class="panel">
+          <h2>Cuenta</h2>
+          @if (!tieneCuenta) {
+            <p>Inicia sesión para editar tu cuenta.</p><a class="accion" routerLink="/login">Iniciar sesión</a>
+          } @else {
+            @if (cargandoCuenta) { <p role="status">Cargando cuenta…</p> }
+            @if (errorCuenta) { <p role="alert">{{ errorCuenta }} <button type="button" (click)="cargarCuenta()">Reintentar</button></p> }
+            @if (cuentaDisponible) {
+              <form (ngSubmit)="guardarNombre()">
+                <label for="nombre">Nombre público</label>
+                <input id="nombre" name="nombre" [(ngModel)]="nombre" maxlength="50" required autocomplete="nickname">
+                <button class="primario" type="submit" [disabled]="guardando || !nombre.trim() || nombre.trim() === nombreGuardado">Guardar nombre</button>
+              </form>
+              <div class="fila">
+                <div><strong>Correo electrónico</strong><p>{{ email }}</p></div>
+                @if (cuentaReal) { <a routerLink="/app/ajustes/seguridad">Cambiar</a> }
+              </div>
+            }
+          }
+        </section>
+      }
+      @if (seccion === 'futbol') {
+        <section class="panel">
+          <h2>Fútbol</h2>
+          @if (cargandoFutbol) { <p role="status">Cargando preferencias…</p> }
+          @if (errorFutbol) { <p role="alert">{{ errorFutbol }} <button type="button" (click)="cargarFutbol()">Reintentar</button></p> }
+          @if (!cargandoFutbol && !errorFutbol) {
+            <form (ngSubmit)="guardarFavorito()">
+              <h3>Club favorito</h3>
+              <p>Su partido aparece primero en tu inicio.</p>
+              <label for="buscar-club">Buscar club o país</label>
+              <input id="buscar-club" name="buscarClub" type="search" [(ngModel)]="buscarClub" placeholder="Nombre o país">
+              <label for="club">Club</label>
+              <select id="club" name="club" [(ngModel)]="favorito">
+                <option [ngValue]="null">Sin club favorito</option>
+                @for (grupo of gruposClubes; track grupo.pais) {
+                  <optgroup [label]="grupo.pais">
+                    @for (club of grupo.clubes; track club.id_equipo) {
+                      <option [ngValue]="club.id_equipo">{{ club.nombre }}</option>
+                    }
+                  </optgroup>
+                }
+              </select>
+              <button class="primario" type="submit" [disabled]="guardando || !cambioFavorito">Guardar club</button>
+            </form>
+            <div class="bloque">
+              <h3>Competiciones seguidas</h3>
+              <p>Este orden se utiliza en tu inicio.</p>
+              <ol class="orden">
+                @for (id of seguidas; track id; let i = $index) {
+                  <li><span>{{ nombreCompeticion(id) }}</span>
+                    <div class="controles">
+                      <button type="button" [disabled]="guardando || i === 0" [attr.aria-label]="'Subir ' + nombreCompeticion(id)" (click)="moverCompeticion(id, -1)">↑</button>
+                      <button type="button" [disabled]="guardando || i === seguidas.length - 1" [attr.aria-label]="'Bajar ' + nombreCompeticion(id)" (click)="moverCompeticion(id, 1)">↓</button>
+                      <button type="button" [disabled]="guardando" [attr.aria-label]="'Quitar ' + nombreCompeticion(id)" (click)="quitarCompeticion(id)">×</button>
+                    </div>
+                  </li>
+                } @empty { <li>Aún no sigues competiciones.</li> }
+              </ol>
+              <a class="accion" routerLink="/app/buscar" [queryParams]="{tipo:'competiciones'}">Buscar competiciones</a>
+              <button class="primario" type="button" [disabled]="guardando || !cambioSeguidas" (click)="guardarCompeticiones()">Guardar orden</button>
+            </div>
+          }
+        </section>
+      }
+      @if (seccion === 'seguridad') {
+        <section class="panel">
+          <h2>Seguridad</h2>
+          @if (cuentaReal) {
+            @if (cargandoCuenta) { <p role="status">Cargando cuenta…</p> }
+            @if (errorCuenta) { <p role="alert">{{ errorCuenta }} <button type="button" (click)="cargarCuenta()">Reintentar</button></p> }
+            @if (cuentaDisponible) {
+              <div class="selector-tipo" role="group" aria-label="Datos de acceso">
+                <button type="button" [attr.aria-pressed]="tipoCredencial === 'password'" (click)="cambiarTipo('password')">Contraseña</button>
+                <button type="button" [attr.aria-pressed]="tipoCredencial === 'email'" (click)="cambiarTipo('email')">Correo</button>
+              </div>
+              <form (ngSubmit)="guardarCredenciales()">
+                @if (tipoCredencial === 'email') {
+                  <label for="email-nuevo">Nuevo correo</label>
+                  <input id="email-nuevo" type="email" name="emailNuevo" [(ngModel)]="emailNuevo" required maxlength="254" autocomplete="email">
+                } @else {
+                  <label for="password-nueva">Nueva contraseña</label>
+                  <input id="password-nueva" type="password" name="passwordNueva" [(ngModel)]="passwordNueva" required minlength="12" maxlength="128" autocomplete="new-password">
+                  <label for="password-repetida">Repetir nueva contraseña</label>
+                  <input id="password-repetida" type="password" name="passwordRepetida" [(ngModel)]="passwordRepetida" required autocomplete="new-password">
+                }
+                <label for="password-actual">Contraseña actual</label>
+                <input id="password-actual" type="password" name="passwordActual" [(ngModel)]="passwordActual" required maxlength="128" autocomplete="current-password">
+                <button class="primario" type="submit" [disabled]="guardando">Actualizar acceso</button>
+              </form>
+            }
+          } @else { <p>Los cambios de acceso están disponibles en una cuenta registrada.</p> }
+          @if (tieneCuenta || auth.esInvitado()) {
+            <div class="bloque"><h3>Sesión</h3>
+              <button type="button" (click)="cerrarSesion()">{{ vistaPrevia ? 'Reiniciar vista previa' : 'Cerrar sesión' }}</button>
+            </div>
+          }
+        </section>
+      }
+    </div>
+  </div>
+</main>

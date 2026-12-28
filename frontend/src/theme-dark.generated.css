@@ -82,10 +82,6 @@ html[data-app-theme="dark"]:root:root:root:root app-root .workspace-location str
 }
 html[data-app-theme="dark"]:root:root:root:root app-root .location-divider { color: #b3b3b3
 }
-html[data-app-theme="dark"]:root:root:root:root app-root .theme-toggle { border: 1px solid #303030; background: #171717; color: #e8e8e8
-}
-html[data-app-theme="dark"]:root:root:root:root app-root .theme-toggle:hover { background: #1d3353
-}
 html[data-app-theme="dark"]:root:root:root:root app-root .workspace-user { color: #e8e8e8
 }
 html[data-app-theme="dark"]:root:root:root:root app-root .user-initial { background: #1d3353; color: #88b7ec
@@ -105,6 +101,8 @@ html[data-app-theme="dark"]:root:root:root:root app-root .demo-banner button { c
 @media (max-width: 900px) {
   html[data-app-theme="dark"]:root:root:root:root app-root .mobile-brand-mark { background:#171717
   }
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-ajustes .fallo { color:#df9696
 }
 html[data-app-theme="dark"]:root:root:root:root app-root app-analitica { color:var(--fv-text-main, #e8e8e8)
 }
@@ -538,8 +536,6 @@ html[data-app-theme="dark"]:root:root:root:root app-root app-navbar .nav-section
 }
 html[data-app-theme="dark"]:root:root:root:root app-root app-partido-lista .msg-error { background:#531d1d; color:#e09595; border:1px solid #7e2525
 }
-html[data-app-theme="dark"]:root:root:root:root app-root app-partido-lista .error-preferencias { color:#df9696
-}
 html[data-app-theme="dark"]:root:root:root:root app-root app-perfil .tarjeta-perfil-activa,
 html[data-app-theme="dark"]:root:root:root:root app-root app-perfil .tarjeta-perfil-invitado {
   background-color: #171717;
@@ -662,43 +658,25 @@ html[data-app-theme="dark"]:root:root:root:root app-root app-perfil .color-posit
 html[data-app-theme="dark"]:root:root:root:root app-root app-perfil .color-negativo {
   color: #82a5f3
 }
-html[data-app-theme="dark"]:root:root:root:root app-root app-perfil .btn-cerrar-sesion {
-  border: 1px solid #7e2525
-}
 html[data-app-theme="dark"]:root:root:root:root app-root app-perfil .lock-icon-container {
   border: 2px dashed #303030
 }
 html[data-app-theme="dark"]:root:root:root:root app-root app-perfil .invitado-p {
   color: #e8e8e8
 }
-html[data-app-theme="dark"]:root:root:root:root app-root app-perfil .seccion-club-favorito h4 {
-  color: #e8e8e8
-}
-html[data-app-theme="dark"]:root:root:root:root app-root app-perfil .selector-club-block select {
-  border: 1px solid #303030;
-  background-color: #171717;
-  color: #e8e8e8
-}
 html[data-app-theme="dark"]:root:root:root:root app-root app-perfil .seccion-rango-gamificacion,
-html[data-app-theme="dark"]:root:root:root:root app-root app-perfil .seccion-club-favorito,
 html[data-app-theme="dark"]:root:root:root:root app-root app-perfil .actividad-perfil,
 html[data-app-theme="dark"]:root:root:root:root app-root app-perfil .seccion-sesgo,
 html[data-app-theme="dark"]:root:root:root:root app-root app-perfil .rankings-usuario-section {
   background: #171717; border: 1px solid #303030
 }
-html[data-app-theme="dark"]:root:root:root:root app-root app-perfil .seccion-club-favorito h4,
 html[data-app-theme="dark"]:root:root:root:root app-root app-perfil .actividad-perfil h4 { color: #e8e8e8
-}
-html[data-app-theme="dark"]:root:root:root:root app-root app-perfil .club-ayuda,
-html[data-app-theme="dark"]:root:root:root:root app-root app-perfil .club-feedback { color: #b3b3b3
 }
 html[data-app-theme="dark"]:root:root:root:root app-root app-perfil .stat-box { background: #171717; border: 1px solid #303030
 }
 html[data-app-theme="dark"]:root:root:root:root app-root app-perfil .stat-num { color: #8bbaea
 }
 html[data-app-theme="dark"]:root:root:root:root app-root app-perfil .stat-label { color: #b3b3b3
-}
-html[data-app-theme="dark"]:root:root:root:root app-root app-perfil .btn-cerrar-sesion { color: #dd9898; background: #171717; border: 1px solid #782b2b
 }
 html[data-app-theme="dark"]:root:root:root:root app-root app-perfil .perfil-hero :is(button, input):focus-visible,
 html[data-app-theme="dark"]:root:root:root:root app-root app-perfil .seccion-red a:focus-visible { outline: 2px solid #25507e

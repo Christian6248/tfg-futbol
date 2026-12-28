@@ -45,17 +45,18 @@ describe('Recorrido social de la vista previa', () => {
       const raiz = () => harness.routeNativeElement!;
       expect(raiz().querySelector('.estadisticas-perfil')?.textContent).toContain('Partidos');
       expect(raiz().querySelectorAll('.metricas > div').length).toBe(3);
-      raiz().querySelector<HTMLButtonElement>('.editar-nombre')!.click();
+      expect(raiz().querySelector('.acceso-temas')).toBeNull();
+      await harness.navigateByUrl('/app/ajustes/cuenta');
       harness.fixture.detectChanges();
       await harness.fixture.whenStable();
       harness.fixture.detectChanges();
-      const input = raiz().querySelector<HTMLInputElement>('#nombre-perfil')!;
+      const input = raiz().querySelector<HTMLInputElement>('#nombre')!;
       input.value = 'La Grada'; input.dispatchEvent(new Event('input'));
       await harness.fixture.whenStable();
       harness.fixture.detectChanges();
-      raiz().querySelector<HTMLButtonElement>('.form-nombre button[type="submit"]')!.click();
+      raiz().querySelector<HTMLButtonElement>('form button[type="submit"]')!.click();
       harness.fixture.detectChanges();
-      expect(raiz().textContent).toContain('La Grada');
+      expect(raiz().querySelector<HTMLInputElement>('#nombre')?.value).toBe('La Grada');
       expect(raiz().textContent).toContain('Nombre actualizado');
     } finally { restaurar(); }
   });
@@ -73,7 +74,7 @@ describe('Recorrido social de la vista previa', () => {
       document.querySelectorAll('style').forEach(estilo => doc.head.appendChild(estilo.cloneNode(true)));
       doc.body.innerHTML = harness.routeNativeElement!.outerHTML;
       const nombre = doc.querySelector('.user-info-block')!.getBoundingClientRect();
-      const boton = doc.querySelector('.editar-nombre')!.getBoundingClientRect();
+      const boton = doc.querySelector('.enlace-ajustes-perfil')!.getBoundingClientRect();
       expect(nombre.width).toBeGreaterThan(150);
       expect(boton.top).toBeGreaterThanOrEqual(nombre.bottom);
     } finally { marco.remove(); restaurar(); }
