@@ -54,17 +54,15 @@ html[data-app-palette="verano"] {
 }
 [data-field="carbon"] { --campo-a:#171c23; --campo-b:#25303a; --campo-linea:#c4d2df77; }
 [data-field="azul"] { --campo-a:#17365e; --campo-b:#214975; --campo-linea:#a9d8ff88; }
-[data-ornament="ninguno"] { --adorno-simbolo:none; --adorno-color:transparent; --adorno-borde:0; }
-[data-ornament="nieve"] { --adorno-simbolo:"❄"; --adorno-color:#8ddaff; --adorno-borde:1px dashed #8ddaff; }
-[data-ornament="telarana"] { --adorno-simbolo:"🕸"; --adorno-color:#e0a4ff; --adorno-borde:1px dotted #e0a4ff; }
-[data-ornament="flores"] { --adorno-simbolo:"✿"; --adorno-color:#ff9fca; --adorno-borde:1px dashed #ff9fca; }
-[data-ornament="sol"] { --adorno-simbolo:"☀"; --adorno-color:#ffda69; --adorno-borde:1px solid #ffda69; }
+[data-ornament="ninguno"] { --adorno-contenido:none; --adorno-borde:0; }
+[data-ornament="nieve"] { --adorno-contenido:""; --adorno-borde:2px dashed #8ddaff; }
+[data-ornament="telarana"] { --adorno-contenido:""; --adorno-borde:2px dotted #e0a4ff; }
+[data-ornament="flores"] { --adorno-contenido:""; --adorno-borde:3px double #ff9fca; }
+[data-ornament="sol"] { --adorno-contenido:""; --adorno-borde:2px solid #ffda69; }
 .jugador-ico::before, .muestra-jugador::before {
-  content:""; position:absolute; inset:-5px; border:var(--adorno-borde, 0); border-radius:50%; pointer-events:none;
+  content:var(--adorno-contenido, none); position:absolute; inset:-4px;
+  border:var(--adorno-borde, 0); border-radius:50%; pointer-events:none;
 }
-html[data-app-palette="matrix"] .jugador-ico { outline:1px solid #65ef93; outline-offset:2px; }
-.jugador-ico::after, .muestra-jugador::after {
-  content:var(--adorno-simbolo, none); position:absolute; top:-9px; left:-9px; z-index:5;
-  color:var(--adorno-color); font-size:15px; line-height:1; text-shadow:0 1px 3px #101820;
-  pointer-events:none;
-}
+/* El distintivo MVP y los estados de selección tienen prioridad sobre el adorno. */
+.jugador-ico--mvp::before, .jugador-ico--activo::before { content:none; }
+html[data-app-palette="matrix"] .jugador-ico:not(.jugador-ico--mvp):not(.jugador-ico--activo) { outline:1px solid #65ef93; outline-offset:2px; }

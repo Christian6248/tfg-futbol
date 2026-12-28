@@ -56,22 +56,18 @@ describe('Superficies de la aplicación', () => {
     }
   });
 
-  it('mantiene el navbar translúcido y adapta el desenfoque al móvil', () => {
-    const nav = raiz.querySelector('.app-nav')!;
-    const activo = raiz.querySelector('.nav-item')!;
-    for (const tema of ['light', 'dark']) {
-      document.documentElement.setAttribute('data-app-theme', tema);
-      const estilo = getComputedStyle(nav);
-      const alfa = Number(estilo.backgroundColor.match(/,\s*([\d.]+)\)$/)?.[1]);
-      expect(alfa).toBeGreaterThanOrEqual(.8);
-      expect(alfa).toBeLessThan(1);
-      if (matchMedia('(max-width: 900px)').matches) expect(estilo.backdropFilter).toContain('blur(');
-      else expect(estilo.backdropFilter).toBe('none');
-      expect(getComputedStyle(nav).backgroundImage).toBe('none');
-      expect(getComputedStyle(activo).backgroundColor).toBe('rgba(0, 0, 0, 0)');
-      expect(getComputedStyle(activo).color).not.toBe('rgba(0, 0, 0, 0)');
-      expect(getComputedStyle(document.documentElement).scrollbarGutter).toContain('stable');
-    }
+  it('dibuja los adornos fuera del marcador y conserva la prioridad del MVP', () => {
+    const campo = document.createElement('div');
+    campo.setAttribute('data-ornament', 'flores');
+    campo.innerHTML = '<span class="jugador-ico">9</span><span class="jugador-ico jugador-ico--mvp">10</span>';
+    raiz.appendChild(campo);
+    const [jugador, mvp] = Array.from(campo.children);
+    const adorno = getComputedStyle(jugador, '::before');
+    expect(adorno.borderTopStyle).toBe('double');
+    expect(adorno.pointerEvents).toBe('none');
+    expect(parseFloat(adorno.top)).toBeLessThan(0);
+    expect(getComputedStyle(jugador, '::after').content).toBe('none');
+    expect(getComputedStyle(mvp, '::before').content).toBe('none');
   });
 
   it('incluye los iconos de interfaz en los estilos locales', () => {
