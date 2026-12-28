@@ -1,5 +1,6 @@
 <div class="partidos-container">
   <div class="page-heading"><h1>Partidos</h1></div>
+  <a class="enlace-competiciones" routerLink="/app/competiciones">Ver competiciones y clasificaciones <span aria-hidden="true">→</span></a>
 
   <div class="vistas-partidos" role="group" aria-label="Vista de partidos">
     <button type="button" [class.activo]="modo === 'inicio'" [attr.aria-pressed]="modo === 'inicio'" (click)="modo = 'inicio'">Tu inicio</button>
@@ -66,7 +67,9 @@
               <span class="logo-alternativo" aria-hidden="true">{{ grupo.nombre.charAt(0) }}</span>
             }
             <div>
-              <h2>{{ grupo.nombre }}</h2>
+              @if (grupo.tipo === 'competicion' && grupo.temporada != null) {
+                <h2><a [routerLink]="['/app/competicion',grupo.id]" [queryParams]="{temporada:grupo.temporada}">{{ grupo.nombre }}</a></h2>
+              } @else { <h2>{{ grupo.nombre }}</h2> }
               @if (grupo.tipo === 'club') {
                 <span>Tu club favorito @if (grupo.partidos[0]?.competicion_nombre) { · {{ grupo.partidos[0].competicion_nombre }} }</span>
               } @else if (grupo.temporada != null) {
@@ -114,6 +117,9 @@
     </div>
   }
   </div>
+  @if (ambito?.competicion != null && ambito?.temporada != null) {
+    <a class="enlace-competiciones" [routerLink]="['/app/competicion',ambito!.competicion]" [queryParams]="{temporada:ambito!.temporada}">Ver ficha de la competición →</a>
+  }
 
   <!-- Alertas de estado optimizadas -->
   @if (errorServidor) {

@@ -5,7 +5,7 @@ import { TarjetaPartido } from '../tarjeta-partido/tarjeta-partido';
 import { Component, ChangeDetectionStrategy, OnInit, OnDestroy } from '@angular/core';
 
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { HttpClient } from '@angular/common/http';
 import { Partidos } from '../../services/partidos';
 import { AuthService } from '../../services/auth';
@@ -21,7 +21,7 @@ import { EstadoCarga } from '../estado-carga/estado-carga';
 @Component({
   selector: 'app-partido-lista',
   standalone: true,
-  imports: [TarjetaPartido, FormsModule, CustomSelect, SelectorCompeticion, EstadoCarga],
+  imports: [TarjetaPartido, FormsModule, CustomSelect, SelectorCompeticion, EstadoCarga, RouterLink],
   templateUrl: './partido-lista.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './partido-lista.css',

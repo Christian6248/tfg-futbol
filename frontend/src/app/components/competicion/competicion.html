@@ -1,0 +1,97 @@
+<main class="ficha">
+  <a class="volver" routerLink="/app/competiciones">← Competiciones</a>
+  @if (catalogo) {
+    <header class="cabecera">
+      <img [src]="logo()" alt="" (error)="$any($event.target).style.visibility = 'hidden'">
+      <div><small>{{ catalogo.pais }}</small><h1>{{ catalogo.nombre }}</h1></div>
+    </header>
+    <label class="temporada">Temporada
+      <select (change)="cambiarTemporada($any($event.target).value)">
+        @for (t of catalogo.temporadas; track t.temporada) {
+          <option [value]="t.temporada" [selected]="t.temporada === temporada">{{ temporadaTexto(t.temporada) }}</option>
+        }
+      </select>
+    </label>
+  }
+  @if (cargando) { <p role="status">Cargando ficha…</p> }
+  @if (error) { <p role="alert">{{ error }} <button type="button" (click)="cargar()">Reintentar</button></p> }
+  @if (ficha; as f) {
+    <nav class="tabs" aria-label="Secciones de competición">
+      @for (s of secciones; track s.id) {
+        <button type="button" [attr.aria-pressed]="seccion === s.id" (click)="seccion = s.id">{{ s.nombre }}</button>
+      }
+    </nav>
+    @if (seccion === 'resumen') {
+      <section class="panel resumen">
+        <h2>Temporada {{ temporadaTexto(f.temporada) }}</h2>
+        <div class="cifras"><div><strong>{{ equipos.length }}</strong><small>Equipos</small></div>
+          <div><strong>{{ f.partidos.length }}</strong><small>Partidos</small></div>
+          <div><strong>{{ fases.length }}</strong><small>Rondas eliminatorias</small></div></div>
+      </section>
+      @if (tablas.length) {
+        <section class="panel"><div class="titulo"><h2>{{ tablas[0].nombre }}</h2>
+          <button type="button" (click)="seccion = 'tabla'">Ver tabla</button></div>
+          @for (fila of tablas[0].filas.slice(0,5); track fila.equipo.id; let i = $index) {
+            <div class="fila"><span>{{ i + 1 }}</span><img [src]="fila.equipo.logo" alt="">
+              <a [routerLink]="['/app/equipo',fila.equipo.id]">{{ fila.equipo.nombre }}</a><strong>{{ fila.puntos }} pts</strong></div>
+          }
+        </section>
+      }
+      @if (fases.length) {
+        <section class="panel"><div class="titulo"><h2>Eliminatorias</h2>
+          <button type="button" (click)="seccion = 'eliminatorias'">Ver rondas</button></div>
+          @for (fase of fases; track fase.nombre) { <div class="fila"><span>{{ fase.nombre }}</span><strong>{{ fase.partidos.length }} partidos</strong></div> }
+        </section>
+      }
+    } @else if (seccion === 'tabla') {
+      @if (!tablas.length) { <p class="panel">No hay una fase de liga o grupos identificada en los datos disponibles.</p> }
+      @else {
+        @if (tablas.length > 1) {
+          <label class="temporada">Grupo
+            <select (change)="tablaActiva = +$any($event.target).value">
+              @for (t of tablas; track $index; let i = $index) { <option [value]="i" [selected]="i === tablaActiva">{{ t.nombre }}</option> }
+            </select>
+          </label>
+        }
+        <section class="panel"><h2>{{ tablas[tablaActiva].nombre }}</h2>
+          <div class="tabla-scroll"><table><thead><tr><th>Pos.</th><th>Equipo</th><th>PJ</th><th>G</th><th>E</th><th>P</th><th>DG</th><th>Pts</th></tr></thead>
+            <tbody>@for (fila of tablas[tablaActiva].filas; track fila.equipo.id; let i = $index) {
+              <tr><td>{{ i + 1 }}</td><td><a [routerLink]="['/app/equipo',fila.equipo.id]"><img [src]="fila.equipo.logo" alt="">{{ fila.equipo.nombre }}</a></td>
+                <td>{{ fila.jugados }}</td><td>{{ fila.ganados }}</td><td>{{ fila.empatados }}</td><td>{{ fila.perdidos }}</td>
+                <td>{{ fila.favor - fila.contra }}</td><td><strong>{{ fila.puntos }}</strong></td></tr>
+            }</tbody></table></div>
+          <p class="nota">Tabla calculada con los resultados disponibles. Los criterios oficiales, sanciones y desempates pueden variar.</p>
+        </section>
+      }
+    } @else if (seccion === 'eliminatorias') {
+      @for (fase of fases; track fase.nombre) {
+        <section class="panel"><h2>{{ fase.nombre }}</h2>
+          <ng-container *ngTemplateOutlet="listaPartidos; context: {$implicit:fase.partidos}"></ng-container>
+        </section>
+      } @empty { <p class="panel">No hay eliminatorias identificadas en esta temporada.</p> }
+    } @else if (seccion === 'equipos') {
+      <section class="panel"><h2>Equipos participantes</h2>
+        @for (e of equipos; track e.id) {
+          <div class="fila"><img [src]="e.logo" alt=""><a [routerLink]="['/app/equipo',e.id]">{{ e.nombre }}</a><span>›</span></div>
+        }
+      </section>
+    } @else {
+      <section class="panel"><h2>Partidos</h2>
+        <ng-container *ngTemplateOutlet="listaPartidos; context: {$implicit:f.partidos.slice(0,limite)}"></ng-container>
+        @if (limite < f.partidos.length) { <button type="button" class="mas" (click)="limite = limite + 30">Ver más partidos</button> }
+      </section>
+    }
+  }
+</main>
+<ng-template #listaPartidos let-partidos>
+  @for (p of partidos; track p.id) {
+    <div class="partido">
+      <small>{{ p.fecha | date:'dd/MM/yyyy' }} · {{ ronda(p.ronda) }}</small>
+      <div class="enfrentamiento"><span><img [src]="p.local.logo" alt="">{{ p.local.nombre }}</span>
+        <strong>{{ resultado(p) }}</strong><span><img [src]="p.visitante.logo" alt="">{{ p.visitante.nombre }}</span></div>
+      @if (p.penaltisLocal != null && p.penaltisVisitante != null) { <small>Penaltis {{ p.penaltisLocal }} – {{ p.penaltisVisitante }}</small> }
+      @if (p.nota != null) { <small>Comunidad {{ p.nota }} · {{ p.votos }} votos</small> }
+      @if (p.estado === 2) { <a [routerLink]="['/app/votaciones',p.id]">Ver partido →</a> }
+    </div>
+  }
+</ng-template>

@@ -3,6 +3,7 @@ import { HttpClient, HttpParams } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable, shareReplay } from 'rxjs';
 import type { OpcionSelect } from '../components/custom-select/custom-select';
+import type { FichaCompeticion } from '../utils/clasificacion-competicion';
 
 export interface AmbitoCompeticion { competicion: number | null; temporada: number | null; }
 export interface Temporada { temporada: number; fecha_inicio: string | null; fecha_fin: string | null; }
@@ -33,6 +34,9 @@ export class CompeticionesService {
   }
 
   obtenerCatalogo(): Observable<CatalogoCompeticiones> { return this.catalogo$; }
+  obtenerFicha(id: number, temporada: number): Observable<{ datos: FichaCompeticion }> {
+    return this.http.get<{ datos: FichaCompeticion }>(API_FUTVOTE + 'competiciones/' + id + '/temporadas/' + temporada);
+  }
   obtenerRondas(ambito: AmbitoCompeticion): Observable<{ rondas: OpcionSelect[] }> {
     return this.http.get<{ rondas: OpcionSelect[] }>(API_FUTVOTE + 'competiciones/rondas',
       { params: parametrosAmbito(ambito) });
