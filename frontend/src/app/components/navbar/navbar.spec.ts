@@ -1,5 +1,5 @@
 import { proveedoresPruebas } from '../../testing/proveedores-pruebas';
-import { enPantallaDePrueba } from '../../testing/pantalla-prueba';
+import { alfaColor, enPantallaDePrueba } from '../../testing/pantalla-prueba';
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 import { Component, ChangeDetectionStrategy } from '@angular/core';
 import { Router } from '@angular/router';
@@ -52,6 +52,29 @@ describe('Navbar', () => {
     });
   });
 
+  it('actualiza fondo, texto y selección con cada paleta en móvil y escritorio', () => {
+    for (const ancho of [390, 1200]) {
+      enPantallaDePrueba(fixture.nativeElement, ancho, (documento, ventana) => {
+        const raiz = documento.documentElement;
+        const nav = documento.querySelector('.app-nav')!;
+        const activo = documento.querySelector('.nav-item')!;
+        const colores: string[] = [];
+        for (const paleta of ['claro', 'matrix', 'arena', 'lavanda']) {
+          raiz.setAttribute('data-app-palette', paleta);
+          if (paleta === 'matrix') raiz.setAttribute('data-app-theme', 'dark');
+          else raiz.removeAttribute('data-app-theme');
+          const estilo = ventana.getComputedStyle(nav);
+          expect(alfaColor(estilo.backgroundColor)).toBeGreaterThanOrEqual(.8);
+          expect(alfaColor(estilo.backgroundColor)).toBeLessThan(1);
+          expect(estilo.backgroundImage).toBe('none');
+          if (ancho <= 900) expect(estilo.backdropFilter).toContain('blur(');
+          colores.push(estilo.backgroundColor + ' ' + ventana.getComputedStyle(activo).color);
+        }
+        expect(new Set(colores).size).toBe(4);
+      });
+    }
+  });
+
   it('cubre el campo al pasar por detrás de la navegación', () => {
     const temaAnterior = document.documentElement.getAttribute('data-app-theme');
     document.documentElement.removeAttribute('data-app-theme');
@@ -73,7 +96,7 @@ describe('Navbar', () => {
         expect(caja.width).toBeLessThanOrEqual(440);
       }
       expect(nav.contains(document.elementFromPoint(caja.left + caja.width / 2, caja.top + caja.height / 2))).toBeTrue();
-      const alfa = Number(getComputedStyle(nav).backgroundColor.match(/,\s*([\d.]+)\)$/)?.[1]);
+      const alfa = alfaColor(getComputedStyle(nav).backgroundColor);
       expect(alfa).toBeGreaterThanOrEqual(.8);
       expect(alfa).toBeLessThan(1);
     } finally {

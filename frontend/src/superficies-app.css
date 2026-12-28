@@ -142,25 +142,6 @@ html:root:root:root:root:root app-root .app-workspace .theme-toggle {
   border-color: var(--fv-panel-line);
 }
 
-/* Navegación lateral y barra flotante móvil. */
-html:root:root:root:root:root app-root app-navbar .app-nav {
-  background: transparent;
-  border-color: var(--fv-nav-glass-line);
-}
-html:root:root:root:root:root app-root app-navbar .nav-item:hover,
-html:root:root:root:root:root app-root app-navbar .nav-web:hover {
-  background: transparent;
-}
-html:root:root:root:root:root app-root app-navbar .nav-item.active {
-  background: transparent;
-  box-shadow: none;
-}
-@media (max-width: 900px) {
-  html:root:root:root:root:root app-root app-navbar .app-nav {
-    background: transparent;
-    border-color: var(--fv-nav-glass-line);
-  }
-}
 @media (forced-colors: active) {
   html:root:root:root:root:root app-root .app-workspace button.active,
   html:root:root:root:root:root app-root app-navbar .nav-item.active { outline: 1px solid Highlight; }

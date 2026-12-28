@@ -30,3 +30,9 @@ export function enPantallaDePrueba(
     marco.remove();
   }
 }
+
+/** Chrome puede serializar los colores como rgba() o color(srgb ... / alfa). */
+export function alfaColor(color: string): number {
+  const alfa = color.match(/(?:,|\/)\s*([\d.]+)\)$/);
+  return alfa ? Number(alfa[1]) : 1;
+}

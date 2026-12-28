@@ -72,16 +72,6 @@ html[data-app-theme="dark"]:root:root:root:root app-root .app-workspace {
   position: relative;
   isolation: isolate;
 }
-html[data-app-theme="dark"]:root:root:root:root app-root app-navbar .app-nav {
-  background: transparent;
-  border-color: var(--fv-nav-glass-line);
-}
-@media (max-width: 900px) {
-  html[data-app-theme="dark"]:root:root:root:root app-root app-navbar .app-nav {
-    background: transparent;
-    box-shadow: none;
-  }
-}
 html[data-app-theme="dark"]:root:root:root:root .app-workspace :is(h1, h2, h3) { color: var(--fv-text-main); }
 html[data-app-theme="dark"]:root:root:root:root .app-workspace .page-heading :is(h1, h2) { color: var(--fv-text-main); }
 html[data-app-theme="dark"]:root:root:root:root .app-workspace .page-heading p { color: var(--fv-text-muted); }
@@ -99,10 +89,6 @@ html[data-app-theme="dark"]:root:root:root:root .app-workspace .btn-volver {
   background: #171717;
   color: #91c6ff;
   border-color: #303030;
-}
-html[data-app-theme="dark"]:root:root:root:root app-navbar .nav-item.active {
-  background: transparent;
-  color: var(--fv-nav-accent);
 }
 html[data-app-theme="dark"]:root:root:root:root app-root :is(.mobile-brand, .brand-mark) img {
   filter: drop-shadow(0 0 1px #b8d5f5) drop-shadow(0 0 1px #b8d5f5);
