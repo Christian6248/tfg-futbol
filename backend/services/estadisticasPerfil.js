@@ -39,15 +39,20 @@ function resumirEstadisticasPerfil(partidos, jugadores) {
 }
 
 async function estadisticasPerfil(db, id) {
-  const { data, error } = await db.rpc('resumen_perfil_publico_v1', { p_usuario: id });
+  const [resumen, partidos] = await Promise.all([
+    db.rpc('resumen_perfil_publico_v1', { p_usuario: id }),
+    db.rpc('top_partidos_perfil_v2', { p_usuario: id })
+  ]);
+  const { data, error } = resumen;
   if (error) throw error;
+  if (partidos.error) throw partidos.error;
   if (!data) throw new Error('Perfil no disponible.');
   const { favoritos, resto, mediaFavorito, mediaResto, ...estadisticas } = data;
   // Sin muestras de ambos grupos el índice puede resultar engañoso.
   const sesgo = favoritos >= 5 && resto >= 5 && mediaFavorito != null && mediaResto != null
     ? { ...calcularSesgo(Number(mediaFavorito), Number(mediaResto)), votosFavorito: favoritos, votosResto: resto }
     : null;
-  return { ...estadisticas, sesgo };
+  return { ...estadisticas, topPartidos: partidos.data || [], sesgo };
 }
 
 module.exports = { estadisticasPerfil, resumirEstadisticasPerfil };
