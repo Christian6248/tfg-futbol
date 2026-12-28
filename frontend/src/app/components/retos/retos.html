@@ -82,10 +82,15 @@
       </div>
       <div class="acciones grupo-acciones">
         @if (soyCreador) {
-          <button type="button" class="primario" (click)="abrirModal('reto')">＋ Nuevo reto</button>
+          <button type="button" class="primario" [disabled]="cupo?.restantes === 0" (click)="abrirModal('reto')">＋ Nuevo reto</button>
           <button type="button" class="secundario" (click)="abrirModal('invitar')">Invitar amigos</button>
         }
       </div>
+      @if (soyCreador && cupo) {
+        <p class="cupo-reto" role="status">{{ cupo.restantes }} de {{ cupo.limite }} retos disponibles esta semana.
+          @if (!cupo.restantes) { Se renuevan el {{ fechaCupo(cupo.hasta) }} (hora de España). }
+        </p>
+      }
       <nav class="pestanas" aria-label="Secciones del grupo">
         <button type="button" [class.activa]="seccion === 'retos'" [attr.aria-pressed]="seccion === 'retos'" (click)="seccion = 'retos'">Retos</button>
         <button type="button" [class.activa]="seccion === 'clasificacion'" [attr.aria-pressed]="seccion === 'clasificacion'" (click)="seccion = 'clasificacion'">Clasificación</button>
@@ -231,25 +236,52 @@
         </div>
       } @else { <button type="button" class="primario" [disabled]="ocupado" (click)="crearEnlace()">Crear enlace</button> }
     } @else if (modal === 'reto') {
-      <label for="partido-texto">Club o competición</label>
-      <input id="partido-texto" data-foco type="search" [(ngModel)]="textoPartido" maxlength="80" placeholder="Buscar partido">
-      <label for="partido-fecha">Fecha</label>
-      <input id="partido-fecha" type="date" [(ngModel)]="fechaPartido">
-      <button type="button" class="secundario" [disabled]="buscandoPartidos" (click)="cargarPartidos()">Buscar partidos</button>
+      @if (cupo) {
+        <p class="cupo-reto" role="status">{{ cupo.restantes }} de {{ cupo.limite }} retos disponibles esta semana.
+          @if (!cupo.restantes) { Se renuevan el {{ fechaCupo(cupo.hasta) }} (hora de España). }
+        </p>
+      }
+      <nav class="relaciones" aria-label="Elegir partidos">
+        <button type="button" data-foco [class.activa]="modoPartidos === 'sugeridos'" [attr.aria-pressed]="modoPartidos === 'sugeridos'"
+          (click)="verSugeridos()">Sugeridos</button>
+        <button type="button" [class.activa]="modoPartidos === 'todos'" [attr.aria-pressed]="modoPartidos === 'todos'"
+          (click)="modoPartidos !== 'todos' && buscarPartidos()">Buscar todos</button>
+      </nav>
+      @if (modoPartidos === 'sugeridos') {
+        <p class="ayuda">Primero las competiciones compartidas, después las tuyas y las del grupo.</p>
+      } @else {
+        <label for="partido-texto">Club, país o competición</label>
+        <input id="partido-texto" type="search" [(ngModel)]="textoPartido" (ngModelChange)="filtrosCambiados()"
+          (keydown.enter)="buscarPartidos()" maxlength="80" placeholder="Buscar partido">
+        <label for="partido-fecha">Fecha en España (opcional)</label>
+        <input id="partido-fecha" type="date" [(ngModel)]="fechaPartido" (ngModelChange)="filtrosCambiados()">
+        <button type="button" class="secundario" [disabled]="buscandoPartidos" (click)="buscarPartidos()">Buscar partidos</button>
+      }
       <div class="resultados-personas">
         @if (buscandoPartidos) { <p role="status">Buscando…</p> }
+        @else if (filtrosPendientes) { <p class="ayuda">Pulsa Buscar partidos para aplicar los filtros.</p> }
+        @else if (errorPartidos) {
+          <p role="alert">{{ errorPartidos }} <button type="button" class="secundario" (click)="cargarPartidos()">Reintentar</button></p>
+        }
         @else {
           @for (p of partidos; track p.id_partido) {
-            <button type="button" class="partido-opcion" [disabled]="ocupado || yaTieneReto(p)"
+            <button type="button" class="partido-opcion" [disabled]="ocupado || !cupo?.restantes || yaTieneReto(p)"
               [attr.aria-pressed]="partidoSeleccionado?.id_partido === p.id_partido" (click)="seleccionarPartido(p)">
-              <strong>{{ p.local }} – {{ p.visitante }}</strong><small>{{ p.competicion }} · {{ p.inicio | date:'dd/MM HH:mm' }}
+              <strong>{{ p.local }} – {{ p.visitante }}</strong><small>{{ p.competicion }} · {{ fechaPartidoEspana(p.inicio) }}
                 @if (yaTieneReto(p)) { · Ya tiene reto }</small>
+              @if (modoPartidos === 'sugeridos') { <small>{{ motivoPartido(p) }}</small> }
             </button>
-          } @empty { <p class="ayuda">No hay partidos próximos con estos filtros.</p> }
+          } @empty {
+            <p class="ayuda">{{ modoPartidos === 'sugeridos' ? 'No hay próximos partidos cargados. El calendario puede estar pendiente de sincronización.' : 'No hay partidos con estos filtros. Prueba otra fecha o búsqueda.' }}</p>
+            @if (modoPartidos === 'sugeridos') {
+              <button type="button" class="secundario" (click)="buscarPartidos()">Buscar en todas las competiciones</button>
+            }
+          }
+          @if (hayMasPartidos) { <button type="button" class="secundario" (click)="cargarPartidos(true)">Cargar más</button> }
         }
       </div>
       <div class="pie-dialogo">
-        <button type="button" class="primario" [disabled]="ocupado || !partidoSeleccionado"
+        <button type="button" class="primario" [disabled]="ocupado || !partidoSeleccionado || !cupo?.restantes"
           (click)="partidoSeleccionado && crearReto(partidoSeleccionado)">Crear reto</button>
       </div>
     } @else if (modal === 'pronostico' && retoActivo) {

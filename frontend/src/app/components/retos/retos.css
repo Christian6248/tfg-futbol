@@ -46,6 +46,7 @@ button:disabled { opacity:.58; cursor:default; }
 .vacio { display:grid; justify-items:start; gap:10px; padding:22px; }
 .cabecera-grupo { margin:10px 0 16px; }
 .grupo-acciones { margin-bottom:12px; }
+.cupo-reto { font-size:13px; color:var(--fv-text-muted); }
 .estado-reto { justify-self:start; border-radius:20px; padding:4px 9px; background:var(--fv-control-bg); color:var(--fv-text-muted); font-size:12px; font-weight:700; }
 .fila { display:flex; justify-content:space-between; align-items:center; gap:10px; padding:10px 0; border-bottom:1px solid var(--fv-panel-line); }
 .fila a { color:var(--fv-text-main); font-weight:600; }

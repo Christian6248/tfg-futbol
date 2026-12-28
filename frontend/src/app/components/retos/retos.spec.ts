@@ -15,6 +15,8 @@ describe('Retos', () => {
     accion: jasmine.createSpy('accion').and.callFake((accion: string) => {
       if (accion === 'buscar_red') return of({ datos: { personas: [persona], hayMas: false } });
       if (accion === 'panel') return of({ datos: [] });
+      if (accion === 'opciones_reto') return of({ datos: { partidos: [], hayMas: false,
+        cupo: { limite: 2, restantes: 2, desde: '', hasta: '2027-01-04T00:00:00Z' } } });
       if (accion === 'crear') return of({ datos: { id: 'grupo-1' } });
       return of({ datos: { grupos: [], invitaciones: [] } });
     })
@@ -84,9 +86,23 @@ describe('Retos', () => {
     componente.grupo = { id:'g', nombre:'Grupo', creador:'yo', miembros:[], pendientes:[], enlace:null,
       retos:[{ id:'r', partido:1, inicio:'', cierre:'', local:'A', visitante:'B', objetivo:null, votos:null,
         resuelto:false, pronosticos:[] }] };
+    componente.cupo = { limite: 2, restantes: 1, desde: '', hasta: '' };
     componente.seleccionarPartido(partido);
     expect(componente.partidoSeleccionado).toBeNull();
     componente.seleccionarPartido({ ...partido, id_partido:2 });
     expect(componente.partidoSeleccionado?.id_partido).toBe(2);
+  });
+  it('busca en todas las competiciones y limpia la selección al cambiar filtros', () => {
+    componente.grupo = { id:'g', nombre:'Grupo', creador:'yo', miembros:[], retos:[], pendientes:[], enlace:null };
+    componente.verSugeridos();
+    expect(api.accion).toHaveBeenCalledWith('opciones_reto', { grupo:'g', modo:'sugeridos', texto:'', fecha:null, offset:0 });
+    componente.textoPartido = 'Premier'; componente.fechaPartido = '2027-01-05';
+    componente.filtrosCambiados(); componente.buscarPartidos();
+    expect(api.accion).toHaveBeenCalledWith('opciones_reto', {
+      grupo:'g', modo:'todos', texto:'Premier', fecha:'2027-01-05', offset:0
+    });
+    componente.cupo = { limite:2, restantes:0, desde:'', hasta:'' };
+    componente.seleccionarPartido({ id_partido:1, inicio:'', local:'A', visitante:'B' });
+    expect(componente.partidoSeleccionado).toBeNull();
   });
 });

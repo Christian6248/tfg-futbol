@@ -6,7 +6,10 @@ import { API_FUTVOTE } from '../../environments/api';
 export interface GrupoResumen { id: string; nombre: string; creador: string; miembros: number; puntos: number; }
 export interface MiembroGrupo { id: string; nombre: string; puntos: number; }
 export interface Pronostico { usuario: string; nombre: string; valor: number; puntos: number | null; ganador: boolean; }
-export interface PartidoProximo { id_partido: number; inicio: string; local: string; visitante: string; competicion?: string; }
+export interface PartidoProximo { id_partido: number; inicio: string; local: string; visitante: string; competicion?: string;
+  id_competicion?: number; tieneReto?: boolean; motivo?: 'compartida' | 'propia' | 'grupo' | 'general'; }
+export interface CupoRetos { limite: number; restantes: number; desde: string; hasta: string; }
+export interface OpcionesReto { partidos: PartidoProximo[]; hayMas: boolean; cupo: CupoRetos; }
 export interface Reto {
   id: string; partido: number; inicio: string; local: string; visitante: string; cierre: string; objetivo: number | null; votos: number | null;
   resuelto: boolean; pronosticos: Pronostico[];

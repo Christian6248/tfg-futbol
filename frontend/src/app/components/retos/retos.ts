@@ -5,7 +5,7 @@ import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { AuthService } from '../../services/auth';
 import { PersonalizacionService } from '../../services/personalizacion';
-import { GrupoDetalle, GruposService, InvitablesPaginados, ListaGrupos, MiembroGrupo, PartidoProximo, PersonaInvitable, RelacionInvitacion, Reto, RetoPersonal, VistaEnlace } from '../../services/grupos';
+import { CupoRetos, GrupoDetalle, GruposService, InvitablesPaginados, ListaGrupos, MiembroGrupo, OpcionesReto, PartidoProximo, PersonaInvitable, RelacionInvitacion, Reto, RetoPersonal, VistaEnlace } from '../../services/grupos';
 
 type Modal = 'crear' | 'invitar' | 'enlace' | 'reto' | 'pronostico' | 'miembro' | 'salir' | 'eliminar' | 'unirse' | 'reglas';
 type Seccion = 'retos' | 'clasificacion' | 'miembros';
@@ -42,6 +42,11 @@ export class Retos implements OnInit, AfterViewInit, OnDestroy {
   seleccion = new Map<string, PersonaInvitable>();
   buscandoPersonas = false;
   partidos: PartidoProximo[] = [];
+  cupo: CupoRetos | null = null;
+  modoPartidos: 'sugeridos' | 'todos' = 'sugeridos';
+  hayMasPartidos = false;
+  errorPartidos = '';
+  filtrosPendientes = false;
   partidoSeleccionado: PartidoProximo | null = null;
   textoPartido = '';
   fechaPartido = '';
@@ -55,6 +60,8 @@ export class Retos implements OnInit, AfterViewInit, OnDestroy {
   tokenInvitacion = '';
   private rutaSub?: Subscription;
   private personasSub?: Subscription;
+  private opcionesSub?: Subscription;
+  private cupoSub?: Subscription;
   private timerBusqueda?: ReturnType<typeof setTimeout>;
   private timerActualizacion?: ReturnType<typeof setInterval>;
   private numeroGrupo = 0;
@@ -98,11 +105,12 @@ export class Retos implements OnInit, AfterViewInit, OnDestroy {
       const id = params.get('grupo');
       this.retoEnlace = params.get('reto');
       this.vistaLista = params.get('vista') === 'invitaciones' ? 'invitaciones' : 'grupos';
-      this.grupo = null; this.error = ''; this.seccion = 'retos';
+      this.grupo = null; this.cupo = null; this.cupoSub?.unsubscribe(); this.error = ''; this.seccion = 'retos';
       if (id) this.cargarGrupo(id);
       else { this.numeroGrupo++; this.cargarLista(); }
     });
     this.timerActualizacion = setInterval(() => {
+      if (this.grupo && this.soyCreador && this.cupo && Date.now() >= Date.parse(this.cupo.hasta)) this.cargarCupo();
       if (this.grupo?.retos.some(r => !r.resuelto && Date.now() >= new Date(r.cierre).getTime())) {
         this.cargarGrupo(this.grupo.id, false);
       }
@@ -113,12 +121,16 @@ export class Retos implements OnInit, AfterViewInit, OnDestroy {
   }
   ngOnDestroy(): void {
     this.activo = false; this.rutaSub?.unsubscribe(); this.personasSub?.unsubscribe(); this.panelSub?.unsubscribe();
+    this.opcionesSub?.unsubscribe(); this.cupoSub?.unsubscribe();
     clearTimeout(this.timerBusqueda); clearInterval(this.timerActualizacion);
   }
   private fallo(e: any): void {
     if (!this.activo) return;
     this.cargando = false; this.ocupado = false; this.buscandoPersonas = false; this.buscandoPartidos = false;
     this.error = e?.error?.mensaje || 'No se pudo completar la operación. Inténtalo de nuevo.';
+    if (this.modal === 'reto' && this.error === 'El grupo ya ha creado sus dos retos esta semana') {
+      this.partidoSeleccionado = null; this.cargarCupo();
+    }
     this.cd.markForCheck();
   }
   cargarLista(): void {
@@ -144,6 +156,8 @@ export class Retos implements OnInit, AfterViewInit, OnDestroy {
       next: r => {
         if (!this.activo || numero !== this.numeroGrupo) return;
         this.grupo = r.datos; this.cargando = false;
+        if (this.soyCreador) this.cargarCupo();
+        else this.cupo = null;
         if (this.retoEnlace) {
           const reto = r.datos.retos.find(t => t.id === this.retoEnlace);
           this.retoEnlace = null;
@@ -166,7 +180,8 @@ export class Retos implements OnInit, AfterViewInit, OnDestroy {
       this.buscarPersonas();
     }
     if (tipo === 'reto') {
-      this.textoPartido = ''; this.fechaPartido = ''; this.partidos = []; this.partidoSeleccionado = null; this.cargarPartidos();
+      this.textoPartido = ''; this.fechaPartido = ''; this.partidos = []; this.partidoSeleccionado = null;
+      this.modoPartidos = 'sugeridos'; this.filtrosPendientes = false; this.cargarPartidos();
     }
     if (!this.panel.nativeElement.open) this.panel.nativeElement.showModal();
     setTimeout(() => this.panel.nativeElement.querySelector<HTMLElement>('[data-foco]')?.focus());
@@ -177,7 +192,7 @@ export class Retos implements OnInit, AfterViewInit, OnDestroy {
   }
   alCerrar(): void {
     const eraEnlace = this.modal === 'unirse';
-    this.modal = null; this.error = ''; this.personasSub?.unsubscribe(); clearTimeout(this.timerBusqueda);
+    this.modal = null; this.error = ''; this.personasSub?.unsubscribe(); this.opcionesSub?.unsubscribe(); clearTimeout(this.timerBusqueda);
     if (eraEnlace && this.tokenInvitacion) {
       this.tokenInvitacion = '';
       this.router.navigate(['/app/retos'], { replaceUrl: true });
@@ -287,23 +302,62 @@ export class Retos implements OnInit, AfterViewInit, OnDestroy {
     const id = this.vistaEnlace.grupo;
     this.tokenInvitacion = ''; this.cerrarModal(); this.irGrupo(id);
   }
-  cargarPartidos(): void {
-    this.buscandoPartidos = true; this.error = ''; this.partidoSeleccionado = null;
-    let desde: string | null = null, hasta: string | null = null;
-    if (this.fechaPartido) {
-      const inicio = new Date(this.fechaPartido + 'T00:00:00');
-      const fin = new Date(inicio); fin.setDate(fin.getDate() + 1);
-      if (Number.isFinite(inicio.getTime())) { desde = inicio.toISOString(); hasta = fin.toISOString(); }
-    }
-    this.api.accion<PartidoProximo[]>('partidos', { texto: this.textoPartido.trim(), desde, hasta }).subscribe({
-      next: r => { if (!this.activo) return; this.partidos = r.datos; this.buscandoPartidos = false; this.cd.markForCheck(); },
-      error: e => this.fallo(e)
+  cargarCupo(): void {
+    if (!this.grupo || !this.soyCreador) return;
+    const grupo = this.grupo.id;
+    this.cupoSub?.unsubscribe();
+    this.cupoSub = this.api.accion<OpcionesReto>('opciones_reto', { grupo, modo: 'cupo', offset: 0 }).subscribe({
+      next: r => { if (this.activo && this.grupo?.id === grupo) { this.cupo = r.datos.cupo; this.cd.markForCheck(); } },
+      error: () => { if (this.activo && this.grupo?.id === grupo) { this.cupo = null; this.cd.markForCheck(); } }
     });
   }
-  yaTieneReto(p:PartidoProximo):boolean { return !!this.grupo?.retos.some(r => r.partido === p.id_partido); }
-  seleccionarPartido(p:PartidoProximo):void { if (!this.yaTieneReto(p)) this.partidoSeleccionado = p; }
-  crearReto(p: PartidoProximo): void {
+  filtrosCambiados(): void {
+    this.filtrosPendientes = true; this.partidoSeleccionado = null;
+  }
+  buscarPartidos(): void {
+    this.modoPartidos = 'todos'; this.filtrosPendientes = false; this.cargarPartidos();
+  }
+  verSugeridos(): void {
+    this.modoPartidos = 'sugeridos'; this.textoPartido = ''; this.fechaPartido = '';
+    this.filtrosPendientes = false; this.cargarPartidos();
+  }
+  cargarPartidos(mas = false): void {
     if (!this.grupo) return;
+    const grupo = this.grupo.id;
+    this.opcionesSub?.unsubscribe();
+    this.buscandoPartidos = true; this.errorPartidos = ''; this.partidoSeleccionado = null;
+    if (!mas) { this.partidos = []; this.hayMasPartidos = false; }
+    this.opcionesSub = this.api.accion<OpcionesReto>('opciones_reto', { grupo, modo: this.modoPartidos,
+      texto: this.modoPartidos === 'todos' ? this.textoPartido.trim() : '',
+      fecha: this.modoPartidos === 'todos' ? this.fechaPartido || null : null, offset: mas ? this.partidos.length : 0
+    }).subscribe({
+      next: r => {
+        if (!this.activo || this.grupo?.id !== grupo) return;
+        this.partidos = [...(mas ? this.partidos : []), ...r.datos.partidos];
+        this.cupo = r.datos.cupo; this.hayMasPartidos = r.datos.hayMas;
+        this.buscandoPartidos = false; this.cd.markForCheck();
+      },
+      error: e => {
+        if (!this.activo || this.grupo?.id !== grupo) return;
+        this.buscandoPartidos = false; this.errorPartidos = e?.error?.mensaje || 'No se pudieron cargar los partidos.';
+        this.cd.markForCheck();
+      }
+    });
+  }
+  motivoPartido(p: PartidoProximo): string {
+    return p.motivo === 'compartida' ? 'La siguen todos' : p.motivo === 'propia' ? 'La sigues tú' :
+      p.motivo === 'grupo' ? 'La sigue alguien del grupo' : 'Partido general';
+  }
+  fechaCupo(fecha: string): string {
+    return new Intl.DateTimeFormat('es-ES', { timeZone: 'Europe/Madrid', day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' }).format(new Date(fecha));
+  }
+  fechaPartidoEspana(fecha: string): string {
+    return new Intl.DateTimeFormat('es-ES', { timeZone: 'Europe/Madrid', day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date(fecha));
+  }
+  yaTieneReto(p:PartidoProximo):boolean { return !!p.tieneReto || !!this.grupo?.retos.some(r => r.partido === p.id_partido); }
+  seleccionarPartido(p:PartidoProximo):void { if (!this.yaTieneReto(p) && this.cupo?.restantes) this.partidoSeleccionado = p; }
+  crearReto(p: PartidoProximo): void {
+    if (!this.grupo || !this.cupo?.restantes || this.yaTieneReto(p)) return;
     const id = this.grupo.id;
     this.ejecutar('crear_reto', { grupo: id, partido: p.id_partido }, () => {
       this.cerrarModal(); this.aviso = 'Reto creado.'; this.cargarGrupo(id, false);
