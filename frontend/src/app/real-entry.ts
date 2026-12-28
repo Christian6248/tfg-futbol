@@ -14,7 +14,7 @@ export class RealEntry {
       this.auth.loginComoInvitado();
     }
     const solicitada = this.route.snapshot.queryParamMap.get('seccion');
-    const secciones = ['partidos', 'ranking', 'feed', 'buscar'];
+    const secciones = ['partidos', 'ranking', 'feed', 'buscar', 'competiciones'];
     const destino = solicitada && secciones.includes(solicitada) ? solicitada : 'partidos';
     void this.router.navigate(['/app', destino], { replaceUrl: true });
   }

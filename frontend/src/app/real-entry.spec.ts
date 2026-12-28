@@ -25,7 +25,7 @@ describe('Acceso a las secciones desde la landing', () => {
     TestBed.runInInjectionContext(() => new RealEntry());
   }
 
-  for (const seccion of ['partidos', 'ranking', 'feed', 'buscar']) {
+  for (const seccion of ['partidos', 'ranking', 'feed', 'buscar', 'competiciones']) {
     it(`abre ${seccion} con el acceso de invitado existente`, () => {
       entrar(seccion);
       expect(auth.loginComoInvitado).toHaveBeenCalledTimes(1);
