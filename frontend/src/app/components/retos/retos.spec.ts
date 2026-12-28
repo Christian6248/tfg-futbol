@@ -14,6 +14,7 @@ describe('Retos', () => {
   const api = {
     accion: jasmine.createSpy('accion').and.callFake((accion: string) => {
       if (accion === 'buscar_red') return of({ datos: { personas: [persona], hayMas: false } });
+      if (accion === 'panel') return of({ datos: [] });
       if (accion === 'crear') return of({ datos: { id: 'grupo-1' } });
       return of({ datos: { grupos: [], invitaciones: [] } });
     })
@@ -69,5 +70,23 @@ describe('Retos', () => {
     componente.valor = 7.5;
     componente.guardarPronostico();
     expect(api.accion).toHaveBeenCalledWith('pronosticar', { grupo: 'g', reto: 'r', valor: 7.5 });
+  });
+  it('separa las tareas personales por estado', () => {
+    const base = { id:'r', grupo:'g', nombreGrupo:'Grupo', local:'A', visitante:'B', inicio:'', cierre:'',
+      valor:null, puntos:null, objetivo:null };
+    componente.retosPersonales = [{ ...base, estado:'pendiente' }, { ...base, id:'s', estado:'resuelto' }];
+    expect(componente.pendientesPanel).toBe(1);
+    componente.filtroPanel = 'resultados';
+    expect(componente.retosFiltrados[0].id).toBe('s');
+  });
+  it('solo selecciona partidos que todavía no tienen reto en el grupo', () => {
+    const partido = { id_partido:1, inicio:'2027-01-01', local:'A', visitante:'B' };
+    componente.grupo = { id:'g', nombre:'Grupo', creador:'yo', miembros:[], pendientes:[], enlace:null,
+      retos:[{ id:'r', partido:1, inicio:'', cierre:'', local:'A', visitante:'B', objetivo:null, votos:null,
+        resuelto:false, pronosticos:[] }] };
+    componente.seleccionarPartido(partido);
+    expect(componente.partidoSeleccionado).toBeNull();
+    componente.seleccionarPartido({ ...partido, id_partido:2 });
+    expect(componente.partidoSeleccionado?.id_partido).toBe(2);
   });
 });

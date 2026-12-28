@@ -27,6 +27,13 @@ button:disabled { opacity:.58; cursor:default; }
 .pestanas button.activa { background:var(--fv-panel-bg); color:var(--fv-text-main); box-shadow:0 1px 5px #172b4d18; }
 .contador { display:inline-grid; place-items:center; min-width:21px; height:21px; padding:0 5px; background:var(--fv-follow-bg); color:white; border-radius:20px; font-size:12px; }
 .lista-tarjetas { display:grid; gap:12px; }
+.panel-personal { display:grid; gap:10px; padding:16px; border:1px solid var(--fv-panel-line); border-radius:17px; background:var(--fv-panel-bg); }
+.panel-personal .pestanas { margin:2px 0; }
+.puntos-enlace { color:var(--fv-text-accent); font-size:13px; font-weight:700; text-decoration:none; text-align:right; }
+.reto-personal { display:flex; align-items:center; justify-content:space-between; gap:10px; border-top:1px solid var(--fv-panel-line); padding-top:10px; }
+.reto-personal > div { display:grid; gap:3px; min-width:0; }
+.reto-personal button { flex:none; }
+@media(max-width:440px) { .panel-personal .titulo-fila { align-items:flex-start; } .reto-personal { align-items:flex-start; } .reto-personal button { padding:7px; font-size:13px; } }
 .tarjeta, .tarjeta-grupo, .vacio { border:1px solid var(--fv-panel-line); background:var(--fv-panel-bg); border-radius:17px; padding:17px; }
 .tarjeta { display:grid; gap:10px; }
 .tarjeta-grupo { display:flex; align-items:center; gap:12px; text-align:left; color:var(--fv-text-main); width:100%; }
@@ -62,6 +69,9 @@ input { width:100%; min-width:0; min-height:46px; padding:10px 12px; border:1px 
 .avatar { width:35px; height:35px; border-radius:50%; }
 .estado-persona { margin-left:auto; font-weight:700; color:var(--fv-text-muted); }
 .partido-opcion { display:grid; gap:3px; }
+.partido-opcion[aria-pressed="true"] { border-color:var(--fv-text-accent); box-shadow:inset 0 0 0 1px var(--fv-text-accent); }
+input.control-nota { padding:0; min-height:32px; border:0; accent-color:var(--fv-text-accent); }
+.limites-nota { display:flex; justify-content:space-between; color:var(--fv-text-muted); font-size:12px; }
 .chips, .pie-dialogo { display:flex; flex-wrap:wrap; gap:8px; }
 .chip { border:1px solid var(--fv-panel-line); border-radius:20px; background:var(--fv-control-bg); color:var(--fv-text-main); min-height:34px; padding:5px 10px; }
 .pie-dialogo { justify-content:flex-end; padding-top:10px; border-top:1px solid var(--fv-panel-line); }

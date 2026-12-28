@@ -12,9 +12,35 @@
     @if (aviso && !modal) { <p class="mensaje" role="status">{{ aviso }}</p> }
     @if (cargando) { <p class="estado" role="status">Cargando…</p> }
     @if (!grupo) {
+      <section class="panel-personal">
+        <div class="titulo-fila">
+          <div><h2>Mis pronósticos</h2><p>Tu actividad en todos los grupos.</p></div>
+          <a class="puntos-enlace" routerLink="/app/temas">{{ personalizacion.puntos() }} pts · Temas →</a>
+        </div>
+        @if (estadoPanel === 'cargando') { <p role="status">Cargando pronósticos…</p> }
+        @if (estadoPanel === 'error') { <p role="alert">No se pudo cargar el panel. <button type="button" class="secundario" (click)="cargarPanel()">Reintentar</button></p> }
+        @if (estadoPanel === 'listo') {
+          <nav class="pestanas" aria-label="Estado de mis pronósticos">
+            <button type="button" [attr.aria-pressed]="filtroPanel === 'accion'" [class.activa]="filtroPanel === 'accion'" (click)="filtroPanel = 'accion'">Por hacer @if (pendientesPanel) { <span class="contador">{{ pendientesPanel }}</span> }</button>
+            <button type="button" [attr.aria-pressed]="filtroPanel === 'curso'" [class.activa]="filtroPanel === 'curso'" (click)="filtroPanel = 'curso'">En curso</button>
+            <button type="button" [attr.aria-pressed]="filtroPanel === 'resultados'" [class.activa]="filtroPanel === 'resultados'" (click)="filtroPanel = 'resultados'">Resultados</button>
+          </nav>
+          @for (r of retosFiltrados; track r.id) {
+            <article class="reto-personal">
+              <div><small>{{ r.nombreGrupo }} · {{ estadoReto(r) }}</small><strong>{{ r.local }} – {{ r.visitante }}</strong>
+                <small>{{ r.inicio | date:'dd/MM/yyyy HH:mm' }}
+                  @if (r.valor != null) { · Tu pronóstico {{ r.valor }} }
+                  @if (r.objetivo != null) { · Objetivo {{ r.objetivo }} }
+                  @if (r.puntos != null) { · {{ r.puntos }} pts }
+                </small></div>
+              <button type="button" class="secundario" (click)="abrirReto(r)">{{ r.estado === 'pendiente' ? 'Pronosticar' : 'Ver grupo' }}</button>
+            </article>
+          } @empty { <p>{{ filtroPanel === 'accion' ? 'No tienes pronósticos pendientes.' : filtroPanel === 'curso' ? 'No tienes retos en curso.' : 'Todavía no tienes resultados.' }}</p> }
+        }
+      </section>
       <div class="acciones-principales">
         <button type="button" class="primario" (click)="abrirModal('crear')">＋ Crear grupo</button>
-        <a class="enlace-texto" routerLink="/app/perfil" fragment="personalizacion">Recompensas y temas →</a>
+        <a class="enlace-texto" routerLink="/app/temas">Recompensas y temas →</a>
       </div>
       <nav class="pestanas" aria-label="Grupos e invitaciones">
         <button type="button" [class.activa]="vistaLista === 'grupos'" [attr.aria-pressed]="vistaLista === 'grupos'" (click)="vistaLista = 'grupos'">Mis grupos</button>
@@ -214,17 +240,25 @@
         @if (buscandoPartidos) { <p role="status">Buscando…</p> }
         @else {
           @for (p of partidos; track p.id_partido) {
-            <button type="button" class="partido-opcion" [disabled]="ocupado" (click)="crearReto(p)">
-              <strong>{{ p.local }} – {{ p.visitante }}</strong><small>{{ p.competicion }} · {{ p.inicio | date:'dd/MM HH:mm' }}</small>
+            <button type="button" class="partido-opcion" [disabled]="ocupado || yaTieneReto(p)"
+              [attr.aria-pressed]="partidoSeleccionado?.id_partido === p.id_partido" (click)="seleccionarPartido(p)">
+              <strong>{{ p.local }} – {{ p.visitante }}</strong><small>{{ p.competicion }} · {{ p.inicio | date:'dd/MM HH:mm' }}
+                @if (yaTieneReto(p)) { · Ya tiene reto }</small>
             </button>
           } @empty { <p class="ayuda">No hay partidos próximos con estos filtros.</p> }
         }
+      </div>
+      <div class="pie-dialogo">
+        <button type="button" class="primario" [disabled]="ocupado || !partidoSeleccionado"
+          (click)="partidoSeleccionado && crearReto(partidoSeleccionado)">Crear reto</button>
       </div>
     } @else if (modal === 'pronostico' && retoActivo) {
       <h3>{{ retoActivo.local }} – {{ retoActivo.visitante }}</h3>
       <p>Elige la nota media que crees que tendrá el partido al cumplirse 24 horas desde el inicio.</p>
       <label for="valor-pronostico">Tu nota prevista</label>
       <input id="valor-pronostico" data-foco type="number" min="0" max="10" step="0.1" [(ngModel)]="valor">
+      <input class="control-nota" type="range" min="0" max="10" step="0.1" [(ngModel)]="valor" aria-label="Ajustar nota prevista">
+      <div class="limites-nota" aria-hidden="true"><span>0</span><span>10</span></div>
       <div class="pie-dialogo"><button type="button" class="primario" [disabled]="ocupado" (click)="guardarPronostico()">Guardar pronóstico</button></div>
     } @else if (modal === 'miembro' && miembroActivo) {
       <h3>{{ miembroActivo.nombre }}</h3>
@@ -256,8 +290,10 @@
         {{ vistaEnlace.miembro ? 'Abrir grupo' : 'Unirme al grupo' }}
       </button>
     } @else if (modal === 'reglas') {
-      <p>Pronostica la nota del partido antes de que empiece. La nota objetivo se fija con los votos de la comunidad 24 horas después del inicio.</p>
-      <p>El pronóstico exacto suma 100 puntos. Se descuentan 20 por cada punto de distancia, hasta un mínimo de cero. Los más cercanos comparten el distintivo.</p>
+      <p>1. Crea un grupo, invita a tus amigos y elige un partido próximo.</p>
+      <p>2. Pronostica su nota antes del inicio. Los demás verán tu pronóstico cuando empiece el partido.</p>
+      <p>3. A las 24 horas del inicio se fija la media de la comunidad. El acierto exacto suma 100 puntos y se descuentan 20 por cada punto de diferencia.</p>
+      <p>Los puntos para temas cuentan una vez por partido. Si participas en varios grupos, cuenta tu primer pronóstico de ese partido.</p>
     }
   </div>
 </dialog>

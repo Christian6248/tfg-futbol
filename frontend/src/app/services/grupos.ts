@@ -21,6 +21,10 @@ export interface VistaEnlace { grupo: string; nombre: string; creador: string; c
 export interface GrupoDetalle { id: string; nombre: string; creador: string; miembros: MiembroGrupo[]; retos: Reto[];
   pendientes: InvitacionPendiente[]; enlace: EnlaceGrupo | null; }
 export interface ListaGrupos { grupos: GrupoResumen[]; invitaciones: { id: string; nombre: string; creador: string }[]; }
+export interface RetoPersonal {
+  id:string; grupo:string; nombreGrupo:string; local:string; visitante:string; inicio:string; cierre:string;
+  estado:'pendiente' | 'pronosticado' | 'esperando' | 'resuelto'; valor:number | null; puntos:number | null; objetivo:number | null;
+}
 
 @Injectable({ providedIn: 'root' })
 export class GruposService {
