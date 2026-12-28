@@ -3,6 +3,9 @@ h1,h2,p { margin:0; } h1 { font-size:clamp(28px,6vw,42px); letter-spacing:-.045e
 a { color:var(--fv-text-accent); text-decoration:none; } .volver,small,.nota { color:var(--fv-text-muted); }
 .cabecera,.titulo,.fila { display:flex; align-items:center; gap:12px; }
 .cabecera { padding:18px; border:1px solid var(--fv-panel-line); border-radius:18px; background:var(--fv-panel-feature); }
+.cabecera > div { flex:1; min-width:0; }
+.seguir[aria-pressed="true"] { color:var(--fv-text-accent); border-color:var(--fv-text-accent); }
+button:disabled { opacity:.55; cursor:default; }
 .cabecera img { width:58px; height:58px; object-fit:contain; } .cabecera small { font-weight:650; }
 .temporada { display:flex; align-items:center; gap:10px; font-size:14px; font-weight:650; }
 select,button { font:inherit; color:var(--fv-text-main); border:1px solid var(--fv-panel-line); background:var(--fv-control-bg); border-radius:10px; min-height:40px; padding:6px 12px; }

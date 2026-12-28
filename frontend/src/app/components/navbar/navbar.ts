@@ -36,7 +36,7 @@ export class Navbar {
   isActivo(ruta: string): boolean {
     const actual = this.rutaActual().split(/[?#]/)[0];
     return actual === ruta ||
-      (ruta === '/app/buscar' && (actual.startsWith('/app/equipo/') || actual.startsWith('/app/jugador/'))) ||
+      (ruta === '/app/buscar' && (actual.startsWith('/app/equipo/') || actual.startsWith('/app/jugador/') || actual.startsWith('/app/competicion/') || actual === '/app/competiciones')) ||
       (ruta === '/app/feed' && actual.startsWith('/app/persona/')) ||
       (ruta === '/app/partidos' && actual.startsWith('/app/votaciones/')) ||
       (ruta === '/app/feed' && actual.startsWith('/app/feed/'));

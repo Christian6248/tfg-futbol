@@ -16,6 +16,23 @@ router.get('/publico', async (req, res) => {
 });
 router.use(verificarToken);
 
+router.get('/preferencias', async (req, res) => {
+  try {
+    const [club, seguidas] = await Promise.all([
+      req.supabase.from('usuario').select('id_equipo_favorito').eq('id_usuario', req.usuario.id).maybeSingle(),
+      req.supabase.from('usuario_competicion_seguida').select('id_competicion').eq('id_usuario', req.usuario.id).order('orden')
+    ]);
+    if (club.error || seguidas.error) throw club.error || seguidas.error;
+    const id = club.data?.id_equipo_favorito;
+    return res.json({ exito: true, datos: {
+      favorito: id ? { id_equipo: id } : null,
+      seguidas: (seguidas.data || []).map(fila => fila.id_competicion)
+    } });
+  } catch {
+    return res.status(500).json({ exito: false, mensaje: 'No se pudieron cargar las preferencias.' });
+  }
+});
+
 router.get('/', async (req, res) => {
   try {
     res.json({ exito: true, datos: await obtenerInicio(db, req.supabase, req.usuario.id) });

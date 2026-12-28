@@ -3,6 +3,7 @@ import { Component, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { catchError, combineLatest, Subscription, switchMap, of } from 'rxjs';
 import { CompeticionesService, Competicion as DatosCompeticion } from '../../services/competiciones';
+import { SeguimientoCompeticiones } from '../../services/seguimiento-competiciones';
 import { EquipoCompeticion, FichaCompeticion, FaseCompeticion, PartidoCompeticion, TablaCompeticion,
   fasesEliminatorias, nombreRonda, tablasCompeticion } from '../../utils/clasificacion-competicion';
 import { formatearTemporada } from '../../utils/temporada';
@@ -21,8 +22,9 @@ export class Competicion implements OnInit, OnDestroy {
     {id:'resumen',nombre:'Resumen'}, {id:'tabla',nombre:'Clasificación'}, {id:'eliminatorias',nombre:'Eliminatorias'},
     {id:'equipos',nombre:'Equipos'}, {id:'partidos',nombre:'Partidos'}];
   private sub?:Subscription;
-  constructor(private ruta:ActivatedRoute, private router:Router, private servicio:CompeticionesService) {}
-  ngOnInit():void { this.cargar(); }
+  constructor(private ruta:ActivatedRoute, private router:Router, private servicio:CompeticionesService,
+    public seguimiento:SeguimientoCompeticiones) {}
+  ngOnInit():void { this.seguimiento.cargar(); this.cargar(); }
   cargar():void {
     this.sub?.unsubscribe();
     this.sub = combineLatest([this.ruta.paramMap,this.ruta.queryParamMap,this.servicio.obtenerCatalogo()]).pipe(

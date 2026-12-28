@@ -2,11 +2,14 @@ import { Component, OnInit, ChangeDetectionStrategy } from '@angular/core';
 
 import { FormsModule } from '@angular/forms';
 import { Estadisticas } from '../../services/estadisticas';
-import { Router, RouterLink } from '@angular/router';
+import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { CustomSelect, OpcionSelect } from '../custom-select/custom-select';
 import { estadoPartido } from '../estado-partido/estado-partido';
 import { SelectorCompeticion } from '../selector-competicion/selector-competicion';
-import { AmbitoCompeticion, CompeticionesService } from '../../services/competiciones';
+import { AmbitoCompeticion, CompeticionesService, Competicion } from '../../services/competiciones';
+import { SeguimientoCompeticiones } from '../../services/seguimiento-competiciones';
+import { normalizarBusqueda } from '../../utils/clubes';
+import { formatearTemporada } from '../../utils/temporada';
 import { etiquetaRonda } from '../../utils/rondas';
 import { Subscription } from 'rxjs';
 import { TarjetaPartido } from '../tarjeta-partido/tarjeta-partido';
@@ -56,9 +59,15 @@ export class Buscar implements OnInit {
   jornadaSeleccionada: string = '';
   posicionSeleccionada: string = '';
   estadoPartidoSeleccionado: string = '';
-  equipoJugadorSeleccionado: string = ''; 
-  
-  pestanaActiva: 'partidos' | 'equipos' | 'jugadores' = 'partidos';
+  equipoJugadorSeleccionado: string = '';
+
+  pestanaActiva: 'partidos' | 'equipos' | 'jugadores' | 'competiciones' = 'partidos';
+  listaCompeticiones: Competicion[] = [];
+  cargandoCompeticiones = false;
+  errorCompeticiones = '';
+  readonly temporadaTexto = formatearTemporada;
+  private listaCompeticionesCargada = false;
+  private competicionesSub?: Subscription;
   cargando: boolean = false;
   hayMas: boolean = false; // Controla la visibilidad del botón para cargar la siguiente tanda
 
@@ -68,8 +77,8 @@ export class Buscar implements OnInit {
     jugadores: [] as any[]
   };
 
-  listaClubesDesplegable: any[] = []; 
-  
+  listaClubesDesplegable: any[] = [];
+
   opcionesJornadas: OpcionSelect[] = [{ valor: '', etiqueta: 'Todas las rondas' }];
 
   opcionesEstados: OpcionSelect[] = [
@@ -101,7 +110,7 @@ export class Buscar implements OnInit {
   constructor(
     private estadisticasService: Estadisticas,
     private competiciones: CompeticionesService,
-    private router: Router
+    private router: Router, private ruta: ActivatedRoute, public seguimiento: SeguimientoCompeticiones
   ) {}
 
   irAEquipo(idEquipo: number): void {
@@ -122,7 +131,27 @@ export class Buscar implements OnInit {
     }
   }
 
-  ngOnInit(): void {}
+  ngOnInit(): void {
+    if (this.ruta.snapshot.queryParamMap.get('tipo') === 'competiciones') this.cambiarPestana('competiciones');
+  }
+
+  get competicionesFiltradas(): Competicion[] {
+    const texto = normalizarBusqueda(this.textoBusqueda);
+    return this.listaCompeticiones.filter(c => !texto || normalizarBusqueda(c.nombre + ' ' + c.pais).includes(texto));
+  }
+  cargarCompeticiones(): void {
+    this.seguimiento.cargar();
+    if (this.listaCompeticionesCargada || this.cargandoCompeticiones) return;
+    this.cargandoCompeticiones = true; this.errorCompeticiones = '';
+    this.competicionesSub = this.competiciones.obtenerCatalogo().subscribe({
+      next: r => {
+        this.listaCompeticiones = r.competiciones; this.cargandoCompeticiones = false;
+        this.listaCompeticionesCargada = r.disponible;
+        if (!r.disponible) this.errorCompeticiones = 'El catálogo no está disponible.';
+      },
+      error: () => { this.cargandoCompeticiones = false; this.errorCompeticiones = 'No se pudieron cargar las competiciones.'; }
+    });
+  }
 
   cambiarAmbito(ambito: AmbitoCompeticion): void {
     this.cargaRondas?.unsubscribe();
@@ -170,13 +199,14 @@ export class Buscar implements OnInit {
     });
   }
 
-  cambiarPestana(pestana: 'partidos' | 'equipos' | 'jugadores'): void {
+  cambiarPestana(pestana: 'partidos' | 'equipos' | 'jugadores' | 'competiciones'): void {
     if (this.pestanaActiva === pestana) return;
     this.pestanaActiva = pestana;
     this.filtrosAbiertos = false;
     this.paisSeleccionado = ''; this.competicionSeleccionada = '';
     this.posicionSeleccionada = ''; this.equipoJugadorSeleccionado = '';
     this.busqueda?.unsubscribe();
+    if (pestana === 'competiciones') { this.cargando = false; this.cargarCompeticiones(); return; }
     if (pestana !== 'partidos') this.cargarCatalogo();
     if (pestana === 'jugadores') this.cargarClubesFiltro();
     this.ejecutarBusqueda(false);
@@ -193,6 +223,7 @@ export class Buscar implements OnInit {
 
   // El parámetro 'cargarMas' define si añadimos datos a la lista existente o si empezamos una nueva búsqueda de cero
   ejecutarBusqueda(cargarMas: boolean = false): void {
+    if (this.pestanaActiva === 'competiciones') return;
     if (this.pestanaActiva === 'partidos' && (!this.ambito || (this.ambito.competicion != null && this.ambito.temporada == null))) return;
     this.busqueda?.unsubscribe();
     this.cargando = true;
@@ -278,6 +309,7 @@ export class Buscar implements OnInit {
     this.cargaRondas?.unsubscribe();
     this.catalogoSub?.unsubscribe();
     this.clubesSub?.unsubscribe();
+    this.competicionesSub?.unsubscribe();
     if (this.timerBusqueda) clearTimeout(this.timerBusqueda);
   }
 }

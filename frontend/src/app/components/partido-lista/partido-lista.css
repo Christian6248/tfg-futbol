@@ -24,31 +24,6 @@
 }
 .vistas-partidos button { padding:8px 14px; border-radius:9px; font-size:14px; font-weight:600; }
 .vistas-partidos button.activo { background:var(--fv-panel-bg); box-shadow:0 1px 4px #172e4725; }
-.gestion-cabecera { display:flex; margin-bottom:16px; }
-.boton-gestionar {
-  display:inline-flex; align-items:center; gap:9px; min-height:42px; padding:8px 13px;
-  border:1px solid var(--fv-panel-line); border-radius:11px; background:var(--fv-panel-bg); font-size:14px; font-weight:600;
-}
-.boton-gestionar span { color:var(--fv-text-muted); font-size:12px; background:var(--fv-control); padding:3px 7px; border-radius:20px; }
-.gestion-competiciones {
-  padding:16px; margin-bottom:20px; border:1px solid var(--fv-panel-line); border-radius:16px; background:var(--fv-panel-bg);
-}
-.gestion-competiciones h2 { font-size:18px; margin:0 0 12px; color:var(--fv-text-main); }
-.orden-seguidas { margin:0 0 12px; padding-left:25px; color:var(--fv-text-main); }
-.orden-seguidas li { padding:3px 0; }
-.acciones-orden { display:inline-flex; margin-left:8px; gap:4px; }
-.acciones-orden button { width:32px; height:32px; border:1px solid var(--fv-panel-line); border-radius:8px; }
-.opciones-competiciones {
-  display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, 170px), 1fr));
-  gap:4px 12px; max-height:250px; overflow:auto; border-top:1px solid var(--fv-panel-line); padding:10px 0;
-}
-.opciones-competiciones label { display:flex; align-items:center; gap:9px; min-height:40px; color:var(--fv-text-main); cursor:pointer; }
-.opciones-competiciones input { width:18px; height:18px; accent-color:#287ec0; flex:none; }
-.acciones-gestion { display:flex; gap:8px; margin-top:10px; }
-.acciones-gestion button { min-height:40px; padding:8px 15px; border:1px solid var(--fv-panel-line); border-radius:10px; font-weight:600; }
-.acciones-gestion button:first-child { background:var(--fv-control); }
-.gestion-competiciones button:disabled, .boton-gestionar:disabled { opacity:.5; cursor:default; }
-.error-preferencias { color:#b63838; font-size:14px; }
 .grupo-partidos { margin:22px 0 30px; }
 .grupo-cabecera { display:flex; align-items:center; gap:12px; margin-bottom:12px; }
 .grupo-cabecera img, .logo-alternativo {

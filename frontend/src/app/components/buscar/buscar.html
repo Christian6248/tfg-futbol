@@ -5,6 +5,7 @@
     <button type="button" [class.active]="pestanaActiva === 'partidos'" [attr.aria-pressed]="pestanaActiva === 'partidos'" (click)="cambiarPestana('partidos')">Partidos</button>
     <button type="button" [class.active]="pestanaActiva === 'equipos'" [attr.aria-pressed]="pestanaActiva === 'equipos'" (click)="cambiarPestana('equipos')">Equipos</button>
     <button type="button" [class.active]="pestanaActiva === 'jugadores'" [attr.aria-pressed]="pestanaActiva === 'jugadores'" (click)="cambiarPestana('jugadores')">Jugadores</button>
+    <button type="button" [class.active]="pestanaActiva === 'competiciones'" [attr.aria-pressed]="pestanaActiva === 'competiciones'" (click)="cambiarPestana('competiciones')">Competiciones</button>
   </div>
 
 
@@ -12,8 +13,9 @@
     <div class="grupo-filtro busqueda-principal">
       <label for="buscar-texto">Buscar</label>
       <input id="buscar-texto" type="search" [(ngModel)]="textoBusqueda" (input)="onInputTexto()"
-        [placeholder]="pestanaActiva === 'partidos' ? 'Buscar partido o club' : pestanaActiva === 'equipos' ? 'Buscar club' : 'Buscar jugador'">
+        [placeholder]="pestanaActiva === 'partidos' ? 'Buscar partido o club' : pestanaActiva === 'equipos' ? 'Buscar club' : pestanaActiva === 'jugadores' ? 'Buscar jugador' : 'Buscar competición o país'">
     </div>
+    @if (pestanaActiva !== 'competiciones') {
     <button type="button" class="filtros-toggle" [attr.aria-expanded]="filtrosAbiertos"
         aria-controls="filtros-adicionales" (click)="filtrosAbiertos = !filtrosAbiertos">
         <i class="fa-solid fa-sliders" aria-hidden="true"></i> Filtros
@@ -58,11 +60,35 @@
         </div>
       }
     </div>
+    }
     @if (hayFiltrosActivos) {
       <button type="button" class="btn-reset-filtros" (click)="limpiarBuscador()">Limpiar filtros</button>
     }
   </div>
 
+  @if (pestanaActiva === 'competiciones') {
+    <section class="resultados-competiciones" aria-label="Competiciones">
+      <a routerLink="/app/competiciones">Ver catálogo de competiciones →</a>
+      @if (cargandoCompeticiones || seguimiento.cargando()) { <p role="status">Cargando competiciones…</p> }
+      @if (errorCompeticiones) { <p role="alert">{{ errorCompeticiones }} <button type="button" (click)="cargarCompeticiones()">Reintentar</button></p> }
+      @if (seguimiento.error()) { <p role="alert">{{ seguimiento.error() }} <button type="button" (click)="seguimiento.cargar()">Recargar</button></p> }
+      @for (c of competicionesFiltradas; track c.id_competicion) {
+        <article class="resultado-competicion">
+          @if (c.temporadas.length) {
+            <a [routerLink]="['/app/competicion', c.id_competicion]" [queryParams]="{temporada:c.temporadas[0].temporada}">
+              <strong>{{ c.nombre }}</strong><small>{{ c.pais }} · {{ temporadaTexto(c.temporadas[0].temporada) }}</small>
+            </a>
+          } @else { <span><strong>{{ c.nombre }}</strong><small>{{ c.pais }}</small></span> }
+          <button type="button" [disabled]="seguimiento.cargando() || seguimiento.guardando() || !!seguimiento.error() || (seguimiento.ids().length >= 30 && !seguimiento.ids().includes(c.id_competicion))"
+            [attr.aria-pressed]="seguimiento.ids().includes(c.id_competicion)" (click)="seguimiento.seguir(c.id_competicion)">
+            {{ seguimiento.ids().includes(c.id_competicion) ? 'Siguiendo' : 'Seguir' }}
+          </button>
+        </article>
+      } @empty {
+        @if (!cargandoCompeticiones && !errorCompeticiones) { <p>No hay competiciones que coincidan.</p> }
+      }
+    </section>
+  } @else {
     @if (cargando && resultados.partidos.length === 0 && resultados.equipos.length === 0 && resultados.jugadores.length === 0) {
       <app-estado-carga [tipo]="pestanaActiva === 'partidos' ? 'partidos' : 'filas'" mensaje="Buscando resultados…" />
     }
@@ -159,4 +185,5 @@
         <span class="info-icon"><i class="fa-solid fa-triangle-exclamation"></i></span> No hay resultados con estos filtros. Prueba otra búsqueda o limpia los filtros.
       </div>
     }
+  }
   </div>

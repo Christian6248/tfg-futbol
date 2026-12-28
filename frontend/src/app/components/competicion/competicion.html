@@ -4,7 +4,11 @@
     <header class="cabecera">
       <img [src]="logo()" alt="" (error)="$any($event.target).style.visibility = 'hidden'">
       <div><small>{{ catalogo.pais }}</small><h1>{{ catalogo.nombre }}</h1></div>
+      <button class="seguir" type="button" [attr.aria-pressed]="seguimiento.ids().includes(id)"
+        [disabled]="seguimiento.cargando() || seguimiento.guardando() || !!seguimiento.error() || (seguimiento.ids().length >= 30 && !seguimiento.ids().includes(id))"
+        (click)="seguimiento.seguir(id)">{{ seguimiento.ids().includes(id) ? 'Siguiendo' : 'Seguir' }}</button>
     </header>
+    @if (seguimiento.error()) { <p role="alert">{{ seguimiento.error() }} <button type="button" (click)="seguimiento.cargar()">Recargar</button></p> }
     <label class="temporada">Temporada
       <select (change)="cambiarTemporada($any($event.target).value)">
         @for (t of catalogo.temporadas; track t.temporada) {

@@ -19,6 +19,10 @@ export interface DatosInicio {
   seguidas: number[];
   grupos: GrupoInicio[];
 }
+export interface PreferenciasInicio {
+  favorito: { id_equipo: number } | null;
+  seguidas: number[];
+}
 
 @Injectable({ providedIn: 'root' })
 export class InicioService {
@@ -43,6 +47,13 @@ export class InicioService {
       if (club) params = params.set('club', club);
     }
     return this.http.get<{ datos: DatosInicio }>(url, { params }).pipe(map(r => r.datos));
+  }
+  obtenerPreferencias(): Observable<PreferenciasInicio> {
+    if (this.auth.esDemo() || this.auth.esInvitado()) {
+      const id = this.auth.obtenerIdEquipoFavorito();
+      return of({ favorito: id ? { id_equipo: id } : null, seguidas: this.leerLocal() });
+    }
+    return this.http.get<{ datos: PreferenciasInicio }>(this.base + '/preferencias').pipe(map(r => r.datos));
   }
   guardar(ids: number[]): Observable<void> {
     if (this.auth.esDemo() || this.auth.esInvitado()) {
