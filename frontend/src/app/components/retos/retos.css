@@ -54,6 +54,9 @@ label { font-weight:650; font-size:14px; }
 input { width:100%; min-width:0; min-height:46px; padding:10px 12px; border:1px solid var(--fv-panel-line); border-radius:11px; background:var(--fv-control-bg); color:var(--fv-text-main); font-size:16px; box-sizing:border-box; }
 .ayuda { font-size:13px; }
 .resultados-personas { display:grid; gap:5px; max-height:260px; overflow:auto; overscroll-behavior:contain; }
+.relaciones { display:flex; flex-wrap:wrap; gap:4px; padding:4px; border:1px solid var(--fv-panel-line); border-radius:12px; background:var(--fv-control-bg); }
+.relaciones button { flex:1 1 auto; min-height:40px; padding:6px 8px; border:0; border-radius:9px; color:var(--fv-text-muted); background:transparent; font-size:13px; font-weight:650; }
+.relaciones button.activa { background:var(--fv-panel-bg); color:var(--fv-text-main); box-shadow:0 1px 5px #172b4d18; }
 .persona-opcion, .partido-opcion { display:flex; align-items:center; gap:10px; width:100%; min-height:48px; padding:9px; text-align:left; border:1px solid var(--fv-panel-line); border-radius:11px; background:var(--fv-control-bg); color:var(--fv-text-main); }
 .persona-opcion[aria-pressed="true"] { border-color:var(--fv-follow-bg); }
 .avatar { width:35px; height:35px; border-radius:50%; }

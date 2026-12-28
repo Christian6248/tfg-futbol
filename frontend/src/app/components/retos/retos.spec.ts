@@ -9,11 +9,11 @@ describe('Retos', () => {
   let fixture: ComponentFixture<Retos>;
   let componente: Retos;
   const persona: PersonaInvitable = {
-    id: 'persona-1', nombre: 'Ana', club: 'Madrid', logo_url: null, siguiendo: true, estado: 'disponible'
+    id: 'persona-1', nombre: 'Ana', club: 'Madrid', logo_url: null, siguiendo: true, seguidor: true, estado: 'disponible'
   };
   const api = {
     accion: jasmine.createSpy('accion').and.callFake((accion: string) => {
-      if (accion === 'buscar') return of({ datos: [persona] });
+      if (accion === 'buscar_red') return of({ datos: { personas: [persona], hayMas: false } });
       if (accion === 'crear') return of({ datos: { id: 'grupo-1' } });
       return of({ datos: { grupos: [], invitaciones: [] } });
     })
@@ -49,6 +49,15 @@ describe('Retos', () => {
     componente.alternarPersona(persona);
     componente.alternarPersona(persona);
     expect(componente.seleccion.size).toBe(0);
+  });
+  it('cambia entre seguidos, seguidores y mutuos sin perder la selección', () => {
+    componente.abrirModal('invitar');
+    componente.alternarPersona(persona);
+    componente.cambiarRelacion('seguidores');
+    expect(api.accion).toHaveBeenCalledWith('buscar_red', { texto: '', relacion: 'seguidores', offset: 0 });
+    componente.cambiarRelacion('mutuos');
+    expect(api.accion).toHaveBeenCalledWith('buscar_red', { texto: '', relacion: 'mutuos', offset: 0 });
+    expect(componente.seleccion.has(persona.id)).toBeTrue();
   });
   it('valida la precisión del pronóstico antes de enviarlo', () => {
     componente.grupo = { id: 'g', nombre: 'Grupo', creador: 'yo', miembros: [], retos: [], pendientes: [], enlace: null };

@@ -14,6 +14,7 @@
     @if (!grupo) {
       <div class="acciones-principales">
         <button type="button" class="primario" (click)="abrirModal('crear')">＋ Crear grupo</button>
+        <a class="enlace-texto" routerLink="/app/perfil" fragment="personalizacion">Recompensas y temas →</a>
       </div>
       <nav class="pestanas" aria-label="Grupos e invitaciones">
         <button type="button" [class.activa]="vistaLista === 'grupos'" [attr.aria-pressed]="vistaLista === 'grupos'" (click)="vistaLista = 'grupos'">Mis grupos</button>
@@ -147,10 +148,16 @@
         <label for="nombre-grupo">Nombre del grupo</label>
         <input id="nombre-grupo" data-foco [(ngModel)]="nombreGrupo" maxlength="60" placeholder="Por ejemplo, La porra del domingo">
       }
+      <nav class="relaciones" aria-label="Filtrar por relación">
+        @for (r of relaciones; track r.id) {
+          <button type="button" [class.activa]="relacion === r.id" [attr.aria-pressed]="relacion === r.id"
+            (click)="cambiarRelacion(r.id)">{{ r.nombre }}</button>
+        }
+      </nav>
       <label for="buscar-persona">Buscar personas</label>
       <input id="buscar-persona" type="search" [(ngModel)]="textoPersona" (ngModelChange)="textoCambiado()" maxlength="80"
         [attr.data-foco]="modal === 'invitar' ? '' : null" placeholder="Nombre público">
-      <p class="ayuda">Se muestran las personas de tu red. Escribe al menos dos letras para buscar en la comunidad.</p>
+      @if (relacion === 'comunidad') { <p class="ayuda">Escribe al menos dos letras para buscar en la comunidad.</p> }
       @if (seleccion.size) {
         <div class="chips">
           @for (p of seleccion.values(); track p.id) {
@@ -165,10 +172,16 @@
             <button type="button" class="persona-opcion" [disabled]="p.estado !== 'disponible' || (!seleccion.has(p.id) && seleccion.size >= 20)"
               [attr.aria-pressed]="seleccion.has(p.id)" (click)="alternarPersona(p)">
               <span class="avatar" aria-hidden="true">{{ p.nombre.charAt(0).toUpperCase() }}</span>
-              <span class="identidad"><strong>{{ p.nombre }}</strong><small>{{ p.club || (p.siguiendo ? 'Siguiendo' : 'Comunidad') }}</small></span>
+              <span class="identidad"><strong>{{ p.nombre }}</strong><small>
+                {{ p.siguiendo && p.seguidor ? 'Seguimiento mutuo' : p.siguiendo ? 'Sigues a esta persona' : p.seguidor ? 'Te sigue' : 'Comunidad' }}
+                @if (p.club) { · {{ p.club }} }
+              </small></span>
               <span class="estado-persona">{{ p.estado === 'miembro' ? 'Miembro' : p.estado === 'pendiente' ? 'Pendiente' : seleccion.has(p.id) ? '✓' : '＋' }}</span>
             </button>
-          } @empty { <p class="ayuda">No hay resultados. Prueba otro nombre.</p> }
+          } @empty { <p class="ayuda">{{ relacion === 'comunidad' ? 'Busca por nombre para ver resultados.' : 'No hay personas en esta lista con ese filtro.' }}</p> }
+          @if (hayMasPersonas) {
+            <button type="button" class="secundario" (click)="buscarPersonas(true)">Ver más personas</button>
+          }
         }
       </div>
       <div class="pie-dialogo">

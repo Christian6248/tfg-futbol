@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { ActivatedRoute, Router, RouterLink } from '@angular/router';
 import { Subscription } from 'rxjs';
 import { AuthService } from '../../services/auth';
-import { GrupoDetalle, GruposService, ListaGrupos, MiembroGrupo, PartidoProximo, PersonaInvitable, Reto, VistaEnlace } from '../../services/grupos';
+import { GrupoDetalle, GruposService, InvitablesPaginados, ListaGrupos, MiembroGrupo, PartidoProximo, PersonaInvitable, RelacionInvitacion, Reto, VistaEnlace } from '../../services/grupos';
 
 type Modal = 'crear' | 'invitar' | 'enlace' | 'reto' | 'pronostico' | 'miembro' | 'salir' | 'eliminar' | 'unirse' | 'reglas';
 type Seccion = 'retos' | 'clasificacion' | 'miembros';
@@ -26,6 +26,12 @@ export class Retos implements OnInit, AfterViewInit, OnDestroy {
   aviso = '';
   nombreGrupo = '';
   textoPersona = '';
+  relacion: RelacionInvitacion = 'siguiendo';
+  readonly relaciones: { id: RelacionInvitacion; nombre: string }[] = [
+    { id: 'siguiendo', nombre: 'Siguiendo' }, { id: 'seguidores', nombre: 'Seguidores' },
+    { id: 'mutuos', nombre: 'Mutuos' }, { id: 'comunidad', nombre: 'Comunidad' }
+  ];
+  hayMasPersonas = false;
   personas: PersonaInvitable[] = [];
   seleccion = new Map<string, PersonaInvitable>();
   buscandoPersonas = false;
@@ -121,7 +127,7 @@ export class Retos implements OnInit, AfterViewInit, OnDestroy {
   abrirModal(tipo: Modal): void {
     this.modal = tipo; this.error = ''; this.aviso = ''; this.confirmacion = ''; this.accionMiembro = null;
     if (tipo === 'crear' || tipo === 'invitar') {
-      this.nombreGrupo = ''; this.textoPersona = ''; this.seleccion.clear(); this.personas = [];
+      this.nombreGrupo = ''; this.textoPersona = ''; this.relacion = 'siguiendo'; this.seleccion.clear(); this.personas = [];
       this.buscarPersonas();
     }
     if (tipo === 'reto') {
@@ -160,13 +166,23 @@ export class Retos implements OnInit, AfterViewInit, OnDestroy {
     this.buscandoPersonas = true;
     this.timerBusqueda = setTimeout(() => this.buscarPersonas(), 300);
   }
-  buscarPersonas(): void {
+  cambiarRelacion(relacion: RelacionInvitacion): void {
+    if (this.relacion === relacion) return;
+    clearTimeout(this.timerBusqueda);
+    this.relacion = relacion; this.textoPersona = ''; this.personas = []; this.buscarPersonas();
+  }
+  buscarPersonas(mas = false): void {
     this.personasSub?.unsubscribe();
-    this.buscandoPersonas = true;
-    const datos: Record<string, unknown> = { texto: this.textoPersona.trim() };
+    this.buscandoPersonas = true; this.hayMasPersonas = false;
+    if (!mas) this.personas = [];
+    const datos: Record<string, unknown> = { texto: this.textoPersona.trim(), relacion: this.relacion, offset: mas ? this.personas.length : 0 };
     if (this.modal === 'invitar' && this.grupo) datos['grupo'] = this.grupo.id;
-    this.personasSub = this.api.accion<PersonaInvitable[]>('buscar', datos).subscribe({
-      next: r => { if (!this.activo) return; this.personas = r.datos; this.buscandoPersonas = false; this.cd.markForCheck(); },
+    this.personasSub = this.api.accion<InvitablesPaginados>('buscar_red', datos).subscribe({
+      next: r => {
+        if (!this.activo) return;
+        this.personas = [...(mas ? this.personas : []), ...r.datos.personas];
+        this.hayMasPersonas = r.datos.hayMas; this.buscandoPersonas = false; this.cd.markForCheck();
+      },
       error: e => this.fallo(e)
     });
   }

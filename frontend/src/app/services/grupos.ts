@@ -12,7 +12,9 @@ export interface Reto {
   resuelto: boolean; pronosticos: Pronostico[];
 }
 export interface PersonaInvitable { id: string; nombre: string; club: string | null; logo_url: string | null;
-  siguiendo: boolean; estado: 'disponible' | 'pendiente' | 'miembro'; }
+  siguiendo: boolean; seguidor: boolean; estado: 'disponible' | 'pendiente' | 'miembro'; }
+export type RelacionInvitacion = 'siguiendo' | 'seguidores' | 'mutuos' | 'comunidad';
+export interface InvitablesPaginados { personas: PersonaInvitable[]; hayMas: boolean; }
 export interface InvitacionPendiente { id: string; nombre: string; creada_en: string; }
 export interface EnlaceGrupo { token: string; caduca_en: string; }
 export interface VistaEnlace { grupo: string; nombre: string; creador: string; caduca_en: string; miembro: boolean; }
