@@ -17,7 +17,7 @@
         @if (auth.esDemo()) {
           <span class="demo-indicator"><span></span> Modo prueba</span>
         }
-        <button type="button" class="theme-toggle" (click)="tema.alternar()"
+        <button type="button" class="theme-toggle" (click)="personalizacion.alternar()"
           [attr.aria-label]="tema.tema() === 'oscuro' ? 'Activar tema claro' : 'Activar tema oscuro'"
           [attr.title]="tema.tema() === 'oscuro' ? 'Activar tema claro' : 'Activar tema oscuro'">
           @if (tema.tema() === 'claro') {

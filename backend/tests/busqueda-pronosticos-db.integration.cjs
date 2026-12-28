@@ -46,6 +46,8 @@ test('búsqueda, grupos, cierre histórico y comparación de criterios', async (
     await db.exec(mantenimiento.replace(/^select cron\.schedule\(.*$/gm, ''));
     await db.exec(leer('distinguir_clubes_y_selecciones'));
     await db.exec(leer('gestion_grupos_e_invitaciones'));
+    await db.exec(leer('buscar_invitables_por_seguimiento'));
+    await db.exec(leer('recompensas_y_personalizacion'));
     await db.exec(`
       insert into usuario(id_usuario,nickname) values ('${a}','Ana'),('${b}','Bea'),('${c}','Cris');
       insert into equipo values (1,'Madrid',null,'España'),(2,'Arsenal',null,'Inglaterra'),(3,'Brasil',null,'Brasil');
@@ -67,6 +69,22 @@ test('búsqueda, grupos, cierre histórico y comparación de criterios', async (
     assert.equal((await consulta("select * from partidos_para_retos_v1('no existe')")).length, 0);
     assert.equal((await consulta("select has_function_privilege('anon','public.pronosticos_v1(text,jsonb)','execute') as permiso"))[0].permiso, false);
     await usuario(a);
+    await db.exec(`insert into seguimiento values ('${a}','${b}'),('${c}','${a}'),('${b}','${a}')`);
+    const red = async (relacion, texto = '', offset = 0, grupo = null) => (await consulta(
+      'select buscar_invitables_v1($1,$2::uuid,$3,$4) as dato', [texto, grupo, relacion, offset]))[0].dato;
+    assert.deepEqual((await red('siguiendo')).personas.map(p => p.nombre), ['Bea']);
+    assert.deepEqual((await red('seguidores')).personas.map(p => p.nombre), ['Bea', 'Cris']);
+    assert.deepEqual((await red('mutuos')).personas.map(p => p.nombre), ['Bea']);
+    assert.equal((await red('mutuos')).personas[0].seguidor, true);
+    assert.equal((await red('comunidad', 'Cris')).personas[0].siguiendo, false);
+    assert.equal((await red('comunidad', '')).personas.length, 0);
+    await assert.rejects(() => red('siguiendo', '', 0, '00000000-0000-0000-0000-000000000099'), /Solo quien/);
+    await db.exec(`insert into usuario(id_usuario,nickname)
+      select md5('persona' || n)::uuid, 'Persona ' || lpad(n::text, 2, '0') from generate_series(1,25) n;
+      insert into seguimiento select '${a}'::uuid, md5('persona' || n)::uuid from generate_series(1,25) n;`);
+    assert.equal((await red('siguiendo')).personas.length, 20);
+    assert.equal((await red('siguiendo')).hayMas, true);
+    assert.equal((await red('siguiendo', '', 20)).personas.length, 6);
     const grupo = (await accion('crear', { nombre: 'Amigos' })).id;
     await accion('invitar', { grupo, nombre: 'Bea' });
     await accion('crear_reto', { grupo, partido: 1 });
@@ -81,6 +99,12 @@ test('búsqueda, grupos, cierre histórico y comparación de criterios', async (
     await accion('responder', { grupo, aceptar: true });
     assert.equal((await accion('detalle', { grupo })).retos[0].pronosticos.length, 0);
     await accion('pronosticar', { grupo, reto, valor: 7 });
+    await usuario(a);
+    const segundoGrupo = (await accion('crear', { nombre: 'Otro grupo' })).id;
+    await accion('crear_reto', { grupo: segundoGrupo, partido: 1 });
+    const segundoReto = (await accion('detalle', { grupo: segundoGrupo })).retos[0].id;
+    await accion('pronosticar', { grupo: segundoGrupo, reto: segundoReto, valor: 2 });
+    await usuario(b);
     await db.exec(`
       insert into votacion_partido values ('${a}',1,7,8),('${b}',1,8,6);
       insert into votacion_jugador values ('${a}',101,9),('${b}',101,6);
@@ -101,6 +125,18 @@ test('búsqueda, grupos, cierre histórico y comparación de criterios', async (
     assert.equal(cerrado.pronosticos.find(p => p.usuario === a).ganador, true);
     assert.equal(cerrado.pronosticos.find(p => p.usuario === a).puntos, 100);
     assert.equal(cerrado.pronosticos.find(p => p.usuario === b).puntos, 90);
+    await usuario(a);
+    const personalizar = async (accion, preferencias = {}) => (await consulta(
+      'select personalizacion_v1($1,$2::jsonb) as dato', [accion, JSON.stringify(preferencias)]))[0].dato;
+    assert.equal((await personalizar('obtener')).puntos, 100);
+    await assert.rejects(() => personalizar('guardar', { tema: 'matrix', campo: 'automatico', adorno: 'ninguno' }), /bloqueada/);
+    await db.exec(`insert into futvote_privado.puntos_recompensa
+      select '${a}'::uuid, n, 100 from generate_series(90,98) n`);
+    const elegida = { tema: 'matrix', campo: 'carbon', adorno: 'flores' };
+    assert.deepEqual((await personalizar('guardar', elegida)).preferencias, elegida);
+    await usuario(b);
+    assert.equal((await personalizar('obtener')).puntos, 90);
+    await usuario(a);
     await usuario(c);
     await assert.rejects(() => consulta('select comparar_criterios_v1($1)', [a]), /seguimiento mutuo/);
     const gestion = async (nombre, datos = {}) => (await consulta(

@@ -6,6 +6,7 @@ import { Navbar } from './components/navbar/navbar';
 import { filter } from 'rxjs';
 import { AuthService } from './services/auth';
 import { TemaService } from './services/tema';
+import { PersonalizacionService } from './services/personalizacion';
 import { LANDING_URL } from './enlaces-publicos';
 
 @Component({
@@ -22,7 +23,7 @@ export class App {
   enFeed = signal(false);
   seccionActual = signal('Partidos');
 
-  constructor(private router: Router, public auth: AuthService, public tema: TemaService) {
+  constructor(private router: Router, public auth: AuthService, public tema: TemaService, public personalizacion: PersonalizacionService) {
     this.actualizarVisibilidad(window.location.pathname || this.router.url);
     this.router.events.pipe(filter(event => event instanceof NavigationEnd))
       .subscribe((event: NavigationEnd) => this.actualizarVisibilidad(event.urlAfterRedirects || event.url));
@@ -37,6 +38,7 @@ export class App {
   }
 
   private actualizarVisibilidad(url: string): void {
+    this.personalizacion.sincronizarCuenta();
     const limpia = (url || '').split(/[?#]/)[0].toLowerCase();
     const enAplicacion = limpia === '/app' || limpia.startsWith('/app/');
     this.mostrarNavbar.set(enAplicacion);

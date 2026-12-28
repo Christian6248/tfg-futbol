@@ -1,0 +1,45 @@
+<section class="personalizacion" id="personalizacion" aria-labelledby="titulo-personalizacion">
+  <header>
+    <div><h2 id="titulo-personalizacion">Personaliza FutVote</h2><p>Temas, campo y adornos para tu alineación.</p></div>
+    <span class="puntos">{{ servicio.puntos() }} puntos</span>
+  </header>
+  @if (servicio.cargando()) { <p role="status">Cargando tus recompensas…</p> }
+  @if (servicio.error()) {
+    <p role="alert">{{ servicio.error() }} <button type="button" (click)="servicio.sincronizarCuenta()">Reintentar</button></p>
+  }
+  <div class="vista-campo" [attr.data-app-palette]="preferencias.tema" [attr.data-field]="preferencias.campo"
+    [attr.data-ornament]="preferencias.adorno" aria-label="Vista previa del campo">
+    <span class="muestra-jugador">8</span><span class="muestra-jugador">9</span><span class="muestra-jugador">7</span>
+  </div>
+  <h3>Temas de la aplicación</h3>
+  <div class="opciones">
+    @for (t of temas; track t.id) {
+      <button type="button" [disabled]="servicio.guardando() || servicio.cargando() || servicio.puntos() < t.puntos"
+        [attr.aria-pressed]="preferencias.tema === t.id" (click)="elegirTema(t.id)">
+        <span class="muestra-tema" [attr.data-app-palette]="t.id"></span>
+        <strong>{{ t.nombre }}</strong><small>{{ t.puntos ? t.puntos + ' puntos' : 'Disponible' }}</small>
+      </button>
+    }
+  </div>
+  <h3>Color del campo</h3>
+  <div class="opciones">
+    @for (c of campos; track c.id) {
+      <button type="button" [disabled]="servicio.guardando() || servicio.cargando() || servicio.puntos() < c.puntos"
+        [attr.aria-pressed]="preferencias.campo === c.id" (click)="elegirCampo(c.id)">
+        <span class="muestra-color" [attr.data-field]="c.id"></span>
+        <strong>{{ c.nombre }}</strong><small>{{ c.puntos ? c.puntos + ' puntos' : 'Disponible' }}</small>
+      </button>
+    }
+  </div>
+  <h3>Adornos de jugadores</h3>
+  <div class="opciones">
+    @for (a of adornos; track a.id) {
+      <button type="button" [disabled]="servicio.guardando() || servicio.cargando() || servicio.puntos() < a.puntos"
+        [attr.aria-pressed]="preferencias.adorno === a.id" (click)="elegirAdorno(a.id)">
+        <span [attr.data-ornament]="a.id" class="muestra-jugador">8</span>
+        <strong>{{ a.nombre }}</strong><small>{{ a.puntos ? a.puntos + ' puntos' : 'Disponible' }}</small>
+      </button>
+    }
+  </div>
+  <p>Consigue puntos en los <a routerLink="/app/retos">retos con amigos</a>. Cada partido cuenta una sola vez.</p>
+</section>

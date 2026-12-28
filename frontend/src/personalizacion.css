@@ -1,0 +1,70 @@
+/* Colores del campo y muestras de la colección. */
+:root {
+  --campo-a:#27834b; --campo-b:#329153; --campo-linea:#ffffff55;
+  --adorno-simbolo:none; --adorno-color:transparent;
+}
+[data-app-palette="claro"] { --muestra-tema:linear-gradient(135deg,#fff,#bcd4ef); --campo-a:#27834b; --campo-b:#329153; --campo-linea:#ffffff55; }
+[data-app-palette="oscuro"] { --muestra-tema:linear-gradient(135deg,#111820,#344555); --campo-a:#245c3b; --campo-b:#2c6944; }
+[data-app-palette="matrix"] {
+  --muestra-tema:linear-gradient(135deg,#101813,#4ef28b);
+  --campo-a:#111a15; --campo-b:#18281d; --campo-linea:#50d98080;
+}
+html[data-app-theme="dark"][data-app-palette="matrix"] {
+  --fv-canvas:#101713; --fv-surface:#18231c; --fv-panel-bg:#1a261e; --fv-control:#233328;
+  --fv-panel-line:#385341; --fv-hover:#304638; --fv-text-main:#e3f5e8; --fv-text-muted:#afc9b6;
+  --fv-text-accent:#7eeaa0; --fv-active-bg:#277341; --fv-follow-bg:#277341;
+  --fv-panel-feature:linear-gradient(135deg,#253a2b,#18231c); --fv-hero-bg:#1a261e;
+}
+[data-app-palette="navidad"] {
+  --muestra-tema:linear-gradient(135deg,#f5f8ee,#24734a 55%,#a83a43);
+  --campo-a:#205b38; --campo-b:#286b44; --campo-linea:#f2dfad88;
+}
+html[data-app-palette="navidad"] {
+  --fv-canvas:#f3f6ef; --fv-surface:#fffdf6; --fv-panel-bg:#fffdf6; --fv-control:#e9f0e5;
+  --fv-panel-line:#c5d6c6; --fv-text-accent:#236441; --fv-active-bg:#286443; --fv-follow-bg:#286443;
+  --fv-panel-feature:linear-gradient(135deg,#fffdf6,#e4efdf); --fv-hero-bg:#e4efdf;
+}
+[data-app-palette="halloween"] {
+  --muestra-tema:linear-gradient(135deg,#241a30,#b85c22);
+  --campo-a:#282036; --campo-b:#392c46; --campo-linea:#e59b6177;
+}
+html[data-app-theme="dark"][data-app-palette="halloween"] {
+  --fv-canvas:#1a1521; --fv-surface:#241c2c; --fv-panel-bg:#2b2234; --fv-control:#352b40;
+  --fv-panel-line:#574463; --fv-text-main:#f6eafa; --fv-text-muted:#cdbbd6;
+  --fv-text-accent:#ffc081; --fv-active-bg:#85431d; --fv-follow-bg:#704078;
+  --fv-panel-feature:linear-gradient(135deg,#402c48,#241c2c); --fv-hero-bg:#2b2234;
+}
+[data-app-palette="pascua"] {
+  --muestra-tema:linear-gradient(135deg,#e1f3df,#cbb6e9);
+  --campo-a:#507b58; --campo-b:#5d8a64; --campo-linea:#f3e3ff99;
+}
+html[data-app-palette="pascua"] {
+  --fv-canvas:#f5f2fa; --fv-surface:#fffaff; --fv-panel-bg:#fffaff; --fv-control:#eee7f5;
+  --fv-panel-line:#d8cbe4; --fv-text-accent:#684396; --fv-active-bg:#684396;
+  --fv-panel-feature:linear-gradient(135deg,#fffaff,#eae0f5); --fv-hero-bg:#eee7f5;
+}
+[data-app-palette="verano"] {
+  --muestra-tema:linear-gradient(135deg,#f9e3a8,#37a5ad);
+  --campo-a:#267779; --campo-b:#30888a; --campo-linea:#fff1bbaa;
+}
+html[data-app-palette="verano"] {
+  --fv-canvas:#eff7f5; --fv-surface:#fffdf4; --fv-panel-bg:#fffdf4; --fv-control:#e3f1ed;
+  --fv-panel-line:#bcd8d2; --fv-text-accent:#176c73; --fv-active-bg:#176c73;
+  --fv-panel-feature:linear-gradient(135deg,#fffdf4,#dbeee7); --fv-hero-bg:#e3f1ed;
+}
+[data-field="carbon"] { --campo-a:#171c23; --campo-b:#25303a; --campo-linea:#c4d2df77; }
+[data-field="azul"] { --campo-a:#17365e; --campo-b:#214975; --campo-linea:#a9d8ff88; }
+[data-ornament="ninguno"] { --adorno-simbolo:none; --adorno-color:transparent; --adorno-borde:0; }
+[data-ornament="nieve"] { --adorno-simbolo:"❄"; --adorno-color:#8ddaff; --adorno-borde:1px dashed #8ddaff; }
+[data-ornament="telarana"] { --adorno-simbolo:"🕸"; --adorno-color:#e0a4ff; --adorno-borde:1px dotted #e0a4ff; }
+[data-ornament="flores"] { --adorno-simbolo:"✿"; --adorno-color:#ff9fca; --adorno-borde:1px dashed #ff9fca; }
+[data-ornament="sol"] { --adorno-simbolo:"☀"; --adorno-color:#ffda69; --adorno-borde:1px solid #ffda69; }
+.jugador-ico::before, .muestra-jugador::before {
+  content:""; position:absolute; inset:-5px; border:var(--adorno-borde, 0); border-radius:50%; pointer-events:none;
+}
+html[data-app-palette="matrix"] .jugador-ico { outline:1px solid #65ef93; outline-offset:2px; }
+.jugador-ico::after, .muestra-jugador::after {
+  content:var(--adorno-simbolo, none); position:absolute; top:-9px; left:-9px; z-index:5;
+  color:var(--adorno-color); font-size:15px; line-height:1; text-shadow:0 1px 3px #101820;
+  pointer-events:none;
+}

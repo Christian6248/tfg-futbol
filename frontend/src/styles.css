@@ -1,5 +1,6 @@
 @import './vista-previa-elementos.css';
 @import './iconos.css';
+@import './personalizacion.css';
 
 /* VARIABLES GLOBALES Y PALETA DE COLORES*/
 /* Mantiene el ancho disponible al cambiar entre pantallas con y sin scroll. */

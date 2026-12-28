@@ -12,6 +12,8 @@ La base incluye perfiles históricos sin nacionalidad confirmada. El script `bac
 
 Desde Comunidad se accede a los grupos y a las invitaciones pendientes. Al crear un grupo se pueden seleccionar hasta 20 personas de la red o buscarlas por su nombre público. Las invitaciones directas requieren aceptación. También se puede compartir un enlace privado, válido durante siete días y revocable desde Miembros. Cualquier persona con el enlace puede unirse tras iniciar sesión.
 
+El selector separa las personas que sigues, tus seguidores y el seguimiento mutuo. La pestaña Comunidad permite buscar por nombre a otras personas. Cada lista se carga por páginas y la selección se conserva al cambiar de pestaña.
+
 La administración se encuentra en Miembros. Quien administra puede retirar invitaciones, quitar miembros, transferir la administración o eliminar el grupo. La transferencia y la expulsión revocan el enlace anterior. Los miembros pueden salir del grupo. Los pronósticos aún abiertos se eliminan al salir o ser expulsado.
 
 Quien administra puede elegir un partido próximo del catálogo y los miembros pueden modificar su pronóstico hasta el inicio. La clasificación y los miembros tienen sus propias pestañas.
@@ -19,6 +21,8 @@ Quien administra puede elegir un partido próximo del catálogo y los miembros p
 La nota objetivo es la media de los votos del partido disponibles exactamente 24 horas después del inicio registrado. Se conserva el historial necesario para que una edición posterior no cambie el resultado. La tarea de cierre se ejecuta cada minuto y también al consultar los retos. Las predicciones ajenas permanecen ocultas hasta el inicio. Si no hay votos, no se conceden puntos. Si se cancela o aplaza el encuentro, el reto se cancela. Una reprogramación anterior al inicio actualiza el horario del reto.
 
 Cada acierto obtiene 100 puntos. Se descuentan 20 puntos por cada punto de distancia, hasta un mínimo de cero. Las personas más cercanas comparten el distintivo de mejor pronóstico. Los puntos se acumulan en la clasificación del grupo y no tienen valor monetario.
+
+Las recompensas del perfil usan puntos permanentes por partido. Cuenta el primer pronóstico de cada persona para ese partido, aunque participe en varios grupos. Sus ediciones en el grupo de origen actualizan la predicción de recompensa. Los temas, campos y adornos se desbloquean al alcanzar sus umbrales y se guardan en la cuenta. El catálogo inicial ofrece temas Matrix, Navidad, Halloween, Pascua y Verano.
 
 La comparación de criterios aparece en el perfil de otra persona cuando existe seguimiento mutuo o un grupo compartido. Suma las diferencias absolutas entre notas compartidas de partidos, árbitros y jugadores. También muestra la media y el desglose por categoría. Cada valoración comparable cuenta una vez.
 

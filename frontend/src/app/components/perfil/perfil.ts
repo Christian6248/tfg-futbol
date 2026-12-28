@@ -12,6 +12,7 @@ import { Analitica } from '../analitica/analitica';
 import { EstadisticasPerfil, SocialService } from '../../services/social';
 import { EstadisticasPerfilComponent } from '../estadisticas-perfil/estadisticas-perfil';
 import { RedPerfil } from '../red-perfil/red-perfil';
+import { Personalizacion } from '../personalizacion/personalizacion';
 import { agruparClubesPorPais, Club } from '../../utils/clubes';
 
 import { ESCALERA_RANGOS, RangoDef, rangoPerfil } from '../../utils/rangos';
@@ -21,7 +22,7 @@ export type { RangoDef } from '../../utils/rangos';
 @Component({
   selector: 'app-perfil',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, CustomSelect, Analitica, EstadisticasPerfilComponent, RedPerfil],
+  imports: [CommonModule, FormsModule, RouterLink, CustomSelect, Analitica, EstadisticasPerfilComponent, RedPerfil, Personalizacion],
   templateUrl: './perfil.html',
   changeDetection: ChangeDetectionStrategy.Eager,
   styleUrl: './perfil.css'
