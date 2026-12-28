@@ -21,7 +21,8 @@ export interface PerfilSocial {
 export interface PerfilPublico extends PerfilSocial {
   id_equipo_favorito: number | null; propio: boolean; actividad: EntradaFeed[]; hayMas?: boolean;
 }
-export interface ClasificadoPerfil { id: number; nombre: string; nota: number; votos?: number; id_equipo?: number; logo_url?: string | null; }
+export interface ClasificadoPerfil { id: number; nombre: string; nota: number; votos?: number; id_equipo?: number; logo_url?: string | null;
+  mediaJugadores?: number | null; jugadoresVotados?: number; mediaComunidad?: number | null; votosComunidad?: number; }
 export interface EstadisticasPerfil {
   partidos: number; jugadores: number; arbitros: number;
   mediaPartidos: number | null; mediaJugadores: number | null; mediaArbitros: number | null;

@@ -276,6 +276,8 @@ html[data-app-theme="dark"]:root:root:root:root app-root app-buscar .panel-filtr
 }
 html[data-app-theme="dark"]:root:root:root:root app-root app-buscar .grupo-filtro input { border-color: #303030
 }
+html[data-app-theme="dark"]:root:root:root:root app-root app-buscar .foto-jugador { background:#171717; border:1px solid #303030
+}
 html[data-app-theme="dark"]:root:root:root:root app-root app-custom-select .custom-select-trigger {
   color: #e8e8e8;
   background-color: #171717;
@@ -299,6 +301,8 @@ html[data-app-theme="dark"]:root:root:root:root app-root app-custom-select .cust
 }
 html[data-app-theme="dark"]:root:root:root:root app-root app-custom-select .custom-select-option {
   color: #e8e8e8
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-custom-select .select-group-title { color: #b3b3b3
 }
 html[data-app-theme="dark"]:root:root:root:root app-root app-custom-select .custom-select-option:hover {
   background-color: #171717;
@@ -534,6 +538,8 @@ html[data-app-theme="dark"]:root:root:root:root app-root app-navbar .nav-section
 }
 html[data-app-theme="dark"]:root:root:root:root app-root app-partido-lista .msg-error { background:#531d1d; color:#e09595; border:1px solid #7e2525
 }
+html[data-app-theme="dark"]:root:root:root:root app-root app-partido-lista .error-preferencias { color:#df9696
+}
 html[data-app-theme="dark"]:root:root:root:root app-root app-perfil .tarjeta-perfil-activa,
 html[data-app-theme="dark"]:root:root:root:root app-root app-perfil .tarjeta-perfil-invitado {
   background-color: #171717;
@@ -701,6 +707,13 @@ html[data-app-theme="dark"]:root:root:root:root app-root app-persona .persona :i
 }
 html[data-app-theme="dark"]:root:root:root:root app-root app-persona .actividad-resumen { border-top: 1px solid #30303035
 }
+html[data-app-theme="dark"]:root:root:root:root app-root app-personalizacion .muestra-tema,
+html[data-app-theme="dark"]:root:root:root:root app-root app-personalizacion .muestra-color { border:1px solid #303030; background:var(--muestra-tema,linear-gradient(135deg,#171717,#222222))
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-personalizacion .muestra-jugador { border:2px solid #303030; background:#1e3526
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-personalizacion .muestra-tema i { background:var(--muestra-acento,#1c3042)
+}
 html[data-app-theme="dark"]:root:root:root:root app-root app-ranking .ranking-container {
   background-color: #171717
 }
@@ -828,6 +841,12 @@ html[data-app-theme="dark"]:root:root:root:root app-root app-ranking .tabs-conta
 html[data-app-theme="dark"]:root:root:root:root app-root app-ranking .tabs-container .tab-btn.active { color: #89bceb; background: #171717
 }
 html[data-app-theme="dark"]:root:root:root:root app-root app-ranking .banner-mvp-jornada:focus-visible { outline:2px solid #25527e
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-retos .peligro { color:#e19494
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-retos .error { color:#e19494
+}
+html[data-app-theme="dark"]:root:root:root:root app-root app-retos :is(a, button, input):focus-visible { outline:2px solid #25517e
 }
 html[data-app-theme="dark"]:root:root:root:root app-root app-tarjeta-partido .tarjeta-partido-principal {
   border:1px solid #303030

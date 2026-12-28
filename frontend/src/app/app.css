@@ -1,4 +1,8 @@
 :host { display: block; min-height: 100vh; }
+.theme-library { display:inline-flex; align-items:center; justify-content:center; gap:7px; min-height:40px; padding:0 12px; border:1px solid var(--fv-panel-line); border-radius:12px; color:var(--fv-text-main); background:var(--fv-control-bg); font-size:14px; font-weight:650; text-decoration:none; }
+.theme-library svg { width:21px; height:21px; }
+.theme-library:focus-visible { outline:2px solid var(--fv-text-accent); outline-offset:3px; }
+@media (max-width:900px) { .theme-library { width:44px; min-height:44px; padding:0; border-radius:50%; } .theme-library span { display:none; } }
 .app-workspace { margin-left: 244px; min-height: 100vh; background: var(--fv-canvas, #f3f6fa); }
 .workspace-header { min-height: 72px; padding: 0 clamp(20px, 3.4vw, 52px); display: flex; align-items: center; justify-content: space-between; gap: 12px; background: #fff; border-bottom: 1px solid #dfe7ef; }
 .workspace-location, .workspace-actions, .workspace-user { display: flex; align-items: center; gap: 10px; }

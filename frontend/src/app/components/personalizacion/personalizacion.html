@@ -1,26 +1,31 @@
 <section class="personalizacion" id="personalizacion" aria-labelledby="titulo-personalizacion">
   <header>
-    <div><h2 id="titulo-personalizacion">Personaliza FutVote</h2><p>Temas, campo y adornos para tu alineación.</p></div>
+    <div><h2 id="titulo-personalizacion">Colección de FutVote</h2><p>Desbloquea estilos con los puntos de tus retos.</p></div>
     <span class="puntos">{{ servicio.puntos() }} puntos</span>
   </header>
   @if (servicio.cargando()) { <p role="status">Cargando tus recompensas…</p> }
   @if (servicio.error()) {
     <p role="alert">{{ servicio.error() }} <button type="button" (click)="servicio.sincronizarCuenta()">Reintentar</button></p>
   }
-  <div class="vista-campo" [attr.data-app-palette]="preferencias.tema" [attr.data-field]="preferencias.campo"
-    [attr.data-ornament]="preferencias.adorno" aria-label="Vista previa del campo">
+  <div class="vista-campo" [attr.data-app-palette]="temaPrevisualizado" [attr.data-field]="preferencias.campo"
+    [attr.data-ornament]="adornoVista" aria-label="Vista previa del campo">
     <span class="muestra-jugador">8</span><span class="muestra-jugador">9</span><span class="muestra-jugador">7</span>
   </div>
   <h3>Temas de la aplicación</h3>
   <div class="opciones">
     @for (t of temas; track t.id) {
-      <button type="button" [disabled]="servicio.guardando() || servicio.cargando() || servicio.puntos() < t.puntos"
-        [attr.aria-pressed]="preferencias.tema === t.id" (click)="elegirTema(t.id)">
-        <span class="muestra-tema" [attr.data-app-palette]="t.id"></span>
-        <strong>{{ t.nombre }}</strong><small>{{ t.puntos ? t.puntos + ' puntos' : 'Disponible' }}</small>
+      <button type="button" [attr.aria-pressed]="temaPrevisualizado === t.id" (click)="previsualizarTema(t.id)">
+        <span class="muestra-tema" [attr.data-app-palette]="t.id"><i></i><i></i><i></i></span>
+        <strong>{{ t.nombre }}</strong><small>{{ preferencias.tema === t.id ? 'Aplicado' : servicio.puntos() < t.puntos ? t.puntos + ' puntos' : 'Disponible' }}</small>
       </button>
     }
   </div>
+  @if (temaVista && temaVista !== preferencias.tema) {
+    <button class="aplicar-tema" type="button" [disabled]="servicio.guardando() || servicio.cargando() || servicio.puntos() < minimoTema"
+      (click)="elegirTema(temaVista)">
+      {{ servicio.puntos() < minimoTema ? 'Faltan ' + (minimoTema - servicio.puntos()) + ' puntos' : 'Aplicar tema' }}
+    </button>
+  }
   <h3>Color del campo</h3>
   <div class="opciones">
     @for (c of campos; track c.id) {

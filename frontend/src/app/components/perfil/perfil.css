@@ -533,3 +533,8 @@
   .perfil-hero .user-info-block h3 { font-size:22px; letter-spacing:-.4px; }
   .perfil-hero .user-subtext { font-size:13px; }
 }
+.acceso-temas { display:flex; align-items:center; gap:12px; width:100%; box-sizing:border-box; padding:15px; margin:12px 0; border:1px solid var(--fv-panel-line); border-radius:15px; background:var(--fv-control-bg); color:var(--fv-text-main); text-align:left; text-decoration:none; }
+.acceso-temas i { display:grid; place-items:center; width:40px; height:40px; border-radius:12px; background:var(--fv-panel-bg); color:var(--fv-text-accent); }
+.acceso-temas span { display:grid; gap:3px; flex:1; }
+.acceso-temas small { color:var(--fv-text-muted); }
+.acceso-temas b { font-size:22px; color:var(--fv-text-muted); }

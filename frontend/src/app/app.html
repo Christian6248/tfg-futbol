@@ -17,6 +17,10 @@
         @if (auth.esDemo()) {
           <span class="demo-indicator"><span></span> Modo prueba</span>
         }
+        <a class="theme-library" routerLink="/app/temas" aria-label="Temas y personalización" title="Temas y personalización">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M12 3a9 9 0 1 0 0 18h1a2.5 2.5 0 0 0 1.7-4.3 1.5 1.5 0 0 1 1-2.6H18a3 3 0 0 0 3-3A9 9 0 0 0 12 3Z"/><circle cx="8" cy="10" r="1"/><circle cx="12" cy="7" r="1"/><circle cx="16" cy="10" r="1"/></svg>
+          <span>Temas</span>
+        </a>
         <button type="button" class="theme-toggle" (click)="personalizacion.alternar()"
           [attr.aria-label]="tema.tema() === 'oscuro' ? 'Activar tema claro' : 'Activar tema oscuro'"
           [attr.title]="tema.tema() === 'oscuro' ? 'Activar tema claro' : 'Activar tema oscuro'">

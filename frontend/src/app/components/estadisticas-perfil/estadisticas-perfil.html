@@ -25,7 +25,14 @@
               @if (item.logo_url) {
                 <img [src]="item.logo_url" alt="" loading="lazy">
               }
-              <span class="nombre">{{ item.nombre }}@if (item.votos) {
+              <span class="nombre">{{ item.nombre }}
+                @if (categoria.clave === 'topPartidos') {
+                  <small>Tu nota al partido
+                    @if (item.mediaJugadores != null) { · Jugadores {{ item.mediaJugadores }} }
+                    @if (item.mediaComunidad != null) { · Comunidad {{ item.mediaComunidad }} }
+                  </small>
+                }
+                @if (item.votos) {
                 <small>{{ item.votos }} {{ item.votos === 1 ? 'nota' : 'notas' }}</small>
               }</span>
               <b [style.background-color]="fondoNota(item.nota)" [style.color]="textoNota(item.nota)">{{ item.nota }}</b>
@@ -34,6 +41,6 @@
         </section>
       }
     </div>
-    <p class="criterio">Los tops de jugadores y clubes se ordenan por la media de las notas a jugadores de esta cuenta.</p>
+    <p class="criterio">Partidos ordenados por tu nota. Los empates se resuelven por tu media de jugadores y después por la media de la comunidad.</p>
   }
 </section>

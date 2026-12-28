@@ -30,10 +30,6 @@
             <p class="nombre-estado" role="status">{{ mensajeNombre }}</p>
           }
         </div>
-        <app-red-perfil class="seccion-red-perfil" />
-        <app-personalizacion />
-        <app-estadisticas-perfil class="estadisticas-propias" [datos]="estadisticas" [estado]="estadoEstadisticas"
-        (reintentar)="cargarEstadisticasPerfil()"></app-estadisticas-perfil>
         <!-- TARJETA DE RANGO Y PROGRESIÓN -->
         <div class="seccion-rango-gamificacion">
           <div class="rango-cabecera">
@@ -113,6 +109,10 @@
             </div>
           }
         </div>
+        <app-red-perfil class="seccion-red-perfil" />
+        <a class="acceso-temas" routerLink="/app/temas"><i class="fa-solid fa-palette" aria-hidden="true"></i><span><strong>Temas y personalización</strong><small>Elige tu aspecto y los adornos del campo</small></span><b aria-hidden="true">›</b></a>
+        <app-estadisticas-perfil class="estadisticas-propias" [datos]="estadisticas" [estado]="estadoEstadisticas"
+        (reintentar)="cargarEstadisticasPerfil()"></app-estadisticas-perfil>
         <hr class="divisor-perfil">
         <div class="seccion-club-favorito">
           <h4>Tu club favorito</h4>

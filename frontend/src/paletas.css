@@ -1,0 +1,76 @@
+/* Paletas de la colección. Las muestras comparten los colores del campo y del texto. */
+[data-app-palette="estadio"] {
+  --muestra-tema:linear-gradient(135deg,#141c2b,#395478); --muestra-acento:#a8cbff;
+  --pal-canvas:#101722; --pal-superficie:#192332; --pal-panel:#202d40; --pal-control:#2b3b50;
+  --pal-linea:#40546e; --pal-texto:#eaf1ff; --pal-suave:#b4c6df; --pal-acento:#a8cbff; --pal-boton:#315c97;
+  --campo-a:#1d3043; --campo-b:#243a51; --campo-linea:#a8cbff77;
+}
+[data-app-palette="aurora"] {
+  --muestra-tema:linear-gradient(135deg,#17263b,#287a70 55%,#8963b6); --muestra-acento:#81e7cd;
+  --pal-canvas:#101d29; --pal-superficie:#172b38; --pal-panel:#1d3440; --pal-control:#284653;
+  --pal-linea:#365a68; --pal-texto:#e1f5f2; --pal-suave:#a9c8c8; --pal-acento:#81e7cd; --pal-boton:#24675e;
+  --campo-a:#154d4c; --campo-b:#1b5b59; --campo-linea:#81e7cd77;
+}
+[data-app-palette="arena"] {
+  --muestra-tema:linear-gradient(135deg,#f6ead0,#c18c4f); --muestra-acento:#895323;
+  --pal-canvas:#f5efe4; --pal-superficie:#fffaf0; --pal-panel:#fff8e9; --pal-control:#eee1c8;
+  --pal-linea:#d7c3a0; --pal-texto:#43311e; --pal-suave:#715637; --pal-acento:#895323; --pal-boton:#895323;
+  --campo-a:#927044; --campo-b:#a37d4d; --campo-linea:#fff3d999;
+}
+[data-app-palette="granate"] {
+  --muestra-tema:linear-gradient(135deg,#281925,#793344); --muestra-acento:#ffabbc;
+  --pal-canvas:#21151d; --pal-superficie:#301e29; --pal-panel:#38232f; --pal-control:#49303d;
+  --pal-linea:#664250; --pal-texto:#fcebf0; --pal-suave:#d8b7c1; --pal-acento:#ffabbc; --pal-boton:#84394f;
+  --campo-a:#542735; --campo-b:#653040; --campo-linea:#ffabbc88;
+}
+[data-app-palette="oceano"] {
+  --muestra-tema:linear-gradient(135deg,#102337,#167a92); --muestra-acento:#82d8ed;
+  --pal-canvas:#0e1c29; --pal-superficie:#152938; --pal-panel:#1b3244; --pal-control:#244559;
+  --pal-linea:#35576b; --pal-texto:#e4f4fa; --pal-suave:#accbd8; --pal-acento:#82d8ed; --pal-boton:#23657d;
+  --campo-a:#16465a; --campo-b:#1c536a; --campo-linea:#82d8ed88;
+}
+[data-app-palette="lavanda"] {
+  --muestra-tema:linear-gradient(135deg,#f5efff,#a38bcf); --muestra-acento:#684791;
+  --pal-canvas:#f2edf8; --pal-superficie:#fcf8ff; --pal-panel:#fbf6ff; --pal-control:#e9def5;
+  --pal-linea:#cfbce3; --pal-texto:#392a4d; --pal-suave:#69557f; --pal-acento:#684791; --pal-boton:#684791;
+  --campo-a:#665384; --campo-b:#756296; --campo-linea:#f2dcff99;
+}
+[data-app-palette="retro"] {
+  --muestra-tema:linear-gradient(135deg,#f7e7bf,#dd7659 60%,#3e786e); --muestra-acento:#9e4930;
+  --pal-canvas:#f5ebd7; --pal-superficie:#fff5e0; --pal-panel:#fff3d8; --pal-control:#ebd9b6;
+  --pal-linea:#d6bd91; --pal-texto:#483324; --pal-suave:#74573c; --pal-acento:#9e4930; --pal-boton:#995039;
+  --campo-a:#45746a; --campo-b:#508276; --campo-linea:#ffe4ac99;
+}
+html:root:root:root:root:root:is([data-app-palette="estadio"],[data-app-palette="aurora"],[data-app-palette="arena"],
+  [data-app-palette="granate"],[data-app-palette="oceano"],[data-app-palette="lavanda"],[data-app-palette="retro"]) {
+  --fv-canvas:var(--pal-canvas); --fv-surface:var(--pal-superficie); --fv-panel-bg:var(--pal-panel);
+  --fv-control:var(--pal-control); --fv-control-bg:var(--pal-control); --fv-input-bg:var(--pal-control);
+  --fv-panel-line:var(--pal-linea); --fv-text-main:var(--pal-texto); --fv-text-muted:var(--pal-suave);
+  --fv-text-accent:var(--pal-acento); --fv-active-bg:var(--pal-boton); --fv-follow-bg:var(--pal-boton);
+  --fv-hover:var(--pal-control); --fv-hover-bg:var(--pal-control); --fv-nav-bg:var(--pal-superficie);
+  --fv-nav-mobile:var(--pal-superficie); --fv-hero-bg:var(--pal-panel); --fv-panel-feature:var(--pal-panel);
+  --fv-bar-bg:var(--pal-control);
+}
+html:root:root:root:root:root[data-app-palette] app-root .app-workspace .workspace-header {
+  background:var(--fv-surface); border-color:var(--fv-panel-line);
+}
+html:root:root:root:root:root:is([data-app-palette="estadio"],[data-app-palette="aurora"],[data-app-palette="arena"],
+  [data-app-palette="granate"],[data-app-palette="oceano"],[data-app-palette="lavanda"],[data-app-palette="retro"]) app-root .app-workspace {
+  --fv-surface:var(--pal-superficie); --fv-panel-bg:var(--pal-panel); --fv-control-bg:var(--pal-control);
+  --fv-text-main:var(--pal-texto); --fv-text-muted:var(--pal-suave); --fv-text-accent:var(--pal-acento);
+}
+html[data-app-theme="dark"]:root:root:root:root:root app-root :is(.perfil-hero,.seccion-rango-gamificacion,
+  .seccion-club-favorito,.tarjeta-perfil-activa,.rango-icono-grande,.estadisticas-perfil,.panel-dialogo) {
+  background:var(--fv-panel-bg); border-color:var(--fv-panel-line); color:var(--fv-text-main);
+}
+html[data-app-theme="dark"]:root:root:root:root:root app-root :is(.user-info-block h3,.rango-nombre-titulo,.rango-desc,
+  .req-label,.req-contador,.siguiente-rango-txt,.club-ayuda,.user-subtext,.rango-nivel-tag) { color:var(--fv-text-main); }
+html[data-app-theme="dark"]:root:root:root:root:root app-root :is(.req-item,.rango-icono-grande,.barra-progreso-track) {
+  background:var(--fv-control-bg); border-color:var(--fv-panel-line);
+}
+html[data-field="carbon"], .vista-campo[data-field="carbon"] {
+  --campo-a:#171c23; --campo-b:#25303a; --campo-linea:#c4d2df77;
+}
+html[data-field="azul"], .vista-campo[data-field="azul"] {
+  --campo-a:#17365e; --campo-b:#214975; --campo-linea:#a9d8ff88;
+}

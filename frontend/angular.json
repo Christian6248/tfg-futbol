@@ -28,6 +28,7 @@
               "src/styles.css",
               "src/theme-dark.generated.css",
               "src/theme-dark.css",
+              "src/paletas.css",
               "src/movimiento.css"
             ]
           },
@@ -98,6 +99,7 @@
               "src/styles.css",
               "src/theme-dark.generated.css",
               "src/theme-dark.css",
+              "src/paletas.css",
               "src/movimiento.css"
             ]
           }

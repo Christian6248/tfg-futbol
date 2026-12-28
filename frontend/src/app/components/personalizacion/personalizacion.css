@@ -12,3 +12,10 @@ p,small { color:var(--fv-text-muted); } a { color:var(--fv-text-accent); }
 .muestra-color { background:linear-gradient(180deg,var(--campo-a) 50%,var(--campo-b) 50%); }
 .muestra-jugador { display:grid; place-items:center; width:34px; height:34px; border:2px solid #fff; border-radius:50%; background:#477b59; color:white; position:relative; font-weight:700; }
 button:focus-visible { outline:2px solid var(--fv-text-accent); outline-offset:2px; }
+.muestra-tema { display:flex; align-items:flex-end; padding:4px; box-sizing:border-box; width:100%; max-width:104px; height:42px; gap:3px; background:var(--muestra-tema); }
+.muestra-tema i { display:block; height:7px; width:24%; border-radius:3px; background:var(--muestra-acento,#729cc3); }
+.muestra-tema i:first-child { height:21px; width:34%; }
+.opciones button { padding:10px 8px; }
+.opciones button:disabled { opacity:.78; }
+.aplicar-tema { justify-self:start; min-height:44px; padding:8px 16px; border:0; border-radius:11px; background:var(--fv-active-bg); color:white; font:inherit; font-weight:700; cursor:pointer; }
+.aplicar-tema:disabled { opacity:.7; cursor:default; }
